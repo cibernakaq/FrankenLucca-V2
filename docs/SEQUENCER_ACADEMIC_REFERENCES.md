@@ -45,3 +45,40 @@
   - Log-frequency interpolation for continuous portamento / MPE glides:
     $$f(n + \alpha) = f_n \cdot \left(\frac{f_{n+1}}{f_n}\right)^\alpha, \quad \alpha \in [0, 1]$$
 - **Stability / Guards:** Zero heap allocations during parsing and lookup; rejects negative/zero ratios, zero denominators, non-finite values, and empty scales; clamps frequencies to `[1.0, 24000.0] Hz`.
+
+## 6. Variable-Order Markov Melodic Generation (`seq_gen_acad`)
+- **Citation:** D. Conklin and I. H. Witten, *"Multiple Viewpoint Systems for Music Prediction,"* *Journal of New Music Research*, vol. 24, no. 1, pp. 51–73, 1995.
+- **Model:** 1st- and 2nd-order scale-degree transition distributions with softmax-style temperature shaping:
+  $$P_\tau(s' \mid h) = \frac{p(s' \mid h)^{1/\tau}}{\sum_j p(j \mid h)^{1/\tau}}, \quad \tau \in [0.25, 2.5]$$
+  where context $h$ is the previous degree (order 1) or `(prev2, prev1)` delta class (order 2).
+- **Stability / Guards:** Row-normalized probabilities summing to `1.0`, deterministic per-instance PRNG (`xoshiro128+`), strictly quantized to `(root_note, scale)` inside `[0, 127]`.
+
+## 7. Bounded Lindenmayer Systems (`seq_gen_acad`)
+- **Citations:**
+  - A. Lindenmayer, *"Mathematical Models for Cellular Interaction in Development,"* *Journal of Theoretical Biology*, vol. 18, no. 3, pp. 280–315, 1968.
+  - P. Prusinkiewicz, *"Score Generation with L-Systems,"* Proc. *ICMC*, pp. 455–457, 1986.
+- **Model:** Deterministic context-free DOL-system rewriting symbols `F`, `+`, `-`, `[`, `]`, `R` with turtle interpretation mapped to scale degree, rest, and push/pop melodic state.
+- **Stability / Guards:** Expansion depth clamped to `[1, 6]`, ping-pong fixed stack buffers capped at `FL_SEQ_MAX_STEPS` (`1024` bytes, zero heap alloc), turtle stack depth capped at `16`.
+
+## 8. Expressive Micro-Timing & Symbolic Groove (`Symbolic Groove`)
+- **Citations:**
+  - A. Friberg and A. Sundström, *"Swing Ratios and Ensemble Timing in Jazz Performance: Evidence for a Common Rhythmic Pattern,"* *Music Perception*, vol. 19, no. 3, pp. 333–349, 2002.
+  - H. Honing and W. B. de Haas, *"Swing Once More: Relating Timing and Tempo in Expert Jazz Drumming,"* *Music Perception*, vol. 25, no. 5, pp. 471–476, 2008.
+- **Model:** Metric velocity hierarchy across beat/offbeat subdivisions paired with asymmetric swing/pocket offsets (`micro_ticks`) and subtle bounded deterministic jitter.
+- **Stability / Guards:** `micro_ticks` strictly clamped to `[-48, +48]`, velocities in `[1, 127]`.
+
+## 9. Contrapuntal Canon & Modal Voice-Leading (`Canon`, `ChordCond`)
+- **Citations:**
+  - G. Assayag, C. Rueda, M. Laurson, C. Agon, and O. Delerue, *"Computer-Assisted Composition at IRCAM: From PatchWork to OpenMusic,"* *Computer Music Journal*, vol. 23, no. 3, pp. 59–72, 1999.
+  - D. Tymoczko, *A Geometry of Music: Harmony and Counterpoint in the Extended Common Practice*, Oxford University Press, 2011.
+- **Model:**
+  - **Canon:** Time-shifted (`rotation`), transposed (`canon_transpose`), optionally pitch-inverted and/or retrograded copy of a source track.
+  - **ChordCond:** 4-voice progression selecting octave placements that minimize aggregate $L_1$ displacement $\sum_{v=0}^{3} |p_v(t) - p_v(t-1)|$ subject to non-crossing $p_0 \le p_1 \le p_2 \le p_3$ in `[36, 88]`.
+- **Stability / Guards:** Self-source canon safely snapshots/synthesizes before clearing destination; all output MIDI notes clamped to `[0, 127]`.
+
+## 10. Chaotic Dynamical Attractors (`seq_gen_frontier`)
+- **Citations:**
+  - R. M. May, *"Simple Mathematical Models with Very Complicated Dynamics,"* *Nature*, vol. 261, pp. 459–467, 1976.
+  - J. Pressing, *"Nonlinear Maps as Generators of Musical Design,"* *Computer Music Journal*, vol. 12, no. 2, pp. 35–46, 1988.
+- **Model:** One-dimensional logistic map $x_{n+1} = r x_n (1 - x_n)$ with $r \in [3.57, 3.999]$, 32-step transient warm-up, mapping $x_n$ and velocity $|x_n - x_{n-1}|$ to density-gated pitch, velocity, probability, ratchet, and optional sanitized parameter lock.
+- **Stability / Guards:** Extinction/fixed-point guard perturbs $x_n$ out of `(0, 0.001)` or `(0.999, 1.0)`; all parameter locks validated finite via `fl_param_from_normalized`.

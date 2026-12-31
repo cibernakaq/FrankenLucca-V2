@@ -62,7 +62,14 @@ Re-licensed by sole author (`cibernakaq`) cleanly under `Apache-2.0` when import
 
 ---
 
-## 3. Clean-Room & Legal Verification Checklist
+## 3. Directrices Estratégicas de Producto y UX (Obligatorias)
+
+1. **Inspiración UX clean-room (0% copia de código):** Adoptar la ergonomía, flujos de trabajo y accesibilidad directa refinados en `Felucca Unleashed` y `FrankenLucca Studio` frente a sintetizadores flagship de hardware y software (acceso 1-tap, macro rings, feedback visual claro, comparación A/B y editores táctiles sin fricción), manteniendo `0%` GPL, cero framebuffer `800×600` LCD y cero puente `ED_CRV`.
+2. **Paridad o superioridad funcional y sonora:** El resultado final de `FrankenLucca V2` + `FrankenLucca Studio Pro` debe igualar o superar a `Felucca Unleashed` y `FrankenLucca Studio` en características, expresividad, secuenciación generativa y diversidad sonora objetiva (`ITU-R BS.1770-4`, `MFCC-20`, `SFDR`).
+
+---
+
+## 4. Clean-Room & Legal Verification Checklist
 - Every commit passes `python tools/audit_zero_gpl.py` (`0` violations).
 - Every new/revised DSP engine logs verified academic citations in `docs/ACADEMIC_REFERENCES.md` prior to coding.
 - Confirm final commercial licensing / EULA terms with an IP attorney before public commercial distribution.

@@ -93,6 +93,15 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_seq_engine COMMAND test_seq_engine)
 
+add_executable(test_gen_lab
+    test_gen_lab.c
+)
+target_link_libraries(test_gen_lab PRIVATE fl::seq fl::core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_gen_lab PRIVATE m)
+endif()
+add_test(NAME test_gen_lab COMMAND test_gen_lab)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c
