@@ -1,0 +1,310 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FrankenLucca V2 — Live WebAssembly Workstation (/demo/)</title>
+  <style>
+    :root { --bg: #0c0f15; --panel: #141923; --card: #1b2230; --border: #2c3648; --accent: #ff7a2f; --accent2: #2dd4bf; --fg: #edf2f7; --mut: #8e9cb2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); padding: 14px; }
+    .wrap { max-width: 1020px; margin: 0 auto; display: grid; gap: 10px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    button, select, input[type=range] { accent-color: var(--accent); font-family: inherit; }
+    button, select { background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 7px; padding: 7px 11px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    button.active { background: var(--accent2); color: #091311; border-color: var(--accent2); }
+    button.danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .screen-box { background: #07090d; border: 2px solid var(--border); border-radius: 10px; padding: 6px; display: flex; justify-content: center; }
+    canvas#coreLcd { width: 100%; max-width: 960px; aspect-ratio: 16 / 10; border-radius: 6px; display: block; cursor: crosshair; touch-action: none; }
+    .macros { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; }
+    .macro-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .macro-item label { font-size: 11px; color: var(--mut); display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .macro-item input { width: 100%; }
+    .keys { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; }
+    .keys button { padding: 16px 0; font-size: 11px; }
+    .keys button.sharp { background: #0f141c; border-color: #3a465c; }
+    .mut { color: var(--mut); font-size: 12px; }
+    .badge { font-family: ui-monospace, monospace; font-size: 11px; padding: 3px 7px; border-radius: 5px; background: var(--card); border: 1px solid var(--border); color: var(--accent2); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card row">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h2 style="margin:0;font-size:18px">FrankenLucca V2 <span style="color:var(--accent)">WASM Workstation</span></h2>
+          <span class="badge" id="badgeStats">Apache-2.0 · 56 Engines · 1120 Presets</span>
+        </div>
+        <div id="status" class="mut">Initializing real C11 WebAssembly Core Display &amp; Engine…</div>
+      </div>
+      <div class="row">
+        <select id="selPalette" title="Chassis Palette">
+          <option value="0">Freak</option><option value="1">Levia</option>
+          <option value="2">Titan</option><option value="3">Daylight</option>
+          <option value="4">HiContrast</option>
+        </select>
+        <button id="btnStart" class="primary">Start Audio</button>
+        <button id="btnSeq">Play Seq</button>
+        <button id="btnFill">FILL</button>
+        <button id="btnPanic" class="danger">Panic</button>
+      </div>
+    </div>
+
+    <div class="screen-box">
+      <canvas id="coreLcd" width="960" height="600"></canvas>
+    </div>
+
+    <div class="card row">
+      <label class="mut">Engine <select id="selEngine"></select></label>
+      <label class="mut">Preset <select id="selPreset"></select></label>
+      <label class="mut">Meta-Preset <select id="selMeta"></select></label>
+      <button id="btnMutate">MUTATE</button>
+      <button id="btnUndo">UNDO</button>
+    </div>
+
+    <div class="card row">
+      <label class="mut">G3:GEN LAB <select id="selAlgo">
+        <option value="0">Aksak</option><option value="1" selected>FL-PAT v2</option>
+        <option value="2">Groove</option><option value="3">Polyrhythm</option>
+        <option value="4">Canon</option><option value="5">ChordCond</option>
+        <option value="6">Tonnetz</option><option value="7">Markov</option>
+        <option value="8">L-System</option><option value="9">Chaos</option>
+      </select></label>
+      <button id="btnGen">Generate T1</button>
+      <label class="mut">BPM <input id="rngBpm" type="range" min="40" max="220" value="120" style="width:96px"> <span id="lblBpm">120</span></label>
+      <label class="mut">Tuning <select id="selTuning">
+        <option value="0">12-TET</option><option value="1">Just 5-Limit</option>
+        <option value="2">Pythagorean</option><option value="3">19-TET</option>
+        <option value="4">24-TET</option><option value="5">31-TET</option>
+        <option value="6">Bohlen-Pierce</option>
+      </select></label>
+    </div>
+
+    <div class="macros" id="macroGrid"></div>
+    <div class="card keys" id="keyGrid"></div>
+    <div class="mut" style="text-align:center">QWERTY: Z S X D C V G B H N J M , (C4–C5) · Click/Drag the 16:10 Core Display directly to switch tabs, edit encoders &amp; toggle steps.</div>
+  </div>
+
+  <script src="frankenlucca_v2_demo.js"></script>
+  <script>
+    const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B","C5"];
+    const SHARPS = new Set([1,3,6,8,10]);
+    const QWERTY = { z:60, s:61, x:62, d:63, c:64, v:65, g:66, b:67, h:68, n:69, j:70, m:71, ",":72 };
+    const status = document.getElementById("status");
+    const canvas = document.getElementById("coreLcd");
+    const ctx2d = canvas.getContext("2d");
+    const selEngine = document.getElementById("selEngine");
+    const selPreset = document.getElementById("selPreset");
+    const selMeta = document.getElementById("selMeta");
+    const macroGrid = document.getElementById("macroGrid");
+    const macroInputs = [];
+    const macroLabels = [];
+
+    let uiMod = null, uiCtx = 0, rgbaPtr = 0, imgData = ctx2d.createImageData(960, 600);
+    let wasmBytes = null, workletNode = null, audioCtx = null, seqOn = false, fillOn = false;
+    let dragging = false;
+
+    const send = (msg) => { if (workletNode) workletNode.port.postMessage(msg); };
+    function renderLcd() {
+      if (!uiMod || !uiCtx || !rgbaPtr) return;
+      uiMod._fl_demo_ui_render_rgba(uiCtx, rgbaPtr, 960, 600);
+      imgData.data.set(uiMod.HEAPU8.subarray(rgbaPtr, rgbaPtr + 960 * 600 * 4));
+      ctx2d.putImageData(imgData, 0, 0);
+    }
+    function refreshMacroLabels(engIdx) {
+      if (!uiMod) return;
+      for (let m = 0; m < 8; m++) {
+        const ptr = uiMod._fl_demo_engine_macro_name(engIdx, m);
+        macroLabels[m].textContent = uiMod.UTF8ToString(ptr);
+      }
+    }
+    function initMacroUi() {
+      macroGrid.innerHTML = "";
+      for (let m = 0; m < 8; m++) {
+        const box = document.createElement("div");
+        box.className = "macro-item";
+        const lbl = document.createElement("label");
+        const nm = document.createElement("span");
+        nm.textContent = `Macro ${m + 1}`;
+        const val = document.createElement("span");
+        val.textContent = "50%";
+        lbl.append(nm, val);
+        const inp = document.createElement("input");
+        inp.type = "range"; inp.min = "0"; inp.max = "1"; inp.step = "0.01"; inp.value = "0.5";
+        inp.oninput = (e) => {
+          const v = parseFloat(e.target.value);
+          val.textContent = `${Math.round(v * 100)}%`;
+          if (uiMod && uiCtx) { uiMod._fl_demo_set_param(uiCtx, 17 + m, v); renderLcd(); }
+          send({ type: "param", id: 17 + m, value: v });
+        };
+        box.append(lbl, inp);
+        macroGrid.appendChild(box);
+        macroInputs.push(inp);
+        macroLabels.push(nm);
+      }
+    }
+    function initKeyboard() {
+      const kg = document.getElementById("keyGrid");
+      NOTES.forEach((n, i) => {
+        const b = document.createElement("button");
+        b.textContent = i === 12 ? "C5" : `${n}4`;
+        if (SHARPS.has(i)) b.className = "sharp";
+        const midi = 60 + i;
+        b.onpointerdown = () => send({ type: "noteOn", note: midi, vel: 110 });
+        b.onpointerup = () => send({ type: "noteOff", note: midi });
+        b.onpointerleave = () => send({ type: "noteOff", note: midi });
+        kg.appendChild(b);
+      });
+      const held = new Set();
+      window.addEventListener("keydown", (e) => {
+        if (e.repeat || e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+        const m = QWERTY[e.key.toLowerCase()];
+        if (m && !held.has(m)) { held.add(m); send({ type: "noteOn", note: m, vel: 108 }); }
+      });
+      window.addEventListener("keyup", (e) => {
+        const m = QWERTY[e.key.toLowerCase()];
+        if (m) { held.delete(m); send({ type: "noteOff", note: m }); }
+      });
+    }
+    function lcdCoords(ev) {
+      const r = canvas.getBoundingClientRect();
+      return [((ev.clientX - r.left) / r.width) * 960, ((ev.clientY - r.top) / r.height) * 600];
+    }
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!uiMod) return;
+      dragging = true;
+      canvas.setPointerCapture(e.pointerId);
+      const [x, y] = lcdCoords(e);
+      uiMod._fl_demo_ui_touch(uiCtx, 0, x, y);
+      renderLcd();
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!uiMod || !dragging) return;
+      const [x, y] = lcdCoords(e);
+      uiMod._fl_demo_ui_touch(uiCtx, 1, x, y);
+      renderLcd();
+    });
+    canvas.addEventListener("pointerup", (e) => {
+      if (!uiMod || !dragging) return;
+      dragging = false;
+      const [x, y] = lcdCoords(e);
+      uiMod._fl_demo_ui_touch(uiCtx, 2, x, y);
+      renderLcd();
+    });
+
+    async function bootUiWasm() {
+      try {
+        wasmBytes = await (await fetch("frankenlucca_v2_demo.wasm")).arrayBuffer();
+        uiMod = await createFrankenLuccaV2({ wasmBinary: wasmBytes.slice(0) });
+        uiCtx = uiMod._fl_demo_create(48000);
+        rgbaPtr = uiMod._malloc(960 * 600 * 4);
+        const ec = uiMod._fl_demo_engine_count(uiCtx);
+        const pc = uiMod._fl_demo_preset_count();
+        const mc = uiMod._fl_demo_meta_preset_count();
+        document.getElementById("badgeStats").textContent = `Apache-2.0 · ${ec} Engines · ${pc} Presets · ${mc} Kits`;
+        for (let i = 0; i < ec; i++) {
+          const o = document.createElement("option");
+          o.value = String(i);
+          o.textContent = `${String(i + 1).padStart(2, "0")}. ${uiMod.UTF8ToString(uiMod._fl_demo_engine_name(uiCtx, i))}`;
+          selEngine.appendChild(o);
+        }
+        for (let i = 0; i < pc; i++) {
+          const o = document.createElement("option");
+          o.value = String(i);
+          o.textContent = `#${i} ${uiMod.UTF8ToString(uiMod._fl_demo_preset_name(i))}`;
+          selPreset.appendChild(o);
+        }
+        for (let i = 0; i < mc; i++) {
+          const o = document.createElement("option");
+          o.value = String(i);
+          o.textContent = uiMod.UTF8ToString(uiMod._fl_demo_meta_preset_name(i));
+          selMeta.appendChild(o);
+        }
+        refreshMacroLabels(0);
+        renderLcd();
+        status.textContent = "Core Display LIVE (real C11 WASM). Click Start Audio to activate AudioWorklet playback.";
+      } catch (err) {
+        status.textContent = "Serve over HTTP with frankenlucca_v2_demo.{js,wasm} built via emcmake. " + err;
+      }
+    }
+
+    document.getElementById("btnStart").onclick = async () => {
+      if (audioCtx) { await audioCtx.resume(); return; }
+      try {
+        audioCtx = new AudioContext({ sampleRate: 48000 });
+        await audioCtx.audioWorklet.addModule("frankenlucca_v2_demo.js");
+        await audioCtx.audioWorklet.addModule("fl_worklet.js");
+        workletNode = new AudioWorkletNode(audioCtx, "frankenlucca-v2-processor", {
+          outputChannelCount: [2],
+          processorOptions: { wasmBinary: wasmBytes.slice(0) },
+        });
+        workletNode.port.onmessage = (e) => {
+          if (e.data.type === "ready") status.textContent = `AudioWorklet ACTIVE: ${e.data.engines} engines, ${e.data.presets} presets @ ${audioCtx.sampleRate} Hz`;
+          if (e.data.type === "error") status.textContent = `Error: ${e.data.message}`;
+        };
+        workletNode.connect(audioCtx.destination);
+      } catch (err) {
+        status.textContent = "AudioWorklet error: " + err;
+      }
+    };
+    selEngine.onchange = (e) => {
+      const idx = parseInt(e.target.value, 10);
+      if (uiMod) { uiMod._fl_demo_set_param(uiCtx, 16, idx); refreshMacroLabels(idx); renderLcd(); }
+      send({ type: "param", id: 16, value: idx });
+    };
+    selPreset.onchange = (e) => {
+      const idx = parseInt(e.target.value, 10);
+      if (uiMod) { uiMod._fl_demo_apply_preset(uiCtx, idx); const eid = Math.round(uiMod._fl_demo_get_param(uiCtx, 16)); selEngine.value = String(eid); refreshMacroLabels(eid); renderLcd(); }
+      send({ type: "preset", index: idx });
+    };
+    selMeta.onchange = (e) => {
+      const idx = parseInt(e.target.value, 10);
+      if (uiMod) { uiMod._fl_demo_apply_meta_preset(uiCtx, idx); const eid = Math.round(uiMod._fl_demo_get_param(uiCtx, 16)); selEngine.value = String(eid); refreshMacroLabels(eid); renderLcd(); }
+      send({ type: "metaPreset", index: idx });
+    };
+    document.getElementById("selPalette").onchange = (e) => {
+      if (uiMod) { uiMod._fl_demo_ui_set_palette(uiCtx, parseInt(e.target.value, 10)); renderLcd(); }
+    };
+    document.getElementById("btnMutate").onclick = () => {
+      const seed = (Math.random() * 0xFFFFFF) | 0;
+      if (uiMod) { uiMod._fl_demo_mutate(uiCtx, seed); renderLcd(); }
+      send({ type: "mutate", seed });
+    };
+    document.getElementById("btnUndo").onclick = () => {
+      if (uiMod) { uiMod._fl_demo_undo(uiCtx); renderLcd(); }
+      send({ type: "undo" });
+    };
+    document.getElementById("btnSeq").onclick = (e) => {
+      seqOn = !seqOn;
+      e.target.textContent = seqOn ? "Stop Seq" : "Play Seq";
+      e.target.classList.toggle("active", seqOn);
+      send({ type: "seqPlay", playing: seqOn });
+    };
+    document.getElementById("btnFill").onclick = (e) => {
+      fillOn = !fillOn;
+      e.target.classList.toggle("active", fillOn);
+      send({ type: "seqFill", active: fillOn });
+    };
+    document.getElementById("rngBpm").oninput = (e) => {
+      const bpm = parseInt(e.target.value, 10);
+      document.getElementById("lblBpm").textContent = String(bpm);
+      send({ type: "seqBpm", bpm });
+    };
+    document.getElementById("btnPanic").onclick = () => send({ type: "allNotesOff" });
+    document.getElementById("btnGen").onclick = () => {
+      const algo = parseInt(document.getElementById("selAlgo").value, 10);
+      const seed = (Math.random() * 0xFFFFFF) | 0;
+      if (uiMod) { uiMod._fl_demo_gen_track(uiCtx, 0, algo, seed, 16, 2); renderLcd(); }
+      send({ type: "gen", track: 0, algo, seed, length: 16, scale: 2 });
+    };
+    document.getElementById("selTuning").onchange = (e) => send({ type: "tuning", preset: parseInt(e.target.value, 10), refA4: 440 });
+
+    initMacroUi();
+    initKeyboard();
+    bootUiWasm();
+  </script>
+</body>
+</html>

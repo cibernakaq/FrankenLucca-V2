@@ -2,9 +2,9 @@
 find_package(Threads REQUIRED)
 
 if(WIN32)
-    set(FL_HAL_MC_SRC src/fl_mc_win32.c)
+    set(FL_HAL_MC_SRC src/fl_mc_win32.c src/fl_gui_win32.c)
 else()
-    set(FL_HAL_MC_SRC src/fl_mc_posix.c)
+    set(FL_HAL_MC_SRC src/fl_mc_posix.c src/fl_gui_stub.c)
 endif()
 
 add_library(fl_hal STATIC
@@ -23,6 +23,8 @@ target_link_libraries(fl_hal
     PUBLIC Threads::Threads
 )
 
-if(NOT WIN32)
+if(WIN32)
+    target_link_libraries(fl_hal PUBLIC user32 gdi32)
+else()
     target_link_libraries(fl_hal PRIVATE ${CMAKE_DL_LIBS})
 endif()

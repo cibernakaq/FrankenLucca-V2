@@ -1,13 +1,15 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Explicit-context WebAssembly /demo/ V2 host adapter (zero mutable globals). */
+/* Explicit-context WebAssembly /demo/ V2 host adapter with live 16:10 fl_ui_core. */
 
 #include "fl_wasm_demo_api.h"
 
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_engines.h"
 #include "fl_v2/fl_gen_lab.h"
+#include "fl_v2/fl_meta_preset.h"
 #include "fl_v2/fl_presets.h"
 #include "fl_v2/fl_seq.h"
+#include "fl_v2/fl_ui_core.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -16,11 +18,13 @@
 #define FL_DEMO_SCRATCH_FRAMES 1024u
 
 struct fl_demo_ctx {
-    fl_core_t *core;
-    fl_seq_t  *seq;
-    double     sample_rate;
-    float      scratch_l[FL_DEMO_SCRATCH_FRAMES];
-    float      scratch_r[FL_DEMO_SCRATCH_FRAMES];
+    fl_core_t        *core;
+    fl_seq_t         *seq;
+    fl_ui_t          *ui;
+    fl_ui_cmd_list_t *ui_list;
+    double            sample_rate;
+    float             scratch_l[FL_DEMO_SCRATCH_FRAMES];
+    float             scratch_r[FL_DEMO_SCRATCH_FRAMES];
 };
 
 FL_DEMO_EXPORT fl_demo_ctx_t *fl_demo_create(double sample_rate)
@@ -39,7 +43,9 @@ FL_DEMO_EXPORT fl_demo_ctx_t *fl_demo_create(double sample_rate)
     fl_engines_attach_config(&cfg);
     ctx->core = fl_core_create(&cfg);
     ctx->seq = fl_seq_create(sr, 0x13572468u);
-    if (ctx->core == NULL || ctx->seq == NULL) {
+    ctx->ui = fl_ui_create();
+    ctx->ui_list = (fl_ui_cmd_list_t *)calloc(1u, sizeof(*ctx->ui_list));
+    if (ctx->core == NULL || ctx->seq == NULL || ctx->ui == NULL || ctx->ui_list == NULL) {
         fl_demo_destroy(ctx);
         return NULL;
     }
@@ -55,17 +61,11 @@ FL_DEMO_EXPORT fl_demo_ctx_t *fl_demo_create(double sample_rate)
 
 FL_DEMO_EXPORT void fl_demo_destroy(fl_demo_ctx_t *ctx)
 {
-    if (ctx == NULL) {
-        return;
-    }
-    if (ctx->seq != NULL) {
-        fl_seq_destroy(ctx->seq);
-        ctx->seq = NULL;
-    }
-    if (ctx->core != NULL) {
-        fl_core_destroy(ctx->core);
-        ctx->core = NULL;
-    }
+    if (ctx == NULL) { return; }
+    free(ctx->ui_list);
+    fl_ui_destroy(ctx->ui);
+    fl_seq_destroy(ctx->seq);
+    fl_core_destroy(ctx->core);
     free(ctx);
 }
 
@@ -77,11 +77,21 @@ FL_DEMO_EXPORT uint32_t fl_demo_engine_count(const fl_demo_ctx_t *ctx)
 FL_DEMO_EXPORT const char *fl_demo_engine_name(const fl_demo_ctx_t *ctx, uint32_t idx)
 {
     const char *name;
-    if (ctx == NULL || ctx->core == NULL) {
-        return "";
-    }
+    if (ctx == NULL || ctx->core == NULL) { return ""; }
     name = fl_core_engine_name(ctx->core, idx);
     return (name != NULL) ? name : "";
+}
+
+FL_DEMO_EXPORT const char *fl_demo_engine_family(uint32_t idx)
+{
+    const char *fam = fl_engine_family_name(idx);
+    return (fam != NULL) ? fam : "";
+}
+
+FL_DEMO_EXPORT const char *fl_demo_engine_macro_name(uint32_t eng, uint32_t macro_idx)
+{
+    const char *m = fl_engine_macro_name(eng, macro_idx);
+    return (m != NULL) ? m : "";
 }
 
 FL_DEMO_EXPORT uint32_t fl_demo_preset_count(void)
@@ -97,39 +107,69 @@ FL_DEMO_EXPORT const char *fl_demo_preset_name(uint32_t idx)
 
 FL_DEMO_EXPORT int fl_demo_apply_preset(fl_demo_ctx_t *ctx, uint32_t idx)
 {
-    if (ctx == NULL || ctx->core == NULL) {
-        return 0;
-    }
+    if (ctx == NULL || ctx->core == NULL) { return 0; }
     return fl_preset_apply(ctx->core, idx);
+}
+
+FL_DEMO_EXPORT uint32_t fl_demo_meta_preset_count(void)
+{
+    return fl_meta_preset_factory_count();
+}
+
+FL_DEMO_EXPORT const char *fl_demo_meta_preset_name(uint32_t idx)
+{
+    const fl_meta_preset_info_t *info = fl_meta_preset_factory_info(idx);
+    return (info != NULL) ? info->name : "";
+}
+
+FL_DEMO_EXPORT int fl_demo_apply_meta_preset(fl_demo_ctx_t *ctx, uint32_t idx)
+{
+    if (ctx == NULL || ctx->core == NULL) { return 0; }
+    return fl_meta_preset_apply_factory(ctx->core, ctx->seq, idx);
 }
 
 FL_DEMO_EXPORT void fl_demo_set_param(fl_demo_ctx_t *ctx, uint32_t param_id, float value)
 {
-    if (ctx == NULL || ctx->core == NULL || param_id >= (uint32_t)FL_PARAM_COUNT) {
-        return;
-    }
+    if (ctx == NULL || ctx->core == NULL || param_id >= (uint32_t)FL_PARAM_COUNT) { return; }
     fl_core_set_param(ctx->core, (fl_param_id_t)param_id, value);
+}
+
+FL_DEMO_EXPORT float fl_demo_get_param(const fl_demo_ctx_t *ctx, uint32_t param_id)
+{
+    if (ctx == NULL || ctx->core == NULL || param_id >= (uint32_t)FL_PARAM_COUNT) { return 0.0f; }
+    return fl_core_get_param(ctx->core, (fl_param_id_t)param_id);
 }
 
 FL_DEMO_EXPORT void fl_demo_note_on(fl_demo_ctx_t *ctx, uint8_t note, uint8_t vel)
 {
-    if (ctx != NULL && ctx->core != NULL) {
-        fl_core_note_on(ctx->core, note, vel);
-    }
+    if (ctx != NULL && ctx->core != NULL) { fl_core_note_on(ctx->core, note, vel); }
 }
 
 FL_DEMO_EXPORT void fl_demo_note_off(fl_demo_ctx_t *ctx, uint8_t note)
 {
-    if (ctx != NULL && ctx->core != NULL) {
-        fl_core_note_off(ctx->core, note);
-    }
+    if (ctx != NULL && ctx->core != NULL) { fl_core_note_off(ctx->core, note); }
 }
 
 FL_DEMO_EXPORT void fl_demo_all_notes_off(fl_demo_ctx_t *ctx)
 {
-    if (ctx != NULL && ctx->core != NULL) {
-        fl_core_all_notes_off(ctx->core);
-    }
+    if (ctx != NULL && ctx->core != NULL) { fl_core_all_notes_off(ctx->core); }
+}
+
+FL_DEMO_EXPORT void fl_demo_mutate(fl_demo_ctx_t *ctx, uint32_t seed)
+{
+    fl_mutate_config_t mc;
+    if (ctx == NULL || ctx->core == NULL) { return; }
+    mc.group_mask = FL_MUT_OSC | FL_MUT_FLT | FL_MUT_ENV | FL_MUT_MOD | FL_MUT_FX;
+    mc.intensity = 0.45f;
+    mc.guardrails = FL_MUT_KEEP_PLAYABLE | FL_MUT_LOCK_PITCH;
+    mc.seed = seed;
+    (void)fl_core_mutate(ctx->core, fl_core_get_active_track(ctx->core), &mc);
+}
+
+FL_DEMO_EXPORT int fl_demo_undo(fl_demo_ctx_t *ctx)
+{
+    if (ctx == NULL || ctx->core == NULL) { return 0; }
+    return fl_core_undo_mutate(ctx->core, fl_core_get_active_track(ctx->core));
 }
 
 FL_DEMO_EXPORT void fl_demo_seq_set_playing(fl_demo_ctx_t *ctx, int playing)
@@ -141,9 +181,12 @@ FL_DEMO_EXPORT void fl_demo_seq_set_playing(fl_demo_ctx_t *ctx, int playing)
 
 FL_DEMO_EXPORT void fl_demo_seq_set_bpm(fl_demo_ctx_t *ctx, float bpm)
 {
-    if (ctx != NULL && ctx->seq != NULL) {
-        fl_seq_set_bpm(ctx->seq, bpm);
-    }
+    if (ctx != NULL && ctx->seq != NULL) { fl_seq_set_bpm(ctx->seq, bpm); }
+}
+
+FL_DEMO_EXPORT void fl_demo_seq_set_fill(fl_demo_ctx_t *ctx, int active)
+{
+    if (ctx != NULL && ctx->seq != NULL) { fl_seq_set_fill(ctx->seq, active); }
 }
 
 FL_DEMO_EXPORT int fl_demo_gen_track(fl_demo_ctx_t *ctx, uint32_t track,
@@ -176,25 +219,60 @@ FL_DEMO_EXPORT int fl_demo_load_tuning_scl(fl_demo_ctx_t *ctx,
                                            const char *scl_text, size_t len,
                                            float ref_a4_hz)
 {
-    if (ctx == NULL || ctx->core == NULL || scl_text == NULL || len == 0u) {
-        return 0;
-    }
+    if (ctx == NULL || ctx->core == NULL || scl_text == NULL || len == 0u) { return 0; }
     return fl_core_load_tuning_scl(ctx->core, scl_text, len, 60u, ref_a4_hz);
+}
+
+FL_DEMO_EXPORT void fl_demo_ui_set_page(fl_demo_ctx_t *ctx, uint32_t page)
+{
+    if (ctx != NULL && ctx->ui != NULL && page < (uint32_t)FL_UI_PAGE_COUNT) {
+        fl_ui_set_page(ctx->ui, (fl_ui_page_t)page);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_ui_set_palette(fl_demo_ctx_t *ctx, uint32_t pal)
+{
+    if (ctx != NULL && ctx->ui != NULL && pal < (uint32_t)FL_UI_PAL_COUNT) {
+        fl_ui_set_palette(ctx->ui, (fl_ui_palette_t)pal);
+    }
+}
+
+FL_DEMO_EXPORT int fl_demo_ui_touch(fl_demo_ctx_t *ctx, uint32_t kind,
+                                    float x960, float y600)
+{
+    if (ctx == NULL || ctx->ui == NULL || ctx->core == NULL || kind > 2u) { return 0; }
+    return fl_ui_touch(ctx->ui, ctx->core, ctx->seq, (fl_ui_touch_kind_t)kind, x960, y600);
+}
+
+FL_DEMO_EXPORT void fl_demo_ui_encoder(fl_demo_ctx_t *ctx, uint32_t enc_idx,
+                                       int32_t detents, int fine)
+{
+    if (ctx != NULL && ctx->ui != NULL && ctx->core != NULL) {
+        fl_ui_encoder(ctx->ui, ctx->core, ctx->seq, enc_idx, detents, fine);
+    }
+}
+
+FL_DEMO_EXPORT uint32_t fl_demo_ui_render_rgba(fl_demo_ctx_t *ctx,
+                                               uint8_t *rgba_out, uint32_t w, uint32_t h)
+{
+    if (ctx == NULL || ctx->ui == NULL || ctx->ui_list == NULL ||
+        ctx->core == NULL || rgba_out == NULL || w == 0u || h == 0u) {
+        return 0u;
+    }
+    fl_ui_build_frame(ctx->ui, ctx->core, ctx->seq, ctx->ui_list);
+    fl_ui_rasterize_rgba8888(ctx->ui_list, rgba_out, w, h);
+    return ctx->ui_list->cmd_count;
 }
 
 FL_DEMO_EXPORT void fl_demo_process_interleaved(fl_demo_ctx_t *ctx,
                                                 float *out_stereo, uint32_t frames)
 {
     uint32_t offset = 0u;
-    if (ctx == NULL || ctx->core == NULL || out_stereo == NULL || frames == 0u) {
-        return;
-    }
+    if (ctx == NULL || ctx->core == NULL || out_stereo == NULL || frames == 0u) { return; }
     while (offset < frames) {
         uint32_t chunk = frames - offset;
         uint32_t i;
-        if (chunk > FL_DEMO_SCRATCH_FRAMES) {
-            chunk = FL_DEMO_SCRATCH_FRAMES;
-        }
+        if (chunk > FL_DEMO_SCRATCH_FRAMES) { chunk = FL_DEMO_SCRATCH_FRAMES; }
         if (ctx->seq != NULL && ctx->seq->playing) {
             fl_seq_process_block(ctx->seq, ctx->core, chunk);
         }
@@ -210,9 +288,7 @@ FL_DEMO_EXPORT void fl_demo_process_interleaved(fl_demo_ctx_t *ctx,
 FL_DEMO_EXPORT float fl_demo_get_momentary_lufs(const fl_demo_ctx_t *ctx)
 {
     fl_loudness_telemetry_t loud;
-    if (ctx == NULL || ctx->core == NULL) {
-        return -70.0f;
-    }
+    if (ctx == NULL || ctx->core == NULL) { return -70.0f; }
     fl_core_get_loudness_telemetry(ctx->core, &loud);
     return isfinite(loud.momentary_lufs) ? loud.momentary_lufs : -70.0f;
 }
@@ -220,9 +296,7 @@ FL_DEMO_EXPORT float fl_demo_get_momentary_lufs(const fl_demo_ctx_t *ctx)
 FL_DEMO_EXPORT float fl_demo_get_true_peak_db(const fl_demo_ctx_t *ctx)
 {
     fl_loudness_telemetry_t loud;
-    if (ctx == NULL || ctx->core == NULL) {
-        return -120.0f;
-    }
+    if (ctx == NULL || ctx->core == NULL) { return -120.0f; }
     fl_core_get_loudness_telemetry(ctx->core, &loud);
     return isfinite(loud.true_peak_db) ? loud.true_peak_db : -120.0f;
 }

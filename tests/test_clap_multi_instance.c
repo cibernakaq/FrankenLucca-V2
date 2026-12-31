@@ -368,6 +368,39 @@ int main(int argc, char **argv)
         (void)inst_b->process(inst_b, &proc_b);
     }
 
+    /* Verify multi-instance CLAP_EXT_GUI (16:10 960x600 HiDPI, zero cross-talk). */
+    {
+        const clap_plugin_gui_t *gui_a = (const clap_plugin_gui_t *)inst_a->get_extension(inst_a, CLAP_EXT_GUI);
+        const clap_plugin_gui_t *gui_b = (const clap_plugin_gui_t *)inst_b->get_extension(inst_b, CLAP_EXT_GUI);
+        const char *api = NULL;
+        bool is_flt = true;
+        uint32_t w = 0u, h = 0u;
+        uint32_t aw = 1280u, ah = 700u;
+        clap_gui_resize_hints_t hints;
+        if (gui_a == NULL || gui_b == NULL ||
+            !gui_a->get_preferred_api(inst_a, &api, &is_flt) || is_flt ||
+            !gui_a->is_api_supported(inst_a, api, false) ||
+            !gui_a->create(inst_a, api, false) ||
+            !gui_b->create(inst_b, api, false) ||
+            !gui_a->get_size(inst_a, &w, &h) || w != 960u || h != 600u ||
+            !gui_a->can_resize(inst_a) ||
+            !gui_a->get_resize_hints(inst_a, &hints) || !hints.preserve_aspect_ratio ||
+            !gui_a->adjust_size(inst_a, &aw, &ah) || aw != 1280u || ah != 800u ||
+            !gui_a->set_size(inst_a, aw, ah) ||
+            !gui_a->set_scale(inst_a, 1.5)) {
+            fprintf(stderr, "FAIL: CLAP_EXT_GUI contract check failed\n");
+            if (gui_a != NULL) { gui_a->destroy(inst_a); }
+            if (gui_b != NULL) { gui_b->destroy(inst_b); }
+            inst_a->destroy(inst_a);
+            inst_b->destroy(inst_b);
+            entry->deinit();
+            fl_dlclose(lib);
+            return 1;
+        }
+        gui_a->destroy(inst_a);
+        gui_b->destroy(inst_b);
+    }
+
     rms_a = compute_rms(a_l, TEST_FRAMES);
     rms_b = compute_rms(b_l, TEST_FRAMES);
     inst_a->stop_processing(inst_a);
@@ -389,7 +422,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    printf("PASS: test_clap_multi_instance (dual .clap + state parity, rms_a=%.5f rms_b=%.5f%s)\n",
+    printf("PASS: test_clap_multi_instance (dual .clap + CLAP_EXT_GUI 16:10 + state parity, rms_a=%.5f rms_b=%.5f%s)\n",
            (double)rms_a, (double)rms_b,
            (vst3_path != NULL && vst3_path[0] != '\0') ? " + vst3=OK" : "");
     return 0;

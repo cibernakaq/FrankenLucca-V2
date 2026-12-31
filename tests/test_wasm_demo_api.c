@@ -41,8 +41,27 @@ int main(void)
     CHECK(fl_demo_engine_count(a) == 56u, "56 engines exposed");
     CHECK(fl_demo_preset_count() == 1120u, "1120 presets exposed");
     CHECK(strlen(fl_demo_engine_name(a, 16u)) > 0u, "TZFM-LPG name non-empty");
-    CHECK(strlen(fl_demo_engine_name(a, 47u)) > 0u, "WAVEFOLD-W name non-empty");
-    CHECK(strlen(fl_demo_preset_name(959u)) > 0u, "preset 959 name non-empty");
+    CHECK(strlen(fl_demo_engine_name(a, 55u)) > 0u, "CHORD-MEM name non-empty");
+    CHECK(strlen(fl_demo_engine_family(48u)) > 0u, "TERRAIN-2D family non-empty");
+    CHECK(strlen(fl_demo_engine_macro_name(49u, 0u)) > 0u, "SUPERSAW-7 macro 0 non-empty");
+    CHECK(strlen(fl_demo_preset_name(1119u)) > 0u, "preset 1119 name non-empty");
+    CHECK(fl_demo_meta_preset_count() == 16u, "16 meta-presets exposed");
+    CHECK(strlen(fl_demo_meta_preset_name(0u)) > 0u, "meta-preset 0 name non-empty");
+    CHECK(fl_demo_apply_meta_preset(a, 0u) == 1, "apply meta-preset 0");
+    fl_demo_mutate(a, 0xBEEFu);
+    CHECK(fl_demo_undo(a) == 1, "undo mutate ok");
+    fl_demo_seq_set_fill(a, 1);
+    {
+        uint8_t *rgba = (uint8_t *)calloc(480u * 300u * 4u, 1u);
+        CHECK(rgba != NULL, "alloc rgba");
+        fl_demo_ui_set_palette(a, 1u);
+        fl_demo_ui_set_page(a, 1u);
+        (void)fl_demo_ui_touch(a, 0u, 220.0f, 22.0f);
+        fl_demo_ui_encoder(a, 0u, 2, 0);
+        CHECK(fl_demo_ui_render_rgba(a, rgba, 480u, 300u) > 10u, "ui render rgba cmds > 10");
+        CHECK(rgba[3] == 255u, "ui render alpha opaque");
+        free(rgba);
+    }
 
     CHECK(fl_demo_apply_preset(a, 322u), "apply TZFM-LPG preset");
     CHECK(fl_demo_apply_preset(b, 384u), "apply SWARM-3D preset");

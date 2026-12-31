@@ -25,17 +25,29 @@ FL_DEMO_EXPORT void           fl_demo_destroy(fl_demo_ctx_t *ctx);
 
 FL_DEMO_EXPORT uint32_t       fl_demo_engine_count(const fl_demo_ctx_t *ctx);
 FL_DEMO_EXPORT const char    *fl_demo_engine_name(const fl_demo_ctx_t *ctx, uint32_t idx);
+FL_DEMO_EXPORT const char    *fl_demo_engine_family(uint32_t idx);
+FL_DEMO_EXPORT const char    *fl_demo_engine_macro_name(uint32_t eng, uint32_t macro_idx);
+
 FL_DEMO_EXPORT uint32_t       fl_demo_preset_count(void);
 FL_DEMO_EXPORT const char    *fl_demo_preset_name(uint32_t idx);
 FL_DEMO_EXPORT int            fl_demo_apply_preset(fl_demo_ctx_t *ctx, uint32_t idx);
 
+FL_DEMO_EXPORT uint32_t       fl_demo_meta_preset_count(void);
+FL_DEMO_EXPORT const char    *fl_demo_meta_preset_name(uint32_t idx);
+FL_DEMO_EXPORT int            fl_demo_apply_meta_preset(fl_demo_ctx_t *ctx, uint32_t idx);
+
 FL_DEMO_EXPORT void           fl_demo_set_param(fl_demo_ctx_t *ctx, uint32_t param_id, float value);
+FL_DEMO_EXPORT float          fl_demo_get_param(const fl_demo_ctx_t *ctx, uint32_t param_id);
 FL_DEMO_EXPORT void           fl_demo_note_on(fl_demo_ctx_t *ctx, uint8_t note, uint8_t vel);
 FL_DEMO_EXPORT void           fl_demo_note_off(fl_demo_ctx_t *ctx, uint8_t note);
 FL_DEMO_EXPORT void           fl_demo_all_notes_off(fl_demo_ctx_t *ctx);
 
+FL_DEMO_EXPORT void           fl_demo_mutate(fl_demo_ctx_t *ctx, uint32_t seed);
+FL_DEMO_EXPORT int            fl_demo_undo(fl_demo_ctx_t *ctx);
+
 FL_DEMO_EXPORT void           fl_demo_seq_set_playing(fl_demo_ctx_t *ctx, int playing);
 FL_DEMO_EXPORT void           fl_demo_seq_set_bpm(fl_demo_ctx_t *ctx, float bpm);
+FL_DEMO_EXPORT void           fl_demo_seq_set_fill(fl_demo_ctx_t *ctx, int active);
 FL_DEMO_EXPORT int            fl_demo_gen_track(fl_demo_ctx_t *ctx, uint32_t track,
                                                 uint32_t algo, uint32_t seed,
                                                 uint32_t length, uint32_t scale);
@@ -45,6 +57,15 @@ FL_DEMO_EXPORT int            fl_demo_set_tuning_preset(fl_demo_ctx_t *ctx,
 FL_DEMO_EXPORT int            fl_demo_load_tuning_scl(fl_demo_ctx_t *ctx,
                                                       const char *scl_text, size_t len,
                                                       float ref_a4_hz);
+
+FL_DEMO_EXPORT void           fl_demo_ui_set_page(fl_demo_ctx_t *ctx, uint32_t page);
+FL_DEMO_EXPORT void           fl_demo_ui_set_palette(fl_demo_ctx_t *ctx, uint32_t pal);
+FL_DEMO_EXPORT int            fl_demo_ui_touch(fl_demo_ctx_t *ctx, uint32_t kind,
+                                               float x960, float y600);
+FL_DEMO_EXPORT void           fl_demo_ui_encoder(fl_demo_ctx_t *ctx, uint32_t enc_idx,
+                                                 int32_t detents, int fine);
+FL_DEMO_EXPORT uint32_t       fl_demo_ui_render_rgba(fl_demo_ctx_t *ctx,
+                                                     uint8_t *rgba_out, uint32_t w, uint32_t h);
 
 FL_DEMO_EXPORT void           fl_demo_process_interleaved(fl_demo_ctx_t *ctx,
                                                           float *out_stereo, uint32_t frames);

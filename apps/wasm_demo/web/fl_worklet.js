@@ -16,7 +16,7 @@ class FrankenLuccaV2Processor extends AudioWorkletProcessor {
 
     initModule(wasmBinary) {
         if (typeof globalThis.createFrankenLuccaV2 !== "function") {
-            this.port.postMessage({ type: "error", message: "WASM factory missing" });
+            this.port.postMessage({ type: "error", message: "WASM factory missing in AudioWorkletGlobalScope" });
             return;
         }
         globalThis.createFrankenLuccaV2({ wasmBinary }).then((mod) => {
@@ -27,6 +27,7 @@ class FrankenLuccaV2Processor extends AudioWorkletProcessor {
                 type: "ready",
                 engines: mod._fl_demo_engine_count(this.ctx),
                 presets: mod._fl_demo_preset_count(),
+                metaPresets: mod._fl_demo_meta_preset_count(),
             });
         }).catch((err) => {
             this.port.postMessage({ type: "error", message: String(err) });
@@ -38,12 +39,16 @@ class FrankenLuccaV2Processor extends AudioWorkletProcessor {
         const m = this.mod;
         switch (msg.type) {
             case "preset": m._fl_demo_apply_preset(this.ctx, msg.index | 0); break;
+            case "metaPreset": m._fl_demo_apply_meta_preset(this.ctx, msg.index | 0); break;
             case "param": m._fl_demo_set_param(this.ctx, msg.id | 0, msg.value); break;
             case "noteOn": m._fl_demo_note_on(this.ctx, msg.note | 0, msg.vel | 0); break;
             case "noteOff": m._fl_demo_note_off(this.ctx, msg.note | 0); break;
             case "allNotesOff": m._fl_demo_all_notes_off(this.ctx); break;
+            case "mutate": m._fl_demo_mutate(this.ctx, msg.seed | 0); break;
+            case "undo": m._fl_demo_undo(this.ctx); break;
             case "seqPlay": m._fl_demo_seq_set_playing(this.ctx, msg.playing ? 1 : 0); break;
             case "seqBpm": m._fl_demo_seq_set_bpm(this.ctx, msg.bpm); break;
+            case "seqFill": m._fl_demo_seq_set_fill(this.ctx, msg.active ? 1 : 0); break;
             case "gen":
                 m._fl_demo_gen_track(this.ctx, msg.track | 0, msg.algo | 0,
                     msg.seed | 0, msg.length | 0, msg.scale | 0);

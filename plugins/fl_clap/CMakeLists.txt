@@ -1,15 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 add_library(fl_clap_obj OBJECT
     src/fl_clap_plugin.c
+    src/fl_clap_gui.c
 )
-target_link_libraries(fl_clap_obj PUBLIC fl::core fl::engines clap PRIVATE fl_v2_warnings)
+target_link_libraries(fl_clap_obj PUBLIC fl::core fl::hal fl::engines fl::ui_core fl::seq fl::presets clap PRIVATE fl_v2_warnings)
 set_target_properties(fl_clap_obj PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # Native CLAP plugin (.clap)
 add_library(FrankenLuccaV2_clap MODULE
     $<TARGET_OBJECTS:fl_clap_obj>
 )
-target_link_libraries(FrankenLuccaV2_clap PRIVATE fl::core fl::engines clap fl_v2_warnings)
+target_link_libraries(FrankenLuccaV2_clap PRIVATE fl::core fl::hal fl::engines fl::ui_core fl::seq fl::presets clap fl_v2_warnings)
 set_target_properties(FrankenLuccaV2_clap PROPERTIES
     OUTPUT_NAME "FrankenLuccaV2"
     PREFIX ""
@@ -58,7 +59,7 @@ if(FL_V2_BUILD_VST3)
     add_library(FrankenLuccaV2_vst3 MODULE
         $<TARGET_OBJECTS:fl_clap_obj>
     )
-    target_link_libraries(FrankenLuccaV2_vst3 PRIVATE fl::core fl::engines clap)
+    target_link_libraries(FrankenLuccaV2_vst3 PRIVATE fl::core fl::hal fl::engines fl::ui_core fl::seq fl::presets clap)
     target_add_vst3_wrapper(
         TARGET FrankenLuccaV2_vst3
         OUTPUT_NAME "FrankenLuccaV2"

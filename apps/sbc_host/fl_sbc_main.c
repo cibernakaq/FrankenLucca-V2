@@ -2,6 +2,7 @@
 /* Portable C11 standalone / Linux ARM64 SBC (Raspberry Pi 5 / CM5) synth host. */
 
 #include "fl_hw_panel.h"
+#include "fl_sbc_display.h"
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_engines.h"
 #include "fl_v2/fl_gen_lab.h"
@@ -101,8 +102,8 @@ static int run_self_test(double sr)
         fl_core_destroy(core);
         return 1;
     }
-    if (fl_core_engine_count(core) < 48u || fl_preset_count() < 960u) {
-        fprintf(stderr, "FAIL: expected >=48 engines & >=960 presets\n");
+    if (fl_core_engine_count(core) < 56u || fl_preset_count() < 1120u) {
+        fprintf(stderr, "FAIL: expected >=56 engines & >=1120 presets\n");
         fl_seq_destroy(seq);
         fl_core_destroy(core);
         return 1;
@@ -211,6 +212,61 @@ static int run_ui_self_test(double sr)
     return ok ? 0 : 1;
 }
 
+static int run_drm_self_test(double sr, const char *ppm_path, uint32_t page, uint32_t pal)
+{
+    fl_core_config_t cfg = fl_core_default_config(sr, SBC_BLOCK);
+    fl_core_t *core;
+    fl_seq_t *seq;
+    fl_sbc_display_t *disp;
+    uint32_t p, pl;
+    int ok = 1;
+    uint64_t luma_sum = 0u;
+
+    fl_engines_attach_config(&cfg);
+    core = fl_core_create(&cfg);
+    seq = fl_seq_create(sr, 0xD24D0001u);
+    disp = fl_sbc_display_create(FL_UI_WIDTH, FL_UI_HEIGHT, NULL);
+    if (core == NULL || seq == NULL || disp == NULL) {
+        ok = 0;
+    } else {
+        (void)fl_preset_apply(core, 960u); /* TERRAIN-2D */
+        for (pl = 0u; pl < (uint32_t)FL_UI_PAL_COUNT; ++pl) {
+            fl_sbc_display_set_palette(disp, (fl_ui_palette_t)pl);
+            for (p = 0u; p < (uint32_t)FL_UI_PAGE_COUNT; ++p) {
+                fl_sbc_display_set_page(disp, (fl_ui_page_t)p);
+                if (!fl_sbc_display_render_frame(disp, core, seq) ||
+                    fl_sbc_display_last_cmd_count(disp) < 10u) {
+                    ok = 0;
+                }
+            }
+        }
+        (void)fl_sbc_display_inject_touch(disp, core, seq, FL_UI_TOUCH_DOWN, 220.0f, 22.0f);
+        (void)fl_sbc_display_inject_touch(disp, core, seq, FL_UI_TOUCH_UP, 220.0f, 22.0f);
+        fl_sbc_display_inject_encoder(disp, core, seq, 8u, 2, 0);
+        fl_sbc_display_set_palette(disp, (fl_ui_palette_t)(pal % (uint32_t)FL_UI_PAL_COUNT));
+        fl_sbc_display_set_page(disp, (fl_ui_page_t)(page % (uint32_t)FL_UI_PAGE_COUNT));
+        if (!fl_sbc_display_render_frame(disp, core, seq)) { ok = 0; }
+        {
+            const uint8_t *px = fl_sbc_display_rgba(disp);
+            uint32_t i, total = fl_sbc_display_width(disp) * fl_sbc_display_height(disp);
+            for (i = 0u; i < total; ++i) {
+                luma_sum += (uint64_t)px[(size_t)i * 4u] + px[(size_t)i * 4u + 1u] + px[(size_t)i * 4u + 2u];
+            }
+            if (luma_sum == 0u || px[3] != 255u) { ok = 0; }
+        }
+        if (ppm_path != NULL) {
+            if (!fl_sbc_display_write_ppm(disp, ppm_path)) { ok = 0; }
+        }
+        printf("fl_sbc_host drm-self-test: backend=%s %ux%u cmds=%u ok=%d\n",
+               fl_sbc_display_backend_name(disp), fl_sbc_display_width(disp),
+               fl_sbc_display_height(disp), fl_sbc_display_last_cmd_count(disp), ok);
+    }
+    fl_sbc_display_destroy(disp);
+    fl_seq_destroy(seq);
+    fl_core_destroy(core);
+    return ok ? 0 : 1;
+}
+
 int main(int argc, char **argv)
 {
     double sr = 48000.0;
@@ -221,6 +277,10 @@ int main(int argc, char **argv)
     uint32_t tuning_preset = (uint32_t)FL_TUNING_12TET;
     float bpm = 120.0f;
     const char *wav_path = NULL;
+    const char *ppm_path = NULL;
+    uint32_t ui_page = 0u;
+    uint32_t ui_pal = 0u;
+    int run_drm = 0;
     int i;
 
     for (i = 1; i < argc; ++i) {
@@ -228,6 +288,15 @@ int main(int argc, char **argv)
             return run_self_test(sr);
         } else if (strcmp(argv[i], "--ui-self-test") == 0) {
             return run_ui_self_test(sr);
+        } else if (strcmp(argv[i], "--drm-self-test") == 0) {
+            run_drm = 1;
+        } else if (strcmp(argv[i], "--render-ui-ppm") == 0 && i + 1 < argc) {
+            ppm_path = argv[++i];
+            run_drm = 1;
+        } else if (strcmp(argv[i], "--ui-page") == 0 && i + 1 < argc) {
+            ui_page = (uint32_t)strtoul(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--ui-palette") == 0 && i + 1 < argc) {
+            ui_pal = (uint32_t)strtoul(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--list-engines") == 0) {
             const fl_engine_vtable_t *const *list = NULL;
             uint32_t count = fl_engines_get_registry(&list);
@@ -264,6 +333,9 @@ int main(int argc, char **argv)
         }
     }
 
+    if (run_drm) {
+        return run_drm_self_test(sr, ppm_path, ui_page, ui_pal);
+    }
     if (duration_s < 0.1) { duration_s = 0.1; }
     if (duration_s > 60.0) { duration_s = 60.0; }
     if (sr < 8000.0 || sr > 192000.0) { sr = 48000.0; }

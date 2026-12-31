@@ -119,5 +119,5 @@ En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza *
 | **`V2-B`** | Motor de Pantalla Portátil *Clean-Room* `libs/fl_ui_core` (`16:10` `960×600` HiDPI Vector Command List + RGBA8888 fallback + páginas `HOME`, `EDIT`, `FLT/EQ`, `ENV`, `MOD/SMAT`, `FX/MIX`, `SEQ/GEN`, `PRESETS`, `SYS`) | Completo ✅ |
 | **`V2-C`** | Rediseño Boutique `FrankenLucca Studio Pro` (`WS` + `DECK`, `libs/fl_ui_core` GPU-native, 5 temas chasis, Live Quad, PlayBay, NPU Hexagon HTP activa) en tablet `OPD2514` (`d6ec374`) | Completo ✅ |
 | **`V2-A2`** | Ola de Profundidad Sonora (`48 → 56` motores ortogonales, `1120` presets) + `SEQ 1024` pasos / `17` Trig Conditions / `GEN LAB` / reproductor `.mid` lineal SMF Type 0/1 / meta-presets `FLM2` | Completo ✅ |
-| **`V2-D`** | RPi 5 / CM5 `DRM/KMS + GLES3`, DAW GUI nativa (`CLAP`/`VST3`) con `fl_ui_core`, `/demo/` Emscripten WASM real | Pendiente |
+| **`V2-D`** | RPi 5 / CM5 `DRM/KMS + GLES3`, DAW GUI nativa (`CLAP`/`VST3`) con `fl_ui_core`, `/demo/` Emscripten WASM real | Completo ✅ |
 | **`V2-E`** | Sitio Web *Flagship* (capturas reales V2 + `/demo/` WASM real) + Manuales/Tutoriales/Cookbook (`docs-craft`) | Pendiente |

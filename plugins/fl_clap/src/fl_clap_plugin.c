@@ -2,9 +2,8 @@
 /* Clean-room multi-instance CLAP plugin wrapping FrankenLucca V2 Core.
  * Zero mutable process globals (Law #1); zero OS headers (Law #3). */
 
-#include <clap/clap.h>
+#include "fl_clap_internal.h"
 
-#include "fl_v2/fl_core.h"
 #include "fl_v2/fl_engines.h"
 
 #include <math.h>
@@ -13,15 +12,6 @@
 #include <string.h>
 
 #define FL_CLAP_MAX_STATE_BYTES 65536u
-
-typedef struct fl_clap_inst {
-    clap_plugin_t      plugin;
-    const clap_host_t *host;
-    fl_core_t         *core;
-    double             sample_rate;
-    uint32_t           max_frames;
-    int                active;
-} fl_clap_inst_t;
 
 static const char *const k_fl_clap_features[] = {
     CLAP_PLUGIN_FEATURE_INSTRUMENT,
@@ -453,6 +443,9 @@ static bool fl_clap_init(const clap_plugin_t *plugin)
         fl_engines_attach_config(&cfg);
         inst->core = fl_core_create(&cfg);
     }
+    if (inst->seq == NULL) {
+        inst->seq = fl_seq_create(inst->sample_rate, 0xC1A92026u);
+    }
     return (inst->core != NULL);
 }
 
@@ -464,6 +457,9 @@ static void fl_clap_destroy(const clap_plugin_t *plugin)
     }
     inst = (fl_clap_inst_t *)plugin->plugin_data;
     if (inst != NULL) {
+        fl_clap_gui_cleanup(inst);
+        fl_seq_destroy(inst->seq);
+        inst->seq = NULL;
         fl_core_destroy(inst->core);
         inst->core = NULL;
         free(inst);
@@ -601,6 +597,9 @@ static const void *fl_clap_get_extension(const clap_plugin_t *plugin, const char
     }
     if (strcmp(id, CLAP_EXT_STATE) == 0) {
         return &k_fl_clap_state;
+    }
+    if (strcmp(id, CLAP_EXT_GUI) == 0) {
+        return &k_fl_clap_gui;
     }
     return NULL;
 }
