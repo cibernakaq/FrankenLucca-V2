@@ -1,16 +1,16 @@
 # FrankenLucca V2 — User Manual Hub
 
-Welcome to **FrankenLucca V2**, a clean-room, multi-instance synthesizer workstation built on an `Apache-2.0` C11/C++17 DSP core with `0%` GPL/AGPL/LGPL code.
+Welcome to **FrankenLucca V2**, a clean-room, multi-instance synthesizer workstation built on an `Apache-2.0` C11/C++17 DSP core with `0%` GPL/AGPL/LGPL code. It powers four dedicated surfaces from one shared engine and portable `16:10` Core Display (`libs/fl_ui_core`).
 
 ## System Architecture
 
 ```mermaid
 flowchart LR
-    CORE["FrankenLucca V2 Core (Apache-2.0)\n48 Engines · 960 Presets · ZDF · fl_seq · WASM3"]
-    DAW["Desktop DAW Plugins\nCLAP 1.2.9 + VST3"]
-    PRO["FrankenLucca Studio Pro\nAndroid MVVM + Hexagon HTP NPU"]
-    WEB["WebAssembly /demo/ V2\nAudioWorklet Browser UI"]
-    SBC["Linux ARM64 SBC Host\nRaspberry Pi 5 / CM5"]
+    CORE["FrankenLucca V2 Core (Apache-2.0)\n56 Engines · 1,120 Presets · 16 FLM2 Kits\n8T · Dual ZDF · SEQ 1024 · fl_ui_core"]
+    DAW["Desktop DAW Plugins\nCLAP 1.2.9 + CLAP_EXT_GUI + VST3"]
+    PRO["FrankenLucca Studio Pro\nAndroid WS+DECK + Hexagon HTP NPU"]
+    WEB["WebAssembly /demo/ V2\nReal 809 KB AudioWorklet + Core LCD"]
+    SBC["Linux ARM64 SBC Host\nRPi 5 / CM5 · DRM/KMS+GLES3 · 12 Enc"]
 
     CORE --> DAW
     CORE --> PRO
@@ -22,18 +22,20 @@ flowchart LR
 
 | Chapter | What You Learn | Read Time |
 |---|---|---:|
-| [01 — Quick Start](01_QUICK_START.md) | Build, launch, and play your first sound on Desktop, Android, Web, or RPi5 | 4 min |
-| [02 — Synthesis & Master ZDF](02_SYNTHESIS_AND_ZDF.md) | Explore 48 engines, 8 Macros, 9-mode ZDF filter, MSEG, SMAT, and 8-FX rack | 6 min |
-| [03 — Sequencer, G3:GEN LAB & Tuning](03_SEQUENCER_GENLAB_TUNING.md) | Program 1024-step polymetric tracks, generate riffs, and tune with Scala `.scl` | 6 min |
-| [04 — Studio Pro & On-Device NPU](04_STUDIO_PRO_AND_NPU.md) | Master the tablet deck, A/B compare, live ZDF curve, MIDI Learn, and Hexagon NPU | 5 min |
-| [05 — UserDspWasm & Development](05_USER_DSP_WASM_AND_DEV.md) | Write sandboxed WASM DSP modules, run sanitizers, and verify audio quality gates | 5 min |
+| [01 — Quick Start](01_QUICK_START.md) | Build, launch, and play your first sound on Desktop, Android, Web, or RPi 5 | 4 min |
+| [02 — Synthesis & Master ZDF](02_SYNTHESIS_AND_ZDF.md) | Explore all 56 engines, 8 tracks, Engine Cross-Morph, Dual ZDF, SMAT 40 & Limiter | 6 min |
+| [03 — Sequencer, G3:GEN LAB & Tuning](03_SEQUENCER_GENLAB_TUNING.md) | Program 1024 steps, 17 Trig Conditions, `.mid` playback, FLM2 kits & Scala `.scl` | 6 min |
+| [04 — Studio Pro & On-Device NPU](04_STUDIO_PRO_AND_NPU.md) | Master the `WS` & `DECK` faceplate, 5 chassis themes, PlayBay & Hexagon HTP NPU | 5 min |
+| [05 — UserDspWasm & Development](05_USER_DSP_WASM_AND_DEV.md) | Write sandboxed WASM DSP modules, run sanitizers & verify audio quality gates | 5 min |
+| [06 — Cookbook & Recipes](06_COOKBOOK_AND_RECIPES.md) | Build 5 real-world sounds, grooves, and live performance rigs step by step | 6 min |
 
-## Auto-Generated Reference Sheets
+## Reference Sheets & Benchmarks
 
-- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, ranges, TLV tags, and all 48 synthesis engines.
-- [Academic References](../ACADEMIC_REFERENCES.md) — Peer-reviewed equations and stability proofs for every DSP model.
-- [Sequencer & Microtuning References](../SEQUENCER_ACADEMIC_REFERENCES.md) — Literature behind `fl_seq`, `G3:GEN LAB`, and microtuning.
+- [V1 vs. V2 Parity Matrix](../V1_VS_V2_PARITY_MATRIX.md) — Direct benchmark against **Felucca Unleashed V1** and **FrankenLucca Studio V1**.
+- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, families, TLV tags, 58 parameters, and all 56 engines.
+- [Hardware SBC Architecture](../HARDWARE_SBC_ARCHITECTURE.md) — Raspberry Pi 5 / CM5 `PREEMPT_RT`, 12 encoders & `DRM/KMS + GLES3`.
+- [Academic References](../ACADEMIC_REFERENCES.md) — 70 peer-reviewed DSP verification entries and stability guards.
 
 ## Try This Right Now
 
-Open the interactive [Website & Engine Explorer](../../site/index.html) or start with [01 — Quick Start](01_QUICK_START.md).
+Open the interactive [Website & Engine Explorer](../../site/index.html), jump into the live [WASM /demo/ Workstation](../../site/demo/index.html), or start with [01 — Quick Start](01_QUICK_START.md).

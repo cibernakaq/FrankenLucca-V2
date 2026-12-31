@@ -120,4 +120,4 @@ En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza *
 | **`V2-C`** | Rediseño Boutique `FrankenLucca Studio Pro` (`WS` + `DECK`, `libs/fl_ui_core` GPU-native, 5 temas chasis, Live Quad, PlayBay, NPU Hexagon HTP activa) en tablet `OPD2514` (`d6ec374`) | Completo ✅ |
 | **`V2-A2`** | Ola de Profundidad Sonora (`48 → 56` motores ortogonales, `1120` presets) + `SEQ 1024` pasos / `17` Trig Conditions / `GEN LAB` / reproductor `.mid` lineal SMF Type 0/1 / meta-presets `FLM2` | Completo ✅ |
 | **`V2-D`** | RPi 5 / CM5 `DRM/KMS + GLES3`, DAW GUI nativa (`CLAP`/`VST3`) con `fl_ui_core`, `/demo/` Emscripten WASM real | Completo ✅ |
-| **`V2-E`** | Sitio Web *Flagship* (capturas reales V2 + `/demo/` WASM real) + Manuales/Tutoriales/Cookbook (`docs-craft`) | Pendiente |
+| **`V2-E`** | Sitio Web *Flagship* (`56` motores, `1,120` presets, captura real `OPD2514`, `/demo/` WASM real `809 KB`), matriz `V1 vs V2` y manuales/cookbook (`docs-craft`) | Completo ✅ |

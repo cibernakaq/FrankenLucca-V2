@@ -1,7 +1,7 @@
 {
-  "engineCount": 48,
-  "paramCount": 36,
-  "presetCount": 960,
+  "engineCount": 56,
+  "paramCount": 58,
+  "presetCount": 1120,
   "categories": [
     "Bass",
     "Lead",
@@ -902,6 +902,142 @@
         "Width"
       ],
       "description": "ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub."
+    },
+    {
+      "id": 48,
+      "slug": "terrain2d",
+      "name": "TERRAIN-2D",
+      "family": "Spectral & OT",
+      "macros": [
+        "Terrain",
+        "OrbitR",
+        "RatioK",
+        "CenterX",
+        "CenterY",
+        "Eccent",
+        "Tilt",
+        "Width"
+      ],
+      "description": "2D analytical wave-terrain synthesizer with 2x oversampling & DC blocker."
+    },
+    {
+      "id": 49,
+      "slug": "supersaw7",
+      "name": "SUPERSAW-7",
+      "family": "VA & Acid",
+      "macros": [
+        "Detune",
+        "Mix",
+        "Cutoff",
+        "Reso",
+        "Sub",
+        "HPF",
+        "Drift",
+        "Width"
+      ],
+      "description": "7-voice JP-style PolyBLEP detuned supersaw with tracking HPF & stereo spread."
+    },
+    {
+      "id": 50,
+      "slug": "modal_bar",
+      "name": "MODAL-BAR",
+      "family": "Physical",
+      "macros": [
+        "Material",
+        "Mallet",
+        "Decay",
+        "Inharm",
+        "Position",
+        "Shimmer",
+        "Damp",
+        "Width"
+      ],
+      "description": "12-mode Euler-Bernoulli beam & circular bell complex-conjugate resonator bank."
+    },
+    {
+      "id": 51,
+      "slug": "vector4p",
+      "name": "VECTOR-4P",
+      "family": "Spectral & OT",
+      "macros": [
+        "VecX",
+        "VecY",
+        "OrbitHz",
+        "OrbitDep",
+        "Detune",
+        "Cutoff",
+        "Bright",
+        "Width"
+      ],
+      "description": "4-corner bilinear X/Y vector wave synthesizer with 2D orbital modulation."
+    },
+    {
+      "id": 52,
+      "slug": "membrane_dr",
+      "name": "MEMBRANE-DR",
+      "family": "Physical",
+      "macros": [
+        "StrikeR",
+        "Tension",
+        "PitchEnv",
+        "Damp",
+        "Snare",
+        "Cavity",
+        "Rim",
+        "Width"
+      ],
+      "description": "10-mode Bessel circular acoustic membrane drum with tension pitch bloom & snare."
+    },
+    {
+      "id": 53,
+      "slug": "symp_sitar",
+      "name": "SYMP-SITAR",
+      "family": "Physical",
+      "macros": [
+        "Jawari",
+        "PluckPos",
+        "Sustain",
+        "SympMix",
+        "Damp",
+        "Drone",
+        "Bright",
+        "Width"
+      ],
+      "description": "Fractional-delay waveguide string with curved jawari bridge & 4 sympathetic drones."
+    },
+    {
+      "id": 54,
+      "slug": "fbm_drone",
+      "name": "FBM-DRONE",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Slope",
+        "ResonQ",
+        "Chord",
+        "Drift",
+        "SubTone",
+        "Breath",
+        "Tilt",
+        "Width"
+      ],
+      "description": "Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands."
+    },
+    {
+      "id": 55,
+      "slug": "chord_mem",
+      "name": "CHORD-MEM",
+      "family": "VA & Acid",
+      "macros": [
+        "Voicing",
+        "Invers",
+        "Wave",
+        "Cutoff",
+        "Reso",
+        "EnvMod",
+        "Detune",
+        "Width"
+      ],
+      "description": "4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter)."
     }
   ],
   "params": [
@@ -1072,7 +1208,7 @@
       "name": "Engine",
       "unit": "enum",
       "min": 0.0,
-      "max": 47.0,
+      "max": 55.0,
       "default": 0.0
     },
     {
@@ -1264,6 +1400,226 @@
       "min": 0.0,
       "max": 1.0,
       "default": 0.0
+    },
+    {
+      "id": 36,
+      "enum": "FL_PARAM_ENGINE_B_ID",
+      "tag": "0x0070",
+      "name": "Engine B",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 55.0,
+      "default": 0.0
+    },
+    {
+      "id": 37,
+      "enum": "FL_PARAM_ENGINE_MORPH",
+      "tag": "0x0071",
+      "name": "Engine Morph",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    {
+      "id": 38,
+      "enum": "FL_PARAM_FILTER2_ENABLED",
+      "tag": "0x0072",
+      "name": "ZDF2 Active",
+      "unit": "bool",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    {
+      "id": 39,
+      "enum": "FL_PARAM_FILTER2_MODE",
+      "tag": "0x0073",
+      "name": "ZDF2 Mode",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 8.0,
+      "default": 4.0
+    },
+    {
+      "id": 40,
+      "enum": "FL_PARAM_FILTER2_CUTOFF",
+      "tag": "0x0074",
+      "name": "ZDF2 Cutoff",
+      "unit": "Hz",
+      "min": 20.0,
+      "max": 20000.0,
+      "default": 12000.0
+    },
+    {
+      "id": 41,
+      "enum": "FL_PARAM_FILTER2_RESO",
+      "tag": "0x0075",
+      "name": "ZDF2 Resonance",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.15
+    },
+    {
+      "id": 42,
+      "enum": "FL_PARAM_FILTER2_DRIVE",
+      "tag": "0x0076",
+      "name": "ZDF2 Drive",
+      "unit": "x",
+      "min": 1.0,
+      "max": 4.0,
+      "default": 1.0
+    },
+    {
+      "id": 43,
+      "enum": "FL_PARAM_FILTER_ROUTING",
+      "tag": "0x0077",
+      "name": "Filter Route",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 3.0,
+      "default": 0.0
+    },
+    {
+      "id": 44,
+      "enum": "FL_PARAM_VOICE_FLAVOUR",
+      "tag": "0x0078",
+      "name": "Voice Flavour",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    {
+      "id": 45,
+      "enum": "FL_PARAM_FX2_TYPE",
+      "tag": "0x0080",
+      "name": "FX2 Type",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 7.0,
+      "default": 0.0
+    },
+    {
+      "id": 46,
+      "enum": "FL_PARAM_FX2_MIX",
+      "tag": "0x0081",
+      "name": "FX2 Mix",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5
+    },
+    {
+      "id": 47,
+      "enum": "FL_PARAM_FX2_P0",
+      "tag": "0x0082",
+      "name": "FX2 Param 1",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5
+    },
+    {
+      "id": 48,
+      "enum": "FL_PARAM_FX2_P1",
+      "tag": "0x0083",
+      "name": "FX2 Param 2",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5
+    },
+    {
+      "id": 49,
+      "enum": "FL_PARAM_FX2_P2",
+      "tag": "0x0084",
+      "name": "FX2 Param 3",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5
+    },
+    {
+      "id": 50,
+      "enum": "FL_PARAM_FX3_TYPE",
+      "tag": "0x0085",
+      "name": "FX3 Type",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 7.0,
+      "default": 0.0
+    },
+    {
+      "id": 51,
+      "enum": "FL_PARAM_FX3_MIX",
+      "tag": "0x0086",
+      "name": "FX3 Mix",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5
+    },
+    {
+      "id": 52,
+      "enum": "FL_PARAM_FX3_P0",
+      "tag": "0x0087",
+      "name": "FX3 Param 1",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5
+    },
+    {
+      "id": 53,
+      "enum": "FL_PARAM_FX3_P1",
+      "tag": "0x0088",
+      "name": "FX3 Param 2",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5
+    },
+    {
+      "id": 54,
+      "enum": "FL_PARAM_FX3_P2",
+      "tag": "0x0089",
+      "name": "FX3 Param 3",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5
+    },
+    {
+      "id": 55,
+      "enum": "FL_PARAM_PRESET_FX_MODE",
+      "tag": "0x0090",
+      "name": "Preset FX Mode",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 2.0,
+      "default": 0.0
+    },
+    {
+      "id": 56,
+      "enum": "FL_PARAM_MASTER_LIMITER",
+      "tag": "0x0091",
+      "name": "Master Limiter",
+      "unit": "bool",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0
+    },
+    {
+      "id": 57,
+      "enum": "FL_PARAM_BPM",
+      "tag": "0x0092",
+      "name": "BPM",
+      "unit": "BPM",
+      "min": 40.0,
+      "max": 240.0,
+      "default": 120.0
     }
   ],
   "presets": [
@@ -9906,6 +10262,1446 @@
       "category": "FX/Texture",
       "fxType": 7,
       "name": "WF Parker Horizon"
+    },
+    {
+      "id": 960,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "T2 Saddle Sub Bass"
+    },
+    {
+      "id": 961,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "T2 Chebyshev Bass"
+    },
+    {
+      "id": 962,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "T2 Lissajous Lead"
+    },
+    {
+      "id": 963,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "T2 Orbit FM Solo"
+    },
+    {
+      "id": 964,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "T2 Ripple Horizon Pad"
+    },
+    {
+      "id": 965,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "T2 Hyperbolic Cloud"
+    },
+    {
+      "id": 966,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "T2 Surface Organ"
+    },
+    {
+      "id": 967,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "T2 Glass Ridge Keys"
+    },
+    {
+      "id": 968,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "T2 Warm Contour Keys"
+    },
+    {
+      "id": 969,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "T2 Radial Pluck"
+    },
+    {
+      "id": 970,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "T2 Metallic Harp"
+    },
+    {
+      "id": 971,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "T2 Orbit Bell Hit"
+    },
+    {
+      "id": 972,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "T2 Terrain Click"
+    },
+    {
+      "id": 973,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "T2 Hollow Formant"
+    },
+    {
+      "id": 974,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "T2 Breathing Topography"
+    },
+    {
+      "id": 975,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "T2 Seismic Interference"
+    },
+    {
+      "id": 976,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "T2 Polar Drift FX"
+    },
+    {
+      "id": 977,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "T2 Skewed Ellipse"
+    },
+    {
+      "id": 978,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "T2 Deep Basin Drone"
+    },
+    {
+      "id": 979,
+      "engineId": 48,
+      "engineName": "TERRAIN-2D",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "T2 Horizon Orbit"
+    },
+    {
+      "id": 980,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "SS Tight Sub Saw Bass"
+    },
+    {
+      "id": 981,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "SS Acid Swarm Bass"
+    },
+    {
+      "id": 982,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "SS JP Stadium Lead"
+    },
+    {
+      "id": 983,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "SS Wide Detune Solo"
+    },
+    {
+      "id": 984,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "SS Velvet Anthem Pad"
+    },
+    {
+      "id": 985,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "SS Lush Horizon Wash"
+    },
+    {
+      "id": 986,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "SS Classic Brass Keys"
+    },
+    {
+      "id": 987,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "SS Bright Stab Keys"
+    },
+    {
+      "id": 988,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "SS Warm Unison Keys"
+    },
+    {
+      "id": 989,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "SS Trance Pluck"
+    },
+    {
+      "id": 990,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "SS Wide Razor Pluck"
+    },
+    {
+      "id": 991,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "SS Detuned Rave Hit"
+    },
+    {
+      "id": 992,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "SS Tight Saw Zap"
+    },
+    {
+      "id": 993,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "SS String Choir"
+    },
+    {
+      "id": 994,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "SS Airy Ensemble"
+    },
+    {
+      "id": 995,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "SS Maximum Swarm FX"
+    },
+    {
+      "id": 996,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "SS Drifting Hoover"
+    },
+    {
+      "id": 997,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "SS Dark Filtered Swarm"
+    },
+    {
+      "id": 998,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "SS Sub Anchor Stack"
+    },
+    {
+      "id": 999,
+      "engineId": 49,
+      "engineName": "SUPERSAW-7",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "SS KTH Horizon"
+    },
+    {
+      "id": 1000,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "MB Bass Marimba"
+    },
+    {
+      "id": 1001,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "MB Hollow Log Bass"
+    },
+    {
+      "id": 1002,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "MB Steel Vibe Lead"
+    },
+    {
+      "id": 1003,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "MB Brass Bell Solo"
+    },
+    {
+      "id": 1004,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "MB Tibetan Bowl Pad"
+    },
+    {
+      "id": 1005,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "MB Glass Shimmer Pad"
+    },
+    {
+      "id": 1006,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "MB Classic Vibraphone"
+    },
+    {
+      "id": 1007,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "MB Bright Xylophone"
+    },
+    {
+      "id": 1008,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "MB Warm Celesta"
+    },
+    {
+      "id": 1009,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "MB Wood Block Pluck"
+    },
+    {
+      "id": 1010,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "MB Gamelan Chime"
+    },
+    {
+      "id": 1011,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "MB Tubular Strike"
+    },
+    {
+      "id": 1012,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "MB Anvil Ping"
+    },
+    {
+      "id": 1013,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "MB Bowed Bar Choir"
+    },
+    {
+      "id": 1014,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "MB Singing Bell"
+    },
+    {
+      "id": 1015,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "MB Inharmonic Storm"
+    },
+    {
+      "id": 1016,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "MB Soft Felt Mallets"
+    },
+    {
+      "id": 1017,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "MB Edge Strike Metal"
+    },
+    {
+      "id": 1018,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "MB Hollow Beam"
+    },
+    {
+      "id": 1019,
+      "engineId": 50,
+      "engineName": "MODAL-BAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "MB Euler Horizon"
+    },
+    {
+      "id": 1020,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "VP Corner A Bass"
+    },
+    {
+      "id": 1021,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "VP Hollow Square Bass"
+    },
+    {
+      "id": 1022,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "VP Prophet Orbit Lead"
+    },
+    {
+      "id": 1023,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "VP Glass FM Vector"
+    },
+    {
+      "id": 1024,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "VP Wavestation Pad"
+    },
+    {
+      "id": 1025,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "VP Slow Vector Cloud"
+    },
+    {
+      "id": 1026,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "VP Bilinear Keys"
+    },
+    {
+      "id": 1027,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "VP Saw/Bell Hybrid"
+    },
+    {
+      "id": 1028,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "VP Warm Sine/Sq Keys"
+    },
+    {
+      "id": 1029,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "VP Corner D Pluck"
+    },
+    {
+      "id": 1030,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "VP Chime Vector Harp"
+    },
+    {
+      "id": 1031,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "VP Fast Orbit Hit"
+    },
+    {
+      "id": 1032,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "VP Vector Glitch Perc"
+    },
+    {
+      "id": 1033,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "VP Vowel Drift"
+    },
+    {
+      "id": 1034,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "VP Silk Morph Voice"
+    },
+    {
+      "id": 1035,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "VP Chaotic Spin FX"
+    },
+    {
+      "id": 1036,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "VP Stereo Split Vector"
+    },
+    {
+      "id": 1037,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "VP Dark Orbit Drone"
+    },
+    {
+      "id": 1038,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "VP Square/Bell Sweep"
+    },
+    {
+      "id": 1039,
+      "engineId": 51,
+      "engineName": "VECTOR-4P",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "VP Four Corner Horizon"
+    },
+    {
+      "id": 1040,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "MD Deep Timpani Bass"
+    },
+    {
+      "id": 1041,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "MD Floor Tom Sub"
+    },
+    {
+      "id": 1042,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "MD Steel Pan Lead"
+    },
+    {
+      "id": 1043,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "MD Tabla Talk Solo"
+    },
+    {
+      "id": 1044,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "MD Cavity Drone Pad"
+    },
+    {
+      "id": 1045,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "MD Resonant Skin Pad"
+    },
+    {
+      "id": 1046,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "MD Tuned Hand Drum"
+    },
+    {
+      "id": 1047,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "MD Rimshot Keys"
+    },
+    {
+      "id": 1048,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "MD Soft Frame Drum"
+    },
+    {
+      "id": 1049,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "MD Conga Slap"
+    },
+    {
+      "id": 1050,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "MD Bright Bongo"
+    },
+    {
+      "id": 1051,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "MD Marching Snare"
+    },
+    {
+      "id": 1052,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "MD Tight Kick Membrane"
+    },
+    {
+      "id": 1053,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "MD Singing Tabla"
+    },
+    {
+      "id": 1054,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "MD Brush Snare Breath"
+    },
+    {
+      "id": 1055,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "MD Thunder Sheet FX"
+    },
+    {
+      "id": 1056,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "MD Edge Buzz Roll"
+    },
+    {
+      "id": 1057,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "MD Deep Taiko Boom"
+    },
+    {
+      "id": 1058,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "MD Wire Rattle"
+    },
+    {
+      "id": 1059,
+      "engineId": 52,
+      "engineName": "MEMBRANE-DR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "MD Bessel Horizon"
+    },
+    {
+      "id": 1060,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "ST Bass Surbahar"
+    },
+    {
+      "id": 1061,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "ST Fuzz Jawari Bass"
+    },
+    {
+      "id": 1062,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "ST Classic Raga Lead"
+    },
+    {
+      "id": 1063,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "ST Bright Electric"
+    },
+    {
+      "id": 1064,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "ST Tanpura Temple Pad"
+    },
+    {
+      "id": 1065,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "ST Sympathetic Cloud"
+    },
+    {
+      "id": 1066,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "ST Plucked Zither"
+    },
+    {
+      "id": 1067,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "ST Buzz Harpsichord"
+    },
+    {
+      "id": 1068,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "ST Soft Sarod Keys"
+    },
+    {
+      "id": 1069,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "ST Sharp Mizrab Pluck"
+    },
+    {
+      "id": 1070,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "ST Sparkling Tarab"
+    },
+    {
+      "id": 1071,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "ST Bridge Snap Hit"
+    },
+    {
+      "id": 1072,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "ST Wire Twang"
+    },
+    {
+      "id": 1073,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "ST Vocal Drone String"
+    },
+    {
+      "id": 1074,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "ST Meditation hum"
+    },
+    {
+      "id": 1075,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "ST Psychedelic Graze FX"
+    },
+    {
+      "id": 1076,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "ST Wide Drone Wash"
+    },
+    {
+      "id": 1077,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "ST Dark Gut Drone"
+    },
+    {
+      "id": 1078,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "ST Hollow Bridge"
+    },
+    {
+      "id": 1079,
+      "engineId": 53,
+      "engineName": "SYMP-SITAR",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "ST Jawari Horizon"
+    },
+    {
+      "id": 1080,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "FB Sub Brown Drone"
+    },
+    {
+      "id": 1081,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "FB Deep Fifth Fog"
+    },
+    {
+      "id": 1082,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "FB Singing Q Lead"
+    },
+    {
+      "id": 1083,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "FB Wind Whistle Solo"
+    },
+    {
+      "id": 1084,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "FB Min9 Glass Pad"
+    },
+    {
+      "id": 1085,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "FB Maj9 Fractal Cloud"
+    },
+    {
+      "id": 1086,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "FB Quartal Wind Keys"
+    },
+    {
+      "id": 1087,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "FB Sus4 Pipe Organ"
+    },
+    {
+      "id": 1088,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "FB Soft Pink Keys"
+    },
+    {
+      "id": 1089,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "FB Resonant Puff"
+    },
+    {
+      "id": 1090,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "FB Shimmer Gust"
+    },
+    {
+      "id": 1091,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "FB Spectral Hiss Hit"
+    },
+    {
+      "id": 1092,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "FB Ocean Breaker"
+    },
+    {
+      "id": 1093,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "FB Choir of Wind"
+    },
+    {
+      "id": 1094,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "FB Cathedral Air"
+    },
+    {
+      "id": 1095,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "FB Storm Harmonic FX"
+    },
+    {
+      "id": 1096,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "FB Slow Tide Drift"
+    },
+    {
+      "id": 1097,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "FB Sub Rumble Cave"
+    },
+    {
+      "id": 1098,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "FB White Mist"
+    },
+    {
+      "id": 1099,
+      "engineId": 54,
+      "engineName": "FBM-DRONE",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "FB Voss Horizon"
+    },
+    {
+      "id": 1100,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "CM Fifth Power Bass"
+    },
+    {
+      "id": 1101,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "CM Deep House Min7"
+    },
+    {
+      "id": 1102,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "CM Bright Major Stab"
+    },
+    {
+      "id": 1103,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "CM Neon Maj9 Lead"
+    },
+    {
+      "id": 1104,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "CM Lush Min9 Pad"
+    },
+    {
+      "id": 1105,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "CM Dream Sus2 Cloud"
+    },
+    {
+      "id": 1106,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "CM Classic Maj7 Keys"
+    },
+    {
+      "id": 1107,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "CM Funky Dom7 Keys"
+    },
+    {
+      "id": 1108,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "CM Warm Minor Organ"
+    },
+    {
+      "id": 1109,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "CM Garage Sus4 Pluck"
+    },
+    {
+      "id": 1110,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "CM Bright Power+9"
+    },
+    {
+      "id": 1111,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "CM Dim7 Tension Hit"
+    },
+    {
+      "id": 1112,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "CM Techno Chord Zap"
+    },
+    {
+      "id": 1113,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "CM Choir Major7"
+    },
+    {
+      "id": 1114,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "CM Gospel Min9"
+    },
+    {
+      "id": 1115,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "CM Detune Rave Stack"
+    },
+    {
+      "id": 1116,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "CM Wide Inversion FX"
+    },
+    {
+      "id": 1117,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "CM Dark Sus4 Drone"
+    },
+    {
+      "id": 1118,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "CM Resonant Sq Chord"
+    },
+    {
+      "id": 1119,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "CM Poly Horizon"
     }
   ]
 }

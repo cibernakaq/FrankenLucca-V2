@@ -1,41 +1,50 @@
-# 03 — Sequencer, G3:GEN LAB & Microtuning
+# 03 — Sequencer, G3:GEN LAB, SMF `.mid` & Tuning
 
-[← Synthesis & ZDF](02_SYNTHESIS_AND_ZDF.md) | [Hub](INDEX.md) | [Next: Studio Pro & NPU →](04_STUDIO_PRO_AND_NPU.md)
+`libs/fl_seq` combines a **1024-step polymetric sequencer**, **17 conditional triggers**, **10 generative algorithms (`G3:GEN LAB`)**, a **linear Standard MIDI File (`.mid`) player/exporter**, and **Scala `.scl` / `MTS-ESP` microtuning**—all zero-allocation on the audio thread.
 
-**FrankenLucca V2** includes a sample-accurate real-time sequencer (`libs/fl_seq`), deterministic generative suite (**G3:GEN LAB**), sparse **FLS2** TLV persistence, and per-instance microtuning.
+## 1. 1024-Step Polymetric Sequencer (`FLS2` TLV v2)
 
-## 1024-Step × 4-Track Polymetric Sequencer
+- Each of the 4 sequencer tracks supports lengths from `1` to `1024` steps, independent clock multipliers/dividers (`1..16`), per-track mute/transpose, odd-step swing (`0–45%`), and micro-timing (`-48..+48` ticks).
+- Every step carries **note, velocity, gate %, ratchet (`1..8`), probability (`0–100%`), parameter lock (`P-LOCK`)**, and **1 of 17 Trig Conditions**.
+- Patterns serialize cleanly to CRC-32-protected **`FLS2` v2** TLV (`21 B` sparse records) while remaining backward-compatible with `FLS2` v1 (`20 B`).
 
-- **Independent track lengths:** Set each track anywhere from `1` to `1024` steps for evolving polymetric cycles.
-- **Clock multipliers & dividers:** Run individual tracks at `1:1`, `2:1`, `1:2`, `3:2`, or `4:3` ratios against the global BPM (`20..300`).
-- **Per-step expression:** Toggle steps, adjust velocity, gate length, **ratchets (`1..8`)**, deterministic probability, and parameter locks.
-- **FLS2 persistence:** Compact sparse little-endian TLV with IEEE CRC-32 validation—only active steps are serialized.
+## 2. Complete Reference: 17 Trig Conditions
 
-## G3:GEN LAB Generative Algorithms
-
-Every generator is **seed-deterministic** (`xoshiro128+` per instance), so identical seeds reproduce identical musical patterns everywhere.
-
-| Category | Algorithms | Musical Role |
+| Condition | Fires When | Typical Musical Use |
 |---|---|---|
-| **Rhythm** | `Aksak`, `FL-PAT v2` (Bjorklund Euclidean), `Symbolic Groove`, `Polyrhythm` | Asymmetric meters, Euclidean pulse spreads, swing grooves |
-| **Harmony** | `Canon`, `ChordCond`, **Neo-Riemannian / Tonnetz (`P`/`L`/`R`)** | Imitative voices, functional chords, hexatonic/octatonic progressions up to 1024 steps |
-| **Frontier** | `Markov` (1st/2nd order), bounded `L-System` (DOL), `Chaos` (logistic attractor + p-locks) | Evolving motifs, fractal phrase growth, organic modulation locks |
+| `ALWAYS` | Every pass | Core anchor kick, bass, or drone |
+| `FILL` / `!FILL` | Global `FILL` button is active / inactive | Live snare rolls, build-ups, muting breaks |
+| `PRE` / `!PRE` | Previous active step on same track fired / skipped | Call-and-response fills |
+| `NEI` / `!NEI` | Neighbor track (`t-1`) last active step fired / skipped | Cross-track interlocking rhythms |
+| `1ST` / `!1ST` | First loop pass only / passes 2+ | One-shot intro impacts vs. steady groove |
+| `1:2` / `2:2` | Odd / even loop passes | Alternating snare accents every 2 bars |
+| `1:3` / `2:3` / `3:3` | Loop 1, 2, or 3 of every 3 | Polyrhythmic 3-bar turnaround |
+| `1:4` / `2:4` / `4:4` | Loop 1, 2, or 4 of every 4 | Rare crash cymbal or melodic coda |
 
-### Non-Destructive Editor (`gen_editor`)
+## 3. `G3:GEN LAB` Generative Algorithms
 
-Transform the selected track immediately without destroying your seed workflow:
-- `ROTATE`, `INVERT`, `RETROGRADE`, `DENSITY`, `HUMANIZE`, `MUTATE`, `QUANTIZE_SCALE`.
+Generate instant musical patterns per track or as a harmonized 4-track ensemble with deterministic seeds:
+- **Rhythm:** `Aksak`, `FL-PAT v2` (Euclidean Bjorklund), `Symbolic Groove`, `Polyrhythm`.
+- **Harmony & Counterpoint:** `Canon` (invert/retrograde/transpose), `ChordCond`, `Tonnetz Macro` (Neo-Riemannian `P/L/R` walks).
+- **Frontier & Algorithmic:** `Markov` (order 1/2), `L-System` (depth `1..6`), `Frontier Chaos` (logistic map).
+- **Non-Destructive Editors:** `ROTATE`, `INVERT`, `RETROGRADE`, `DENSITY`, `HUMANIZE`, `MUTATE`, and `QUANTIZE_SCALE`.
 
-## Per-Instance Microtuning
+## 4. Linear `.mid` (SMF Type 0/1) Player & Exporter
 
-- **7 built-in temperaments:** `12-TET`, `Just 5-Limit`, `Pythagorean`, `19-TET`, `24-TET`, `31-TET`, and `Bohlen-Pierce`.
-- **Scala `.scl` parser:** Zero-`malloc` parser supporting cents and ratio intervals (e.g., Slendro 5, Pelog 7, or your own custom scale).
-- **MTS-ESP (`0BSD`) client:** Optional runtime dynamic loader for live master tuning tables across your DAW.
+- Load standard **Type 0** or **Type 1** `.mid` files up to `65,536` events with full VLQ validation, running status, tempo-map meta events (`0xFF 0x51`), Note On/Off, CC1 (Mod Wheel), CC123 (Panic), Pitch Bend, and Channel Pressure.
+- Playback runs lock-free and zero-malloc with **loop**, **seek (seconds)**, and **tempo scale (`0.25×..4.0×`)**.
+- Export any `fl_seq_t` pattern as a valid Type 1 `.mid` file via `fl_midi_export_seq()`.
+
+## 5. `FLM2` Meta-Presets & Microtuning
+
+- **`FLM2` Bundles:** Package an entire core sound (`FLV2` TLV) plus its sequencer pattern (`FLS2` v2 TLV) and CRC-32 checksum into one instant kit. **16 curated factory Meta-Presets** ship ready to play (including `Terrain Pulse Kit`, `Supersaw Anthem Seq`, `Sitar Jawari Raga`, and `ChordMem Deep House`).
+- **Microtuning:** Switch instantly across 7 built-in temperaments (`12-TET`, `Just 5-Limit`, `Pythagorean`, `19-TET`, `24-TET`, `31-TET`, `Bohlen-Pierce`), import custom **Scala `.scl`** scales, or slave to **`MTS-ESP`** (`0BSD`).
 
 ## Try This Right Now
 
-1. Open **Seq & Gen**, pick **Tonnetz**, and tap **Generate Ensemble** to populate all 4 tracks with a `P`/`L`/`R` harmonic loop.
-2. Select Track 1, switch to **FL-PAT v2**, and tap **Rotate** or **Quantize Scale**.
-3. Paste a Scala `.scl` tuning (such as `Slendro 5`) and tap **Apply .scl**, then hit **Play**!
+1. Load factory Meta-Preset **`#5 Sitar Jawari Raga`** in the WASM `/demo/` or Studio Pro.
+2. Press **Play Seq** and toggle **FILL** to hear conditional accents enter dynamically.
+3. Switch tuning to **Just 5-Limit** (`A4 = 440 Hz`) and compare the sympathetic ring.
 
-[← Synthesis & ZDF](02_SYNTHESIS_AND_ZDF.md) | [Hub](INDEX.md) | [Next: Studio Pro & NPU →](04_STUDIO_PRO_AND_NPU.md)
+---
+**Navigation:** [← Prev: 02 — Synthesis & Master ZDF](02_SYNTHESIS_AND_ZDF.md) | [Hub](INDEX.md) | [Next: 04 — Studio Pro & On-Device NPU →](04_STUDIO_PRO_AND_NPU.md)

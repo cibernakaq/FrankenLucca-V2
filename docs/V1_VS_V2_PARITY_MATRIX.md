@@ -1,0 +1,33 @@
+# FrankenLucca V1 vs. V2 — Primary Reference Parity Matrix
+
+Our primary benchmark for **FrankenLucca V2** and **FrankenLucca Studio Pro** is our own sealed V1 ecosystem: **`Felucca Unleashed` V1** and **`FrankenLucca Studio` V1**. V2 rebuilds the entire architecture clean-room under **`Apache-2.0` + Commercial (`0%` GPL)** while matching and surpassing V1 across sound depth, sequencing, portability, UI craft, and engineering verification.
+
+## Ecosystem Comparison
+
+| Area | `Felucca Unleashed` V1 (Ref) | `FrankenLucca Studio` V1 (Ref) | **`FrankenLucca V2` Core + SBC** | **`FrankenLucca Studio Pro`** |
+|---|---|---|---|---|
+| **License & Clean-Room** | `GPL-3.0-only` | `GPL-3.0-only` | **`Apache-2.0` · `0%` GPL** | **Commercial · `0%` GPL** |
+| **Process Model** | Legacy global MCU/core state | SysEx remote client | **Multi-instance `fl_core_t*` (0 globals)** | Typed opaque JNI over `fl_core_t*` |
+| **Synthesis Engines** | ~73 engines (includes overlaps) | Remote patch editor | **56 orthogonal engines** (7 families, 70 citations) | Shared 56 engines + real macro names |
+| **Factory Presets** | Legacy bank | Remote bank browser | **1,120 BS.1770-4 audited presets** | Shared 1,120 + live TLV verify |
+| **Meta-Presets / Kits** | Coupled patch+seq | Remote recall | **`FLM2` CRC-32 bundles + 16 factory kits** | Shared `FLM2` engine+seq recall |
+| **Multitimbral & Morph** | Multi-track workstation | Remote layer views | **8T (`T1..T8`, `0%` idle), `SSS`, `ENG A+B`, `FLAVOUR`** | Direct `T1..T8` wing + morph controls |
+| **Filters, FX & Limiter** | ZDF + FX chain | Remote parameter panels | **Dual ZDF (`9` modes) + `INS 1..3` (`8` FX) + `BS.1770-4` `4×` FIR TP** | Live ZDF curve + FX/Limiter readouts |
+| **Modulation Matrix** | Legacy cord matrix | Remote mod editor | **`SMAT 40` (curves, polarities, bypass, `VIA`)** | Live concentric modulation rings |
+| **Sound Exploration** | Patch randomize / A-B | Remote utility buttons | **Smart `MUTATE` (`8` groups + guardrails) + 4-step `UNDO` + `A/B`** | 1-tap `MUTATE`, `UNDO`, `CMP`, `SNAP` |
+| **Sequencer & Triggers** | 1024-step + GEN LAB | Remote step editor | **`1024` steps, `17` Trig Conds, `FILL`, `FLS2` v2 (`21 B`)** | Visual grid, `SKIFF` strip & `GEN LAB` |
+| **Linear MIDI (`.mid`)** | Linear MIDI playback | Remote control | **SMF Type 0/1 parser (65k ev), tempo map, loop, seek & export** | Shared core engine ready |
+| **Core Display** | GPL `800×600` framebuffer | `ED_CRV` SysEx bridge | **`libs/fl_ui_core` `16:10` (`960×600`) vector + RGBA8888** | **GPU-native Compose renderer** |
+| **Hardware Control Surface** | MCU/SBC host | Touch + USB/BLE MIDI | **`12` encoders (`E1..E8` + Live Quad `Q1..Q4`) · `DRM/KMS+GLES3`** | `WS` + `DECK`, `5` themes, PlayBay |
+| **Desktop DAW Plugins** | Legacy plugin path | N/A | **`CLAP 1.2.9` + `CLAP_EXT_GUI` (`16:10`) + `VST3`** | N/A |
+| **Browser `/demo/`** | Legacy WASM page | N/A | **Real compiled `809 KB` Emscripten WASM + live `fl_ui_core`** | N/A |
+| **On-Device AI / NPU** | Host-dependent | Android bridge | Decoupled (`0` Android deps) | **Active QNN Hexagon HTP (185 ms) / NeuroPilot** |
+| **Side-by-Side Coexistence** | Base firmware | `org.frankenlucca.studio` | Standalone CMake / SBC | **`org.frankenlucca.studiopro` (safe co-install)** |
+| **Automated Quality Gates** | POSIX TSan + detekt | detekt + device tests | **`/W4 /WX`, `-Werror`, ASan (`18/18`), `MFCC-20` (1,540 pairs), `SFDR`** | **R8, `detekt 2.0`, Lint (`0`), Law #8 Release-only** |
+
+## What V2 Deliberately Improves Over V1
+1. **Zero GPL & True Open-Core Freedom:** Every line is `Apache-2.0` (Core) or Commercial (Studio Pro), audited automatically on every commit (`tools/audit_zero_gpl.py`).
+2. **Eliminates `800×600` Framebuffer & `ED_CRV` SysEx:** Replaced by one zero-malloc `16:10` vector display list (`libs/fl_ui_core`) shared natively across RPi 5, `CLAP_EXT_GUI`, Android GPU Canvas, and WebAssembly.
+3. **Curated Depth Over Redundancy:** 56 mathematically verified, measurably distinct engines (`1,540` `MFCC-20` pairs all `> 0.5`) rather than overlapping variants.
+4. **Native Multi-Instance Safety:** Zero mutable process globals so multiple DAW plugin or browser instances never cross-talk.
+5. **Hardware-Accelerated Android NPU:** Sub-200 ms QNN Hexagon HTP compilation running live on `OPD2514` (`SM8850P`) with graceful GPU/CPU fallback.

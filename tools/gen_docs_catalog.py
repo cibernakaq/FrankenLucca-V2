@@ -58,6 +58,14 @@ ENGINE_NOTES = {
     "phase_dist": "Piecewise-linear & windowed resonant phase distortion synthesizer.",
     "vosim_fof": "Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer.",
     "wavefold_w": "ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub.",
+    "terrain2d": "2D analytical wave-terrain synthesizer with 2x oversampling & DC blocker.",
+    "supersaw7": "7-voice JP-style PolyBLEP detuned supersaw with tracking HPF & stereo spread.",
+    "modal_bar": "12-mode Euler-Bernoulli beam & circular bell complex-conjugate resonator bank.",
+    "vector4p": "4-corner bilinear X/Y vector wave synthesizer with 2D orbital modulation.",
+    "membrane_dr": "10-mode Bessel circular acoustic membrane drum with tension pitch bloom & snare.",
+    "symp_sitar": "Fractional-delay waveguide string with curved jawari bridge & 4 sympathetic drones.",
+    "fbm_drone": "Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands.",
+    "chord_mem": "4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter).",
 }
 
 CATEGORIES = [
