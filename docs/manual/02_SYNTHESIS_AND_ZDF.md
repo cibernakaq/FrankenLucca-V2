@@ -2,18 +2,18 @@
 
 [← Quick Start](01_QUICK_START.md) | [Hub](INDEX.md) | [Next: Sequencer & Tuning →](03_SEQUENCER_GENLAB_TUNING.md)
 
-Every instance of **FrankenLucca V2** runs **32 polyphonic voices** with click-free stealing, MPE expression, portamento, and zero-malloc live switching across **32 distinct synthesis engines**.
+Every instance of **FrankenLucca V2** runs **32 polyphonic voices** with click-free stealing, MPE expression, portamento, and zero-malloc live switching across **40 distinct synthesis engines**.
 
 ## Synthesis Families at a Glance
 
 | Family | Engines | Best For |
 |---|---|---|
-| **Virtual Analog & Subtractive** | `PolyBLEP`, `VA PRO`, `SUBHARM` | Punchy basses, lush pads, Trautonium drones |
+| **Virtual Analog & Subtractive** | `PolyBLEP`, `VA PRO`, `SUBHARM`, `ACID-303` | Punchy basses, squelchy diode lines, lush pads, Trautonium drones |
 | **FM, Phase & Waveshaping** | `HYPER8`, `TZFM-LPG`, `CHEBYSHEV` | Bells, West-Coast plonks, exact harmonic sculpting |
-| **Spectral, Additive & Wavelet** | `VITALIS`, `ADDITIVE-512`, `QUANTUM`, `WAVELET` | Evolving choirs, glass textures, harmonic sweeps |
-| **Physical Modeling** | `COLLIDE-NL`, `PIANO-PM`, `PLATE-2D`, `WIND-BOW`, `BRASS-LIP`, `SCANNED`, `PHISEM`, `PORT-HAM` | Realistic keys, plates, horns, bowed strings, shakers |
-| **Bioacoustic, Vocal & Neural** | `VOX PRO`, `FAUNA`, `RAVE-AI` | Formants, birdsong/syrinx, latent morphing |
-| **Granular, Tape & Chaotic** | `SEEDS`, `TAPE-TRON`, `MOSAIC`, `GENDYN`, `SWARM-3D`, `ATTRACTOR`, `MORPHO-RD` | Organic clouds, lo-fi drift, evolving chaos |
+| **Spectral, Additive & Wavelet** | `VITALIS`, `ADDITIVE-512`, `QUANTUM`, `WAVELET`, `PHASE-VOC`, `SPECTRA-SMS`, `WASSERSTEIN` | Evolving choirs, glass textures, optimal-transport morphs |
+| **Physical Modeling** | `COLLIDE-NL`, `PIANO-PM`, `PLATE-2D`, `WIND-BOW`, `BRASS-LIP`, `SCANNED`, `PHISEM`, `PORT-HAM`, `WGUIDE-K` | Realistic keys, plucked strings, plates, horns, bowed strings, shakers |
+| **Bioacoustic, Vocal & Neural** | `VOX PRO`, `LYRIC-VOX`, `LPC-BEND`, `FAUNA`, `RAVE-AI` | Diphthongs, circuit-bent speech, birdsong/syrinx, latent morphing |
+| **Granular, Tape & Chaotic** | `SEEDS`, `TAPE-TRON`, `MOSAIC`, `GENDYN`, `SWARM-3D`, `ATTRACTOR`, `MORPHO-RD`, `BYTEBEAT` | Organic clouds, lo-fi drift, bitwise synths, evolving chaos |
 | **Modular, Drums & Organ** | `MODULAR-X`, `DRUM-SYN`, `DRAWBAR-R` | Patchable voices, kicks/hats/claps, B3 rotary organ |
 
 See the complete auto-generated table in [ENGINES_AND_PARAMS.md](../reference/ENGINES_AND_PARAMS.md).

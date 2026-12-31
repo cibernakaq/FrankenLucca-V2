@@ -37,7 +37,15 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_morpho_rd,
     &fl_vtable_subharm,
     &fl_vtable_drumsyn,
-    &fl_vtable_drawbar
+    &fl_vtable_drawbar,
+    &fl_vtable_lyric_vox,
+    &fl_vtable_lpc_bend,
+    &fl_vtable_phase_voc,
+    &fl_vtable_spectra_sms,
+    &fl_vtable_wasserstein,
+    &fl_vtable_acid303,
+    &fl_vtable_bytebeat,
+    &fl_vtable_wguide_k
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

@@ -25,7 +25,7 @@
   <div class="wrap">
     <div class="card row">
       <div>
-        <h2 style="margin:0">FrankenLucca V2 <span class="mut">Apache-2.0 · 32 Engines · 640 Presets</span></h2>
+        <h2 style="margin:0">FrankenLucca V2 <span class="mut">Apache-2.0 · 40 Engines · 800 Presets</span></h2>
         <div id="status" class="mut">Click Start Audio to initialize AudioWorklet + WASM core.</div>
       </div>
       <div class="row">
@@ -59,7 +59,7 @@
   <script>
     const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
     const selPreset = document.getElementById("selPreset");
-    for (let i = 0; i < 640; i++) {
+    for (let i = 0; i < 800; i++) {
       const o = document.createElement("option");
       o.value = String(i);
       o.textContent = `#${i} (Engine ${Math.floor(i / 20)})`;

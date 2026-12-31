@@ -24,7 +24,7 @@
 #define MFCC_BINS   (MFCC_FFT_N / 2u + 1u)
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
-#define NUM_ENG     32u
+#define NUM_ENG     40u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -293,7 +293,8 @@ int main(int argc, char **argv)
     uint32_t e, audited = 0u, failed = 0u;
     double min_lufs = 999.0, max_lufs = -999.0, max_tp = -999.0;
 
-    if (argc > 1 && (strcmp(argv[1], "--full-640") == 0 ||
+    if (argc > 1 && (strcmp(argv[1], "--full-800") == 0 ||
+                     strcmp(argv[1], "--full-640") == 0 ||
                      strcmp(argv[1], "--full-480") == 0 ||
                      strcmp(argv[1], "--full-400") == 0 ||
                      strcmp(argv[1], "--full-320") == 0 ||

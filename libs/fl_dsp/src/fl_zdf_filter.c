@@ -182,7 +182,7 @@ static float fl_zdf_diode_303(fl_zdf_filter_t *f, float x)
     double G = f->G;
     double k = (double)(f->reso_01 * 16.5f);
     double a1 = 1.0 / (1.0 + G);
-    double g0 = 0.5 * G;
+    double g0 = G;
     double s0 = (double)f->s[0];
     double s1 = (double)f->s[1];
     double s2 = (double)f->s[2];
@@ -191,18 +191,18 @@ static float fl_zdf_diode_303(fl_zdf_filter_t *f, float x)
     double G2 = G * G;
     double G4 = G2 * G2;
     double S = 0.5 * (G2 * G * s0 + G2 * s1 + G * s2 + s3);
-    double u = ((double)x * (1.0 + 0.08 * k) - k * S) / (1.0 + 0.5 * k * G4);
+    double u = ((double)x * (1.0 + 0.14 * k) - k * S) / (1.0 + 0.5 * k * G4);
     double y0, y1, y2, y3;
     double v0, v1, v2, v3;
 
     u = tanh(u);
     v0 = G * (u + 0.5 * s1 - s0) * a1;
     y0 = tanh(v0 + s0);
-    v1 = g0 * (y0 + s2 - 2.0 * s1) * a1;
+    v1 = g0 * (y0 + 0.5 * s2 - s1) * a1;
     y1 = tanh(v1 + s1);
-    v2 = g0 * (y1 + s3 - 2.0 * s2) * a1;
+    v2 = g0 * (y1 + 0.5 * s3 - s2) * a1;
     y2 = tanh(v2 + s2);
-    v3 = g0 * (y2 - s3);
+    v3 = g0 * (y2 - s3) * a1;
     y3 = tanh(v3 + s3);
 
     f->s[0] = fl_zdf_sanitize_state((float)(2.0 * y0 - s0));

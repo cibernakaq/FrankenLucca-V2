@@ -637,3 +637,91 @@ This document records the peer-reviewed literature, governing equations, discret
 ### Governing Equations & Stability Guards
 - **9-drawbar additive tonewheel bank:** Footage ratios $\{0.5, 1.5, 1, 2, 3, 4, 5, 6, 8\}\cdot f_0$ with per-partial Nyquist muting ($f_k < 0.45 f_s$), brief key-click transient, 2nd/3rd harmonic percussion decay, and warm tube overdrive.
 - **Stereo Doppler rotary cabinet:** Modulated short fractional delay taps (`0.8..3.2 ms`) simulate dual-speed chorale/tremolo horn and woofer rotation with stereo amplitude panning.
+
+---
+
+## 46. Articulated Lyric Vocal Tract (`LYRIC-VOX`, Engine 32)
+
+### Primary Citations
+1. G. Fant, *Acoustic Theory of Speech Production*, Mouton, 1960.
+2. D. H. Klatt, "Software for a cascade/parallel formant synthesizer," *J. Acoust. Soc. Am.*, vol. 67, no. 3, pp. 971–995, Mar. 1980.
+
+### Governing Equations & Stability Guards
+- **LF-style glottal excitation + consonant burst:** Soft asymmetric glottal pulse blended with gated sibilant noise onset feeds a 3-formant parallel `FL_ZDF_SVF_BP` bank interpolating smoothly between start and target vowel formants $(F_1, F_2, F_3)$ (diphthong trajectory).
+- **Stability:** All formant centers strictly clamped to $[120\,\text{Hz}, 0.44 f_s]$ with bounded passive Q.
+
+---
+
+## 47. Schur-Cohn Lattice LPC Circuit-Bender (`LPC-BEND`, Engine 33)
+
+### Primary Citations
+1. J. D. Markel and A. H. Gray, *Linear Prediction of Speech*, Springer-Verlag, 1976.
+
+### Governing Equations & Stability Guards
+- **4-stage all-pole lattice synthesis filter:** Backward/forward prediction residuals update through reflection coefficients $k_m \in [-0.95, +0.95]$, guaranteeing strict Schur-Cohn pole stability inside the unit circle under arbitrary reflection warping ("circuit bending").
+- **Clock-crush & excitation:** Sample-and-hold pitch-tracked pulse/noise excitation drives the lattice ahead of soft `tanh` limiting and non-finite state flushing.
+
+---
+
+## 48. Phase-Coherent Spectral Vocoder Oscillator (`PHASE-VOC`, Engine 34)
+
+### Primary Citations
+1. J. L. Flanagan and R. M. Golden, "Phase Vocoder," *Bell System Technical Journal*, vol. 45, no. 9, pp. 1493–1509, Nov. 1966.
+2. M. Dolson, "The Phase Vocoder: A Tutorial," *Computer Music Journal*, vol. 10, no. 4, pp. 14–27, Winter 1986.
+
+### Governing Equations & Stability Guards
+- **Phase-coherent 12-bin spectral additive resynthesis:** Independent partial stretch ratio $\beta$, spectral smear phase modulation, and Gaussian formant-envelope center shift modulate 12 phase-locked sinusoids with Nyquist partial fade ($f_k < 0.45 f_s$).
+- **Stability:** Strict amplitude normalization guarantees bounded RMS across extreme stretch/smear settings.
+
+---
+
+## 49. Sinusoidal + Residual Spectral Modeling (`SPECTRA-SMS`, Engine 35)
+
+### Primary Citations
+1. X. Serra and J. O. Smith III, "Spectral Modeling Synthesis: A Sound Analysis/Synthesis System Based on a Deterministic plus Stochastic Decomposition," *Computer Music Journal*, vol. 14, no. 4, pp. 12–24, Winter 1990.
+
+### Governing Equations & Stability Guards
+- **Deterministic + stochastic decomposition:** Ten pitch-tracked sinusoidal tracks with harmonic tilt and vibrato sum with an independent `FL_ZDF_SVF_BP`-shaped stochastic noise residual controlled by residual balance, bandwidth, and center tilt.
+
+---
+
+## 50. 1D Wasserstein-2 Optimal Transport Synth (`WASSERSTEIN`, Engine 36)
+
+### Primary Citations
+1. C. Villani, *Optimal Transport: Old and New*, Springer, 2009.
+2. G. Peyré and M. Cuturi, "Computational Optimal Transport," *Foundations and Trends in Machine Learning*, vol. 11, no. 5–6, pp. 355–607, 2019.
+
+### Governing Equations & Stability Guards
+- **1D Wasserstein-2 barycenter spectral transport:** For sorted partial frequency supports $(f_k^A, f_k^B)$ and normalized weights $(w_k^A, w_k^B)$, transport interpolation $t \in [0, 1]$ continuously slides partial pitches $f_k(t) = (1 - t) f_k^A + t f_k^B$ and weights $w_k(t) = (1 - t) w_k^A + t w_k^B$ between contrasting harmonic/inharmonic spectra without spectral crossfade phasing artifacts.
+
+---
+
+## 51. Acid Diode-303 Bassline Synthesizer (`ACID-303`, Engine 37)
+
+### Primary Citations
+1. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, 2018.
+2. T. Stilson and J. O. Smith III, "Alias-Free Digital Synthesis of Classic Analog Waveforms," *Proc. ICMC*, 1996.
+
+### Governing Equations & Stability Guards
+- **Band-limited PolyBLEP saw/square + accent diode ladder:** Authentic exponential filter envelope modulation, accent bump, resonance emphasis, and soft overdrive feeding `FL_ZDF_DIODE_303`.
+
+---
+
+## 52. Anti-Aliased Pitch-Tracked Bytebeat (`BYTEBEAT`, Engine 38)
+
+### Primary Citations
+1. V. Heikkilä, "Algorithmic Symphonies from One Line of Code," *Demoscene Technical Paper / Viznut*, 2011.
+
+### Governing Equations & Stability Guards
+- **8 deterministic bitwise integer formulas:** Evaluated at pitch-tracked clock $f_0 \cdot 2^k$ using **4× boxcar averaging** inside the pitch accumulator followed by a stereo `FL_ZDF_SVF_LP` anti-aliasing reconstruction filter and DC blocker to preserve gritty character while keeping C6 SFDR and bounds strictly clean.
+
+---
+
+## 53. Extended Karplus-Strong Fractional Waveguide (`WGUIDE-K`, Engine 39)
+
+### Primary Citations
+1. K. Karplus and A. Strong, "Digital Synthesis of Plucked-String and Drum Timbres," *Computer Music Journal*, vol. 7, no. 2, pp. 43–55, Summer 1983.
+2. D. A. Jaffe and J. O. Smith III, "Extensions of the Karplus-Strong Plucked-String Algorithm," *Computer Music Journal*, vol. 7, no. 2, pp. 56–69, Summer 1983.
+
+### Governing Equations & Stability Guards
+- **Fractional dual-string waveguide (`2048`-sample fixed buffer/voice):** Cubic Hermite fractional delay read, pick-position comb excitation, 1-pole loop damping, passive feedback gain strictly $\le 0.996$, and sympathetic detuned second string with optional sustain excitation scaled by macro so both plucked and sustained presets remain passive and audible above `-42 LUFS`.

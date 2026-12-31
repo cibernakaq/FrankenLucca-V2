@@ -1,7 +1,7 @@
 {
-  "engineCount": 32,
+  "engineCount": 40,
   "paramCount": 36,
-  "presetCount": 640,
+  "presetCount": 800,
   "categories": [
     "Bass",
     "Lead",
@@ -204,6 +204,54 @@
       "slug": "drawbar_r",
       "name": "DRAWBAR-R",
       "description": "9-drawbar tonewheel organ with key-click, percussion & Doppler rotary."
+    },
+    {
+      "id": 32,
+      "slug": "lyric_vox",
+      "name": "LYRIC-VOX",
+      "description": "3-formant diphthong vocal tract with LF glottal pulse & consonant onset."
+    },
+    {
+      "id": 33,
+      "slug": "lpc_bend",
+      "name": "LPC-BEND",
+      "description": "Schur-Cohn stable 4-stage all-pole lattice LPC circuit-bender."
+    },
+    {
+      "id": 34,
+      "slug": "phase_voc",
+      "name": "PHASE-VOC",
+      "description": "Phase-coherent 12-bin spectral vocoder oscillator with stretch & smear."
+    },
+    {
+      "id": 35,
+      "slug": "spectra_sms",
+      "name": "SPECTRA-SMS",
+      "description": "Deterministic sinusoidal tracks + filtered stochastic residual (SMS)."
+    },
+    {
+      "id": 36,
+      "slug": "wasserstein",
+      "name": "WASSERSTEIN",
+      "description": "1D Optimal Transport (W2 barycenter) geodesic spectral morph."
+    },
+    {
+      "id": 37,
+      "slug": "acid_303",
+      "name": "ACID-303",
+      "description": "PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder."
+    },
+    {
+      "id": 38,
+      "slug": "bytebeat",
+      "name": "BYTEBEAT",
+      "description": "Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP)."
+    },
+    {
+      "id": 39,
+      "slug": "wguide_k",
+      "name": "WGUIDE-K",
+      "description": "Extended Karplus-Strong fractional dual-string sympathetic waveguide."
     }
   ],
   "params": [
@@ -374,7 +422,7 @@
       "name": "Engine",
       "unit": "enum",
       "min": 0.0,
-      "max": 31.0,
+      "max": 39.0,
       "default": 0.0
     },
     {
@@ -6328,6 +6376,1446 @@
       "category": "FX/Texture",
       "fxType": 7,
       "name": "DB Celestial Leslie"
+    },
+    {
+      "id": 640,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "LV Bass Baritone Oh"
+    },
+    {
+      "id": 641,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "LV Throat Sub Vowel"
+    },
+    {
+      "id": 642,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "LV Ah-Ee Diva Lead"
+    },
+    {
+      "id": 643,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "LV Bright Lyric Solo"
+    },
+    {
+      "id": 644,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "LV Slow Choir Pad"
+    },
+    {
+      "id": 645,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "LV Angels Diphthong"
+    },
+    {
+      "id": 646,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "LV Talkbox Keys"
+    },
+    {
+      "id": 647,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "LV Soprano Keys"
+    },
+    {
+      "id": 648,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "LV Vox Organ"
+    },
+    {
+      "id": 649,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "LV Sibilant Pluck"
+    },
+    {
+      "id": 650,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "LV Syllable Snap"
+    },
+    {
+      "id": 651,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "LV Consonant Hit"
+    },
+    {
+      "id": 652,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "LV Beatbox Pop"
+    },
+    {
+      "id": 653,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "LV Opera Morph"
+    },
+    {
+      "id": 654,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "LV Whispering Vowel"
+    },
+    {
+      "id": 655,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "LV Giant Formants"
+    },
+    {
+      "id": 656,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "LV Chipmunk Choir"
+    },
+    {
+      "id": 657,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "LV Stereo Morph Air"
+    },
+    {
+      "id": 658,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "LV Monastic Chant"
+    },
+    {
+      "id": 659,
+      "engineId": 32,
+      "engineName": "LYRIC-VOX",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "LV Celestial Speech"
+    },
+    {
+      "id": 660,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "LP Speak Sub Bass"
+    },
+    {
+      "id": 661,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "LP Bent Lattice Bass"
+    },
+    {
+      "id": 662,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "LP Robot Lead"
+    },
+    {
+      "id": 663,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "LP Crushed Vocal Solo"
+    },
+    {
+      "id": 664,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "LP Vintage Speech Pad"
+    },
+    {
+      "id": 665,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "LP Metallic Lattice Pad"
+    },
+    {
+      "id": 666,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "LP Nasal Reed Keys"
+    },
+    {
+      "id": 667,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "LP Circuit Tines"
+    },
+    {
+      "id": 668,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "LP Warm All-Pole Organ"
+    },
+    {
+      "id": 669,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "LP Clock Pluck"
+    },
+    {
+      "id": 670,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "LP Toy Kalimba"
+    },
+    {
+      "id": 671,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "LP Glitch Noise Hit"
+    },
+    {
+      "id": 672,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "LP Bitcrush Snap"
+    },
+    {
+      "id": 673,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "LP Android Choir"
+    },
+    {
+      "id": 674,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "LP Breathy Codec"
+    },
+    {
+      "id": 675,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "LP Circuit Melt"
+    },
+    {
+      "id": 676,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "LP Reflection Sweep"
+    },
+    {
+      "id": 677,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "LP Skewed Stereo"
+    },
+    {
+      "id": 678,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "LP Dark Radio"
+    },
+    {
+      "id": 679,
+      "engineId": 33,
+      "engineName": "LPC-BEND",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "LP Schur Horizon"
+    },
+    {
+      "id": 680,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "PV Sub Bin Anchor"
+    },
+    {
+      "id": 681,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "PV Hollow Comb Bass"
+    },
+    {
+      "id": 682,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "PV Stretched Lead"
+    },
+    {
+      "id": 683,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "PV Smear Formant Solo"
+    },
+    {
+      "id": 684,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "PV Frozen Choir Pad"
+    },
+    {
+      "id": 685,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "PV Glass Stretch Pad"
+    },
+    {
+      "id": 686,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "PV Spectral Tines"
+    },
+    {
+      "id": 687,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "PV Phase Bell Keys"
+    },
+    {
+      "id": 688,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "PV Coherent Organ"
+    },
+    {
+      "id": 689,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "PV Bin Pluck"
+    },
+    {
+      "id": 690,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "PV Metallic Harp"
+    },
+    {
+      "id": 691,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "PV Smear Ping"
+    },
+    {
+      "id": 692,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "PV Inharmonic Hit"
+    },
+    {
+      "id": 693,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "PV Vocoder Vowel"
+    },
+    {
+      "id": 694,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "PV Spectral Mist"
+    },
+    {
+      "id": 695,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "PV Phase Storm"
+    },
+    {
+      "id": 696,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "PV Compressed Odd"
+    },
+    {
+      "id": 697,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "PV Bin Alternation"
+    },
+    {
+      "id": 698,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "PV Deep Subharmonic"
+    },
+    {
+      "id": 699,
+      "engineId": 34,
+      "engineName": "PHASE-VOC",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "PV Fourier Horizon"
+    },
+    {
+      "id": 700,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "SM Sine Residual Sub"
+    },
+    {
+      "id": 701,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "SM Breath Bass"
+    },
+    {
+      "id": 702,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "SM Flute Air Lead"
+    },
+    {
+      "id": 703,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "SM Glass Bow Solo"
+    },
+    {
+      "id": 704,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "SM Wind Track Pad"
+    },
+    {
+      "id": 705,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "SM Shimmer Noise Pad"
+    },
+    {
+      "id": 706,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "SM Pure Harmonic Keys"
+    },
+    {
+      "id": 707,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "SM Inharmonic Tines"
+    },
+    {
+      "id": 708,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "SM Breath Pipe Organ"
+    },
+    {
+      "id": 709,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "SM Chiff Pluck"
+    },
+    {
+      "id": 710,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "SM Crystal Residual"
+    },
+    {
+      "id": 711,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "SM Filtered Breath Hit"
+    },
+    {
+      "id": 712,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "SM Metal Burst Hit"
+    },
+    {
+      "id": 713,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "SM Whisper Choir"
+    },
+    {
+      "id": 714,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "SM Silk Breath"
+    },
+    {
+      "id": 715,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "SM Stochastic Storm"
+    },
+    {
+      "id": 716,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "SM Glass Whistle FX"
+    },
+    {
+      "id": 717,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "SM Residual Ribbon"
+    },
+    {
+      "id": 718,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "SM Hollow Wind Tunnel"
+    },
+    {
+      "id": 719,
+      "engineId": 35,
+      "engineName": "SPECTRA-SMS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "SM Serra Horizon"
+    },
+    {
+      "id": 720,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "WS Transport Sub"
+    },
+    {
+      "id": 721,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "WS Geodesic Bass"
+    },
+    {
+      "id": 722,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "WS Bell Morph Lead"
+    },
+    {
+      "id": 723,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "WS Gamelan Slide Solo"
+    },
+    {
+      "id": 724,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "WS Barycenter Pad"
+    },
+    {
+      "id": 725,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "WS Optimal Choir"
+    },
+    {
+      "id": 726,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "WS Fifth Organ Keys"
+    },
+    {
+      "id": 727,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "WS Plate Tines"
+    },
+    {
+      "id": 728,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "WS Warm Glass Organ"
+    },
+    {
+      "id": 729,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "WS Morph Pluck"
+    },
+    {
+      "id": 730,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "WS Bali Harp"
+    },
+    {
+      "id": 731,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "WS Gong Transport"
+    },
+    {
+      "id": 732,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "WS Metallic Ping"
+    },
+    {
+      "id": 733,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "WS Spectral Choir"
+    },
+    {
+      "id": 734,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "WS Airy Barycenter"
+    },
+    {
+      "id": 735,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "WS Fast Transport FX"
+    },
+    {
+      "id": 736,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "WS Dual Drift"
+    },
+    {
+      "id": 737,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "WS Split Stereo W2"
+    },
+    {
+      "id": 738,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "WS Dark Geodesic"
+    },
+    {
+      "id": 739,
+      "engineId": 36,
+      "engineName": "WASSERSTEIN",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "WS Villani Horizon"
+    },
+    {
+      "id": 740,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "303 Classic Squelch"
+    },
+    {
+      "id": 741,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "303 Square Acid Bass"
+    },
+    {
+      "id": 742,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "303 Screaming Lead"
+    },
+    {
+      "id": 743,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "303 Hollow Morph Solo"
+    },
+    {
+      "id": 744,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "303 Liquid Drone Pad"
+    },
+    {
+      "id": 745,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "303 Driven Pad"
+    },
+    {
+      "id": 746,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "303 Funky Keys"
+    },
+    {
+      "id": 747,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "303 Rubber Clav"
+    },
+    {
+      "id": 748,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "303 Warm Diode Organ"
+    },
+    {
+      "id": 749,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "303 Acid Zap Pluck"
+    },
+    {
+      "id": 750,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "303 Chirp Arp"
+    },
+    {
+      "id": 751,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "303 Laser Perc"
+    },
+    {
+      "id": 752,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "303 Squelch Hit"
+    },
+    {
+      "id": 753,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "303 Talking Saw"
+    },
+    {
+      "id": 754,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "303 Liquid Vowel"
+    },
+    {
+      "id": 755,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "303 Overdrive Riot"
+    },
+    {
+      "id": 756,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "303 Stereo Diode FX"
+    },
+    {
+      "id": 757,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "303 Wide Acid Sweep"
+    },
+    {
+      "id": 758,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "303 Sub Bunker"
+    },
+    {
+      "id": 759,
+      "engineId": 37,
+      "engineName": "ACID-303",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "303 Warehouse Horizon"
+    },
+    {
+      "id": 760,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "BB Viznut Sub"
+    },
+    {
+      "id": 761,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "BB 42 Bit Bass"
+    },
+    {
+      "id": 762,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "BB XOR Chiptune Lead"
+    },
+    {
+      "id": 763,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "BB Shift Solo"
+    },
+    {
+      "id": 764,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "BB Soft Bit Pad"
+    },
+    {
+      "id": 765,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "BB Modulo Cloud"
+    },
+    {
+      "id": 766,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "BB Retro Organ Keys"
+    },
+    {
+      "id": 767,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "BB Arcade Bells"
+    },
+    {
+      "id": 768,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "BB Warm 8-Bit"
+    },
+    {
+      "id": 769,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "BB Chip Pluck"
+    },
+    {
+      "id": 770,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "BB Bit Harp"
+    },
+    {
+      "id": 771,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "BB Noise Byte Hit"
+    },
+    {
+      "id": 772,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "BB Glitch Percussion"
+    },
+    {
+      "id": 773,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "BB Robotic Hum"
+    },
+    {
+      "id": 774,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "BB Masked Choir"
+    },
+    {
+      "id": 775,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "BB Overflow FX"
+    },
+    {
+      "id": 776,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "BB Bitwise Storm"
+    },
+    {
+      "id": 777,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "BB Offset Stereo"
+    },
+    {
+      "id": 778,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "BB Deep Register"
+    },
+    {
+      "id": 779,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "BB Demoscene Horizon"
+    },
+    {
+      "id": 780,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "WK Upright Pluck Bass"
+    },
+    {
+      "id": 781,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "WK Fretless Waveguide"
+    },
+    {
+      "id": 782,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "WK Nylon Lead"
+    },
+    {
+      "id": 783,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "WK Sitar Sympathetic"
+    },
+    {
+      "id": 784,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "WK Bowed String Pad"
+    },
+    {
+      "id": 785,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "WK Harp Shimmer Pad"
+    },
+    {
+      "id": 786,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "WK Harpsichord Keys"
+    },
+    {
+      "id": 787,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "WK Clavichord"
+    },
+    {
+      "id": 788,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "WK Warm Lute Keys"
+    },
+    {
+      "id": 789,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "WK Bright Acoustic"
+    },
+    {
+      "id": 790,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "WK Koto String"
+    },
+    {
+      "id": 791,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "WK Tight Banjo"
+    },
+    {
+      "id": 792,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "WK Wood Snap"
+    },
+    {
+      "id": 793,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "WK Singing Cello"
+    },
+    {
+      "id": 794,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "WK Dulcimer Air"
+    },
+    {
+      "id": 795,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "WK Wire Dispersion"
+    },
+    {
+      "id": 796,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "WK Detuned Choir"
+    },
+    {
+      "id": 797,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "WK Stereo Harp Drift"
+    },
+    {
+      "id": 798,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "WK Dark Double String"
+    },
+    {
+      "id": 799,
+      "engineId": 39,
+      "engineName": "WGUIDE-K",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "WK Karplus Horizon"
     }
   ]
 }

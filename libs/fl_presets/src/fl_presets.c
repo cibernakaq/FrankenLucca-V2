@@ -49,7 +49,13 @@ const fl_preset_t *fl_preset_get(uint32_t index)
     if (index < FL_PRESET_BANK_SIZE * 7u) {
         return &k_fl_presets_bank_g[index - FL_PRESET_BANK_SIZE * 6u];
     }
-    return &k_fl_presets_bank_h[index - FL_PRESET_BANK_SIZE * 7u];
+    if (index < FL_PRESET_BANK_SIZE * 8u) {
+        return &k_fl_presets_bank_h[index - FL_PRESET_BANK_SIZE * 7u];
+    }
+    if (index < FL_PRESET_BANK_SIZE * 9u) {
+        return &k_fl_presets_bank_i[index - FL_PRESET_BANK_SIZE * 8u];
+    }
+    return &k_fl_presets_bank_j[index - FL_PRESET_BANK_SIZE * 9u];
 }
 
 const fl_preset_t *fl_preset_find_by_name(const char *name)

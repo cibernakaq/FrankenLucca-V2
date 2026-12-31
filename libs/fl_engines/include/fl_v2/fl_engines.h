@@ -43,6 +43,14 @@ typedef enum fl_engine_index {
     FL_ENGINE_SUBHARM    = 29,
     FL_ENGINE_DRUM_SYN   = 30,
     FL_ENGINE_DRAWBAR_R  = 31,
+    FL_ENGINE_LYRIC_VOX  = 32,
+    FL_ENGINE_LPC_BEND   = 33,
+    FL_ENGINE_PHASE_VOC  = 34,
+    FL_ENGINE_SPECTRA_SMS= 35,
+    FL_ENGINE_WASSERSTEIN= 36,
+    FL_ENGINE_ACID_303   = 37,
+    FL_ENGINE_BYTEBEAT   = 38,
+    FL_ENGINE_WGUIDE_K   = 39,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -77,6 +85,14 @@ extern const fl_engine_vtable_t fl_vtable_morpho_rd;
 extern const fl_engine_vtable_t fl_vtable_subharm;
 extern const fl_engine_vtable_t fl_vtable_drumsyn;
 extern const fl_engine_vtable_t fl_vtable_drawbar;
+extern const fl_engine_vtable_t fl_vtable_lyric_vox;
+extern const fl_engine_vtable_t fl_vtable_lpc_bend;
+extern const fl_engine_vtable_t fl_vtable_phase_voc;
+extern const fl_engine_vtable_t fl_vtable_spectra_sms;
+extern const fl_engine_vtable_t fl_vtable_wasserstein;
+extern const fl_engine_vtable_t fl_vtable_acid303;
+extern const fl_engine_vtable_t fl_vtable_bytebeat;
+extern const fl_engine_vtable_t fl_vtable_wguide_k;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);
@@ -109,6 +125,14 @@ const fl_engine_vtable_t *fl_engine_morpho_rd_vtable(void);
 const fl_engine_vtable_t *fl_engine_subharm_vtable(void);
 const fl_engine_vtable_t *fl_engine_drumsyn_vtable(void);
 const fl_engine_vtable_t *fl_engine_drawbar_vtable(void);
+const fl_engine_vtable_t *fl_engine_lyric_vox_vtable(void);
+const fl_engine_vtable_t *fl_engine_lpc_bend_vtable(void);
+const fl_engine_vtable_t *fl_engine_phase_voc_vtable(void);
+const fl_engine_vtable_t *fl_engine_spectra_sms_vtable(void);
+const fl_engine_vtable_t *fl_engine_wasserstein_vtable(void);
+const fl_engine_vtable_t *fl_engine_acid303_vtable(void);
+const fl_engine_vtable_t *fl_engine_bytebeat_vtable(void);
+const fl_engine_vtable_t *fl_engine_wguide_k_vtable(void);
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
 void     fl_engines_attach_config(fl_core_config_t *cfg);

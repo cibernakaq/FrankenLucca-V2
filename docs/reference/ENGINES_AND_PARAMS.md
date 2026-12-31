@@ -2,9 +2,9 @@
 
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
-- **Registered Engines:** `32`
+- **Registered Engines:** `40`
 - **Typed Core Parameters (`fl_param_id_t`):** `36`
-- **Factory Presets (`.rodata`):** `640`
+- **Factory Presets (`.rodata`):** `800`
 
 ## Synthesis Engines
 
@@ -42,6 +42,14 @@
 | 29 | `subharm` | **SUBHARM** | 20 | Mixtur-Trautonium 4-voice integer subharmonic divider bank. |
 | 30 | `drum_syn` | **DRUM-SYN** | 20 | 6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact). |
 | 31 | `drawbar_r` | **DRAWBAR-R** | 20 | 9-drawbar tonewheel organ with key-click, percussion & Doppler rotary. |
+| 32 | `lyric_vox` | **LYRIC-VOX** | 20 | 3-formant diphthong vocal tract with LF glottal pulse & consonant onset. |
+| 33 | `lpc_bend` | **LPC-BEND** | 20 | Schur-Cohn stable 4-stage all-pole lattice LPC circuit-bender. |
+| 34 | `phase_voc` | **PHASE-VOC** | 20 | Phase-coherent 12-bin spectral vocoder oscillator with stretch & smear. |
+| 35 | `spectra_sms` | **SPECTRA-SMS** | 20 | Deterministic sinusoidal tracks + filtered stochastic residual (SMS). |
+| 36 | `wasserstein` | **WASSERSTEIN** | 20 | 1D Optimal Transport (W2 barycenter) geodesic spectral morph. |
+| 37 | `acid_303` | **ACID-303** | 20 | PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder. |
+| 38 | `bytebeat` | **BYTEBEAT** | 20 | Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP). |
+| 39 | `wguide_k` | **WGUIDE-K** | 20 | Extended Karplus-Strong fractional dual-string sympathetic waveguide. |
 
 ## Typed Parameter Bus (`fl_param_id_t`)
 
@@ -63,7 +71,7 @@
 | 13 | `FL_PARAM_LFO2_RATE_HZ` | `0x0022` | LFO2 Rate | `0.01..40` | `0.5` | Hz |
 | 14 | `FL_PARAM_LFO2_SHAPE` | `0x0023` | LFO2 Shape | `0..5` | `1` | enum |
 | 15 | `FL_PARAM_MPE_PITCH_RANGE` | `0x0030` | MPE Pitch Range | `1..48` | `48` | semi |
-| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..31` | `0` | enum |
+| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..39` | `0` | enum |
 | 17 | `FL_PARAM_MACRO_0` | `0x0041` | Macro 1 | `0..1` | `0.5` | norm |
 | 18 | `FL_PARAM_MACRO_1` | `0x0042` | Macro 2 | `0..1` | `0.5` | norm |
 | 19 | `FL_PARAM_MACRO_2` | `0x0043` | Macro 3 | `0..1` | `0.5` | norm |
@@ -88,11 +96,11 @@
 
 | Category | Count |
 |---|---:|
-| Bass | 64 |
-| Lead | 64 |
-| Pad | 64 |
-| Keys | 96 |
-| Pluck | 64 |
-| Percussion | 64 |
-| Vocal/Organic | 64 |
-| FX/Texture | 160 |
+| Bass | 80 |
+| Lead | 80 |
+| Pad | 80 |
+| Keys | 120 |
+| Pluck | 80 |
+| Percussion | 80 |
+| Vocal/Organic | 80 |
+| FX/Texture | 200 |

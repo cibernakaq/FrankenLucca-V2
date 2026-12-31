@@ -44,6 +44,14 @@ add_library(fl_engines STATIC
     src/fl_engine_subharm.c
     src/fl_engine_drumsyn.c
     src/fl_engine_drawbar.c
+    src/fl_engine_lyric_vox.c
+    src/fl_engine_lpc_bend.c
+    src/fl_engine_phase_voc.c
+    src/fl_engine_spectra_sms.c
+    src/fl_engine_wasserstein.c
+    src/fl_engine_acid303.c
+    src/fl_engine_bytebeat.c
+    src/fl_engine_wguide_k.c
     src/fl_engine_registry.c
 )
 add_library(fl::engines ALIAS fl_engines)

@@ -42,6 +42,14 @@ ENGINE_NOTES = {
     "subharm": "Mixtur-Trautonium 4-voice integer subharmonic divider bank.",
     "drum_syn": "6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact).",
     "drawbar_r": "9-drawbar tonewheel organ with key-click, percussion & Doppler rotary.",
+    "lyric_vox": "3-formant diphthong vocal tract with LF glottal pulse & consonant onset.",
+    "lpc_bend": "Schur-Cohn stable 4-stage all-pole lattice LPC circuit-bender.",
+    "phase_voc": "Phase-coherent 12-bin spectral vocoder oscillator with stretch & smear.",
+    "spectra_sms": "Deterministic sinusoidal tracks + filtered stochastic residual (SMS).",
+    "wasserstein": "1D Optimal Transport (W2 barycenter) geodesic spectral morph.",
+    "acid_303": "PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder.",
+    "bytebeat": "Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP).",
+    "wguide_k": "Extended Karplus-Strong fractional dual-string sympathetic waveguide.",
 }
 
 CATEGORIES = [
