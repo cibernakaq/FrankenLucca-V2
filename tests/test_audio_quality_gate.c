@@ -23,7 +23,7 @@
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
 #define SFDR_FFT_N  4096u
-#define NUM_ENG     16u
+#define NUM_ENG     20u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -159,7 +159,11 @@ static void configure_engine_macros(fl_core_t *core, uint32_t eng, float macro_o
         { 0.55f, 0.25f, 0.42f, 0.48f, 0.60f, 0.82f, 0.62f, 0.50f }, /* 12: GENDYN (Stochastic) */
         { 0.10f, 0.62f, 0.35f, 0.28f, 0.65f, 0.55f, 0.18f, 0.72f }, /* 13: PIANO-PM (Stiff String) */
         { 0.25f, 0.55f, 0.20f, 0.38f, 0.72f, 0.42f, 0.62f, 0.55f }, /* 14: PLATE-2D (Kirchhoff FDTD) */
-        { 0.85f, 0.74f, 0.45f, 0.35f, 0.30f, 0.64f, 0.58f, 0.25f }  /* 15: WIND-BOW (Helmholtz Bow) */
+        { 0.85f, 0.74f, 0.45f, 0.35f, 0.30f, 0.64f, 0.58f, 0.25f }, /* 15: WIND-BOW (Helmholtz Bow) */
+        { 0.42f, 0.64f, 0.38f, 0.76f, 0.52f, 0.30f, 0.28f, 0.58f }, /* 16: TZFM-LPG (Through-Zero FM) */
+        { 0.48f, 0.62f, 0.35f, 0.14f, 0.78f, 0.36f, 0.18f, 0.62f }, /* 17: PULSAR (Formant Burst) */
+        { 0.78f, 0.52f, 0.72f, 0.38f, 0.26f, 0.78f, 0.22f, 0.46f }, /* 18: BRASS-LIP (Waveguide Lip) */
+        { 0.44f, 0.58f, 1.00f, 0.72f, 0.66f, 0.18f, 0.32f, 0.86f }  /* 19: SWARM-3D (Boids SEM) */
     };
     uint32_t m;
     fl_core_set_param(core, FL_PARAM_ENGINE_ID, (float)eng);

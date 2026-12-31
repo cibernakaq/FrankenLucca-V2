@@ -8,5 +8,6 @@ extern const fl_preset_t k_fl_presets_bank_a[FL_PRESET_BANK_SIZE];
 extern const fl_preset_t k_fl_presets_bank_b[FL_PRESET_BANK_SIZE];
 extern const fl_preset_t k_fl_presets_bank_c[FL_PRESET_BANK_SIZE];
 extern const fl_preset_t k_fl_presets_bank_d[FL_PRESET_BANK_SIZE];
+extern const fl_preset_t k_fl_presets_bank_e[FL_PRESET_BANK_SIZE];
 
 #endif /* FL_V2_PRESETS_INTERNAL_H */

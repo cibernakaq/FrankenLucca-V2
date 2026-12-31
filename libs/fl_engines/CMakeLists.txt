@@ -28,6 +28,10 @@ add_library(fl_engines STATIC
     src/fl_plate2d_fdtd.c
     src/fl_engine_plate2d.c
     src/fl_engine_wind_bow.c
+    src/fl_engine_tzfm_lpg.c
+    src/fl_engine_pulsar.c
+    src/fl_engine_brass_lip.c
+    src/fl_engine_swarm3d.c
     src/fl_engine_registry.c
 )
 add_library(fl::engines ALIAS fl_engines)

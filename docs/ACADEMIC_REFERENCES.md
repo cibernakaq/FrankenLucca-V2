@@ -421,3 +421,65 @@ This document records the peer-reviewed literature, governing equations, discret
 - **K-weighting cascade (double precision):** Stage-1 high-shelf pre-filter ($f_0 = 1681.97\,\text{Hz}$, $G = +4.00\,\text{dB}$) followed by Stage-2 revised low-frequency B-curve high-pass ($f_1 = 38.14\,\text{Hz}$), dynamically derived for any sample rate.
 - **Dual-gate loudness:** 100 ms blocks populate a 3 s ring buffer for Momentary (400 ms) and Short-Term (3 s) LUFS, plus a 0.1 LU resolution histogram implementing absolute ($-70\,\text{LKFS}$) and relative ($-10\,\text{LU}$) gating.
 - **49-tap 4× polyphase FIR True-Peak:** Three 12-tap interpolated polyphase branches plus direct sample tap evaluate inter-sample peaks with both decaying live meter (`true_peak_db`) and monotonic session hold (`true_peak_hold_db`).
+
+---
+
+## 29. Standalone Zavalishin ZDF Filter Suite (`libs/fl_dsp/src/fl_zdf_filter.c`)
+
+### Primary Citations
+1. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, Native Instruments, 2018.
+2. S. D'Angelo and V. Välimäki, "Generalized Moog Ladder Filter: Part I & II — Analysis and Virtual Analog Realization," *IEEE/ACM Trans. Audio, Speech, and Language Process.*, vol. 22, no. 12, pp. 1873–1883, Dec. 2014.
+
+### Governing Equations & Stability Guards
+- **Exact bilinear prewarping:** $g = \tan(\pi f_c / f_s)$, $G = g / (1 + g)$, with $f_c$ clamped to $[20\,\text{Hz}, 0.45 f_s]$.
+- **TPT SVF & Oberheim SEM morph:** Simultaneous LP/BP/HP/Notch outputs solved delay-free via $v_{\text{hp}} = (x - (2R + g) s_1 - s_2) / (1 + 2Rg + g^2)$.
+- **4-pole Transistor Ladder (`NR2`):** 2-iteration Newton–Raphson with analytic Jacobian $J = 1 + k G^4 \operatorname{sech}^2(u_0)$ (guaranteed $J \ge 1$) and passband gain compensation $(1 + 0.45 k)$.
+- **TB-303 Diode Ladder:** Coupled 4-pole asymmetric feedback network with $k \in [0, 16.5]$ and smooth `tanh` limiting inside each stage.
+- **Korg-35 / MS-20 Sallen-Key (LP/HP):** 2-pole nonlinear feedback topology with $k \in [0, 1.96]$ and soft saturation inside the resonance loop.
+- **Stability:** Subnormal flush and finite-state reset guarantee bounded output under arbitrary sweeps, `reso_01 = 0.995`, and `drive = 8.0`.
+
+---
+
+## 30. Through-Zero FM & Vactrol Lowpass Gate (`TZFM-LPG`, Engine 16)
+
+### Primary Citations
+1. J. Parker and S. D'Angelo, "A Digital Model of the Buchla Lowpass-Gate," *Proc. DAFx-13*, Maynooth, pp. 278–285, Sept. 2013.
+2. B. Hutchins, "Through-Zero Linear Frequency Modulation," *Electronotes*, Preferred Circuits Series, 1978.
+
+### Governing Equations & Stability Guards
+- **Through-Zero phase accumulator:** Instantaneous carrier increment $\Delta\phi_c = \frac{f_c}{f_s}(1 + I \cdot m[n])$ may become negative, wrapping symmetrically via `while (phi < 0) phi += 1; while (phi >= 1) phi -= 1;`.
+- **Dual-time-constant Vactrol LPG:** Parallel fast/slow RC decay states modulate both `FL_ZDF_SALLEN_KEY_LP` cutoff and soft-clipped VCA gain for organic West-Coast "plonk" transients.
+
+---
+
+## 31. Pulsar Formant Synthesis (`PULSAR`, Engine 17)
+
+### Primary Citations
+1. C. Roads, "Sound Composition with Pulsars," *J. Audio Eng. Soc.*, vol. 49, no. 3, pp. 134–147, Mar. 2001.
+
+### Governing Equations & Stability Guards
+- **Duty-cycle compressed pulsaret:** At fundamental phase $t \in [0, 1)$ with duty ratio $d = 1 / r$ ($r \in [1, 12]$), the active window $u = t / d \in [0, 1]$ excites a windowed pulsaret waveform (Hann, Gaussian, or exponential decay) and rests silently for $t > d$.
+- **Burst masking & stereo alternation:** Deterministic bit-pattern masking gates consecutive pulsar cycles; alternating cycles pan left/right around a stereo `FL_ZDF_SVF_LP` formant shaper.
+
+---
+
+## 32. Lip-Reed Waveguide Brass (`BRASS-LIP`, Engine 18)
+
+### Primary Citations
+1. S. Adachi and M. Sato, "Trumpet sound simulation using a two-dimensional lip vibration model," *J. Acoust. Soc. Am.*, vol. 99, no. 2, pp. 1200–1209, Feb. 1996.
+2. M. van Walstijn and M. Campbell, "Discrete-time modeling of woodwind instrument bores using wave variables," *J. Acoust. Soc. Am.*, vol. 113, no. 1, pp. 575–585, Jan. 2003.
+
+### Governing Equations & Stability Guards
+- **Coupled lip-reed oscillator + bore delay:** Second-order damped mass-spring lip state driven by blowing pressure minus bore reflection, coupled via smooth Bernoulli orifice flow into a fractional delay waveguide (`1024` samples fixed per voice) with DC blocker, bell highpass, and `FL_ZDF_SVF_LP`/`BP` mute blending.
+- **Excitation & stability:** Initial brass chiff transient plus calibrated lip-buzz feedback ensures reliable self-excitation across MIDI `36..84` while remaining strictly bounded inside `[-2.5, +2.5]` via soft `tanh` clipping.
+
+---
+
+## 33. 3D Boids Flocking Micro-Swarm (`SWARM-3D`, Engine 19)
+
+### Primary Citations
+1. C. W. Reynolds, "Flocks, Herds, and Schools: A Distributed Behavioral Model," *Proc. ACM SIGGRAPH*, vol. 21, no. 4, pp. 25–34, July 1987.
+
+### Governing Equations & Stability Guards
+- **8-agent 3D Boids integration:** Updated every 16 audio samples under cohesion, alignment, and separation forces clamped to unit bounding sphere (`|p_i| <= 1`), preventing divergence.
+- **Spatial micro-oscillator mapping:** Agent positions and velocities drive subtle pitch/Doppler detuning, harmonic interval attraction, equal-power azimuth panning, and stereo `FL_ZDF_OBERHEIM_SEM` morph filters.

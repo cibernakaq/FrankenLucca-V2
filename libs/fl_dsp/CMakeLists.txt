@@ -3,6 +3,7 @@ add_library(fl_dsp STATIC
     src/fl_polyblep.c
     src/fl_env.c
     src/fl_lfo.c
+    src/fl_zdf_filter.c
 )
 add_library(fl::dsp ALIAS fl_dsp)
 

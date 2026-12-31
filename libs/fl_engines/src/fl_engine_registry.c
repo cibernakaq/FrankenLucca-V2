@@ -21,7 +21,11 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_gendyn,
     &fl_vtable_piano_pm,
     &fl_vtable_plate2d,
-    &fl_vtable_wind_bow
+    &fl_vtable_wind_bow,
+    &fl_vtable_tzfm_lpg,
+    &fl_vtable_pulsar,
+    &fl_vtable_brass_lip,
+    &fl_vtable_swarm3d
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

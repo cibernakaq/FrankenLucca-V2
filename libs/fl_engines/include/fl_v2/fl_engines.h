@@ -27,6 +27,10 @@ typedef enum fl_engine_index {
     FL_ENGINE_PIANO_PM   = 13,
     FL_ENGINE_PLATE_2D   = 14,
     FL_ENGINE_WIND_BOW   = 15,
+    FL_ENGINE_TZFM_LPG   = 16,
+    FL_ENGINE_PULSAR     = 17,
+    FL_ENGINE_BRASS_LIP  = 18,
+    FL_ENGINE_SWARM_3D   = 19,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -45,6 +49,10 @@ extern const fl_engine_vtable_t fl_vtable_gendyn;
 extern const fl_engine_vtable_t fl_vtable_piano_pm;
 extern const fl_engine_vtable_t fl_vtable_plate2d;
 extern const fl_engine_vtable_t fl_vtable_wind_bow;
+extern const fl_engine_vtable_t fl_vtable_tzfm_lpg;
+extern const fl_engine_vtable_t fl_vtable_pulsar;
+extern const fl_engine_vtable_t fl_vtable_brass_lip;
+extern const fl_engine_vtable_t fl_vtable_swarm3d;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);
@@ -61,6 +69,10 @@ const fl_engine_vtable_t *fl_engine_gendyn_vtable(void);
 const fl_engine_vtable_t *fl_engine_piano_pm_vtable(void);
 const fl_engine_vtable_t *fl_engine_plate2d_vtable(void);
 const fl_engine_vtable_t *fl_engine_wind_bow_vtable(void);
+const fl_engine_vtable_t *fl_engine_tzfm_lpg_vtable(void);
+const fl_engine_vtable_t *fl_engine_pulsar_vtable(void);
+const fl_engine_vtable_t *fl_engine_brass_lip_vtable(void);
+const fl_engine_vtable_t *fl_engine_swarm3d_vtable(void);
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
 void     fl_engines_attach_config(fl_core_config_t *cfg);

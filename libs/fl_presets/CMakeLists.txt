@@ -4,6 +4,7 @@ add_library(fl_presets STATIC
     src/fl_presets_bank_b.c
     src/fl_presets_bank_c.c
     src/fl_presets_bank_d.c
+    src/fl_presets_bank_e.c
     src/fl_presets.c
 )
 add_library(fl::presets ALIAS fl_presets)
