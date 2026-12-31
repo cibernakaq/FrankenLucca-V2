@@ -40,7 +40,10 @@ const fl_preset_t *fl_preset_get(uint32_t index)
     if (index < FL_PRESET_BANK_SIZE * 4u) {
         return &k_fl_presets_bank_d[index - FL_PRESET_BANK_SIZE * 3u];
     }
-    return &k_fl_presets_bank_e[index - FL_PRESET_BANK_SIZE * 4u];
+    if (index < FL_PRESET_BANK_SIZE * 5u) {
+        return &k_fl_presets_bank_e[index - FL_PRESET_BANK_SIZE * 4u];
+    }
+    return &k_fl_presets_bank_f[index - FL_PRESET_BANK_SIZE * 5u];
 }
 
 const fl_preset_t *fl_preset_find_by_name(const char *name)
@@ -90,6 +93,7 @@ int fl_preset_apply(fl_core_t *core, uint32_t index)
     fl_core_set_param(core, FL_PARAM_FX_P0, p->fx_p0);
     fl_core_set_param(core, FL_PARAM_FX_P1, p->fx_p1);
     fl_core_set_param(core, FL_PARAM_FX_P2, p->fx_p2);
+    fl_core_set_param(core, FL_PARAM_FILTER_ENABLED, 0.0f);
 
     for (m = 0u; m < 8u; ++m) {
         fl_core_set_param(core, (fl_param_id_t)(FL_PARAM_MACRO_0 + m), p->macro[m]);

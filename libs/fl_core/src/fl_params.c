@@ -21,7 +21,7 @@ static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
     { FL_PARAM_LFO2_RATE_HZ,     0x0022u, "LFO2 Rate",       "Hz",    0.01f,   40.0f,    0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE },
     { FL_PARAM_LFO2_SHAPE,       0x0023u, "LFO2 Shape",      "enum",  0.0f,    5.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_MPE_PITCH_RANGE,  0x0030u, "MPE Pitch Range", "semi",  1.0f,    48.0f,    48.0f,  48.0f,  FL_PARAM_FLAG_AUTOMATABLE },
-    { FL_PARAM_ENGINE_ID,        0x0040u, "Engine",          "enum",  0.0f,    19.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_ENGINE_ID,        0x0040u, "Engine",          "enum",  0.0f,    23.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_MACRO_0,          0x0041u, "Macro 1",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_MACRO_1,          0x0042u, "Macro 2",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_MACRO_2,          0x0043u, "Macro 3",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
@@ -34,7 +34,13 @@ static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
     { FL_PARAM_FX_MIX,           0x0051u, "FX Mix",          "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_FX_P0,            0x0052u, "FX Param 1",      "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_FX_P1,            0x0053u, "FX Param 2",      "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
-    { FL_PARAM_FX_P2,            0x0054u, "FX Param 3",      "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED }
+    { FL_PARAM_FX_P2,            0x0054u, "FX Param 3",      "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FILTER_ENABLED,   0x0060u, "ZDF Active",      "bool",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_FILTER_MODE,      0x0061u, "ZDF Mode",        "enum",  0.0f,    8.0f,     4.0f,   4.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_FILTER_CUTOFF,    0x0062u, "ZDF Cutoff",      "Hz",    20.0f,   20000.0f, 8000.0f,8000.0f,FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FILTER_RESO,      0x0063u, "ZDF Resonance",   "norm",  0.0f,    1.0f,     0.15f,  0.15f,  FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FILTER_DRIVE,     0x0064u, "ZDF Drive",       "x",     1.0f,    4.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FILTER_MORPH,     0x0065u, "ZDF Morph",       "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED }
 };
 
 uint32_t fl_param_count(void)

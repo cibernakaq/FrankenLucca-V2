@@ -4,6 +4,7 @@
 #include "fl_v2/fl_simd.h"
 #include "fl_v2/fl_spsc.h"
 #include "fl_v2/fl_voice_mgr.h"
+#include "fl_v2/fl_zdf_filter.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -35,8 +36,11 @@ struct fl_core {
     fl_tuning_table_t     shadow_tuning;
     uint32_t              audio_tuning_seq;
 
-    /* Audio-thread-owned 32-voice polyphonic engine & stereo FX rack. */
+    /* Audio-thread-owned 32-voice polyphonic engine, master ZDF bus & stereo FX rack. */
     fl_voice_mgr_t        voice_mgr;
+    fl_zdf_filter_t       master_zdf_l;
+    fl_zdf_filter_t       master_zdf_r;
+    uint8_t               master_zdf_was_enabled;
     fl_fx_rack_t          fx_rack;
 
     /* Lock-free master loudness & 4x True-Peak telemetry (bit-packed floats). */
@@ -171,6 +175,9 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
     fl_tuning_init_12tet(&core->shadow_tuning, 440.0f);
     FL_ATOMIC_INIT(&core->tuning_seq, 0u);
     core->audio_tuning_seq = 0u;
+    fl_zdf_init(&core->master_zdf_l, sr, FL_ZDF_LADDER_4P);
+    fl_zdf_init(&core->master_zdf_r, sr, FL_ZDF_LADDER_4P);
+    core->master_zdf_was_enabled = 0u;
     fl_fx_rack_init(&core->fx_rack, sr);
     FL_ATOMIC_INIT(&core->active_voices_mirror, 0u);
     FL_ATOMIC_INIT(&core->tel_m_lufs, fl_float_to_bits(-70.0f));
@@ -576,6 +583,35 @@ void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frame
     }
     fl_core_drain_events(core);
     fl_voice_mgr_render(&core->voice_mgr, out_l, out_r, frames);
+    {
+        uint8_t zdf_enabled = (core->voice_mgr.params[FL_PARAM_FILTER_ENABLED] >= 0.5f) ? 1u : 0u;
+        if (zdf_enabled != 0u) {
+            int raw_mode = (int)floorf(core->voice_mgr.params[FL_PARAM_FILTER_MODE] + 0.5f);
+            fl_zdf_mode_t zmode;
+            float cutoff, reso, drive, morph;
+            if (raw_mode < 0) {
+                raw_mode = 0;
+            } else if (raw_mode >= (int)FL_ZDF_MODE_COUNT) {
+                raw_mode = (int)FL_ZDF_MODE_COUNT - 1;
+            }
+            zmode = (fl_zdf_mode_t)raw_mode;
+            if (core->master_zdf_was_enabled == 0u || core->master_zdf_l.mode != zmode) {
+                fl_zdf_reset(&core->master_zdf_l);
+                fl_zdf_reset(&core->master_zdf_r);
+                core->master_zdf_l.mode = zmode;
+                core->master_zdf_r.mode = zmode;
+            }
+            cutoff = core->voice_mgr.params[FL_PARAM_FILTER_CUTOFF];
+            reso = core->voice_mgr.params[FL_PARAM_FILTER_RESO];
+            drive = core->voice_mgr.params[FL_PARAM_FILTER_DRIVE];
+            morph = core->voice_mgr.params[FL_PARAM_FILTER_MORPH];
+            fl_zdf_set_params(&core->master_zdf_l, cutoff, reso, drive, morph);
+            fl_zdf_set_params(&core->master_zdf_r, cutoff, reso, drive, morph);
+            fl_zdf_process_block(&core->master_zdf_l, out_l, out_l, frames);
+            fl_zdf_process_block(&core->master_zdf_r, out_r, out_r, frames);
+        }
+        core->master_zdf_was_enabled = zdf_enabled;
+    }
     fx_type = (fl_fx_type_t)(int)core->voice_mgr.params[FL_PARAM_FX_TYPE];
     fx_mix = core->voice_mgr.params[FL_PARAM_FX_MIX];
     fx_p0 = core->voice_mgr.params[FL_PARAM_FX_P0];

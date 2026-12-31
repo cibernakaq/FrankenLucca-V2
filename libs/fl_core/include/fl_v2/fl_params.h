@@ -41,6 +41,12 @@ typedef enum fl_param_id {
     FL_PARAM_FX_P0            = 27,
     FL_PARAM_FX_P1            = 28,
     FL_PARAM_FX_P2            = 29,
+    FL_PARAM_FILTER_ENABLED   = 30,
+    FL_PARAM_FILTER_MODE      = 31,
+    FL_PARAM_FILTER_CUTOFF    = 32,
+    FL_PARAM_FILTER_RESO      = 33,
+    FL_PARAM_FILTER_DRIVE     = 34,
+    FL_PARAM_FILTER_MORPH     = 35,
     FL_PARAM_COUNT
 } fl_param_id_t;
 

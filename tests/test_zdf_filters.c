@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "fl_v2/fl_core.h"
 #include "fl_v2/fl_zdf_filter.h"
 
 #define FL_TEST_PI 3.14159265358979323846
@@ -131,12 +132,83 @@ static void test_ladder_self_oscillation(void)
     CHECK(late_rms > 0.02, "ladder self-oscillation sustained after impulse");
 }
 
+static void test_master_zdf_bus_and_tlv(void)
+{
+    fl_core_config_t cfg = fl_core_default_config(48000.0, 256u);
+    fl_core_t *a = fl_core_create(&cfg);
+    fl_core_t *b = fl_core_create(&cfg);
+    float la[256], ra[256], lb[256], rb[256];
+    uint8_t tlv[2048];
+    size_t tlv_len;
+    double sq_byp = 0.0, sq_lp = 0.0;
+    uint32_t blk, i;
+
+    CHECK(a != NULL && b != NULL, "fl_core instances created");
+    if (a == NULL || b == NULL) {
+        fl_core_destroy(a);
+        fl_core_destroy(b);
+        return;
+    }
+
+    fl_core_set_param(a, FL_PARAM_MASTER_GAIN, 0.5f);
+    fl_core_set_param(a, FL_PARAM_OSC_WAVEFORM, 0.0f); /* bright sawtooth */
+    fl_core_set_param(a, FL_PARAM_ENV_ATTACK_MS, 1.0f);
+    fl_core_set_param(a, FL_PARAM_ENV_SUSTAIN, 1.0f);
+    fl_core_set_param(a, FL_PARAM_FILTER_ENABLED, 0.0f);
+    fl_core_note_on(a, 72u, 110u);
+
+    fl_core_set_param(b, FL_PARAM_MASTER_GAIN, 0.5f);
+    fl_core_set_param(b, FL_PARAM_OSC_WAVEFORM, 0.0f);
+    fl_core_set_param(b, FL_PARAM_ENV_ATTACK_MS, 1.0f);
+    fl_core_set_param(b, FL_PARAM_ENV_SUSTAIN, 1.0f);
+    fl_core_set_param(b, FL_PARAM_FILTER_ENABLED, 1.0f);
+    fl_core_set_param(b, FL_PARAM_FILTER_MODE, (float)FL_ZDF_LADDER_4P);
+    fl_core_set_param(b, FL_PARAM_FILTER_CUTOFF, 350.0f);
+    fl_core_set_param(b, FL_PARAM_FILTER_RESO, 0.25f);
+    fl_core_set_param(b, FL_PARAM_FILTER_DRIVE, 1.5f);
+    fl_core_set_param(b, FL_PARAM_FILTER_MORPH, 0.4f);
+    fl_core_note_on(b, 72u, 110u);
+
+    for (blk = 0u; blk < 16u; ++blk) {
+        fl_core_process(a, la, ra, 256u);
+        fl_core_process(b, lb, rb, 256u);
+        if (blk >= 6u) {
+            for (i = 0u; i < 256u; ++i) {
+                sq_byp += (double)la[i] * (double)la[i];
+                sq_lp += (double)lb[i] * (double)lb[i];
+            }
+        }
+    }
+    CHECK(sq_byp > 0.5, "bypassed master bus carries energy");
+    CHECK(sq_lp < sq_byp * 0.45, "active master ZDF LP attenuates bright sawtooth");
+
+    tlv_len = fl_core_save_state(b, tlv, sizeof(tlv));
+    CHECK(tlv_len > 0u, "TLV save succeeds with ZDF params");
+    fl_core_set_param(a, FL_PARAM_FILTER_ENABLED, 0.0f);
+    CHECK(fl_core_load_state(a, tlv, tlv_len) == FL_TLV_OK, "TLV load succeeds");
+    CHECK(fl_core_get_param(a, FL_PARAM_FILTER_ENABLED) >= 0.5f, "TLV restores ZDF enabled");
+    CHECK((int)fl_core_get_param(a, FL_PARAM_FILTER_MODE) == (int)FL_ZDF_LADDER_4P,
+          "TLV restores ZDF mode");
+    CHECK(fabsf(fl_core_get_param(a, FL_PARAM_FILTER_CUTOFF) - 350.0f) < 0.5f,
+          "TLV restores ZDF cutoff");
+    CHECK(fabsf(fl_core_get_param(a, FL_PARAM_FILTER_RESO) - 0.25f) < 0.01f,
+          "TLV restores ZDF reso");
+    CHECK(fabsf(fl_core_get_param(a, FL_PARAM_FILTER_DRIVE) - 1.5f) < 0.01f,
+          "TLV restores ZDF drive");
+    CHECK(fabsf(fl_core_get_param(a, FL_PARAM_FILTER_MORPH) - 0.4f) < 0.01f,
+          "TLV restores ZDF morph");
+
+    fl_core_destroy(a);
+    fl_core_destroy(b);
+}
+
 int main(void)
 {
     test_dc_and_frequency_response();
     test_extreme_sweep_stability();
     test_fs_invariance();
     test_ladder_self_oscillation();
+    test_master_zdf_bus_and_tlv();
 
     if (g_failures != 0) {
         fprintf(stderr, "test_zdf_filters FAILED (%d failure(s))\n", g_failures);

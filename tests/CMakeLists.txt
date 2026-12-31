@@ -105,7 +105,7 @@ add_test(NAME test_gen_lab COMMAND test_gen_lab)
 add_executable(test_zdf_filters
     test_zdf_filters.c
 )
-target_link_libraries(test_zdf_filters PRIVATE fl::dsp fl_v2_warnings)
+target_link_libraries(test_zdf_filters PRIVATE fl::core fl::dsp fl_v2_warnings)
 if(NOT MSVC)
     target_link_libraries(test_zdf_filters PRIVATE m)
 endif()

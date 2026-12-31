@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Sprint 1.6 Factory Preset Bank Audit:
- *  - Structural integrity across all 320 presets (20 x 16 engines, 8 categories).
- *  - TLV export/load round-trip across all 16 engines.
+/* Sprint 1.6+ Factory Preset Bank Audit:
+ *  - Structural integrity across all 480 presets (20 x 24 engines, 8 categories).
+ *  - TLV export/load round-trip across all 24 engines.
  *  - ITU-R BS.1770-4 Dual-Regime loudness & intra-engine MFCC-20 diversity
- *    (default: 64 stratified presets; --full-320: all 320 presets). */
+ *    (default: 96 stratified presets; --full-480: all 480 presets). */
 
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_engines.h"
@@ -24,7 +24,7 @@
 #define MFCC_BINS   (MFCC_FFT_N / 2u + 1u)
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
-#define NUM_ENG     20u
+#define NUM_ENG     24u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -293,7 +293,8 @@ int main(int argc, char **argv)
     uint32_t e, audited = 0u, failed = 0u;
     double min_lufs = 999.0, max_lufs = -999.0, max_tp = -999.0;
 
-    if (argc > 1 && (strcmp(argv[1], "--full-400") == 0 ||
+    if (argc > 1 && (strcmp(argv[1], "--full-480") == 0 ||
+                     strcmp(argv[1], "--full-400") == 0 ||
                      strcmp(argv[1], "--full-320") == 0 ||
                      strcmp(argv[1], "--full") == 0)) {
         full_320 = 1;

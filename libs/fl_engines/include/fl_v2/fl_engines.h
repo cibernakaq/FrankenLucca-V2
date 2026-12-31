@@ -31,6 +31,10 @@ typedef enum fl_engine_index {
     FL_ENGINE_PULSAR     = 17,
     FL_ENGINE_BRASS_LIP  = 18,
     FL_ENGINE_SWARM_3D   = 19,
+    FL_ENGINE_SCANNED    = 20,
+    FL_ENGINE_CHEBYSHEV  = 21,
+    FL_ENGINE_PHISEM     = 22,
+    FL_ENGINE_QUANTUM    = 23,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -53,6 +57,10 @@ extern const fl_engine_vtable_t fl_vtable_tzfm_lpg;
 extern const fl_engine_vtable_t fl_vtable_pulsar;
 extern const fl_engine_vtable_t fl_vtable_brass_lip;
 extern const fl_engine_vtable_t fl_vtable_swarm3d;
+extern const fl_engine_vtable_t fl_vtable_scanned;
+extern const fl_engine_vtable_t fl_vtable_chebyshev;
+extern const fl_engine_vtable_t fl_vtable_phisem;
+extern const fl_engine_vtable_t fl_vtable_quantum;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);
@@ -73,6 +81,10 @@ const fl_engine_vtable_t *fl_engine_tzfm_lpg_vtable(void);
 const fl_engine_vtable_t *fl_engine_pulsar_vtable(void);
 const fl_engine_vtable_t *fl_engine_brass_lip_vtable(void);
 const fl_engine_vtable_t *fl_engine_swarm3d_vtable(void);
+const fl_engine_vtable_t *fl_engine_scanned_vtable(void);
+const fl_engine_vtable_t *fl_engine_chebyshev_vtable(void);
+const fl_engine_vtable_t *fl_engine_phisem_vtable(void);
+const fl_engine_vtable_t *fl_engine_quantum_vtable(void);
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
 void     fl_engines_attach_config(fl_core_config_t *cfg);

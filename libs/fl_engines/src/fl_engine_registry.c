@@ -25,7 +25,11 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_tzfm_lpg,
     &fl_vtable_pulsar,
     &fl_vtable_brass_lip,
-    &fl_vtable_swarm3d
+    &fl_vtable_swarm3d,
+    &fl_vtable_scanned,
+    &fl_vtable_chebyshev,
+    &fl_vtable_phisem,
+    &fl_vtable_quantum
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

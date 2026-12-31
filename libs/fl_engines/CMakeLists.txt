@@ -32,6 +32,10 @@ add_library(fl_engines STATIC
     src/fl_engine_pulsar.c
     src/fl_engine_brass_lip.c
     src/fl_engine_swarm3d.c
+    src/fl_engine_scanned.c
+    src/fl_engine_chebyshev.c
+    src/fl_engine_phisem.c
+    src/fl_engine_quantum.c
     src/fl_engine_registry.c
 )
 add_library(fl::engines ALIAS fl_engines)

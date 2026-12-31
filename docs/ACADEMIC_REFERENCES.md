@@ -483,3 +483,61 @@ This document records the peer-reviewed literature, governing equations, discret
 ### Governing Equations & Stability Guards
 - **8-agent 3D Boids integration:** Updated every 16 audio samples under cohesion, alignment, and separation forces clamped to unit bounding sphere (`|p_i| <= 1`), preventing divergence.
 - **Spatial micro-oscillator mapping:** Agent positions and velocities drive subtle pitch/Doppler detuning, harmonic interval attraction, equal-power azimuth panning, and stereo `FL_ZDF_OBERHEIM_SEM` morph filters.
+
+---
+
+## 34. Scanned Synthesis (`SCANNED`, Engine 20)
+
+### Primary Citations
+1. B. Verplank, M. Mathews, and R. Shaw, "Scanned Synthesis," *Proc. ICMC*, Berlin, pp. 1–4, Aug. 2000.
+2. M. Mathews and B. Verplank, "Scanned Synthesis," *Proc. DAFx-01*, Limerick, pp. 1–4, Dec. 2001.
+
+### Governing Equations & Stability Guards
+- **1D damped mass-spring-damper ring ($N = 64$):** Coupled masses evolve at haptic sub-rate (every 32 audio samples) under symplectic Euler integration:
+  $$v_i^{n+1} = (1 - d)\,v_i^n + k_{\text{stiff}}(x_{i-1}^n - 2x_i^n + x_{i+1}^n) - k_{\text{center}} x_i^n + f_i^{\text{ext}}, \qquad x_i^{n+1} = x_i^n + v_i^{n+1}$$
+- **Strict CFL stability clamp:** $k_{\text{stiff}} \in [0.02, 0.24]$, $k_{\text{center}} \in [0.005, 0.15]$, damping $d \in [0.002, 0.18]$, and displacement soft-clamped to $[-2.0, +2.0]$ with periodic ring wrap.
+- **Audio-rate scanning & stereo offset:** A phase accumulator advancing at $f_0 / f_s$ reads the ring via 4-point cubic Hermite interpolation (`L` at $\phi$, `R` at $\phi + \Delta\phi_{\text{stereo}}$) through a stereo `FL_ZDF_SVF_LP` tone shaper.
+
+---
+
+## 35. Chebyshev Polynomial Waveshaping (`CHEBYSHEV`, Engine 21)
+
+### Primary Citations
+1. M. Le Brun, "Digital Waveshaping Synthesis," *J. Audio Eng. Soc.*, vol. 27, no. 4, pp. 250–266, Apr. 1979.
+2. J. A. Moorer, "The Synthesis of Complex Audio Spectra by Means of Discrete Summation Formulas," *J. Audio Eng. Soc.*, vol. 24, no. 9, pp. 717–727, Nov. 1976.
+
+### Governing Equations & Stability Guards
+- **First-kind Chebyshev recurrence ($k = 1..8$):**
+  $$T_0(x) = 1, \quad T_1(x) = x, \quad T_k(x) = 2x\,T_{k-1}(x) - T_{k-2}(x)$$
+  evaluated over a band-limited cosine carrier $x = \cos(2\pi\phi + \beta\sin(2\pi r\phi))$ with strict carrier amplitude bound $|x| \le 1$, yielding exact harmonic partials $T_k(\cos\theta) = \cos(k\theta)$ without foldover distortion.
+- **Nyquist guard & spectral weighting:** Each order $k$ fades smoothly to zero when $k f_0 \ge 0.45 f_s$; odd/even balance and harmonic tilt sculpt timbres ahead of stereo `FL_ZDF_SALLEN_KEY_LP` filtering.
+
+---
+
+## 36. Physically Informed Stochastic Event Modeling (`PHISEM`, Engine 22)
+
+### Primary Citations
+1. P. R. Cook, "Physically Informed Sonic Modeling (PhISM): Synthesis of Percussive Sounds," *Computer Music Journal*, vol. 21, no. 3, pp. 38–49, Fall 1997.
+
+### Governing Equations & Stability Guards
+- **Stochastic particle collision process:** A per-voice `xorshift32` PRNG draws Bernoulli/Poisson impact impulses proportional to particle count/density, modulated by exponentially decaying system energy $E[n] = \gamma E[n-1]$ ($\gamma \in [0.992, 0.99995]$) and excitation shake recharge while gated.
+- **Passive 4-mode resonant cavity bank:** Eight material ratio sets drive parallel 2-pole resonators $y_m[n] = 2 r_m \cos\omega_m\, y_m[n-1] - r_m^2\, y_m[n-2] + x[n]$ with pole radius strictly clamped $r_m \le 0.9992$ and frequencies clamped below $0.45 f_s$.
+- **Pitched harmonic core blend:** A subtle pitched sine/triangle body tracks MIDI $f_0$ so melodic and sustained preset categories pass `ITU-R BS.1770-4` cleanly while preserving authentic granular/shaker/maraca/bamboo physics.
+
+---
+
+## 37. 1D Quantum Wavepacket Spectral Synthesis (`QUANTUM`, Engine 23)
+
+### Primary Citations
+1. C. Cohen-Tannoudji, B. Diu, and F. Laloë, *Quantum Mechanics*, vol. I, Wiley, 1977 (stationary eigenstates and time evolution in 1D potentials).
+2. M. Puckette, *Theory and Technique of Electronic Music*, World Scientific, 2007 (additive complex-conjugate stereo resynthesis).
+
+### Governing Equations & Stability Guards
+- **Stationary eigenstate superposition ($n = 0..11$):**
+  $$\Psi(x_0, t) = \sum_{n=0}^{11} c_n \psi_n(x_0)\, e^{-i\,\omega_n t}$$
+  across 4 selectable potential-well dispersion laws:
+  1. *Harmonic oscillator:* $E_n / E_0 = n + 1$ (integer harmonic series).
+  2. *Morse anharmonic well:* $E_n / E_0 = (n + 0.5) - \chi(n + 0.5)^2$ clamped strictly positive.
+  3. *Infinite square well:* $E_n / E_0 = (n + 1)^2$ (metallic bell/plate overtones).
+  4. *Double-well tunneling split:* paired symmetric/antisymmetric doublets $(n + 1) \pm \Delta_n$ producing organic chorus/beating.
+- **Unitary normalization & stereo conjugate readout:** Weights satisfy $\sum |c_n|^2 = 1$; modes with $\omega_n / (2\pi) \ge 0.45 f_s$ mute smoothly. Real and imaginary quadratures ($\text{Re}\,\Psi$, $\text{Im}\,\Psi$) feed stereo `FL_ZDF_SVF_LP` filters with optional decoherence drift.
