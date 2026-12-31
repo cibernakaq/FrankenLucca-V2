@@ -242,7 +242,8 @@ static void fl_ui_draw_top_bar(fl_ui_t *ui, const fl_core_t *core, const fl_seq_
     fl_loudness_telemetry_t loud;
     fl_fx_telemetry_t fx;
     uint32_t at = fl_core_get_active_track(core);
-    uint32_t eid = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f, 47.0f);
+    uint32_t eid = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f,
+                                           (float)(fl_core_engine_count(core) > 0u ? fl_core_engine_count(core) - 1u : 55u));
     const char *ename = fl_core_engine_name(core, eid);
     float bpm = (seq != NULL) ? fl_seq_get_bpm(seq) : fl_core_get_param(core, FL_PARAM_BPM);
     char buf[40];
@@ -285,7 +286,8 @@ static void fl_ui_draw_encoder_strip(fl_ui_t *ui, const fl_core_t *core,
                                      const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t at = fl_core_get_active_track(core);
-    uint32_t eid = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f, 47.0f);
+    uint32_t eid = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f,
+                                           (float)(fl_core_engine_count(core) > 0u ? fl_core_engine_count(core) - 1u : 55u));
     float mods[FL_MOD_DST_COUNT];
     uint32_t i;
 

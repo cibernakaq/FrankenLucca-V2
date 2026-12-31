@@ -6,10 +6,12 @@
 #include <math.h>
 #include <string.h>
 
-#define FLS2_HEADER_SIZE 16u
-#define FLS2_VERSION     1u
-#define FLS2_TRACK_META  8u
-#define FLS2_STEP_REC    20u
+#define FLS2_HEADER_SIZE  16u
+#define FLS2_VERSION_V1   1u
+#define FLS2_VERSION      2u
+#define FLS2_TRACK_META   8u
+#define FLS2_STEP_REC_V1  20u
+#define FLS2_STEP_REC     21u
 
 static uint32_t fls2_crc32(const uint8_t *data, size_t len)
 {
@@ -73,6 +75,7 @@ static int fls2_step_is_default(const fl_seq_step_t *s)
     return s->active == 0u && s->note == 0u && s->velocity == 0u &&
            s->gate_pct == 0u && s->ratchet == 0u && s->flags == 0u &&
            s->micro_ticks == 0 && s->p_lock_param == 0u &&
+           s->trig_cond == 0u &&
            s->probability == 0.0f && s->p_lock_value == 0.0f;
 }
 
@@ -139,6 +142,7 @@ size_t fl_seq_save_tlv(const fl_seq_t *seq, uint8_t *buf, size_t capacity)
             buf[off++] = st->p_lock_param;
             fls2_wf32(buf + off, st->probability); off += 4u;
             fls2_wf32(buf + off, st->p_lock_value); off += 4u;
+            buf[off++] = st->trig_cond;
         }
     }
 
@@ -168,7 +172,7 @@ fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len)
         return FL_TLV_ERR_BAD_MAGIC;
     }
     ver = fls2_r32(buf + 4u);
-    if (ver != FLS2_VERSION) {
+    if (ver != FLS2_VERSION_V1 && ver != FLS2_VERSION) {
         return FL_TLV_ERR_UNSUPPORTED_VERSION;
     }
     payload_len = fls2_r32(buf + 8u);
@@ -194,9 +198,12 @@ fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len)
         !isfinite(swing) || swing < 0.0f || swing > 0.45f) {
         return FL_TLV_ERR_OUT_OF_RANGE;
     }
-    if (rec_count > FL_SEQ_MAX_TRACKS * FL_SEQ_MAX_STEPS ||
-        min_payload + (size_t)rec_count * FLS2_STEP_REC != (size_t)payload_len) {
-        return FL_TLV_ERR_BAD_RECORD_LEN;
+    {
+        size_t rec_sz = (ver == FLS2_VERSION_V1) ? FLS2_STEP_REC_V1 : FLS2_STEP_REC;
+        if (rec_count > FL_SEQ_MAX_TRACKS * FL_SEQ_MAX_STEPS ||
+            min_payload + (size_t)rec_count * rec_sz != (size_t)payload_len) {
+            return FL_TLV_ERR_BAD_RECORD_LEN;
+        }
     }
 
     fl_seq_reset(seq, seed);
@@ -240,13 +247,20 @@ fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len)
         st.p_lock_param = buf[off + 11u];
         st.probability = fls2_rf32(buf + off + 12u);
         st.p_lock_value = fls2_rf32(buf + off + 16u);
-        off += FLS2_STEP_REC;
+        if (ver == FLS2_VERSION) {
+            st.trig_cond = buf[off + 20u];
+            off += FLS2_STEP_REC;
+        } else {
+            st.trig_cond = 0u;
+            off += FLS2_STEP_REC_V1;
+        }
 
         if (tr_idx >= FL_SEQ_MAX_TRACKS || st_idx >= FL_SEQ_MAX_STEPS ||
             st.note > 127u || st.velocity > 127u ||
             st.gate_pct < 1u || st.gate_pct > 100u ||
             st.ratchet < 1u || st.ratchet > FL_SEQ_MAX_RATCHET ||
             st.micro_ticks < -48 || st.micro_ticks > 48 ||
+            st.trig_cond >= (uint8_t)FL_TRIG_COND_COUNT ||
             !isfinite(st.probability) || st.probability < 0.0f || st.probability > 1.0f ||
             !isfinite(st.p_lock_value)) {
             return FL_TLV_ERR_OUT_OF_RANGE;

@@ -815,3 +815,126 @@ This document records the peer-reviewed literature, governing equations, discret
 
 ### Governing Equations & Stability Guards
 - **First-order antiderivative antialiasing (`ADAA1`) on $\sin(g x)$:** Using $F_1(u) = -\cos(g u)/g$ and ill-conditioned midpoint fallback $|x - x_1| < 10^{-4} \implies \sin(0.5 g (x + x_1))$, paired with DC symmetry bias, linear-FM timbre modulator, optional 2nd cascaded ADAA1 fold, analog sub-octave divider, and gentle lowpass tilt.
+
+---
+
+## 62. 2D Analytical Wave-Terrain Synthesizer (`TERRAIN-2D`, Engine 48)
+
+### Primary Citations
+1. A. Borgonovo and G. Haus, "Sound Synthesis by Means of Two-Variable Functions: Experimental Criteria and Results," *Computer Music Journal*, vol. 10, no. 3, pp. 57–71, Fall 1986.
+2. C. Roads, *The Computer Music Tutorial*, MIT Press, 1996, ch. 6 ("Wave Terrain Synthesis").
+3. S. James, "Creation of Complex Spectra Using Wave Terrain Synthesis," *Proc. ICMC*, Barcelona, pp. 243–246, 2005.
+
+### Governing Equations & Stability Guards
+- **Orbital/Lissajous trajectory over 2D surface $z(x,y)$:**
+  With center $(c_x, c_y)$, radius $r \in [0.15, 1.35]$, eccentricity $e$, and integer/continuous ratio $k$:
+  $$x(t) = c_x + r\cos(2\pi t), \qquad y(t) = c_y + r e \sin(2\pi k t)$$
+- **Selectable analytical terrains (crossfaded):** (a) Trigonometric saddle $\sin(2x)\cos(2y)$, (b) Radial Gaussian-damped ripple $\cos(6\sqrt{x^2+y^2}) e^{-0.35(x^2+y^2)}$, (c) Chebyshev polynomial cross-surface $T_3(x) T_2(y) - 0.5\sin(x y)$, (d) Hyperbolic interference $\tanh(2.5\sin(2.5x + y) \cos(2.5y - x))$.
+- **2× oversampling + DC blocker:** Evaluates terrain twice per output sample with simple average decimation and 1-pole DC blocker ($R = 0.996$) scaled to suppress foldover aliasing and zero-frequency offset.
+
+---
+
+## 63. 7-Voice Detuned Supersaw Synthesizer (`SUPERSAW-7`, Engine 49)
+
+### Primary Citations
+1. A. Szabo, "How to Emulate the Super Saw," Master's Thesis, KTH Royal Institute of Technology, Stockholm, 2010.
+2. V. Välimäki and A. Huovilainen, "Antialiasing Oscillators in Subtractive Synthesis," *IEEE Signal Processing Magazine*, vol. 24, no. 2, pp. 116–125, Mar. 2007.
+
+### Governing Equations & Stability Guards
+- **7 PolyBLEP rising sawtooths with asymmetric Roland JP-8000 detune offsets:**
+  Normalized relative frequency offsets $d_k \in \{-0.1100, -0.0629, -0.0195, 0.0, +0.0199, +0.0622, +0.1075\}$ scaled by curved detune depth $\alpha(\text{det})$ and slow per-voice thermal drift.
+- **Center/side mix curve & highpass anchor:**
+  $$y = g_c s_3 + g_s \sum_{k \ne 3} s_k, \qquad g_c = 1 - 0.55\,\text{mix}, \quad g_s = \frac{0.55\,\text{mix} + 0.18}{\sqrt{6}}$$
+  followed by 1-pole HPF tracking $f_{hp} \approx 0.95 f_0$ (to eliminate beating sub-mud) and a stereo TPT lowpass filter with gentle soft saturation.
+
+---
+
+## 64. 12-Mode Euler–Bernoulli Beam & Circular Bell (`MODAL-BAR`, Engine 50)
+
+### Primary Citations
+1. N. H. Fletcher and T. D. Rossing, *The Physics of Musical Instruments*, 2nd ed., Springer, 1998, ch. 2–3.
+2. J.-M. Adrien, "The Missing Link: Modal Synthesis," in *Representations of Musical Signals*, MIT Press, 1991, pp. 269–297.
+
+### Governing Equations & Stability Guards
+- **12 complex-conjugate 2-pole resonant modes:**
+  $$y_k[n] = b_k x[n] + 2 r_k \cos(\omega_k)\,y_k[n-1] - r_k^2\,y_k[n-2]$$
+  with frequency-dependent exponential decay $r_k = \exp(-d_k / f_s)$, material-morphable mode ratios (free-free marimba/wood bar $1, 2.756, 5.404, 8.933\dots$, vibraphone/steel beam, tubular bell, and Tibetan bowl), and mallet contact position weighting $\sin(\pi (k+1) p)$.
+- **Nyquist guard & sustained energy:** Modes with $f_k \ge 0.45 f_s$ are smoothly muted; continuous subtle micro-brush shimmer keeps sustained chords musically alive and audibly balanced without blowup ($r_k \le 0.99985$).
+
+---
+
+## 65. 4-Corner Bilinear Vector Oscillator (`VECTOR-4P`, Engine 51)
+
+### Primary Citations
+1. D. Smith, *Sequential Circuits Prophet VS Technical Reference*, 1986.
+2. J. Bowen, *Korg Wavestation Vector Synthesis Architecture*, 1990.
+3. V. Välimäki, J. Pekonen, and J. Nam, "Perceptually Informed Synthesis of Bandlimited Classical Waveforms Using Integrated Polynomial Interpolation," *J. Acoust. Soc. Am.*, vol. 131, no. 1, pp. 974–986, Jan. 2012.
+
+### Governing Equations & Stability Guards
+- **Bilinear interpolation across 4 orthogonal corners $(A, B, C, D)$:**
+  With clamped trajectory coordinates $(u, v) \in [0, 1]^2$ driven by manual Vector X/Y + 2D orbital LFO:
+  $$y = (1-u)(1-v) A + u(1-v) B + (1-u)v C + u v D$$
+  Corners are band-limited PolyBLEP/harmonic generators: (A) warm triangle/sine stack, (B) odd-harmonic hollow square, (C) glassy FM bell pair, (D) bright detuned saw. Followed by gentle stereo TPT lowpass filtering and power-preserving normalization.
+
+---
+
+## 66. Circular Bessel-Mode Acoustic Membrane (`MEMBRANE-DR`, Engine 52)
+
+### Primary Citations
+1. T. D. Rossing, *Science of Percussion Instruments*, World Scientific, 2000, ch. 2 ("Membranophones").
+2. F. Avanzini and R. Marogna, "A Modular Physically Based Approach to the Sound Synthesis of Membrane Percussion Instruments," *IEEE Trans. Audio, Speech, and Language Processing*, vol. 18, no. 4, pp. 891–902, May 2010.
+
+### Governing Equations & Stability Guards
+- **10 Bessel-zero modes $j_{m,n}/j_{0,1}$:**
+  Exact circular membrane frequency ratios $(1.000, 1.593, 2.136, 2.295, 2.652, 2.917, 3.155, 3.500, 3.600, 3.652)$ weighted by radial strike position $r_0$ and tension-coupled pitch bloom $\Delta f(t) = f_0 \cdot \beta e^{-t/\tau_p}$.
+- **Exciter & body:** Short shaped noise burst + rim click + damped sinusoidal cavity + snare wire band-pass buzz, with Nyquist guard ($f_k < 0.44 f_s$) and bounded pole radii ($r_k \le 0.9998$).
+
+---
+
+## 67. Sympathetic Waveguide Sitar (`SYMP-SITAR`, Engine 53)
+
+### Primary Citations
+1. J. O. Smith III, "Physical Modeling Using Digital Waveguides," *Computer Music Journal*, vol. 16, no. 4, pp. 74–91, Winter 1992.
+2. S. Siddiq, "A Physical Model of the Nonlinear Sitar String," *Archives of Acoustics*, vol. 37, no. 1, pp. 73–79, 2012.
+3. V. Välimäki, J. Pakarinen, C. Erkut, and M. Karjalainen, "Discrete-Time Modelling of Musical Instruments," *Reports on Progress in Physics*, vol. 69, pp. 1–78, 2006.
+
+### Governing Equations & Stability Guards
+- **Fractional-delay waveguide + parabolic *jawari* bridge grazing:**
+  A fixed `2048`-sample circular delay line (zero RT allocation) read via linear fractional interpolation feeds a 1-pole loop damping filter and soft *jawari* asymmetric grazing nonlinearity ($x_g = x + j \cdot \max(0, x - \theta)^2 / (1 + |x|)$) with DC blocking and energy clamp (`[-1.5, 1.5]`), guaranteeing passivity under sustained feedback (`fb <= 0.997`).
+- **4 passive sympathetic drone resonators:** Tuned to $\{1, 1.5, 2, 3\} \cdot f_0$ (tonic, fifth, octave, twelfth) excited weakly by the primary string and a continuous subtle tanpura shimmer for authentic sympathetic sustain.
+
+---
+
+## 68. Fractional Brownian Motion Harmonic Drone (`FBM-DRONE`, Engine 54)
+
+### Primary Citations
+1. R. F. Voss and J. Clarke, "1/f Noise in Music: Music from 1/f Noise," *J. Acoust. Soc. Am.*, vol. 63, no. 1, pp. 258–263, Jan. 1978.
+2. P. Kellet, "Pink Noise Filter Coefficients," *MusicDSP Archive*, 1999.
+
+### Governing Equations & Stability Guards
+- **Continuous $1/f^\beta$ noise shaping + 6-band high-Q harmonic TPT resonator bank:**
+  Paul Kellet 3-stage pink/brown spectrum blended smoothly with white and slow fractal drift excites 6 parallel bandpass TPT resonators tuned to selectable chordal intervals (Root/Fifth, Minor 9, Major 7, Suspended, Quartal, Harmonic Series), summed with a warm sub-drone sine and stereo breath drift. All filter frequencies clamped strictly to $[40\,\text{Hz}, 0.44 f_s]$ with passive Q bounds.
+
+---
+
+## 69. 4-Note Chord Memory Workstation Engine (`CHORD-MEM`, Engine 55)
+
+### Primary Citations
+1. V. Välimäki and A. Huovilainen, "Antialiasing Oscillators in Subtractive Synthesis," *IEEE Signal Processing Magazine*, vol. 24, no. 2, pp. 116–125, Mar. 2007.
+2. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, Native Instruments, 2018.
+
+### Governing Equations & Stability Guards
+- **12 musically curated 4-note voicings:** Major, Minor, Maj7, Min7, Dom7, Sus4, Sus2, Fifth+Oct, Min9, Maj9, Dim7, and Power+9th with selectable drop/inversion offsets (`0..3`), per-note PolyBLEP saw/pulse/tri morph, detuned unison chorus spread, and velocity/envelope-driven resonant TPT lowpass filter.
+- **Equal-power scaling:** Normalized by $1/\sqrt{4} = 0.5$ to keep chord RMS aligned with mono-root engines across all voicings and registers.
+
+---
+
+## 70. `SEQ 1024` 17 Trig Conditions & Linear SMF `.mid` Player (`libs/fl_seq/`)
+
+### Primary Citations
+1. MIDI Manufacturers Association (MMA), *The Complete MIDI 1.0 Detailed Specification — Standard MIDI-File Spec. 1.0*, 1996.
+2. Elektron Music Machines, *Deterministic Conditional Triggering Reference* (functional concept only; clean-room implementation).
+
+### Governing Equations & Guarantees
+- **17 Conditional Trigger Rules (`FL_TRIG_ALWAYS` through `FL_TRIG_4_4`):** Evaluated deterministically in `fl_seq_process_block()` prior to probability roll using per-track `loop_count` (incremented on wrap to step `0`), `last_step_fired`, neighbor track `t-1` state, and global `fill_active` flag. Persisted in `FLS2` TLV **version 2** (`21 B` sparse records) with backward-compatible decoding of `FLS2` **version 1** (`20 B`).
+- **Standard MIDI File (Type 0 / Type 1) Parser & RT Player:** Parses `MThd` + `MTrk` chunks with bounds-checked 4-byte Variable-Length Quantities (VLQ), running status, Note On (`vel=0` -> Note Off), Note Off, CC1/CC123, Pitch Bend, Channel Pressure, SysEx skip, and Meta Tempo `0xFF 0x51`. Converts all ticks to sorted absolute `double time_sec` events during control-thread load (capped at `65,536` events) so audio-thread playback is strictly zero-malloc and lock-free.

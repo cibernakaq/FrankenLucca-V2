@@ -125,9 +125,40 @@ static double fl_track_step_samples(const fl_seq_t *seq, const fl_seq_track_t *t
     return (out >= 16.0) ? out : 16.0;
 }
 
-static void fl_fire_step(fl_seq_t *seq, fl_core_t *core, fl_seq_track_t *tr,
-                         const fl_seq_step_t *st, uint64_t now_sample,
-                         double step_samples)
+static int fl_eval_trig_cond(const fl_seq_t *seq, uint32_t track_idx,
+                             const fl_seq_track_t *tr, uint8_t cond)
+{
+    uint32_t lc = tr->loop_count;
+    uint8_t nei;
+    switch (cond) {
+    case FL_TRIG_ALWAYS:    return 1;
+    case FL_TRIG_FILL:      return seq->fill_active != 0u;
+    case FL_TRIG_NOT_FILL:  return seq->fill_active == 0u;
+    case FL_TRIG_PRE:       return tr->last_step_fired != 0u;
+    case FL_TRIG_NOT_PRE:   return tr->last_step_fired == 0u;
+    case FL_TRIG_NEI:
+        nei = (track_idx > 0u) ? seq->tracks[track_idx - 1u].last_step_fired : tr->last_step_fired;
+        return nei != 0u;
+    case FL_TRIG_NOT_NEI:
+        nei = (track_idx > 0u) ? seq->tracks[track_idx - 1u].last_step_fired : tr->last_step_fired;
+        return nei == 0u;
+    case FL_TRIG_FIRST:     return lc == 0u;
+    case FL_TRIG_NOT_FIRST: return lc > 0u;
+    case FL_TRIG_1_2:       return (lc % 2u) == 0u;
+    case FL_TRIG_2_2:       return (lc % 2u) == 1u;
+    case FL_TRIG_1_3:       return (lc % 3u) == 0u;
+    case FL_TRIG_2_3:       return (lc % 3u) == 1u;
+    case FL_TRIG_3_3:       return (lc % 3u) == 2u;
+    case FL_TRIG_1_4:       return (lc % 4u) == 0u;
+    case FL_TRIG_2_4:       return (lc % 4u) == 1u;
+    case FL_TRIG_4_4:       return (lc % 4u) == 3u;
+    default:                return 1;
+    }
+}
+
+static void fl_fire_step(fl_seq_t *seq, fl_core_t *core, uint32_t track_idx,
+                         fl_seq_track_t *tr, const fl_seq_step_t *st,
+                         uint64_t now_sample, double step_samples)
 {
     int note_i;
     uint8_t note;
@@ -141,12 +172,19 @@ static void fl_fire_step(fl_seq_t *seq, fl_core_t *core, fl_seq_track_t *tr,
     if (!st->active || tr->muted) {
         return;
     }
+    if (!fl_eval_trig_cond(seq, track_idx, tr, st->trig_cond)) {
+        tr->last_step_fired = 0u;
+        return;
+    }
     if (st->probability <= 0.0f) {
+        tr->last_step_fired = 0u;
         return;
     }
     if (st->probability < 1.0f && fl_rng_unit_f(seq) > st->probability) {
+        tr->last_step_fired = 0u;
         return;
     }
+    tr->last_step_fired = 1u;
 
     if ((st->flags & FL_SEQ_STEP_FLAG_PLOCK) != 0u &&
         st->p_lock_param < (uint8_t)FL_PARAM_COUNT &&
@@ -219,6 +257,8 @@ void fl_seq_reset(fl_seq_t *seq, uint32_t seed)
         }
         tr->midi_channel = (uint8_t)(t & 0x0Fu);
         tr->cur_step = 0u;
+        tr->loop_count = 0u;
+        tr->last_step_fired = 0u;
         tr->step_accum_samples = 0.0;
     }
 }
@@ -262,6 +302,31 @@ void fl_seq_set_seed(fl_seq_t *seq, uint32_t seed)
     if (seq != NULL) {
         fl_rng_seed(seq, seed);
     }
+}
+
+void fl_seq_set_fill(fl_seq_t *seq, int active)
+{
+    if (seq != NULL) {
+        seq->fill_active = active ? 1u : 0u;
+    }
+}
+
+int fl_seq_get_fill(const fl_seq_t *seq)
+{
+    return (seq != NULL && seq->fill_active != 0u) ? 1 : 0;
+}
+
+const char *fl_seq_trig_cond_name(fl_trig_cond_t cond)
+{
+    static const char *const k_names[FL_TRIG_COND_COUNT] = {
+        "ALWAYS", "FILL", "!FILL", "PRE", "!PRE",
+        "NEI", "!NEI", "1ST", "!1ST",
+        "1:2", "2:2", "1:3", "2:3", "3:3", "1:4", "2:4", "4:4"
+    };
+    if ((int)cond < 0 || (uint32_t)cond >= (uint32_t)FL_TRIG_COND_COUNT) {
+        return "ALWAYS";
+    }
+    return k_names[(uint32_t)cond];
 }
 
 int fl_seq_set_track_length(fl_seq_t *seq, uint32_t track, uint32_t length)
@@ -320,6 +385,7 @@ int fl_seq_set_step(fl_seq_t *seq, uint32_t track, uint32_t step, const fl_seq_s
     if (s.ratchet < 1u || s.ratchet > FL_SEQ_MAX_RATCHET) { s.ratchet = 1u; }
     if (s.micro_ticks < -48) { s.micro_ticks = -48; }
     if (s.micro_ticks > 48) { s.micro_ticks = 48; }
+    if (s.trig_cond >= (uint8_t)FL_TRIG_COND_COUNT) { s.trig_cond = (uint8_t)FL_TRIG_ALWAYS; }
     s.probability = fl_seq_clampf(s.probability, 0.0f, 1.0f, 1.0f);
     if (!isfinite(s.p_lock_value)) {
         s.flags &= (uint8_t)(0xFFu ^ FL_SEQ_STEP_FLAG_PLOCK);
@@ -345,6 +411,8 @@ void fl_seq_clear_track(fl_seq_t *seq, uint32_t track)
     }
     memset(seq->tracks[track].steps, 0, sizeof(seq->tracks[track].steps));
     seq->tracks[track].cur_step = 0u;
+    seq->tracks[track].loop_count = 0u;
+    seq->tracks[track].last_step_fired = 0u;
     seq->tracks[track].step_accum_samples = 0.0;
 }
 
@@ -409,8 +477,14 @@ void fl_seq_process_block(fl_seq_t *seq, fl_core_t *core, uint32_t frames)
             }
             if (next_dur < 16.0) { next_dur = 16.0; }
 
-            fl_fire_step(seq, core, tr, &tr->steps[step_idx], fire_sample, next_dur);
-            tr->cur_step = (step_idx + 1u) % tr->length;
+            fl_fire_step(seq, core, t, tr, &tr->steps[step_idx], fire_sample, next_dur);
+            {
+                uint32_t next_step = (step_idx + 1u) % tr->length;
+                if (next_step == 0u) {
+                    tr->loop_count++;
+                }
+                tr->cur_step = next_step;
+            }
             tr->step_accum_samples += next_dur;
             guard++;
         }

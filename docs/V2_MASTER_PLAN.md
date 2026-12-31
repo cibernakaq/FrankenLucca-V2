@@ -114,10 +114,10 @@ En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza *
 ### 6.3 Secuencia de Ejecución Vertical-Slice (Opción A)
 | Sprint | Alcance | Estado |
 |---|---|---|
-| **`V2-A0`** | Alineación de guardrails (`AGENTS.md` Ley #2/#6), arquitectura SBC (`7"+ 16:10`, 12 encoders) y Master Plan Sec. 6 | En curso |
-| **`V2-A1`** | Base Workstation en Core: `fl_fx_insert_t`, limitador `BS.1770-4` `4×` FIR TP, `58` params, `SMAT 40` (curvas/polaridades/bypass), TLV extendido, 8 pistas `T1..T8` (`0%` idle), `SSS`, `ENG A+B` morph, `Voice FLAVOUR`, Dual ZDF, `INS 1..3`, Smart `MUTATE` + 4 Undo + Compare `A/B`, `fl_hw_panel` 12 encoders (`E1..E8` + `Q1..Q4`) | En curso |
-| **`V2-B`** | Motor de Pantalla Portátil *Clean-Room* `libs/fl_ui_core` (`16:10` `960×600` HiDPI Vector Command List + RGBA8888 fallback + páginas `HOME`, `EDIT`, `FLT/EQ`, `ENV`, `MOD/SMAT`, `FX/MIX`, `SEQ/GEN`, `PRESETS`, `SYS`) | Pendiente |
-| **`V2-C`** | Rediseño Boutique `FrankenLucca Studio Pro` (`WS` + `DECK`, `libs/fl_ui_core` GPU-native, 14 temas, `4×4 RGB Pads`, `XYZ 3D`, Surge Preset Browser, NPU Hexagon/NeuroPilot activa) en tablet `OPD2514` | Pendiente |
-| **`V2-A2`** | Ola de Profundidad Sonora (`48 → 56` motores ortogonales) + `SEQ 1024` pasos / `17` Trig Conditions / `GEN LAB` / reproductor `.mid` lineal / meta-presets `FLV2` | Pendiente |
+| **`V2-A0`** | Alineación de guardrails (`AGENTS.md` Ley #2/#6), arquitectura SBC (`7"+ 16:10`, 12 encoders) y Master Plan Sec. 6 | Completo ✅ |
+| **`V2-A1`** | Base Workstation en Core: `fl_fx_insert_t`, limitador `BS.1770-4` `4×` FIR TP, `58` params, `SMAT 40` (curvas/polaridades/bypass), TLV extendido, 8 pistas `T1..T8` (`0%` idle), `SSS`, `ENG A+B` morph, `Voice FLAVOUR`, Dual ZDF, `INS 1..3`, Smart `MUTATE` + 4 Undo + Compare `A/B`, `fl_hw_panel` 12 encoders (`E1..E8` + `Q1..Q4`) | Completo ✅ |
+| **`V2-B`** | Motor de Pantalla Portátil *Clean-Room* `libs/fl_ui_core` (`16:10` `960×600` HiDPI Vector Command List + RGBA8888 fallback + páginas `HOME`, `EDIT`, `FLT/EQ`, `ENV`, `MOD/SMAT`, `FX/MIX`, `SEQ/GEN`, `PRESETS`, `SYS`) | Completo ✅ |
+| **`V2-C`** | Rediseño Boutique `FrankenLucca Studio Pro` (`WS` + `DECK`, `libs/fl_ui_core` GPU-native, 5 temas chasis, Live Quad, PlayBay, NPU Hexagon HTP activa) en tablet `OPD2514` (`d6ec374`) | Completo ✅ |
+| **`V2-A2`** | Ola de Profundidad Sonora (`48 → 56` motores ortogonales, `1120` presets) + `SEQ 1024` pasos / `17` Trig Conditions / `GEN LAB` / reproductor `.mid` lineal SMF Type 0/1 / meta-presets `FLM2` | Completo ✅ |
 | **`V2-D`** | RPi 5 / CM5 `DRM/KMS + GLES3`, DAW GUI nativa (`CLAP`/`VST3`) con `fl_ui_core`, `/demo/` Emscripten WASM real | Pendiente |
 | **`V2-E`** | Sitio Web *Flagship* (capturas reales V2 + `/demo/` WASM real) + Manuales/Tutoriales/Cookbook (`docs-craft`) | Pendiente |

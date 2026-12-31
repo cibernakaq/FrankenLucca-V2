@@ -51,7 +51,15 @@ static const char *const k_engine_families[FL_ENGINE_REGISTRY_COUNT] = {
     "Physical",        /* 44 FRODHES     */
     "FM & Wavefold",   /* 45 PHASE-DIST  */
     "Vocal & Bio",     /* 46 VOSIM-FOF   */
-    "FM & Wavefold"    /* 47 WAVEFOLD-W  */
+    "FM & Wavefold",   /* 47 WAVEFOLD-W  */
+    "Spectral & OT",   /* 48 TERRAIN-2D  */
+    "VA & Acid",       /* 49 SUPERSAW-7  */
+    "Physical",        /* 50 MODAL-BAR   */
+    "Spectral & OT",   /* 51 VECTOR-4P   */
+    "Physical",        /* 52 MEMBRANE-DR */
+    "Physical",        /* 53 SYMP-SITAR  */
+    "Granular & Chaos",/* 54 FBM-DRONE   */
+    "VA & Acid"        /* 55 CHORD-MEM   */
 };
 
 static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
@@ -102,7 +110,15 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "Bell",    "Bark",    "Bias",    "Decay",   "TremHz",  "TremDp",  "Thump",   "Width"   }, /* 44 FRODHES */
     { "Shape",   "DCW",     "EnvAmt",  "Decay",   "Detune",  "LineB",   "Ring",    "Width"   }, /* 45 PHASE-DIST */
     { "VOS/FOF", "F1",      "F2",      "Damp",    "Pulses",  "F2Mix",   "Track",   "Width"   }, /* 46 VOSIM-FOF */
-    { "Fold",    "Bias",    "Ratio",   "FM",      "Casc",    "Sub",     "Tilt",    "Width"   }  /* 47 WAVEFOLD-W */
+    { "Fold",    "Bias",    "Ratio",   "FM",      "Casc",    "Sub",     "Tilt",    "Width"   }, /* 47 WAVEFOLD-W */
+    { "Terrain", "OrbitR",  "RatioK",  "CenterX", "CenterY", "Eccent",  "Tilt",    "Width"   }, /* 48 TERRAIN-2D */
+    { "Detune",  "Mix",     "Cutoff",  "Reso",    "Sub",     "HPF",     "Drift",   "Width"   }, /* 49 SUPERSAW-7 */
+    { "Material","Mallet",  "Decay",   "Inharm",  "Position","Shimmer", "Damp",    "Width"   }, /* 50 MODAL-BAR */
+    { "VecX",    "VecY",    "OrbitHz", "OrbitDep","Detune",  "Cutoff",  "Bright",  "Width"   }, /* 51 VECTOR-4P */
+    { "StrikeR", "Tension", "PitchEnv","Damp",    "Snare",   "Cavity",  "Rim",     "Width"   }, /* 52 MEMBRANE-DR */
+    { "Jawari",  "PluckPos","Sustain", "SympMix", "Damp",    "Drone",   "Bright",  "Width"   }, /* 53 SYMP-SITAR */
+    { "Slope",   "ResonQ",  "Chord",   "Drift",   "SubTone", "Breath",  "Tilt",    "Width"   }, /* 54 FBM-DRONE */
+    { "Voicing", "Invers",  "Wave",    "Cutoff",  "Reso",    "EnvMod",  "Detune",  "Width"   }  /* 55 CHORD-MEM */
 };
 
 static const char *const k_fx_param_names[8][3] = {

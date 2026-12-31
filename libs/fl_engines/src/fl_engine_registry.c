@@ -53,7 +53,15 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_frodhes,
     &fl_vtable_phase_dist,
     &fl_vtable_vosim_fof,
-    &fl_vtable_wavefold_w
+    &fl_vtable_wavefold_w,
+    &fl_vtable_terrain2d,
+    &fl_vtable_supersaw7,
+    &fl_vtable_modal_bar,
+    &fl_vtable_vector4p,
+    &fl_vtable_membrane_dr,
+    &fl_vtable_symp_sitar,
+    &fl_vtable_fbm_drone,
+    &fl_vtable_chord_mem
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

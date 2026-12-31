@@ -133,6 +133,15 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_ui_core COMMAND test_ui_core)
 
+add_executable(test_v2_sprint_a2
+    test_v2_sprint_a2.c
+)
+target_link_libraries(test_v2_sprint_a2 PRIVATE fl::core fl::engines fl::fx fl::seq fl::presets fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_v2_sprint_a2 PRIVATE m)
+endif()
+add_test(NAME test_v2_sprint_a2 COMMAND test_v2_sprint_a2)
+
 if(FL_V2_BUILD_WASM_DEMO)
     add_executable(test_wasm_demo_api
         test_wasm_demo_api.c

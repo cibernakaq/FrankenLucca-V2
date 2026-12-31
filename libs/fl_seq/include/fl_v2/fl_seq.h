@@ -23,6 +23,27 @@ extern "C" {
 #define FL_SEQ_STEP_FLAG_NONE     0u
 #define FL_SEQ_STEP_FLAG_PLOCK    (1u << 0)
 
+typedef enum fl_trig_cond {
+    FL_TRIG_ALWAYS    = 0,
+    FL_TRIG_FILL      = 1,
+    FL_TRIG_NOT_FILL  = 2,
+    FL_TRIG_PRE       = 3,
+    FL_TRIG_NOT_PRE   = 4,
+    FL_TRIG_NEI       = 5,
+    FL_TRIG_NOT_NEI   = 6,
+    FL_TRIG_FIRST     = 7,
+    FL_TRIG_NOT_FIRST = 8,
+    FL_TRIG_1_2       = 9,
+    FL_TRIG_2_2       = 10,
+    FL_TRIG_1_3       = 11,
+    FL_TRIG_2_3       = 12,
+    FL_TRIG_3_3       = 13,
+    FL_TRIG_1_4       = 14,
+    FL_TRIG_2_4       = 15,
+    FL_TRIG_4_4       = 16,
+    FL_TRIG_COND_COUNT = 17
+} fl_trig_cond_t;
+
 typedef struct fl_seq_step {
     uint8_t active;
     uint8_t note;
@@ -32,6 +53,8 @@ typedef struct fl_seq_step {
     uint8_t flags;        /* FL_SEQ_STEP_FLAG_* */
     int8_t  micro_ticks;  /* [-48..+48] fine offset */
     uint8_t p_lock_param; /* fl_param_id_t index */
+    uint8_t trig_cond;    /* fl_trig_cond_t [0..16] */
+    uint8_t rsv[3];
     float   probability;  /* [0.0..1.0] */
     float   p_lock_value; /* plain parameter value */
 } fl_seq_step_t;
@@ -60,7 +83,9 @@ typedef struct fl_seq_track {
     uint8_t       clock_div;          /* [1..16] */
     uint8_t       muted;              /* 0 or 1 */
     int8_t        transpose;          /* [-48..+48] */
-    uint8_t       rsv[3];
+    uint8_t       last_step_fired;
+    uint8_t       rsv[2];
+    uint32_t      loop_count;
     uint32_t      cur_step;
     double        step_accum_samples;
     fl_seq_step_t steps[FL_SEQ_MAX_STEPS];
@@ -71,7 +96,8 @@ typedef struct fl_seq {
     float                    bpm;              /* [20..300] */
     float                    swing;            /* [0.0..0.45] */
     uint8_t                  playing;
-    uint8_t                  rsv[3];
+    uint8_t                  fill_active;
+    uint8_t                  rsv[2];
     uint32_t                 rng_seed;
     uint32_t                 rng_state[4];     /* per-instance xoshiro128+ */
     uint64_t                 sample_pos;
@@ -92,6 +118,9 @@ float     fl_seq_get_swing(const fl_seq_t *seq);
 void      fl_seq_set_playing(fl_seq_t *seq, int playing, fl_core_t *core);
 int       fl_seq_is_playing(const fl_seq_t *seq);
 void      fl_seq_set_seed(fl_seq_t *seq, uint32_t seed);
+void      fl_seq_set_fill(fl_seq_t *seq, int active);
+int       fl_seq_get_fill(const fl_seq_t *seq);
+const char *fl_seq_trig_cond_name(fl_trig_cond_t cond);
 
 int       fl_seq_set_track_length(fl_seq_t *seq, uint32_t track, uint32_t length);
 int       fl_seq_set_track_clock(fl_seq_t *seq, uint32_t track, uint8_t mul, uint8_t div);

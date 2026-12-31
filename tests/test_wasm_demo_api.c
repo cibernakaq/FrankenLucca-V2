@@ -38,8 +38,8 @@ int main(void)
         return 1;
     }
 
-    CHECK(fl_demo_engine_count(a) == 48u, "48 engines exposed");
-    CHECK(fl_demo_preset_count() == 960u, "960 presets exposed");
+    CHECK(fl_demo_engine_count(a) == 56u, "56 engines exposed");
+    CHECK(fl_demo_preset_count() == 1120u, "1120 presets exposed");
     CHECK(strlen(fl_demo_engine_name(a, 16u)) > 0u, "TZFM-LPG name non-empty");
     CHECK(strlen(fl_demo_engine_name(a, 47u)) > 0u, "WAVEFOLD-W name non-empty");
     CHECK(strlen(fl_demo_preset_name(959u)) > 0u, "preset 959 name non-empty");

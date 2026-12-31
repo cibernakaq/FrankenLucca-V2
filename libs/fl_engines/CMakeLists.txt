@@ -60,6 +60,14 @@ add_library(fl_engines STATIC
     src/fl_engine_phase_dist.c
     src/fl_engine_vosim_fof.c
     src/fl_engine_wavefold_w.c
+    src/fl_engine_terrain2d.c
+    src/fl_engine_supersaw7.c
+    src/fl_engine_modal_bar.c
+    src/fl_engine_vector4p.c
+    src/fl_engine_membrane_dr.c
+    src/fl_engine_symp_sitar.c
+    src/fl_engine_fbm_drone.c
+    src/fl_engine_chord_mem.c
     src/fl_engine_meta.c
     src/fl_engine_registry.c
 )

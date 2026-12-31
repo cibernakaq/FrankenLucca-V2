@@ -159,8 +159,9 @@ void fl_ui_render_home(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
 void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                        const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
-    uint32_t ea = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f, 47.0f);
-    uint32_t eb = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_B_ID), 0.0f, 47.0f);
+    float emax = (float)(fl_core_engine_count(core) > 0u ? fl_core_engine_count(core) - 1u : 55u);
+    uint32_t ea = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f, emax);
+    uint32_t eb = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_B_ID), 0.0f, emax);
     float morph = fl_core_get_param(core, FL_PARAM_ENGINE_MORPH);
     float flav = fl_core_get_param(core, FL_PARAM_VOICE_FLAVOUR);
     char buf[48];

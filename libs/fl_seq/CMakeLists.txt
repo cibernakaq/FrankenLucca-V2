@@ -2,6 +2,7 @@
 add_library(fl_seq STATIC
     src/fl_seq_engine.c
     src/fl_seq_tlv.c
+    src/fl_midi_player.c
     src/fl_gen_rhythm.c
     src/fl_gen_harmony.c
     src/fl_gen_frontier.c
