@@ -2,7 +2,7 @@
 add_executable(test_v2_multi_instance
     test_v2_multi_instance.c
 )
-target_link_libraries(test_v2_multi_instance PRIVATE fl::core fl_v2_warnings)
+target_link_libraries(test_v2_multi_instance PRIVATE fl::core fl::engines fl_v2_warnings)
 if(NOT MSVC)
     target_link_libraries(test_v2_multi_instance PRIVATE m)
 endif()

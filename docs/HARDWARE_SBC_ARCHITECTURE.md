@@ -1,0 +1,85 @@
+# FrankenLucca V2 — Dedicated Hardware SBC Workstation Architecture (RPi 5 / CM5 / ARM64)
+
+> **Product Boundary:** This blueprint defines the **`Apache-2.0` `FrankenLucca V2` Hardware Workstation** (`apps/sbc_host/`). It is **architecturally and UX-distinct** from **`FrankenLucca Studio Pro`** (the commercial Android tablet + Hexagon/NeuroPilot NPU host).
+
+```mermaid
+flowchart TB
+    subgraph HW["Hardware Layer (RPi 5 / CM5 / Future ARM64 SBC)"]
+        CPU["BCM2712 Quad Cortex-A76 @ 2.4 GHz\n(isolcpus=2,3 · PREEMPT_RT · SCHED_FIFO 95)"]
+        RP1["RP1 Southbridge\n(GPIO Encoders, I2C OLED, UART MIDI, USB)"]
+        DAC["I2S Stereo/Quad Codec or USB Class Audio\n(48/96 kHz · 64–128 frames · <5 ms RT)"]
+        GPU["VideoCore VII (Mesa v3d)\nDRM/KMS · OpenGL ES 3.1 / Vulkan 1.2"]
+    end
+
+    subgraph CORE["FrankenLucca V2 Open-Core (Apache-2.0)"]
+        ENG["fl_core_t* (48 Engines · 960 Presets · ZDF · 8 FX)\n+ Lock-Free Scope Ring (256 Stereo Samples)"]
+        META["fl_engine_meta.c (.rodata)\n48×8 Macro Names · 7 Families · 8×3 FX Names"]
+        SEQ["fl_seq_t* (1024-Step × 4T + G3:GEN LAB + Tuning)"]
+        PANEL["fl_hw_panel_t\n8 Rotary Encoders · SHIFT Fine · 8 Soft Pages · A/B TLV"]
+    end
+
+    RP1 --> PANEL
+    PANEL --> ENG
+    PANEL --> SEQ
+    META --> PANEL
+    ENG --> DAC
+    ENG -->|"fl_core_read_scope()"| PANEL
+    PANEL -->|"fl_hw_display_state_t (zero-malloc)"| GPU
+```
+
+## 1. Real-Time Linux Kernel & Thread Isolation
+
+- **Kernel:** 64-bit Linux with `CONFIG_PREEMPT_RT` enabled (Raspberry Pi OS RT or Yocto/Buildroot image).
+- **CPU Isolation:** Boot command line reserves Cortex-A76 cores (`isolcpus=2,3 nohz_full=2,3 rcu_nocbs=2,3`) for the audio DSP thread and MIDI/clock scheduler.
+- **Scheduling:** Audio callback thread runs `SCHED_FIFO` priority `95` with `mlockall(MCL_CURRENT | MCL_FUTURE)` and FTZ/DAZ enabled once at entry via `fl_audio_ftz_enter()`.
+- **Core Guarantee:** Zero `malloc`, zero mutexes, zero filesystem/UI calls inside `fl_core_process()`.
+
+## 2. Audio & MIDI Subsystem (`< 5 ms` Round-Trip)
+
+- **Primary Path:** Direct **ALSA PCM** (`snd_pcm_mmap_*`, `64` or `128` frames, `2` periods at `48 kHz` or `96 kHz`) with **PipeWire** available for studio integration.
+- **MIDI I/O:** Hardware DIN-5 via `RP1` UART (`31.25 kbaud`), USB Host MIDI, and optional TRS-A MIDI mapped through `fl_hal_host_t`.
+- **Storage:** Optional CM5 eMMC or PCIe Gen 2 NVMe for user presets (`FLV2` TLV), sequences (`FLS2` TLV), and sandboxed `UserDspWasm` (`.wasm`) modules.
+
+## 3. Physical Control Surface (`apps/sbc_host/fl_hw_panel.{h,c}`)
+
+Designed around the **Push 3 / Waldorf Iridium** tactile paradigm—zero desktop mouse or Android touch assumptions:
+
+- **8 Endless Rotary Encoders (`ENC 0..7`)** with push switches and a dedicated **`SHIFT`** key for `5×` fine precision adjustments.
+- **8 Soft-Knob Pages (`fl_hw_page_t`):**
+  1. `OSC_MACROS` — Engine-specific `M1..M8` labels straight from `fl_engine_macro_name()`.
+  2. `ZDF_FILTER` — Enable, Mode (`0..8`), Log Cutoff, Resonance, Drive, SEM Morph, Engine Step, Master Gain.
+  3. `ENV_MOD` — Delay, Attack, Decay, Sustain, Release, Portamento, LFO1 Rate, LFO2 Rate.
+  4. `FX_RACK` — FX Type (`0..7`), Mix, named `P0/P1/P2` from `fl_fx_param_name()`, Detune, Waveform, Pulse Width.
+  5. `SEQUENCER` — Play/Stop, BPM, Swing, Track, Length, Clock Mul, Clock Div, Mute.
+  6. `GEN_LAB` — Algorithm (`0..9`), Root Note, Scale, Density, Seed Step, Trigger, Ensemble, Edit Op.
+  7. `PRESETS` — Preset Index, Category, Engine Select, Save Slot A, Save Slot B, Flip A/B, Panic, Master.
+  8. `SYSTEM` — Tuning Preset, Ref A4 Hz, Active Voices, LUFS/TP Readout, Dropped Events, Core Version.
+- **A/B Instant Compare:** Real native `fl_core_save_state` / `fl_core_load_state` TLV snapshot pair inside `fl_hw_panel_t`.
+- **Zero-Malloc Display Snapshot (`fl_hw_display_state_t`):** Ready to drive any embedded GPU renderer at `60 FPS` without locking the DSP thread, complete with **128-point live stereo oscilloscope** via `fl_core_read_scope()`.
+
+## 4. Display Pipeline & Permissive UI Stack Choices (`0%` GPL)
+
+Bypass X11/Wayland/desktop compositors entirely using **DRM/KMS** + **Mesa `v3d` (OpenGL ES 3.1 / Vulkan 1.2)** for ultra-low input-to-photon latency:
+
+| Stack Option | License | Best For |
+|---|---|---|
+| **LVGL 9** (DRM/KMS backend) | `MIT` | Minimal RAM footprint, embedded TFT/OLED strips (`800×480` / `1024×600`) |
+| **Dear ImGui** (GLES3 / Vulkan + DRM) | `MIT` | Ultra-fast 60–120 FPS custom rotary knobs, live scopes & patch diagrams |
+| **Slint** | `MIT` / Commercial | Declarative modern vector hardware UI with crisp typography |
+
+## 5. Cross-Compile & Verification
+
+```bash
+cmake -B build-rpi5 \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/rpi5-aarch64.cmake \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DFL_V2_SBC_ALSA=ON
+cmake --build build-rpi5 --target fl_sbc_host -j
+./build-rpi5/apps/sbc_host/fl_sbc_host --self-test
+./build-rpi5/apps/sbc_host/fl_sbc_host --hw-panel-test
+```
+
+## 6. Clean Separation from `FrankenLucca Studio Pro`
+
+- **`FrankenLucca V2` (`Apache-2.0`):** Portable core, DAW plugins (`CLAP`/`VST3`), browser `/demo/`, and this dedicated ARM64 SBC hardware workstation. No Android dependencies, no NPU runtime dependencies.
+- **`FrankenLucca Studio Pro` (`Commercial`):** Android Jetpack Compose tablet cockpit adding **Qualcomm QNN Hexagon HTP / MediaTek NeuroPilot NPU** timbre inference, multi-touch `PADS`/`KEYS`/`XY`, and tablet-specific workflows.

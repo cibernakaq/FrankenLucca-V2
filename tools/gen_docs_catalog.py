@@ -72,7 +72,32 @@ CATEGORIES = [
 ]
 
 
+def parse_meta() -> tuple[list[str], list[list[str]], list[dict]]:
+    text = (ROOT / "libs/fl_engines/src/fl_engine_meta.c").read_text(encoding="utf-8")
+    fam_block = re.search(r"k_engine_families\[[^\]]+\]\s*=\s*\{(.*?)\};", text, re.S)
+    families = re.findall(r'"([^"]+)"', fam_block.group(1)) if fam_block else []
+
+    mac_block = re.search(r"k_engine_macros\[[^\]]+\]\[8\]\s*=\s*\{(.*?)\};", text, re.S)
+    macros: list[list[str]] = []
+    if mac_block:
+        for row in re.findall(r"\{([^}]+)\}", mac_block.group(1)):
+            macros.append(re.findall(r'"([^"]+)"', row))
+
+    fx_names = ["BYPASS", "DISPR", "DYNEQ", "TUBE RACK", "FEM 3D", "SPFRZ", "HTUNE", "AMBI-VBAP"]
+    fx_block = re.search(r"k_fx_param_names\[8\]\[3\]\s*=\s*\{(.*?)\};", text, re.S)
+    fx_list: list[dict] = []
+    if fx_block:
+        for idx, row in enumerate(re.findall(r"\{([^}]+)\}", fx_block.group(1))):
+            fx_list.append({
+                "id": idx,
+                "name": fx_names[idx] if idx < len(fx_names) else f"FX {idx}",
+                "params": re.findall(r'"([^"]+)"', row),
+            })
+    return families, macros, fx_list
+
+
 def parse_engines() -> list[dict]:
+    families, macros, _ = parse_meta()
     vtable_names: dict[str, tuple[str, str]] = {}
     sources = list((ROOT / "libs/fl_engines/src").glob("*.c")) + [
         ROOT / "libs/fl_core/src/fl_engine_polyblep.c"
@@ -96,6 +121,8 @@ def parse_engines() -> list[dict]:
                 "id": idx,
                 "slug": slug,
                 "name": label,
+                "family": families[idx] if idx < len(families) else "Other",
+                "macros": macros[idx] if idx < len(macros) else [f"M{i+1}" for i in range(8)],
                 "description": ENGINE_NOTES.get(slug, "Clean-room Apache-2.0 synthesis engine."),
             }
         )
@@ -171,12 +198,12 @@ def write_markdown(engines: list[dict], params: list[dict], presets: list[dict])
         "",
         "## Synthesis Engines",
         "",
-        "| ID | Slug | Display Name | Presets | Architecture |",
-        "|---:|---|---|---:|---|",
+        "| ID | Slug | Display Name | Family | Presets | Architecture |",
+        "|---:|---|---|---|---:|---|",
     ]
     for e in engines:
         lines.append(
-            f"| {e['id']} | `{e['slug']}` | **{e['name']}** | {counts.get(e['id'], 0)} | {e['description']} |"
+            f"| {e['id']} | `{e['slug']}` | **{e['name']}** | {e['family']} | {counts.get(e['id'], 0)} | {e['description']} |"
         )
 
     lines += [
@@ -205,7 +232,7 @@ def write_markdown(engines: list[dict], params: list[dict], presets: list[dict])
     out_path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_json(engines: list[dict], params: list[dict], presets: list[dict]) -> None:
+def write_json(engines: list[dict], params: list[dict], presets: list[dict], fx_list: list[dict]) -> None:
     out_path = ROOT / "site/data/catalog.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -213,6 +240,7 @@ def write_json(engines: list[dict], params: list[dict], presets: list[dict]) -> 
         "paramCount": len(params),
         "presetCount": len(presets),
         "categories": CATEGORIES,
+        "fx": fx_list,
         "engines": engines,
         "params": params,
         "presets": presets,
@@ -221,12 +249,13 @@ def write_json(engines: list[dict], params: list[dict], presets: list[dict]) -> 
 
 
 def main() -> int:
+    _, _, fx_list = parse_meta()
     engines = parse_engines()
     params = parse_params()
     presets = parse_presets(engines)
     write_markdown(engines, params, presets)
-    write_json(engines, params, presets)
-    print(f"OK [gen_docs_catalog]: {len(engines)} engines, {len(params)} params, {len(presets)} presets")
+    write_json(engines, params, presets, fx_list)
+    print(f"OK [gen_docs_catalog]: {len(engines)} engines, {len(params)} params, {len(presets)} presets, {len(fx_list)} fx")
     return 0
 
 

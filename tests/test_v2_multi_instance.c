@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_engines.h"
 #include "fl_v2/fl_voice_mgr.h"
 
 #include <math.h>
@@ -342,6 +343,49 @@ int main(void)
             fl_core_destroy(inst_a);
             fl_core_destroy(inst_b);
             return 1;
+        }
+    }
+
+    /* Verify lock-free stereo oscilloscope ring buffer & .rodata metadata tables. */
+    {
+        float sc_l[128], sc_r[128];
+        uint32_t got = fl_core_read_scope(inst_a, sc_l, sc_r, 128u);
+        float sc_rms = (got == 128u) ? compute_rms(sc_l, 128u) : -1.0f;
+        uint32_t ei, mi;
+        if (got != 128u || !isfinite(sc_rms) || sc_rms < 0.01f) {
+            fprintf(stderr, "FAIL: fl_core_read_scope invalid (got=%u rms=%f)\n", got, (double)sc_rms);
+            fl_core_destroy(inst_a);
+            fl_core_destroy(inst_b);
+            return 1;
+        }
+        for (ei = 0u; ei < (uint32_t)FL_ENGINE_REGISTRY_COUNT; ++ei) {
+            const char *fam = fl_engine_family_name(ei);
+            if (fam == NULL || fam[0] == '\0') {
+                fprintf(stderr, "FAIL: empty family name for engine %u\n", ei);
+                fl_core_destroy(inst_a);
+                fl_core_destroy(inst_b);
+                return 1;
+            }
+            for (mi = 0u; mi < 8u; ++mi) {
+                const char *mn = fl_engine_macro_name(ei, mi);
+                if (mn == NULL || mn[0] == '\0') {
+                    fprintf(stderr, "FAIL: empty macro name for eng %u macro %u\n", ei, mi);
+                    fl_core_destroy(inst_a);
+                    fl_core_destroy(inst_b);
+                    return 1;
+                }
+            }
+        }
+        for (ei = 0u; ei < 8u; ++ei) {
+            for (mi = 0u; mi < 3u; ++mi) {
+                const char *pn = fl_fx_param_name(ei, mi);
+                if (pn == NULL || pn[0] == '\0') {
+                    fprintf(stderr, "FAIL: empty fx param name for fx %u p %u\n", ei, mi);
+                    fl_core_destroy(inst_a);
+                    fl_core_destroy(inst_b);
+                    return 1;
+                }
+            }
         }
     }
 

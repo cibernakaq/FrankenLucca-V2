@@ -79,3 +79,22 @@ En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza *
 - Every commit passes `python tools/audit_zero_gpl.py` (`0` violations).
 - Every new/revised DSP engine logs verified academic citations in `docs/ACADEMIC_REFERENCES.md` prior to coding.
 - Confirm final commercial licensing / EULA terms with an IP attorney before public commercial distribution.
+
+---
+
+## 5. Separación Explícita de Productos, UX Flagship y Estándar Web (Clean-Room, 0% GPL)
+
+### 5.1 Diferenciación de Arquitectura y UX (`FrankenLucca V2` vs `FrankenLucca Studio Pro`)
+| Dimensión | `FrankenLucca V2` (Core + Hardware/DAW Bundle) | `FrankenLucca Studio Pro` (Host Android + NPU) |
+|---|---|---|
+| **Licencia** | `Apache-2.0` (`0%` GPL/AGPL/LGPL) | `LicenseRef-FrankenLucca-Commercial` |
+| **Propósito** | Motor DSP portable + **workstation hardware dedicada** (Raspberry Pi 5 / CM5 / futuros SBC ARM64) + plugins `CLAP`/`VST3` + `/demo/` WASM | **Workstation táctil flagship para tabletas Android** con aceleración **NPU activa** (Qualcomm Hexagon HTP / MediaTek NeuroPilot) |
+| **Paridad de Controles** | `fl_hw_panel_t`: 8 encoders rotativos físicos + `SHIFT` fino + 8 páginas de soft-knobs + A/B TLV + snapshot OLED `128` pts (`DRM/KMS` + `GLES 3.1/Vulkan`) | Cockpit dual-zone sin scroll vertical (`maxWidth >= 720 dp`): osciloscopio OLED vivo, 8 rotary knobs con anillos de modulación tipo Pigments, `PADS 4×8` / `KEYS 2-OCT` / `XY PAD`, SMAT 4 slots, LFO1/2 y rack FX nombrado |
+| **Metadatos Únicos en Core** | `fl_core_read_scope()`, `fl_engine_macro_name(engine, m)`, `fl_engine_family_name(engine)`, `fl_fx_param_name(fx, p)` en `.rodata` | Consumidos vía JNI tipado; cero lógica DSP y cero textos `"Macro 1..8"` genéricos |
+| **Documentación Embebida** | [docs/HARDWARE_SBC_ARCHITECTURE.md](HARDWARE_SBC_ARCHITECTURE.md) | [docs/manual/04_STUDIO_PRO_AND_NPU.md](manual/04_STUDIO_PRO_AND_NPU.md) |
+
+### 5.2 Estándar UX Flagship (Inspiración Clean-Room, 0% Copia de Código)
+- **Visual Feedback Centralizado:** Osciloscopio / espectro / XY alimentados en vivo desde `fl_core_read_scope()` (anillo lock-free `FL_ATOMIC`).
+- **Encoders con Identidad Musical:** Anillos concéntricos de modulación (estilo Arturia Pigments 6), nombres reales por motor/FX, ajuste fino con `SHIFT`, doble-tap reset y halo ámbar en MIDI Learn.
+- **Superficie Multi-Táctil Intercambiable:** `PADS 4×8` isomórficos + `KEYS 2-OCT` expresivas + `XY PAD` asignable (estilo Waldorf Iridium / Push 3 / OP-XY).
+- **Sitio Web de Nivel Workstation:** Sitio estático cero-CDN en `site/` con lenguaje obsidian/ámbar/teal (`Light` & `Dark`), stage interactivo de 6 vistas en el hero, explorador de 48 motores con los 8 macros reales y audición WebAudio inmediata, comparativa de 4 columnas, blueprint SBC RPi5/CM5 y base de conocimiento filtrable.

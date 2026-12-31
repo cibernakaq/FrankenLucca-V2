@@ -1,0 +1,141 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Immutable .rodata engine family, macro-label & FX-parameter metadata. */
+
+#include "fl_v2/fl_engines.h"
+
+static const char *const k_engine_families[FL_ENGINE_REGISTRY_COUNT] = {
+    "VA & Acid",       /*  0 POLYBLEP    */
+    "VA & Acid",       /*  1 VA PRO      */
+    "Physical",        /*  2 COLLIDE-NL  */
+    "Granular & Chaos",/*  3 SEEDS       */
+    "FM & Wavefold",   /*  4 HYPER8      */
+    "Spectral & OT",   /*  5 VITALIS     */
+    "Granular & Chaos",/*  6 TAPE-TRON   */
+    "Spectral & OT",   /*  7 ADDITIVE-512*/
+    "FM & Wavefold",   /*  8 MODULAR-X   */
+    "Vocal & Bio",     /*  9 VOX PRO     */
+    "Granular & Chaos",/* 10 MOSAIC      */
+    "Vocal & Bio",     /* 11 RAVE-AI     */
+    "Granular & Chaos",/* 12 GENDYN      */
+    "Physical",        /* 13 PIANO-PM    */
+    "Physical",        /* 14 PLATE-2D    */
+    "Physical",        /* 15 WIND-BOW    */
+    "FM & Wavefold",   /* 16 TZFM-LPG    */
+    "Granular & Chaos",/* 17 PULSAR      */
+    "Physical",        /* 18 BRASS-LIP   */
+    "Granular & Chaos",/* 19 SWARM-3D    */
+    "Physical",        /* 20 SCANNED     */
+    "FM & Wavefold",   /* 21 CHEBYSHEV   */
+    "Physical",        /* 22 PHISEM      */
+    "Spectral & OT",   /* 23 QUANTUM     */
+    "Vocal & Bio",     /* 24 FAUNA       */
+    "Spectral & OT",   /* 25 WAVELET     */
+    "Granular & Chaos",/* 26 ATTRACTOR   */
+    "Physical",        /* 27 PORT-HAM    */
+    "Granular & Chaos",/* 28 MORPHO-RD   */
+    "VA & Acid",       /* 29 SUBHARM     */
+    "Drums & Organ",   /* 30 DRUM-SYN    */
+    "Drums & Organ",   /* 31 DRAWBAR-R   */
+    "Vocal & Bio",     /* 32 LYRIC-VOX   */
+    "Vocal & Bio",     /* 33 LPC-BEND    */
+    "Spectral & OT",   /* 34 PHASE-VOC   */
+    "Spectral & OT",   /* 35 SPECTRA-SMS */
+    "Spectral & OT",   /* 36 WASSERSTEIN */
+    "VA & Acid",       /* 37 ACID-303    */
+    "Granular & Chaos",/* 38 BYTEBEAT    */
+    "Physical",        /* 39 WGUIDE-K    */
+    "Granular & Chaos",/* 40 GLISSON     */
+    "Granular & Chaos",/* 41 ITER-MOD    */
+    "Granular & Chaos",/* 42 TEXTURA     */
+    "Granular & Chaos",/* 43 NOISE-PRO   */
+    "Physical",        /* 44 FRODHES     */
+    "FM & Wavefold",   /* 45 PHASE-DIST  */
+    "Vocal & Bio",     /* 46 VOSIM-FOF   */
+    "FM & Wavefold"    /* 47 WAVEFOLD-W  */
+};
+
+static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
+    { "Shape",   "PW",      "Detune",  "Drift",   "Color",   "Sub",     "Drive",   "Width"   }, /*  0 POLYBLEP */
+    { "Shape",   "Osc2",    "Sub/Ns",  "Cutoff",  "Reso",    "KeyTrk",  "Drive",   "Width"   }, /*  1 VA PRO */
+    { "Mass",    "Stiff",   "Coupl",   "Damp",    "Strike",  "Inharm",  "Body",    "Width"   }, /*  2 COLLIDE-NL */
+    { "Density", "GrainMs", "Pitch",   "Scatter", "Formant", "Tone",    "Flutter", "Width"   }, /*  3 SEEDS */
+    { "Algo",    "FMIdx",   "Ratio",   "Feedbk",  "Fold",    "Decay",   "Bright",  "Width"   }, /*  4 HYPER8 */
+    { "Pos",     "Warp",    "Tilt",    "Spread",  "Unison",  "Formant", "Shift",   "Width"   }, /*  5 VITALIS */
+    { "Flutter", "Wow",     "Sat",     "Hiss",    "Tone",    "Slip",    "Age",     "Width"   }, /*  6 TAPE-TRON */
+    { "Tilt",    "OddEven", "Stretch", "Comb",    "Blur",    "HarmEnv", "Noise",   "Width"   }, /*  7 ADDITIVE-512 */
+    { "Patch",   "Index",   "Fold",    "Cutoff",  "Reso",    "Ring",    "Drive",   "Width"   }, /*  8 MODULAR-X */
+    { "Vowel",   "Gender",  "Breath",  "Jitter",  "Reso",    "Choir",   "Tilt",    "Width"   }, /*  9 VOX PRO */
+    { "Grain",   "Cluster", "Pitch",   "Smooth",  "Select",  "Jitter",  "Tone",    "Width"   }, /* 10 MOSAIC */
+    { "LatentX", "LatentY", "Tilt",    "Breath",  "Harm",    "Warp",    "Smooth",  "Width"   }, /* 11 RAVE-AI */
+    { "AmpWalk", "DurWalk", "Barriers","Smooth",  "Steps",   "Tone",    "Symm",    "Width"   }, /* 12 GENDYN */
+    { "Hammer",  "Stiff",   "Decay",   "Unison",  "Lid",     "Soundbd", "Felts",   "Width"   }, /* 13 PIANO-PM */
+    { "Mode",    "Tension", "Damp",    "StrikeX", "StrikeY", "Pickup",  "Bright",  "Width"   }, /* 14 PLATE-2D */
+    { "Model",   "Breath",  "Press",   "Position","Tone",    "Vibrato", "Noise",   "Width"   }, /* 15 WIND-BOW */
+    { "Ratio",   "TZFM",    "Shape",   "Vactrol", "Decay",   "Reso",    "Drive",   "Width"   }, /* 16 TZFM-LPG */
+    { "Rate",    "Duty",    "Formant", "Mask",    "Wave",    "Jitter",  "Tilt",    "Width"   }, /* 17 PULSAR */
+    { "LipTns",  "Breath",  "Bore",    "Bell",    "Mute",    "Growl",   "Vibrato", "Width"   }, /* 18 BRASS-LIP */
+    { "Cohesion","Sep",     "Align",   "Speed",   "Doppler", "SEM",     "Scatter", "Width"   }, /* 19 SWARM-3D */
+    { "Mass",    "Spring",  "Damp",    "ScanHz",  "Hammer",  "Coupl",   "Bright",  "Width"   }, /* 20 SCANNED */
+    { "Order",   "Drive",   "Tilt",    "Bias",    "Wave",    "Sub",     "Tone",    "Width"   }, /* 21 CHEBYSHEV */
+    { "Shake",   "Decay",   "Reson",   "Pitch",   "Mat",     "Noise",   "Bright",  "Width"   }, /* 22 PHISEM */
+    { "Well",    "Tunnel",  "Spread",  "Energy",  "Phase",   "Tilt",    "Drift",   "Width"   }, /* 23 QUANTUM */
+    { "Syring",  "Press",   "Beak",    "Trachea", "Trill",   "Chirp",   "Breath",  "Width"   }, /* 24 FAUNA */
+    { "Scale",   "Cycles",  "Shift",   "Density", "Tilt",    "Detune",  "Smooth",  "Width"   }, /* 25 WAVELET */
+    { "System",  "Rate",    "Sigma",   "Chaos",   "Blend",   "Cutoff",  "Drive",   "Width"   }, /* 26 ATTRACTOR */
+    { "Damp",    "Duffing", "Force",   "Substep", "Tone",    "Drive",   "Bias",    "Width"   }, /* 27 PORT-HAM */
+    { "Feed",    "Kill",    "Diff",    "Scan",    "Rate",    "Tilt",    "Anchor",  "Width"   }, /* 28 MORPHO-RD */
+    { "Div1",    "Div2",    "SubMix",  "Formant", "Cutoff",  "Reso",    "Drive",   "Width"   }, /* 29 SUBHARM */
+    { "Model",   "Tune",    "Sweep",   "Decay",   "Snap",    "Metal",   "Drive",   "Width"   }, /* 30 DRUM-SYN */
+    { "16'",     "5 1/3'",  "8'",      "4'",      "Click",   "Perc",    "Drive",   "Leslie"  }, /* 31 DRAWBAR-R */
+    { "VowelA",  "VowelB",  "Morph",   "Conson",  "Breath",  "Gender",  "Vibrato", "Width"   }, /* 32 LYRIC-VOX */
+    { "Warp",    "Tilt",    "Crush",   "Excite",  "Noise",   "Formant", "Drive",   "Width"   }, /* 33 LPC-BEND */
+    { "Stretch", "Smear",   "Formant", "Bins",    "Tilt",    "Drift",   "Phase",   "Width"   }, /* 34 PHASE-VOC */
+    { "Tilt",    "Noise",   "Bw",      "Cut",     "Vibrato", "Harm",    "Breath",  "Width"   }, /* 35 SPECTRA-SMS */
+    { "Morph",   "SpecA",   "SpecB",   "Spread",  "Bright",  "Tilt",    "Drift",   "Width"   }, /* 36 WASSERSTEIN */
+    { "Wave",    "Cutoff",  "Reso",    "EnvMod",  "Decay",   "Accent",  "Drive",   "Spread"  }, /* 37 ACID-303 */
+    { "Formula", "ShiftA",  "ShiftB",  "Octave",  "Cutoff",  "Reso",    "Anchor",  "Offset"  }, /* 38 BYTEBEAT */
+    { "PickPos", "Sustain", "Damp",    "Dispr",   "SympMix", "Detune",  "Bow",     "Width"   }, /* 39 WGUIDE-K */
+    { "Rate",    "Dur",     "Gliss",   "Scatter", "Bright",  "Core",    "Shimmer", "Width"   }, /* 40 GLISSON */
+    { "Map",     "K",       "Clock",   "Cutoff",  "Reso",    "Omega",   "Anchor",  "Width"   }, /* 41 ITER-MOD */
+    { "Density", "Stretch", "Q",       "Motion",  "Anchor",  "Tilt",    "Breath",  "Width"   }, /* 42 TEXTURA */
+    { "Color",   "CombFb",  "BP1",     "BP2",     "LFSR",    "Crush",   "FormMix", "Width"   }, /* 43 NOISE-PRO */
+    { "Bell",    "Bark",    "Bias",    "Decay",   "TremHz",  "TremDp",  "Thump",   "Width"   }, /* 44 FRODHES */
+    { "Shape",   "DCW",     "EnvAmt",  "Decay",   "Detune",  "LineB",   "Ring",    "Width"   }, /* 45 PHASE-DIST */
+    { "VOS/FOF", "F1",      "F2",      "Damp",    "Pulses",  "F2Mix",   "Track",   "Width"   }, /* 46 VOSIM-FOF */
+    { "Fold",    "Bias",    "Ratio",   "FM",      "Casc",    "Sub",     "Tilt",    "Width"   }  /* 47 WAVEFOLD-W */
+};
+
+static const char *const k_fx_param_names[8][3] = {
+    { "Gain",    "Tone",    "Spread"  }, /* 0 BYPASS    */
+    { "Freq",    "Pinch",   "Stages"  }, /* 1 DISPR     */
+    { "Depth",   "Freq",    "Sharp"   }, /* 2 DYNEQ     */
+    { "Model",   "Drive",   "Bias"    }, /* 3 TUBE RACK */
+    { "Size",    "Damp",    "Bright"  }, /* 4 FEM 3D    */
+    { "Freeze",  "Blur",    "Tilt"    }, /* 5 SPFRZ     */
+    { "Speed",   "Depth",   "Formant" }, /* 6 HTUNE     */
+    { "Azimuth", "Elev",    "Spread"  }  /* 7 AMBI-VBAP */
+};
+
+const char *fl_engine_family_name(uint32_t engine_id)
+{
+    if (engine_id >= (uint32_t)FL_ENGINE_REGISTRY_COUNT) {
+        return "Custom";
+    }
+    return k_engine_families[engine_id];
+}
+
+const char *fl_engine_macro_name(uint32_t engine_id, uint32_t macro_idx)
+{
+    if (engine_id >= (uint32_t)FL_ENGINE_REGISTRY_COUNT || macro_idx >= 8u) {
+        return "Macro";
+    }
+    return k_engine_macros[engine_id][macro_idx];
+}
+
+const char *fl_fx_param_name(uint32_t fx_type, uint32_t param_idx)
+{
+    if (fx_type >= 8u || param_idx >= 3u) {
+        return "Param";
+    }
+    return k_fx_param_names[fx_type][param_idx];
+}

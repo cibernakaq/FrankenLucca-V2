@@ -4,109 +4,379 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>FrankenLucca V2 — Clean-Room Open-Core Synthesizer</title>
+  <title>FrankenLucca V2 &amp; Studio Pro — Clean-Room Multi-Engine Workstation</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="nav wrap">
-    <div class="brand">FrankenLucca <span>V2</span></div>
-    <nav class="links">
-      <a href="#explorer">Engines &amp; Presets</a>
-      <a href="#docs">Manuals</a>
-      <a href="demo/index.html" class="pill">Launch /demo/</a>
-      <button id="themeToggle" class="ghost" type="button">Light</button>
-    </nav>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a href="#top" class="brand">
+        <span>FRANKENLUCCA</span>
+        <span class="accent">V2 &amp; Studio Pro</span>
+        <span class="sub">Open-Core</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#architecture">Architecture</a>
+        <a href="#explorer">48 Engines</a>
+        <a href="#gallery">Visual Tour</a>
+        <a href="#compare">Compare</a>
+        <a href="#hardware">RPi5 SBC</a>
+        <a href="#docs">Manuals</a>
+        <a href="#download">Deploy</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeToggle" class="btn sm" type="button">Light</button>
+        <a href="https://github.com/cibernakaq/FrankenLucca-V2/releases" class="pill-cta">Releases</a>
+      </div>
+    </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero card">
+  <main id="top">
+    <!-- 1. Asymmetric Hero -->
+    <section class="wrap hero">
       <div>
-        <div class="eyebrow">Open-Core · Apache-2.0 DSP · 0% GPL</div>
-        <h1>48 Orthogonal Synthesis Engines. One Portable Real-Time Core.</h1>
+        <div class="pill-row">
+          <span class="tag teal">Apache-2.0 Core · 0% GPL</span>
+          <span class="tag amber">Commercial Android + NPU</span>
+          <span class="tag emerald">RPi 5 / CM5 Ready</span>
+        </div>
+        <h1>Clean-Room Multi-Engine Workstation.<span>Two Dedicated Flagship Surfaces.</span></h1>
         <p class="lead">
-          Multi-instance C11/C++17 synthesizer core powering CLAP/VST3 DAW plugins,
-          WebAssembly AudioWorklet, Raspberry Pi 5 SBC, and <strong>FrankenLucca Studio Pro</strong>
-          with active Qualcomm Hexagon HTP NPU acceleration.
+          <strong>FrankenLucca V2</strong> is the portable C11/C++17 DSP core, CLAP/VST3 plugin bundle,
+          WebAssembly workstation, and dedicated ARM64 hardware synth engine.
+          <strong>FrankenLucca Studio Pro</strong> is its dedicated Android tablet cockpit with
+          active Qualcomm QNN Hexagon HTP &amp; MediaTek NeuroPilot NPU acceleration.
         </p>
         <div class="cta-row">
-          <a href="demo/index.html" class="btn primary">Play WebAssembly /demo/</a>
-          <a href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/manual/INDEX.md" class="btn">Read User Manuals</a>
-          <a href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/reference/ENGINES_AND_PARAMS.md" class="btn">Reference Catalog</a>
+          <a href="demo/index.html" class="btn primary">Launch WASM /demo/</a>
+          <a href="#explorer" class="btn teal">Explore 48 Engines</a>
+          <a href="#hardware" class="btn">Hardware SBC Plan</a>
+          <a href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/manual/INDEX.md" class="btn">User Manuals</a>
+        </div>
+        <div class="metrics">
+          <div class="metric"><strong id="statEngines">48</strong><span>Orthogonal Engines</span></div>
+          <div class="metric"><strong id="statPresets">960</strong><span>Audited Presets</span></div>
+          <div class="metric"><strong>9 ZDF + 8 FX</strong><span>Stereo Signal Chain</span></div>
+          <div class="metric"><strong>0% GPL</strong><span>Verified SPDX Audit</span></div>
         </div>
       </div>
-      <div class="stats" id="heroStats">
-        <div class="stat"><strong id="statEngines">48</strong><span>Synthesis Engines</span></div>
-        <div class="stat"><strong id="statPresets">960</strong><span>Audited Presets</span></div>
-        <div class="stat"><strong id="statParams">36</strong><span>Typed Parameters</span></div>
-        <div class="stat"><strong>9</strong><span>ZDF Filter Modes</span></div>
+
+      <div class="stage-card">
+        <div class="stage-screen">
+          <canvas id="heroCanvas" width="640" height="300"></canvas>
+        </div>
+        <div class="stage-cap">
+          <span id="stageCaption">Studio Pro Cockpit — Non-scrolling dual-zone tablet deck with OLED scope &amp; 8 Pigments-style rotary encoders.</span>
+          <button id="stageZoom" class="btn sm" type="button">Expand</button>
+        </div>
+        <div class="stage-tabs" id="stageTabs">
+          <button class="stage-tab active" data-mode="cockpit" type="button">Studio Pro</button>
+          <button class="stage-tab" data-mode="hardware" type="button">RPi5 Panel</button>
+          <button class="stage-tab" data-mode="zdf" type="button">ZDF &amp; Scope</button>
+          <button class="stage-tab" data-mode="seq" type="button">Seq &amp; GEN</button>
+          <button class="stage-tab" data-mode="daw" type="button">CLAP / VST3</button>
+          <button class="stage-tab" data-mode="wasm" type="button">WASM /demo/</button>
+        </div>
       </div>
     </section>
 
-    <section class="grid-3">
-      <article class="card">
-        <h3>Master Stereo ZDF Bus</h3>
-        <p>TPT zero-delay feedback SVF, 4-pole Ladder (NR2), TB-303 Diode, Sallen-Key LP/HP, and Oberheim SEM morph.</p>
-      </article>
-      <article class="card">
-        <h3>1024-Step Seq &amp; G3:GEN LAB</h3>
-        <p>Polymetric clock ratios, Bjorklund Euclidean, Neo-Riemannian Tonnetz P/L/R, Markov, L-Systems, Chaos, and Scala <code>.scl</code>.</p>
-      </article>
-      <article class="card">
-        <h3>Studio Pro + Active NPU</h3>
-        <p>Android Compose MVVM deck with A/B TLV compare, interactive 2D ZDF curve, MIDI Learn, and Hexagon HTP inference.</p>
-      </article>
-    </section>
-
-    <section id="explorer" class="card">
-      <div class="section-head">
-        <div>
-          <h2>Interactive Engine &amp; Preset Explorer</h2>
-          <p class="mut">Live catalog generated directly from the C source registry.</p>
+    <!-- 2. Explicit Product Separation & Pillars -->
+    <section id="architecture" class="band alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Explicit Product &amp; UX Separation</h2>
+            <p>One clean-room DSP engine powering two intentionally distinct workstation products—never conflating embedded hardware ergonomics with tablet touch UX.</p>
+          </div>
         </div>
-        <div class="filters">
-          <input id="searchInput" type="search" placeholder="Search engine or preset...">
-          <select id="categoryFilter"><option value="">All categories</option></select>
+
+        <div class="grid-2" style="margin-bottom:16px">
+          <article class="card split-card">
+            <div class="pill-row">
+              <span class="tag teal">Apache-2.0 Open-Core</span>
+              <span class="tag purple">Desktop · Web · Embedded Hardware</span>
+            </div>
+            <h3>FrankenLucca V2 (Core &amp; Hardware Bundle)</h3>
+            <p>Zero-global C11/C++17 synthesizer engine engineered for multi-instance DAW execution and dedicated standalone hardware instruments.</p>
+            <ul>
+              <li><strong>Dedicated SBC Panel (<code>fl_hw_panel_t</code>):</strong> 8 endless rotary encoders, <code>SHIFT</code> fine mode, 8 soft-knob pages, A/B TLV snapshots &amp; 128-pt OLED scope.</li>
+              <li><strong>Zero Android / NPU Coupling:</strong> Compiles cleanly on Windows MSVC, Linux ARM64 (RPi 5 / CM5), macOS, and Emscripten WASM.</li>
+              <li><strong>Shared Core Metadata:</strong> <code>fl_engine_macro_name()</code>, <code>fl_engine_family_name()</code>, <code>fl_fx_param_name()</code>, and lock-free <code>fl_core_read_scope()</code>.</li>
+            </ul>
+          </article>
+
+          <article class="card split-card pro">
+            <div class="pill-row">
+              <span class="tag amber">LicenseRef-FrankenLucca-Commercial</span>
+              <span class="tag emerald">Android Tablet + Active NPU</span>
+            </div>
+            <h3>FrankenLucca Studio Pro (Tablet Workstation)</h3>
+            <p>Dedicated flagship Android Jetpack Compose cockpit inspired by Arturia Pigments 6, Waldorf Iridium, Push 3, and OP-XY—zero legacy <code>800×600</code> framebuffer.</p>
+            <ul>
+              <li><strong>Dual-Zone Non-Scrolling Cockpit:</strong> Live OLED Scope/Spectrum, 2×4 rotary knobs with concentric modulation rings, and switchable <code>PADS 4×8</code> / <code>KEYS 2-OCT</code> / <code>XY PAD</code>.</li>
+              <li><strong>Active Hardware NPU:</strong> Single <code>LiteRtRuntimeManager</code> targeting <strong>Qualcomm QNN Hexagon HTP</strong> &amp; <strong>MediaTek NeuroPilot</strong> with graceful GPU/CPU fallback.</li>
+              <li><strong>Side-by-Side Install:</strong> Distinct <code>org.frankenlucca.studiopro</code> ID coexists safely with V1 Studio.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <h3>48 Orthogonal Engines</h3>
+            <p>Curated clean-room lineup spanning VA, Acid-303, 8-op DAG FM, ADAA1 Wavefolder, Phase Distortion, Wasserstein OT, 2D FDTD Plate, Syrinx, Gray–Scott, Frodhes EP, VOSIM-FOF &amp; RAVE-AI.</p>
+          </article>
+          <article class="card">
+            <h3>Master ZDF Bus + 8 Stereo FX</h3>
+            <p>9-topology Zavalishin zero-delay feedback filter bus (Ladder 4P NR2, Diode 303, Sallen-Key, SEM Morph) feeding DISPR, DYNEQ, ADAA Tube Rack, FEM 3D, SPFRZ, HTUNE, AMBI-VBAP &amp; R128 4× TP.</p>
+          </article>
+          <article class="card">
+            <h3>1024-Step Seq, GEN LAB &amp; WASM3</h3>
+            <p>4-track polymetric engine with Aksak, Bjorklund Euclidean, Tonnetz P/L/R, Markov, L-Systems, Chaos, Scala <code>.scl</code>, optional <code>MTS-ESP</code>, and fuel-metered <code>UserDspWasm</code>.</p>
+          </article>
         </div>
       </div>
-      <div id="engineGrid" class="engine-grid"></div>
-      <div class="preset-wrap">
-        <div class="mut" id="presetCountLabel">Loading catalog...</div>
-        <div id="presetList" class="preset-list"></div>
+    </section>
+
+    <!-- 3. Interactive 48-Engine & 960-Preset Explorer -->
+    <section id="explorer" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Interactive 48-Engine &amp; 960-Preset Explorer</h2>
+            <p>Generated straight from <code>fl_engine_registry.c</code> &amp; <code>fl_engine_meta.c</code>. Click any engine to inspect its 8 real macro names, browse its 20 audited presets, or trigger an instant browser WebAudio preview.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="searchInput" class="input" type="search" placeholder="Search engine or preset...">
+            <select id="categoryFilter" class="select"><option value="">All categories</option></select>
+          </div>
+        </div>
+
+        <div id="familyPills" class="filter-bar"></div>
+
+        <div class="explorer-layout">
+          <div id="engineGrid" class="engine-grid"></div>
+          <aside class="inspector" id="engineInspector">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div>
+                <div class="tag teal" id="inspFamily">Family</div>
+                <h3 id="inspTitle" style="margin-top:6px;font-size:1.25rem">Select an Engine</h3>
+              </div>
+              <button id="btnAudition" class="btn primary sm" type="button">Audition Tone</button>
+            </div>
+            <p id="inspDesc" class="mut" style="margin:0"></p>
+            <div>
+              <div class="mut" style="margin-bottom:6px;font-weight:700">8 Engine-Specific Macro Encoders</div>
+              <div id="inspMacros" class="macro-grid"></div>
+            </div>
+            <div>
+              <div class="mut" style="margin-bottom:6px;font-weight:700" id="presetCountLabel">Audited Presets</div>
+              <div id="presetList" class="preset-list"></div>
+            </div>
+          </aside>
+        </div>
       </div>
     </section>
 
-    <section id="docs" class="grid-3">
-      <a class="card doc-card" href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/manual/01_QUICK_START.md">
-        <h3>01 · Quick Start</h3>
-        <p>Build CLAP/VST3, run Studio Pro on Android, launch WASM /demo/, or deploy to RPi5.</p>
-      </a>
-      <a class="card doc-card" href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/manual/02_SYNTHESIS_AND_ZDF.md">
-        <h3>02 · Synthesis &amp; ZDF</h3>
-        <p>Deep tour of all synthesis families, Macros, MSEG, SMAT, and the 8-FX stereo rack.</p>
-      </a>
-      <a class="card doc-card" href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/manual/03_SEQUENCER_GENLAB_TUNING.md">
-        <h3>03 · Seq, GEN LAB &amp; Tuning</h3>
-        <p>Polymetric rhythms, Tonnetz harmony, FLS2 TLV persistence, and Scala microtuning.</p>
-      </a>
-      <a class="card doc-card" href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/manual/04_STUDIO_PRO_AND_NPU.md">
-        <h3>04 · Studio Pro &amp; NPU</h3>
-        <p>Tablet performance deck, A/B compare, live ZDF canvas, and Qualcomm QNN NPU assist.</p>
-      </a>
-      <a class="card doc-card" href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/manual/05_USER_DSP_WASM_AND_DEV.md">
-        <h3>05 · UserDspWasm &amp; Dev</h3>
-        <p>Sandboxed wasm3 DSP authoring, sanitizers, Zero-GPL audit, and catalog generation.</p>
-      </a>
-      <a class="card doc-card" href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/ACADEMIC_REFERENCES.md">
-        <h3>Academic Verification</h3>
-        <p>Peer-reviewed governing equations, stability proofs, and CFL guards for every engine.</p>
-      </a>
+    <!-- 4. Visual Tour & Technical Gallery -->
+    <section id="gallery" class="band alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Visual Tour &amp; Technical Schematics</h2>
+            <p>Interactive hardware/UI surface schematics rendered live via HTML5 Canvas—click any card to inspect full-size.</p>
+          </div>
+        </div>
+        <div id="galleryFilters" class="filter-bar">
+          <button class="fpill active" data-gcat="all" type="button">All (6)</button>
+          <button class="fpill" data-gcat="pro" type="button">Studio Pro Cockpit</button>
+          <button class="fpill" data-gcat="hw" type="button">V2 Hardware SBC</button>
+          <button class="fpill" data-gcat="dsp" type="button">DSP &amp; ZDF</button>
+          <button class="fpill" data-gcat="seq" type="button">Seq &amp; NPU</button>
+        </div>
+        <div id="galleryGrid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- 5. 4-Column Comparison Table -->
+    <section id="compare" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Platform &amp; Ecosystem Comparison</h2>
+            <p>Clear differentiation across hardware flagships, legacy V1, open-core V2, and commercial Studio Pro.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Typical Hardware Flagships</th>
+                <th>FrankenLucca V1 (Legacy)</th>
+                <th class="tl">FrankenLucca V2 Core + SBC</th>
+                <th class="hl">FrankenLucca Studio Pro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>License &amp; Provenance</strong></td>
+                <td>Closed proprietary firmware</td>
+                <td><code>GPL-3.0-only</code> (Felucca fork)</td>
+                <td><code>Apache-2.0</code> · 0% GPL</td>
+                <td>Commercial · 0% GPL</td>
+              </tr>
+              <tr>
+                <td><strong>Engines &amp; Presets</strong></td>
+                <td>2–6 engines · 256–1,000 patches</td>
+                <td>~73 engines (some overlap) · 3,473 presets</td>
+                <td><strong>48 orthogonal engines</strong> · <strong>960 BS.1770-4 audited presets</strong></td>
+                <td>Shared 48 / 960 via typed JNI + live TLV</td>
+              </tr>
+              <tr>
+                <td><strong>UI &amp; Control Model</strong></td>
+                <td>Dedicated panel + small LCD</td>
+                <td><code>800×600</code> framebuffer + SysEx bridge</td>
+                <td><code>fl_hw_panel_t</code> 8 encoders + <code>DRM/KMS</code> GPU UI</td>
+                <td>Dual-zone Compose cockpit, OLED scope, <code>PADS/KEYS/XY</code></td>
+              </tr>
+              <tr>
+                <td><strong>Hardware / Silicon</strong></td>
+                <td>Fixed custom DSP board</td>
+                <td>MCU + PC/Android hosts</td>
+                <td><strong>RPi 5 / CM5</strong> (<code>PREEMPT_RT</code>) · x86_64 · WASM</td>
+                <td><strong>Qualcomm Hexagon HTP</strong> &amp; MediaTek NeuroPilot NPU</td>
+              </tr>
+              <tr>
+                <td><strong>Modulation &amp; Seq</strong></td>
+                <td>16–64 steps · fixed matrix</td>
+                <td>1024-step + 40 GEN LAB + 32 cords</td>
+                <td>1024-step × 4T + 10 GEN LAB + SMAT + <code>.scl</code></td>
+                <td>Visual Step Grid, GEN LAB, MSEG, SMAT &amp; MIDI Learn</td>
+              </tr>
+              <tr>
+                <td><strong>Quality &amp; Safety</strong></td>
+                <td>Opaque QA</td>
+                <td>POSIX TSan + detekt</td>
+                <td><code>/W4 /WX</code>, <code>-Werror</code>, ASan, fuzz, MFCC-20, SFDR</td>
+                <td>R8 minify, <code>detekt 2.0</code>, Lint, Law #8 Release-only</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Hardware SBC Blueprint -->
+    <section id="hardware" class="band alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Dedicated Hardware Workstation (Raspberry Pi 5 / CM5)</h2>
+            <p>Why V2 stays strictly decoupled from Android: the exact same C11 core powers a standalone sub-5 ms embedded hardware instrument.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Real-Time Linux Stack</h3>
+            <ul>
+              <li><strong>SoC:</strong> Broadcom <code>BCM2712</code> (4× Cortex-A76 @ 2.4 GHz) + <code>RP1</code> southbridge for deterministic GPIO/UART/I2C/USB.</li>
+              <li><strong>Kernel:</strong> <code>CONFIG_PREEMPT_RT</code>, <code>isolcpus=2,3</code>, <code>SCHED_FIFO</code> priority 95, FTZ/DAZ enabled once at thread entry.</li>
+              <li><strong>Audio/MIDI:</strong> Direct ALSA PCM (<code>64–128</code> frames @ 48/96 kHz, &lt;5 ms) or PipeWire + DIN-5 UART MIDI.</li>
+              <li><strong>Display:</strong> Direct <strong>DRM/KMS</strong> + Mesa <code>v3d</code> OpenGL ES 3.1 / Vulkan 1.2 (LVGL 9, Dear ImGui, or Slint—zero X11 lag).</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Cross-Compile &amp; Panel Self-Test</h3>
+            <p><code>apps/sbc_host/fl_hw_panel.{h,c}</code> provides zero-malloc encoder handling, <code>SHIFT</code> fine mode, 8 soft-knob pages, A/B TLV snapshots, and a 128-pt oscilloscope snapshot.</p>
+<pre>cmake -B build-rpi5 \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/rpi5-aarch64.cmake \
+  -DCMAKE_BUILD_TYPE=Release -DFL_V2_SBC_ALSA=ON
+cmake --build build-rpi5 --target fl_sbc_host -j
+./build-rpi5/apps/sbc_host/fl_sbc_host --hw-panel-test</pre>
+            <div style="margin-top:12px">
+              <a class="btn sm teal" href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/HARDWARE_SBC_ARCHITECTURE.md">Read Full SBC Architecture Blueprint →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Filterable Knowledge Base & Manuals -->
+    <section id="docs" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Manuals, Academic Audits &amp; Knowledge Base</h2>
+            <p>Structured, clean-room documentation covering user operation, embedded hardware porting, NPU integration, and 61 peer-reviewed DSP verification entries.</p>
+          </div>
+        </div>
+        <div id="docFilters" class="filter-bar">
+          <button class="fpill active" data-dcat="all" type="button">All (10)</button>
+          <button class="fpill" data-dcat="manual" type="button">User Manuals</button>
+          <button class="fpill" data-dcat="hw" type="button">Hardware &amp; SBC</button>
+          <button class="fpill" data-dcat="pro" type="button">Studio Pro &amp; NPU</button>
+          <button class="fpill" data-dcat="audit" type="button">Academic &amp; Ref</button>
+        </div>
+        <div id="docGrid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- 8. Deploy Anywhere & Open-Core Model -->
+    <section id="download" class="band alt">
+      <div class="wrap">
+        <div class="banner">
+          <div>
+            <span class="tag amber">Zero-Install Audition</span>
+            <h3 style="margin-top:6px;font-size:1.25rem">Test FrankenLucca V2 Live in Your Browser</h3>
+            <p class="mut" style="margin:2px 0 0">AudioWorklet + SIMD WebAssembly demo exposing all 48 engines, 960 presets, ZDF bus, GEN LAB &amp; microtuning.</p>
+          </div>
+          <a href="demo/index.html" class="btn primary">Open /demo/ Workstation →</a>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <h3>1. Desktop DAW Plugins</h3>
+            <p>Multi-instance <code>CLAP 1.2.9</code> &amp; <code>VST3</code> built with strict <code>/W4 /WX</code> and <code>-Werror</code>.</p>
+<pre>cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release</pre>
+          </article>
+          <article class="card">
+            <h3>2. Raspberry Pi 5 / CM5 SBC</h3>
+            <p>Headless WAV rendering, ALSA RT playback, and <code>fl_hw_panel_t</code> 8-encoder surface ready for custom enclosures.</p>
+            <p style="margin-top:10px"><a class="btn sm" href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/apps/sbc_host/README.md">SBC Host README</a></p>
+          </article>
+          <article class="card">
+            <h3>3. FrankenLucca Studio Pro</h3>
+            <p>Proprietary commercial Android tablet host (<code>org.frankenlucca.studiopro</code>) with active Hexagon HTP / NeuroPilot NPU &amp; R8 hardened Release APKs.</p>
+            <p style="margin-top:10px"><a class="btn sm primary" href="https://github.com/cibernakaq/FrankenLucca-V2/releases">V2 GitHub Releases</a></p>
+          </article>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="wrap footer mut">
-    <span>FrankenLucca V2 · Apache-2.0 Core · 0% GPL/AGPL/LGPL</span>
-    <span>Companion host: FrankenLucca Studio Pro (Commercial)</span>
+  <footer class="wrap footer">
+    <div>
+      <strong>FrankenLucca V2</strong> (<code>Apache-2.0</code>) · <strong>FrankenLucca Studio Pro</strong> (<code>LicenseRef-FrankenLucca-Commercial</code>)<br>
+      Clean-room Open-Core architecture · <strong>0% GPL / AGPL / LGPL</strong> verified by <code>tools/audit_zero_gpl.py</code>.
+    </div>
+    <div>
+      <a href="https://github.com/cibernakaq/FrankenLucca-V2">GitHub Repository</a> ·
+      <a href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/THIRD_PARTY_NOTICES.md">Third-Party Notices</a> ·
+      <a href="https://cibernakaq.github.io/FrankenLucca/">Legacy V1 Archive</a>
+    </div>
   </footer>
+
+  <dialog id="lightbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong id="lbTitle">Schematic Preview</strong>
+      <button id="lbClose" class="btn sm" type="button">Close</button>
+    </div>
+    <canvas id="lbCanvas" width="880" height="340"></canvas>
+    <p id="lbDesc" class="mut" style="margin:10px 0 0"></p>
+  </dialog>
+
   <script src="app.js"></script>
 </body>
 </html>

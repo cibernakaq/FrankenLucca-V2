@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Portable C11 standalone / Linux ARM64 SBC (Raspberry Pi 5 / CM5) synth host. */
 
+#include "fl_hw_panel.h"
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_engines.h"
 #include "fl_v2/fl_gen_lab.h"
@@ -129,6 +130,28 @@ static int run_self_test(double sr)
     }
     fl_seq_set_playing(seq, 0, core);
     sq = sqrt(sq / (double)(frames_total * 2u));
+
+    {
+        fl_hw_panel_t panel;
+        fl_hw_display_state_t disp;
+        int ab_ok;
+        fl_hw_panel_init(&panel);
+        ab_ok = fl_hw_panel_save_ab(&panel, core, 0u);
+        fl_hw_panel_turn_encoder(&panel, core, seq, 0u, 3, 0);
+        ab_ok = ab_ok && fl_hw_panel_save_ab(&panel, core, 1u);
+        fl_hw_panel_set_page(&panel, FL_HW_PAGE_ZDF_FILTER);
+        fl_hw_panel_turn_encoder(&panel, core, seq, 0u, 1, 0);
+        fl_hw_panel_turn_encoder(&panel, core, seq, 1u, 4, 0);
+        fl_hw_panel_snapshot(&panel, core, seq, &disp);
+        ab_ok = ab_ok && fl_hw_panel_flip_ab(&panel, core);
+        printf("fl_sbc_host hw-panel: page=%s eng=%s fam=%s k0=%s ab=%d\n",
+               disp.page_title, disp.engine_name, disp.engine_family,
+               disp.knobs[0].label, ab_ok);
+        if (!ab_ok || disp.engine_name == NULL || disp.engine_family == NULL) {
+            all_finite = 0;
+        }
+    }
+
     printf("fl_sbc_host self-test: engines=%u presets=%u notes=%llu rms=%.5f finite=%d\n",
            fl_core_engine_count(core), fl_preset_count(),
            (unsigned long long)fl_seq_notes_triggered(seq), sq, all_finite);
@@ -151,7 +174,7 @@ int main(int argc, char **argv)
     int i;
 
     for (i = 1; i < argc; ++i) {
-        if (strcmp(argv[i], "--self-test") == 0) {
+        if (strcmp(argv[i], "--self-test") == 0 || strcmp(argv[i], "--hw-panel-test") == 0) {
             return run_self_test(sr);
         } else if (strcmp(argv[i], "--list-engines") == 0) {
             const fl_engine_vtable_t *const *list = NULL;

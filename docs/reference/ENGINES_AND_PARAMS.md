@@ -8,56 +8,56 @@
 
 ## Synthesis Engines
 
-| ID | Slug | Display Name | Presets | Architecture |
-|---:|---|---|---:|---|
-| 0 | `fl.polyblep.smoke` | **PolyBLEP Smoke** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 1 | `fl.vapro` | **VA PRO** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 2 | `fl.collide_nl` | **COLLIDE-NL** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 3 | `fl.seeds` | **SEEDS** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 4 | `fl.hyper8` | **HYPER8** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 5 | `fl.vitalis` | **VITALIS** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 6 | `fl.tapetron` | **TAPE-TRON** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 7 | `fl.add512` | **ADDITIVE-512** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 8 | `fl.modularx` | **MODULAR-X** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 9 | `fl.voxpro` | **VOX PRO** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 10 | `fl.mosaic` | **MOSAIC** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 11 | `fl.rave_ai` | **RAVE-AI** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 12 | `fl.gendyn` | **GENDYN** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 13 | `fl.piano_pm` | **PIANO-PM** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 14 | `fl.plate_2d` | **PLATE-2D** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 15 | `fl.wind_bow` | **WIND-BOW** | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 16 | `tzfm_lpg` | **TZFM-LPG** | 20 | Through-zero linear FM with dual-RC vactrol Sallen-Key lowpass gate. |
-| 17 | `pulsar` | **PULSAR** | 20 | Roads pulsar formant synthesis with burst masking and stereo alternation. |
-| 18 | `brass_lip` | **BRASS-LIP** | 20 | Coupled 2D lip-reed brass waveguide with bore reflection & mute filter. |
-| 19 | `swarm3d` | **SWARM-3D** | 20 | 8-agent 3D Boids flocking micro-swarm with Doppler & SEM morphing. |
-| 20 | `scanned` | **SCANNED** | 20 | 64-mass damped ring scanned synthesis with cubic Hermite stereo scan. |
-| 21 | `chebyshev` | **CHEBYSHEV** | 20 | 8-order Chebyshev polynomial waveshaper with Nyquist partial fade. |
-| 22 | `phisem` | **PHISEM** | 20 | Stochastic Poisson particle collision synth with 4-mode passive cavities. |
-| 23 | `quantum` | **QUANTUM** | 20 | 12-eigenstate 1D quantum wavepacket synth across 4 potential wells. |
-| 24 | `fauna` | **FAUNA** | 20 | Bioacoustic coupled syrinx oscillator & trachea/beak formant filter. |
-| 25 | `wavelet` | **WAVELET** | 20 | 4-scale Morlet/Gabor multi-resolution wavelet packet synthesizer. |
-| 26 | `attractor` | **ATTRACTOR** | 20 | RK4 3D chaotic attractor ODEs (Lorenz, Rossler, Chua, Halvorsen). |
-| 27 | `port_ham` | **PORT-HAM** | 20 | Symplectic Stormer-Verlet Port-Hamiltonian Duffing resonator. |
-| 28 | `morpho_rd` | **MORPHO-RD** | 20 | 1D Gray-Scott reaction-diffusion PDE ring scanned at audio rate. |
-| 29 | `subharm` | **SUBHARM** | 20 | Mixtur-Trautonium 4-voice integer subharmonic divider bank. |
-| 30 | `drum_syn` | **DRUM-SYN** | 20 | 6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact). |
-| 31 | `drawbar_r` | **DRAWBAR-R** | 20 | 9-drawbar tonewheel organ with key-click, percussion & Doppler rotary. |
-| 32 | `lyric_vox` | **LYRIC-VOX** | 20 | 3-formant diphthong vocal tract with LF glottal pulse & consonant onset. |
-| 33 | `lpc_bend` | **LPC-BEND** | 20 | Schur-Cohn stable 4-stage all-pole lattice LPC circuit-bender. |
-| 34 | `phase_voc` | **PHASE-VOC** | 20 | Phase-coherent 12-bin spectral vocoder oscillator with stretch & smear. |
-| 35 | `spectra_sms` | **SPECTRA-SMS** | 20 | Deterministic sinusoidal tracks + filtered stochastic residual (SMS). |
-| 36 | `wasserstein` | **WASSERSTEIN** | 20 | 1D Optimal Transport (W2 barycenter) geodesic spectral morph. |
-| 37 | `acid_303` | **ACID-303** | 20 | PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder. |
-| 38 | `bytebeat` | **BYTEBEAT** | 20 | Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP). |
-| 39 | `wguide_k` | **WGUIDE-K** | 20 | Extended Karplus-Strong fractional dual-string sympathetic waveguide. |
-| 40 | `glisson` | **GLISSON** | 20 | Microsound granular cloud with per-grain exponential pitch glissando. |
-| 41 | `iter_mod` | **ITER-MOD** | 20 | Anti-aliased discrete nonlinear maps (Arnold circle, sine, logistic, Henon). |
-| 42 | `textura` | **TEXTURA** | 20 | Sparse velvet-noise statistical texture driving 6 passive modal bands. |
-| 43 | `noise_pro` | **NOISE-PRO** | 20 | Continuous 1/f^a colored noise with passive pitch-comb & LFSR blend. |
-| 44 | `frodhes` | **FRODHES** | 20 | Electro-mechanical tine electric piano with asymmetric pickup bark. |
-| 45 | `phase_dist` | **PHASE-DIST** | 20 | Piecewise-linear & windowed resonant phase distortion synthesizer. |
-| 46 | `vosim_fof` | **VOSIM-FOF** | 20 | Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer. |
-| 47 | `wavefold_w` | **WAVEFOLD-W** | 20 | ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub. |
+| ID | Slug | Display Name | Family | Presets | Architecture |
+|---:|---|---|---|---:|---|
+| 0 | `fl.polyblep.smoke` | **PolyBLEP Smoke** | VA & Acid | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 1 | `fl.vapro` | **VA PRO** | VA & Acid | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 2 | `fl.collide_nl` | **COLLIDE-NL** | Physical | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 3 | `fl.seeds` | **SEEDS** | Granular & Chaos | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 4 | `fl.hyper8` | **HYPER8** | FM & Wavefold | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 5 | `fl.vitalis` | **VITALIS** | Spectral & OT | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 6 | `fl.tapetron` | **TAPE-TRON** | Granular & Chaos | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 7 | `fl.add512` | **ADDITIVE-512** | Spectral & OT | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 8 | `fl.modularx` | **MODULAR-X** | FM & Wavefold | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 9 | `fl.voxpro` | **VOX PRO** | Vocal & Bio | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 10 | `fl.mosaic` | **MOSAIC** | Granular & Chaos | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 11 | `fl.rave_ai` | **RAVE-AI** | Vocal & Bio | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 12 | `fl.gendyn` | **GENDYN** | Granular & Chaos | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 13 | `fl.piano_pm` | **PIANO-PM** | Physical | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 14 | `fl.plate_2d` | **PLATE-2D** | Physical | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 15 | `fl.wind_bow` | **WIND-BOW** | Physical | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 16 | `tzfm_lpg` | **TZFM-LPG** | FM & Wavefold | 20 | Through-zero linear FM with dual-RC vactrol Sallen-Key lowpass gate. |
+| 17 | `pulsar` | **PULSAR** | Granular & Chaos | 20 | Roads pulsar formant synthesis with burst masking and stereo alternation. |
+| 18 | `brass_lip` | **BRASS-LIP** | Physical | 20 | Coupled 2D lip-reed brass waveguide with bore reflection & mute filter. |
+| 19 | `swarm3d` | **SWARM-3D** | Granular & Chaos | 20 | 8-agent 3D Boids flocking micro-swarm with Doppler & SEM morphing. |
+| 20 | `scanned` | **SCANNED** | Physical | 20 | 64-mass damped ring scanned synthesis with cubic Hermite stereo scan. |
+| 21 | `chebyshev` | **CHEBYSHEV** | FM & Wavefold | 20 | 8-order Chebyshev polynomial waveshaper with Nyquist partial fade. |
+| 22 | `phisem` | **PHISEM** | Physical | 20 | Stochastic Poisson particle collision synth with 4-mode passive cavities. |
+| 23 | `quantum` | **QUANTUM** | Spectral & OT | 20 | 12-eigenstate 1D quantum wavepacket synth across 4 potential wells. |
+| 24 | `fauna` | **FAUNA** | Vocal & Bio | 20 | Bioacoustic coupled syrinx oscillator & trachea/beak formant filter. |
+| 25 | `wavelet` | **WAVELET** | Spectral & OT | 20 | 4-scale Morlet/Gabor multi-resolution wavelet packet synthesizer. |
+| 26 | `attractor` | **ATTRACTOR** | Granular & Chaos | 20 | RK4 3D chaotic attractor ODEs (Lorenz, Rossler, Chua, Halvorsen). |
+| 27 | `port_ham` | **PORT-HAM** | Physical | 20 | Symplectic Stormer-Verlet Port-Hamiltonian Duffing resonator. |
+| 28 | `morpho_rd` | **MORPHO-RD** | Granular & Chaos | 20 | 1D Gray-Scott reaction-diffusion PDE ring scanned at audio rate. |
+| 29 | `subharm` | **SUBHARM** | VA & Acid | 20 | Mixtur-Trautonium 4-voice integer subharmonic divider bank. |
+| 30 | `drum_syn` | **DRUM-SYN** | Drums & Organ | 20 | 6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact). |
+| 31 | `drawbar_r` | **DRAWBAR-R** | Drums & Organ | 20 | 9-drawbar tonewheel organ with key-click, percussion & Doppler rotary. |
+| 32 | `lyric_vox` | **LYRIC-VOX** | Vocal & Bio | 20 | 3-formant diphthong vocal tract with LF glottal pulse & consonant onset. |
+| 33 | `lpc_bend` | **LPC-BEND** | Vocal & Bio | 20 | Schur-Cohn stable 4-stage all-pole lattice LPC circuit-bender. |
+| 34 | `phase_voc` | **PHASE-VOC** | Spectral & OT | 20 | Phase-coherent 12-bin spectral vocoder oscillator with stretch & smear. |
+| 35 | `spectra_sms` | **SPECTRA-SMS** | Spectral & OT | 20 | Deterministic sinusoidal tracks + filtered stochastic residual (SMS). |
+| 36 | `wasserstein` | **WASSERSTEIN** | Spectral & OT | 20 | 1D Optimal Transport (W2 barycenter) geodesic spectral morph. |
+| 37 | `acid_303` | **ACID-303** | VA & Acid | 20 | PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder. |
+| 38 | `bytebeat` | **BYTEBEAT** | Granular & Chaos | 20 | Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP). |
+| 39 | `wguide_k` | **WGUIDE-K** | Physical | 20 | Extended Karplus-Strong fractional dual-string sympathetic waveguide. |
+| 40 | `glisson` | **GLISSON** | Granular & Chaos | 20 | Microsound granular cloud with per-grain exponential pitch glissando. |
+| 41 | `iter_mod` | **ITER-MOD** | Granular & Chaos | 20 | Anti-aliased discrete nonlinear maps (Arnold circle, sine, logistic, Henon). |
+| 42 | `textura` | **TEXTURA** | Granular & Chaos | 20 | Sparse velvet-noise statistical texture driving 6 passive modal bands. |
+| 43 | `noise_pro` | **NOISE-PRO** | Granular & Chaos | 20 | Continuous 1/f^a colored noise with passive pitch-comb & LFSR blend. |
+| 44 | `frodhes` | **FRODHES** | Physical | 20 | Electro-mechanical tine electric piano with asymmetric pickup bark. |
+| 45 | `phase_dist` | **PHASE-DIST** | FM & Wavefold | 20 | Piecewise-linear & windowed resonant phase distortion synthesizer. |
+| 46 | `vosim_fof` | **VOSIM-FOF** | Vocal & Bio | 20 | Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer. |
+| 47 | `wavefold_w` | **WAVEFOLD-W** | FM & Wavefold | 20 | ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub. |
 
 ## Typed Parameter Bus (`fl_param_id_t`)
 

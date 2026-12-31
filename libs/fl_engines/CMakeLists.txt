@@ -60,6 +60,7 @@ add_library(fl_engines STATIC
     src/fl_engine_phase_dist.c
     src/fl_engine_vosim_fof.c
     src/fl_engine_wavefold_w.c
+    src/fl_engine_meta.c
     src/fl_engine_registry.c
 )
 add_library(fl::engines ALIAS fl_engines)

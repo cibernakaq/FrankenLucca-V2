@@ -158,8 +158,11 @@ const fl_engine_vtable_t *fl_engine_phase_dist_vtable(void);
 const fl_engine_vtable_t *fl_engine_vosim_fof_vtable(void);
 const fl_engine_vtable_t *fl_engine_wavefold_w_vtable(void);
 
-uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
-void     fl_engines_attach_config(fl_core_config_t *cfg);
+uint32_t    fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
+void        fl_engines_attach_config(fl_core_config_t *cfg);
+const char *fl_engine_family_name(uint32_t engine_id);
+const char *fl_engine_macro_name(uint32_t engine_id, uint32_t macro_idx);
+const char *fl_fx_param_name(uint32_t fx_type, uint32_t param_idx);
 
 #ifdef __cplusplus
 }

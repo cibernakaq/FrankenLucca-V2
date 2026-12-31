@@ -73,12 +73,15 @@ typedef struct fl_loudness_telemetry {
     float true_peak_hold_db;
 } fl_loudness_telemetry_t;
 
+#define FL_SCOPE_RING_SIZE 256u
+
 /* Lock-free telemetry. */
 uint32_t    fl_core_engine_count(const fl_core_t *core);
 const char *fl_core_engine_name(const fl_core_t *core, uint32_t idx);
 uint32_t    fl_core_active_voices(const fl_core_t *core);
 uint64_t    fl_core_get_dropped_events(const fl_core_t *core);
 void        fl_core_get_loudness_telemetry(const fl_core_t *core, fl_loudness_telemetry_t *out);
+uint32_t    fl_core_read_scope(const fl_core_t *core, float *out_l, float *out_r, uint32_t count);
 
 /**
  * Real-time audio callback (Law #4): zero malloc, zero locks, zero I/O.

@@ -12,293 +12,895 @@
     "Vocal/Organic",
     "FX/Texture"
   ],
+  "fx": [
+    {
+      "id": 0,
+      "name": "BYPASS",
+      "params": [
+        "Gain",
+        "Tone",
+        "Spread"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "DISPR",
+      "params": [
+        "Freq",
+        "Pinch",
+        "Stages"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "DYNEQ",
+      "params": [
+        "Depth",
+        "Freq",
+        "Sharp"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "TUBE RACK",
+      "params": [
+        "Model",
+        "Drive",
+        "Bias"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "FEM 3D",
+      "params": [
+        "Size",
+        "Damp",
+        "Bright"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "SPFRZ",
+      "params": [
+        "Freeze",
+        "Blur",
+        "Tilt"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "HTUNE",
+      "params": [
+        "Speed",
+        "Depth",
+        "Formant"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "AMBI-VBAP",
+      "params": [
+        "Azimuth",
+        "Elev",
+        "Spread"
+      ]
+    }
+  ],
   "engines": [
     {
       "id": 0,
       "slug": "fl.polyblep.smoke",
       "name": "PolyBLEP Smoke",
+      "family": "VA & Acid",
+      "macros": [
+        "Shape",
+        "PW",
+        "Detune",
+        "Drift",
+        "Color",
+        "Sub",
+        "Drive",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 1,
       "slug": "fl.vapro",
       "name": "VA PRO",
+      "family": "VA & Acid",
+      "macros": [
+        "Shape",
+        "Osc2",
+        "Sub/Ns",
+        "Cutoff",
+        "Reso",
+        "KeyTrk",
+        "Drive",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 2,
       "slug": "fl.collide_nl",
       "name": "COLLIDE-NL",
+      "family": "Physical",
+      "macros": [
+        "Mass",
+        "Stiff",
+        "Coupl",
+        "Damp",
+        "Strike",
+        "Inharm",
+        "Body",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 3,
       "slug": "fl.seeds",
       "name": "SEEDS",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Density",
+        "GrainMs",
+        "Pitch",
+        "Scatter",
+        "Formant",
+        "Tone",
+        "Flutter",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 4,
       "slug": "fl.hyper8",
       "name": "HYPER8",
+      "family": "FM & Wavefold",
+      "macros": [
+        "Algo",
+        "FMIdx",
+        "Ratio",
+        "Feedbk",
+        "Fold",
+        "Decay",
+        "Bright",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 5,
       "slug": "fl.vitalis",
       "name": "VITALIS",
+      "family": "Spectral & OT",
+      "macros": [
+        "Pos",
+        "Warp",
+        "Tilt",
+        "Spread",
+        "Unison",
+        "Formant",
+        "Shift",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 6,
       "slug": "fl.tapetron",
       "name": "TAPE-TRON",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Flutter",
+        "Wow",
+        "Sat",
+        "Hiss",
+        "Tone",
+        "Slip",
+        "Age",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 7,
       "slug": "fl.add512",
       "name": "ADDITIVE-512",
+      "family": "Spectral & OT",
+      "macros": [
+        "Tilt",
+        "OddEven",
+        "Stretch",
+        "Comb",
+        "Blur",
+        "HarmEnv",
+        "Noise",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 8,
       "slug": "fl.modularx",
       "name": "MODULAR-X",
+      "family": "FM & Wavefold",
+      "macros": [
+        "Patch",
+        "Index",
+        "Fold",
+        "Cutoff",
+        "Reso",
+        "Ring",
+        "Drive",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 9,
       "slug": "fl.voxpro",
       "name": "VOX PRO",
+      "family": "Vocal & Bio",
+      "macros": [
+        "Vowel",
+        "Gender",
+        "Breath",
+        "Jitter",
+        "Reso",
+        "Choir",
+        "Tilt",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 10,
       "slug": "fl.mosaic",
       "name": "MOSAIC",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Grain",
+        "Cluster",
+        "Pitch",
+        "Smooth",
+        "Select",
+        "Jitter",
+        "Tone",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 11,
       "slug": "fl.rave_ai",
       "name": "RAVE-AI",
+      "family": "Vocal & Bio",
+      "macros": [
+        "LatentX",
+        "LatentY",
+        "Tilt",
+        "Breath",
+        "Harm",
+        "Warp",
+        "Smooth",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 12,
       "slug": "fl.gendyn",
       "name": "GENDYN",
+      "family": "Granular & Chaos",
+      "macros": [
+        "AmpWalk",
+        "DurWalk",
+        "Barriers",
+        "Smooth",
+        "Steps",
+        "Tone",
+        "Symm",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 13,
       "slug": "fl.piano_pm",
       "name": "PIANO-PM",
+      "family": "Physical",
+      "macros": [
+        "Hammer",
+        "Stiff",
+        "Decay",
+        "Unison",
+        "Lid",
+        "Soundbd",
+        "Felts",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 14,
       "slug": "fl.plate_2d",
       "name": "PLATE-2D",
+      "family": "Physical",
+      "macros": [
+        "Mode",
+        "Tension",
+        "Damp",
+        "StrikeX",
+        "StrikeY",
+        "Pickup",
+        "Bright",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 15,
       "slug": "fl.wind_bow",
       "name": "WIND-BOW",
+      "family": "Physical",
+      "macros": [
+        "Model",
+        "Breath",
+        "Press",
+        "Position",
+        "Tone",
+        "Vibrato",
+        "Noise",
+        "Width"
+      ],
       "description": "Clean-room Apache-2.0 synthesis engine."
     },
     {
       "id": 16,
       "slug": "tzfm_lpg",
       "name": "TZFM-LPG",
+      "family": "FM & Wavefold",
+      "macros": [
+        "Ratio",
+        "TZFM",
+        "Shape",
+        "Vactrol",
+        "Decay",
+        "Reso",
+        "Drive",
+        "Width"
+      ],
       "description": "Through-zero linear FM with dual-RC vactrol Sallen-Key lowpass gate."
     },
     {
       "id": 17,
       "slug": "pulsar",
       "name": "PULSAR",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Rate",
+        "Duty",
+        "Formant",
+        "Mask",
+        "Wave",
+        "Jitter",
+        "Tilt",
+        "Width"
+      ],
       "description": "Roads pulsar formant synthesis with burst masking and stereo alternation."
     },
     {
       "id": 18,
       "slug": "brass_lip",
       "name": "BRASS-LIP",
+      "family": "Physical",
+      "macros": [
+        "LipTns",
+        "Breath",
+        "Bore",
+        "Bell",
+        "Mute",
+        "Growl",
+        "Vibrato",
+        "Width"
+      ],
       "description": "Coupled 2D lip-reed brass waveguide with bore reflection & mute filter."
     },
     {
       "id": 19,
       "slug": "swarm3d",
       "name": "SWARM-3D",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Cohesion",
+        "Sep",
+        "Align",
+        "Speed",
+        "Doppler",
+        "SEM",
+        "Scatter",
+        "Width"
+      ],
       "description": "8-agent 3D Boids flocking micro-swarm with Doppler & SEM morphing."
     },
     {
       "id": 20,
       "slug": "scanned",
       "name": "SCANNED",
+      "family": "Physical",
+      "macros": [
+        "Mass",
+        "Spring",
+        "Damp",
+        "ScanHz",
+        "Hammer",
+        "Coupl",
+        "Bright",
+        "Width"
+      ],
       "description": "64-mass damped ring scanned synthesis with cubic Hermite stereo scan."
     },
     {
       "id": 21,
       "slug": "chebyshev",
       "name": "CHEBYSHEV",
+      "family": "FM & Wavefold",
+      "macros": [
+        "Order",
+        "Drive",
+        "Tilt",
+        "Bias",
+        "Wave",
+        "Sub",
+        "Tone",
+        "Width"
+      ],
       "description": "8-order Chebyshev polynomial waveshaper with Nyquist partial fade."
     },
     {
       "id": 22,
       "slug": "phisem",
       "name": "PHISEM",
+      "family": "Physical",
+      "macros": [
+        "Shake",
+        "Decay",
+        "Reson",
+        "Pitch",
+        "Mat",
+        "Noise",
+        "Bright",
+        "Width"
+      ],
       "description": "Stochastic Poisson particle collision synth with 4-mode passive cavities."
     },
     {
       "id": 23,
       "slug": "quantum",
       "name": "QUANTUM",
+      "family": "Spectral & OT",
+      "macros": [
+        "Well",
+        "Tunnel",
+        "Spread",
+        "Energy",
+        "Phase",
+        "Tilt",
+        "Drift",
+        "Width"
+      ],
       "description": "12-eigenstate 1D quantum wavepacket synth across 4 potential wells."
     },
     {
       "id": 24,
       "slug": "fauna",
       "name": "FAUNA",
+      "family": "Vocal & Bio",
+      "macros": [
+        "Syring",
+        "Press",
+        "Beak",
+        "Trachea",
+        "Trill",
+        "Chirp",
+        "Breath",
+        "Width"
+      ],
       "description": "Bioacoustic coupled syrinx oscillator & trachea/beak formant filter."
     },
     {
       "id": 25,
       "slug": "wavelet",
       "name": "WAVELET",
+      "family": "Spectral & OT",
+      "macros": [
+        "Scale",
+        "Cycles",
+        "Shift",
+        "Density",
+        "Tilt",
+        "Detune",
+        "Smooth",
+        "Width"
+      ],
       "description": "4-scale Morlet/Gabor multi-resolution wavelet packet synthesizer."
     },
     {
       "id": 26,
       "slug": "attractor",
       "name": "ATTRACTOR",
+      "family": "Granular & Chaos",
+      "macros": [
+        "System",
+        "Rate",
+        "Sigma",
+        "Chaos",
+        "Blend",
+        "Cutoff",
+        "Drive",
+        "Width"
+      ],
       "description": "RK4 3D chaotic attractor ODEs (Lorenz, Rossler, Chua, Halvorsen)."
     },
     {
       "id": 27,
       "slug": "port_ham",
       "name": "PORT-HAM",
+      "family": "Physical",
+      "macros": [
+        "Damp",
+        "Duffing",
+        "Force",
+        "Substep",
+        "Tone",
+        "Drive",
+        "Bias",
+        "Width"
+      ],
       "description": "Symplectic Stormer-Verlet Port-Hamiltonian Duffing resonator."
     },
     {
       "id": 28,
       "slug": "morpho_rd",
       "name": "MORPHO-RD",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Feed",
+        "Kill",
+        "Diff",
+        "Scan",
+        "Rate",
+        "Tilt",
+        "Anchor",
+        "Width"
+      ],
       "description": "1D Gray-Scott reaction-diffusion PDE ring scanned at audio rate."
     },
     {
       "id": 29,
       "slug": "subharm",
       "name": "SUBHARM",
+      "family": "VA & Acid",
+      "macros": [
+        "Div1",
+        "Div2",
+        "SubMix",
+        "Formant",
+        "Cutoff",
+        "Reso",
+        "Drive",
+        "Width"
+      ],
       "description": "Mixtur-Trautonium 4-voice integer subharmonic divider bank."
     },
     {
       "id": 30,
       "slug": "drum_syn",
       "name": "DRUM-SYN",
+      "family": "Drums & Organ",
+      "macros": [
+        "Model",
+        "Tune",
+        "Sweep",
+        "Decay",
+        "Snap",
+        "Metal",
+        "Drive",
+        "Width"
+      ],
       "description": "6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact)."
     },
     {
       "id": 31,
       "slug": "drawbar_r",
       "name": "DRAWBAR-R",
+      "family": "Drums & Organ",
+      "macros": [
+        "16'",
+        "5 1/3'",
+        "8'",
+        "4'",
+        "Click",
+        "Perc",
+        "Drive",
+        "Leslie"
+      ],
       "description": "9-drawbar tonewheel organ with key-click, percussion & Doppler rotary."
     },
     {
       "id": 32,
       "slug": "lyric_vox",
       "name": "LYRIC-VOX",
+      "family": "Vocal & Bio",
+      "macros": [
+        "VowelA",
+        "VowelB",
+        "Morph",
+        "Conson",
+        "Breath",
+        "Gender",
+        "Vibrato",
+        "Width"
+      ],
       "description": "3-formant diphthong vocal tract with LF glottal pulse & consonant onset."
     },
     {
       "id": 33,
       "slug": "lpc_bend",
       "name": "LPC-BEND",
+      "family": "Vocal & Bio",
+      "macros": [
+        "Warp",
+        "Tilt",
+        "Crush",
+        "Excite",
+        "Noise",
+        "Formant",
+        "Drive",
+        "Width"
+      ],
       "description": "Schur-Cohn stable 4-stage all-pole lattice LPC circuit-bender."
     },
     {
       "id": 34,
       "slug": "phase_voc",
       "name": "PHASE-VOC",
+      "family": "Spectral & OT",
+      "macros": [
+        "Stretch",
+        "Smear",
+        "Formant",
+        "Bins",
+        "Tilt",
+        "Drift",
+        "Phase",
+        "Width"
+      ],
       "description": "Phase-coherent 12-bin spectral vocoder oscillator with stretch & smear."
     },
     {
       "id": 35,
       "slug": "spectra_sms",
       "name": "SPECTRA-SMS",
+      "family": "Spectral & OT",
+      "macros": [
+        "Tilt",
+        "Noise",
+        "Bw",
+        "Cut",
+        "Vibrato",
+        "Harm",
+        "Breath",
+        "Width"
+      ],
       "description": "Deterministic sinusoidal tracks + filtered stochastic residual (SMS)."
     },
     {
       "id": 36,
       "slug": "wasserstein",
       "name": "WASSERSTEIN",
+      "family": "Spectral & OT",
+      "macros": [
+        "Morph",
+        "SpecA",
+        "SpecB",
+        "Spread",
+        "Bright",
+        "Tilt",
+        "Drift",
+        "Width"
+      ],
       "description": "1D Optimal Transport (W2 barycenter) geodesic spectral morph."
     },
     {
       "id": 37,
       "slug": "acid_303",
       "name": "ACID-303",
+      "family": "VA & Acid",
+      "macros": [
+        "Wave",
+        "Cutoff",
+        "Reso",
+        "EnvMod",
+        "Decay",
+        "Accent",
+        "Drive",
+        "Spread"
+      ],
       "description": "PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder."
     },
     {
       "id": 38,
       "slug": "bytebeat",
       "name": "BYTEBEAT",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Formula",
+        "ShiftA",
+        "ShiftB",
+        "Octave",
+        "Cutoff",
+        "Reso",
+        "Anchor",
+        "Offset"
+      ],
       "description": "Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP)."
     },
     {
       "id": 39,
       "slug": "wguide_k",
       "name": "WGUIDE-K",
+      "family": "Physical",
+      "macros": [
+        "PickPos",
+        "Sustain",
+        "Damp",
+        "Dispr",
+        "SympMix",
+        "Detune",
+        "Bow",
+        "Width"
+      ],
       "description": "Extended Karplus-Strong fractional dual-string sympathetic waveguide."
     },
     {
       "id": 40,
       "slug": "glisson",
       "name": "GLISSON",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Rate",
+        "Dur",
+        "Gliss",
+        "Scatter",
+        "Bright",
+        "Core",
+        "Shimmer",
+        "Width"
+      ],
       "description": "Microsound granular cloud with per-grain exponential pitch glissando."
     },
     {
       "id": 41,
       "slug": "iter_mod",
       "name": "ITER-MOD",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Map",
+        "K",
+        "Clock",
+        "Cutoff",
+        "Reso",
+        "Omega",
+        "Anchor",
+        "Width"
+      ],
       "description": "Anti-aliased discrete nonlinear maps (Arnold circle, sine, logistic, Henon)."
     },
     {
       "id": 42,
       "slug": "textura",
       "name": "TEXTURA",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Density",
+        "Stretch",
+        "Q",
+        "Motion",
+        "Anchor",
+        "Tilt",
+        "Breath",
+        "Width"
+      ],
       "description": "Sparse velvet-noise statistical texture driving 6 passive modal bands."
     },
     {
       "id": 43,
       "slug": "noise_pro",
       "name": "NOISE-PRO",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Color",
+        "CombFb",
+        "BP1",
+        "BP2",
+        "LFSR",
+        "Crush",
+        "FormMix",
+        "Width"
+      ],
       "description": "Continuous 1/f^a colored noise with passive pitch-comb & LFSR blend."
     },
     {
       "id": 44,
       "slug": "frodhes",
       "name": "FRODHES",
+      "family": "Physical",
+      "macros": [
+        "Bell",
+        "Bark",
+        "Bias",
+        "Decay",
+        "TremHz",
+        "TremDp",
+        "Thump",
+        "Width"
+      ],
       "description": "Electro-mechanical tine electric piano with asymmetric pickup bark."
     },
     {
       "id": 45,
       "slug": "phase_dist",
       "name": "PHASE-DIST",
+      "family": "FM & Wavefold",
+      "macros": [
+        "Shape",
+        "DCW",
+        "EnvAmt",
+        "Decay",
+        "Detune",
+        "LineB",
+        "Ring",
+        "Width"
+      ],
       "description": "Piecewise-linear & windowed resonant phase distortion synthesizer."
     },
     {
       "id": 46,
       "slug": "vosim_fof",
       "name": "VOSIM-FOF",
+      "family": "Vocal & Bio",
+      "macros": [
+        "VOS/FOF",
+        "F1",
+        "F2",
+        "Damp",
+        "Pulses",
+        "F2Mix",
+        "Track",
+        "Width"
+      ],
       "description": "Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer."
     },
     {
       "id": 47,
       "slug": "wavefold_w",
       "name": "WAVEFOLD-W",
+      "family": "FM & Wavefold",
+      "macros": [
+        "Fold",
+        "Bias",
+        "Ratio",
+        "FM",
+        "Casc",
+        "Sub",
+        "Tilt",
+        "Width"
+      ],
       "description": "ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub."
     }
   ],

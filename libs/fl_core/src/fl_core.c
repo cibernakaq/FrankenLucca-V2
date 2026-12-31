@@ -49,6 +49,11 @@ struct fl_core {
     FL_ATOMIC(uint32_t)   tel_i_lufs;
     FL_ATOMIC(uint32_t)   tel_tp_db;
     FL_ATOMIC(uint32_t)   tel_tp_hold_db;
+
+    /* Lock-free stereo oscilloscope ring buffer (bit-packed floats). */
+    FL_ATOMIC(uint32_t)   scope_l[FL_SCOPE_RING_SIZE];
+    FL_ATOMIC(uint32_t)   scope_r[FL_SCOPE_RING_SIZE];
+    FL_ATOMIC(uint32_t)   scope_wpos;
 };
 
 static uint32_t fl_float_to_bits(float v)
@@ -551,6 +556,32 @@ void fl_core_get_loudness_telemetry(const fl_core_t *core, fl_loudness_telemetry
     out->true_peak_hold_db = fl_bits_to_float(FL_ATOMIC_LOAD(&mut->tel_tp_hold_db, FL_MO_ACQUIRE));
 }
 
+uint32_t fl_core_read_scope(const fl_core_t *core, float *out_l, float *out_r, uint32_t count)
+{
+    fl_core_t *mut = (fl_core_t *)core;
+    uint32_t wpos, start, i;
+    if (mut == NULL || count == 0u || (out_l == NULL && out_r == NULL)) {
+        return 0u;
+    }
+    if (count > FL_SCOPE_RING_SIZE) {
+        count = FL_SCOPE_RING_SIZE;
+    }
+    wpos = FL_ATOMIC_LOAD(&mut->scope_wpos, FL_MO_ACQUIRE);
+    start = (wpos + FL_SCOPE_RING_SIZE - count) & (FL_SCOPE_RING_SIZE - 1u);
+    for (i = 0u; i < count; ++i) {
+        uint32_t idx = (start + i) & (FL_SCOPE_RING_SIZE - 1u);
+        if (out_l != NULL) {
+            float v = fl_bits_to_float(FL_ATOMIC_LOAD(&mut->scope_l[idx], FL_MO_RELAXED));
+            out_l[i] = isfinite(v) ? v : 0.0f;
+        }
+        if (out_r != NULL) {
+            float v = fl_bits_to_float(FL_ATOMIC_LOAD(&mut->scope_r[idx], FL_MO_RELAXED));
+            out_r[i] = isfinite(v) ? v : 0.0f;
+        }
+    }
+    return count;
+}
+
 void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frames)
 {
     fl_audio_ftz_state_t ftz;
@@ -628,5 +659,17 @@ void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frame
     FL_ATOMIC_STORE(&core->active_voices_mirror,
                     fl_voice_mgr_active_count(&core->voice_mgr),
                     FL_MO_RELEASE);
+    {
+        uint32_t wpos = FL_ATOMIC_LOAD(&core->scope_wpos, FL_MO_RELAXED);
+        uint32_t step = (frames > FL_SCOPE_RING_SIZE) ? (frames - FL_SCOPE_RING_SIZE) : 0u;
+        for (i = step; i < frames; ++i) {
+            uint32_t idx = (wpos + (i - step)) & (FL_SCOPE_RING_SIZE - 1u);
+            FL_ATOMIC_STORE(&core->scope_l[idx], fl_float_to_bits(out_l[i]), FL_MO_RELAXED);
+            FL_ATOMIC_STORE(&core->scope_r[idx], fl_float_to_bits(out_r[i]), FL_MO_RELAXED);
+        }
+        FL_ATOMIC_STORE(&core->scope_wpos,
+                        (wpos + (frames - step)) & (FL_SCOPE_RING_SIZE - 1u),
+                        FL_MO_RELEASE);
+    }
     fl_audio_ftz_leave(ftz);
 }

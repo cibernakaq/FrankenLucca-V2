@@ -3,6 +3,7 @@ option(FL_V2_SBC_ALSA "Enable optional ALSA PCM output on Linux SBC" OFF)
 
 add_executable(fl_sbc_host
     fl_sbc_main.c
+    fl_hw_panel.c
 )
 
 target_link_libraries(fl_sbc_host
