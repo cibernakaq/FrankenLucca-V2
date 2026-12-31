@@ -29,7 +29,12 @@ static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
     { FL_PARAM_MACRO_4,          0x0045u, "Macro 5",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_MACRO_5,          0x0046u, "Macro 6",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_MACRO_6,          0x0047u, "Macro 7",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
-    { FL_PARAM_MACRO_7,          0x0048u, "Macro 8",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED }
+    { FL_PARAM_MACRO_7,          0x0048u, "Macro 8",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FX_TYPE,          0x0050u, "FX Type",         "enum",  0.0f,    7.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_FX_MIX,           0x0051u, "FX Mix",          "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FX_P0,            0x0052u, "FX Param 1",      "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FX_P1,            0x0053u, "FX Param 2",      "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FX_P2,            0x0054u, "FX Param 3",      "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED }
 };
 
 uint32_t fl_param_count(void)

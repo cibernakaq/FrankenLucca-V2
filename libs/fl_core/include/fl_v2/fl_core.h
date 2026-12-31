@@ -56,11 +56,20 @@ int  fl_core_set_smat_slot(fl_core_t *core, uint32_t slot,
 size_t          fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t capacity);
 fl_tlv_status_t fl_core_load_state(fl_core_t *core, const uint8_t *buf, size_t len);
 
+typedef struct fl_loudness_telemetry {
+    float momentary_lufs;
+    float short_term_lufs;
+    float integrated_lufs;
+    float true_peak_db;
+    float true_peak_hold_db;
+} fl_loudness_telemetry_t;
+
 /* Lock-free telemetry. */
 uint32_t    fl_core_engine_count(const fl_core_t *core);
 const char *fl_core_engine_name(const fl_core_t *core, uint32_t idx);
 uint32_t    fl_core_active_voices(const fl_core_t *core);
 uint64_t    fl_core_get_dropped_events(const fl_core_t *core);
+void        fl_core_get_loudness_telemetry(const fl_core_t *core, fl_loudness_telemetry_t *out);
 
 /**
  * Real-time audio callback (Law #4): zero malloc, zero locks, zero I/O.

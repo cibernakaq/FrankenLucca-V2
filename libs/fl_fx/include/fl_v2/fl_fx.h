@@ -1,0 +1,293 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* FL-Provenance: ORIGINAL_SOLO_AUTHORED (relicensed from V1 fl_orig/fx/) */
+/* Pure C11 multi-instance stereo FX rack & ITU-R BS.1770-4 / 4x FIR TP meter. */
+#ifndef FL_V2_FX_H
+#define FL_V2_FX_H
+
+#include <stdint.h>
+
+#include "fl_v2/fl_simd.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum fl_fx_type {
+    FL_FX_BYPASS    = 0,
+    FL_FX_DISPR     = 1,
+    FL_FX_DYNEQ     = 2,
+    FL_FX_TUBE_RACK = 3,
+    FL_FX_FEM_3D    = 4,
+    FL_FX_SPFRZ     = 5,
+    FL_FX_HTUNE     = 6,
+    FL_FX_AMBI_VBAP = 7,
+    FL_FX_TYPE_COUNT
+} fl_fx_type_t;
+
+/* ----------------------------------------------------- #60 DISPR --- */
+#define FL_DISPR_MAX_STAGES 32u
+
+typedef struct fl_dispr_st {
+    float   z1[FL_DISPR_MAX_STAGES];
+    float   z2[FL_DISPR_MAX_STAGES];
+    float   b1_sm;
+    float   b2_sm;
+    uint8_t inited;
+    uint8_t rsv[3];
+} fl_dispr_st_t;
+
+void  fl_dispr_reset(fl_dispr_st_t *st);
+void  fl_dispr_params_from_abc(int32_t a_freq, int32_t b_pnch, int32_t c_stag,
+                               float fs, float *fc_out, float *r_out, uint32_t *m_out);
+float fl_dispr_group_delay_ms(float fc_hz, float r, uint32_t stages, float freq_hz, float fs);
+void  fl_dispr_process_f32(fl_dispr_st_t *st, float *buf, uint32_t n, float fs,
+                           int32_t a_freq, int32_t b_pnch, int32_t c_stag, float wet_mix);
+
+/* ----------------------------------------------------- #61 DYNEQ --- */
+#define FL_DYNEQ_BANDS 8u
+
+typedef struct fl_dyneq_st {
+    float   bp_z1[FL_DYNEQ_BANDS];
+    float   bp_z2[FL_DYNEQ_BANDS];
+    float   bp_b0[FL_DYNEQ_BANDS];
+    float   bp_a1[FL_DYNEQ_BANDS];
+    float   bp_a2[FL_DYNEQ_BANDS];
+    float   env[FL_DYNEQ_BANDS];
+    float   eq_z1[FL_DYNEQ_BANDS];
+    float   eq_z2[FL_DYNEQ_BANDS];
+    float   eq_b0[FL_DYNEQ_BANDS];
+    float   eq_b1[FL_DYNEQ_BANDS];
+    float   eq_b2[FL_DYNEQ_BANDS];
+    float   eq_a1[FL_DYNEQ_BANDS];
+    float   eq_a2[FL_DYNEQ_BANDS];
+    float   gain_db[FL_DYNEQ_BANDS];
+    int32_t last_freq;
+    int32_t last_shrp;
+    uint8_t inited;
+    uint8_t rsv[3];
+} fl_dyneq_st_t;
+
+void fl_dyneq_reset(fl_dyneq_st_t *st);
+void fl_dyneq_process_f32(fl_dyneq_st_t *st, float *buf, uint32_t n, float fs,
+                          int32_t a_dpth, int32_t b_freq, int32_t c_shrp, float wet_mix);
+void fl_dyneq_get_telemetry(const fl_dyneq_st_t *st, float out_gr_db[FL_DYNEQ_BANDS],
+                            uint8_t *act_mask);
+
+/* --------------------------------------------------- TUBE RACK --- */
+enum {
+    FL_TUBE_OFF        = 0u,
+    FL_TUBE_12AX7_WARM = 1u,
+    FL_TUBE_EL34_PENT  = 2u,
+    FL_TUBE_6L6_GRID   = 3u,
+    FL_TUBE_STARVED    = 4u,
+    FL_TUBE_CASCODE    = 5u,
+    FL_TUBE_N
+};
+
+enum {
+    FL_HR_MACRO_ABYSS    = 0u,
+    FL_HR_MACRO_WARP     = 1u,
+    FL_HR_MACRO_FRACTURE = 2u,
+    FL_HR_MACRO_SPYRAL   = 3u,
+    FL_HR_MACRO_N
+};
+
+typedef struct fl_tube_rack {
+    uint8_t model;
+    uint8_t adaa2;
+    uint8_t drive;
+    uint8_t bias;
+    uint8_t sag;
+    uint8_t mix;
+    uint8_t rsv[2];
+    double  x1[2];
+    double  x2[2];
+    double  F1_1[2];
+    double  F2_1[2];
+    double  F2_2[2];
+    float   v_sag[2];
+} fl_tube_rack_t;
+
+void fl_tube_rack_reset(fl_tube_rack_t *tr);
+void fl_tube_apply_macro(fl_tube_rack_t *tr, uint32_t macro, uint8_t amt);
+void fl_tube_rack_process_f32(fl_tube_rack_t *tr, uint32_t ch, float *buf, uint32_t n, float drv_mod);
+
+/* ------------------------------------------------------ FEM 3D --- */
+#define FL_FEM_MODES    16u
+#define FL_FEM_CAVITIES 6u
+
+enum {
+    FL_CAV_VIOLIN      = 0u,
+    FL_CAV_DREADNOUGHT = 1u,
+    FL_CAV_BELL        = 2u,
+    FL_CAV_ORGAN_PIPE  = 3u,
+    FL_CAV_CONCERT     = 4u,
+    FL_CAV_MARIMBA     = 5u
+};
+
+typedef struct fl_fem_cavity_state {
+    float a1[FL_FEM_MODES];
+    float a2[FL_FEM_MODES];
+    float b0[FL_FEM_MODES];
+    float y1[FL_FEM_MODES];
+    float y2[FL_FEM_MODES];
+    float mode_rms[FL_FEM_MODES];
+} fl_fem_cavity_state_t;
+
+typedef struct fl_fem_trk_cfg {
+    uint8_t               enabled;
+    uint8_t               cav_id;
+    uint8_t               scale_q7;
+    uint8_t               damp_q7;
+    uint8_t               mix;
+    uint8_t               dirty;
+    uint8_t               rsv[2];
+    fl_fem_cavity_state_t st[2];
+} fl_fem_trk_cfg_t;
+
+void fl_fem_trk_reset(fl_fem_trk_cfg_t *c, uint32_t default_cav);
+void fl_fem_cavity_cfg(fl_fem_cavity_state_t *st, uint32_t cav_id,
+                       float size_scale, float mat_damping, float fs);
+void fl_fem_cavity_process_f32(fl_fem_cavity_state_t *st, const float *in, float *out, uint32_t n);
+void fl_fem_cavity_track_f32(fl_fem_trk_cfg_t *c, uint32_t ch_idx, float *buf, uint32_t n,
+                             float fs, float size_mod);
+
+/* ----------------------------------------------------- #58 SPFRZ --- */
+#define FL_SPFRZ_BANDS 16u
+
+typedef struct fl_spfrz_st {
+    float   bp_y1[FL_SPFRZ_BANDS];
+    float   bp_y2[FL_SPFRZ_BANDS];
+    float   env[FL_SPFRZ_BANDS];
+    float   held[FL_SPFRZ_BANDS];
+    float   ph[FL_SPFRZ_BANDS];
+    float   dc_x;
+    float   dc_y;
+    uint8_t inited;
+    uint8_t rsv[3];
+} fl_spfrz_st_t;
+
+void fl_spfrz_reset(fl_spfrz_st_t *st);
+void fl_spfrz_process_f32(fl_spfrz_st_t *st, float *buf, uint32_t n, float fs,
+                          int32_t a_frez, int32_t b_blur, int32_t c_shft, float wet_mix);
+
+/* ----------------------------------------------------- #59 HTUNE --- */
+#define FL_HT_BUF_LEN  1024u
+#define FL_HT_BUF_MASK (FL_HT_BUF_LEN - 1u)
+#define FL_HT_WIN      256u
+
+typedef struct fl_htune_state {
+    float    buf[FL_HT_BUF_LEN];
+    uint32_t wp;
+    uint32_t hop;
+    float    f0_hz;
+    float    target_ratio;
+    float    cur_ratio;
+    float    phase;
+    float    voiced_fade;
+    uint8_t  voiced;
+    uint8_t  rsv[3];
+} fl_htune_state_t;
+
+void     fl_htune_reset(fl_htune_state_t *s);
+uint16_t fl_htune_scale_mask(int sc);
+void     fl_htune_process_f32(fl_htune_state_t *s, float *io_l, float *io_r, uint32_t n,
+                              float sr, float retune01, float humanize01, float mix01,
+                              int root_pc, uint16_t scale_mask);
+
+/* -------------------------------------------------- AMBI / VBAP --- */
+typedef struct fl_foa {
+    float w, y, z, x;
+} fl_foa_t;
+
+typedef struct fl_hoa2 {
+    float ch[9];
+} fl_hoa2_t;
+
+typedef struct fl_magls_state {
+    float    itd_buf[2][64];
+    uint32_t wpos;
+    float    lp_l;
+    float    lp_r;
+} fl_magls_state_t;
+
+void      fl_ambi_reset(fl_magls_state_t *st);
+fl_foa_t  fl_foa_encode(float mono, float az_rad, float el_rad);
+fl_hoa2_t fl_hoa2_encode(float mono, float az_rad, float el_rad);
+void      fl_foa_decode_magls_stereo_sr(const fl_foa_t *f, fl_magls_state_t *st,
+                                        float fs, float *out_l, float *out_r);
+int       fl_vbap_2d(float px, float py, float l1x, float l1y, float l2x, float l2y,
+                     float *g1_out, float *g2_out);
+int       fl_vbap_3d(const float p[3], const float l1[3], const float l2[3], const float l3[3],
+                     float g_out[3]);
+void      fl_ambi_vbap_process_f32(fl_magls_state_t *st, float *io_l, float *io_r, uint32_t n,
+                                   float fs, float az01, float el01, float width01, float wet_mix);
+
+/* ----------------------------------------- EBU R128 + 4x FIR TP --- */
+#define FL_LUFS_RING_N    30u
+#define FL_LUFS_HIST_BINS 1000u
+
+typedef struct fl_biquad_f64 {
+    double b0, b1, b2, a1, a2;
+    double z1, z2;
+} fl_biquad_f64_t;
+
+typedef struct fl_tp4x {
+    float    z[2][24];
+    uint32_t wp[2];
+} fl_tp4x_t;
+
+typedef struct fl_lufs_state {
+    fl_biquad_f64_t kw_shelf[2];
+    fl_biquad_f64_t kw_rlb[2];
+    fl_tp4x_t       tp;
+    double          blk_sum_sq;
+    uint32_t        blk_frames;
+    uint32_t        blk_target;
+    double          ring[FL_LUFS_RING_N];
+    uint32_t        ring_w;
+    uint32_t        ring_cnt;
+    uint32_t        hist[FL_LUFS_HIST_BINS];
+    uint32_t        hist_total;
+    float           momentary_lufs;
+    float           short_term_lufs;
+    float           integrated_lufs;
+    float           true_peak_lin;
+    float           true_peak_db;
+    float           true_peak_hold_lin;
+    float           true_peak_hold_db;
+    float           gr_db;
+    uint32_t        sample_rate;
+} fl_lufs_state_t;
+
+void fl_lufs_init(fl_lufs_state_t *st, uint32_t sr);
+void fl_lufs_process_stereo_f32(fl_lufs_state_t *st, const float *l, const float *r, uint32_t n);
+
+/* -------------------------------------------------- Unified Rack --- */
+typedef struct fl_fx_rack {
+    double           sample_rate;
+    uint32_t         active_type;
+    fl_dispr_st_t    dispr[2];
+    fl_dyneq_st_t    dyneq[2];
+    fl_tube_rack_t   tube;
+    fl_fem_trk_cfg_t fem;
+    fl_spfrz_st_t    spfrz[2];
+    fl_htune_state_t htune;
+    fl_magls_state_t ambi;
+    fl_lufs_state_t  lufs;
+} fl_fx_rack_t;
+
+const char *fl_fx_type_name(fl_fx_type_t type);
+void        fl_fx_rack_init(fl_fx_rack_t *rack, double sample_rate);
+void        fl_fx_rack_reset(fl_fx_rack_t *rack);
+void        fl_fx_rack_process_stereo(fl_fx_rack_t *rack, fl_fx_type_t type,
+                                      float mix01, float p0, float p1, float p2,
+                                      float *io_l, float *io_r, uint32_t frames);
+void        fl_fx_rack_meter_stereo(fl_fx_rack_t *rack, const float *in_l,
+                                    const float *in_r, uint32_t frames);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* FL_V2_FX_H */

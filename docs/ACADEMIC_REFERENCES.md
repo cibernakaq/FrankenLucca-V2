@@ -321,3 +321,103 @@ This document records the peer-reviewed literature, governing equations, discret
   - *Brass (Lip Reed)*: Second-order resonant lip oscillator modulated by bore pressure feedback.
   - *Bowed String (Helmholtz Stick-Slip)*: Hyperbolic/ADAA1 friction curve coupling bow velocity and force to string velocity.
 - **Fractional bore waveguide:** Cubic Hermite interpolation (`flm_hermite4`) provides continuous pitch tracking; loop gain clamped strictly passive with allpass dispersion, tone low-pass, and body resonance shaping.
+
+---
+
+## 21. Cascaded 2nd-Order Allpass Phase Disperser (`DISPR`)
+
+### Primary Citations
+1. V. Välimäki, J. S. Abel, and J. O. Smith III, "Spectral Delay Filters," *J. Audio Eng. Soc.*, vol. 57, no. 7/8, pp. 521–531, July/Aug. 2009.
+2. J. S. Abel and D. P. Berners, "A Technique for Designing Higher-Order Allpass Filters," *Proc. DAFx-06*, Montreal, pp. 1–6, Sept. 2006.
+
+### Governing Equations & Stability Guards
+- **Cascaded biquad allpass chain:** $M \in [4, 32]$ identical 2nd-order sections with transfer function
+  $$H(z) = \frac{b_2 + b_1 z^{-1} + z^{-2}}{1 + b_1 z^{-1} + b_2 z^{-2}}, \qquad b_1 = -2r\cos\omega_0, \quad b_2 = r^2$$
+  where pole radius $r \in [0.25, 0.94]$ guarantees strict stability inside the unit circle.
+- **Coefficient slewing & denormal guards:** $b_1, b_2$ slew linearly over 3 ms to prevent zipper noise; all delay states flushed against denormals and clamped to $[-4, 4]$.
+
+---
+
+## 22. Zero-Latency 8-Band SIMD Dynamic EQ (`DYNEQ`)
+
+### Primary Citations
+1. U. Zölzer, *DAFX: Digital Audio Effects*, 2nd ed., Wiley, 2011.
+2. R. Bristow-Johnson, "Cookbook Formulae for Audio EQ Biquad Filter Coefficients," 1994/2005.
+3. D. Giannoulis, M. Massberg, and J. D. Reiss, "Digital Dynamic Range Compressor Design — A Tutorial and Analysis," *J. Audio Eng. Soc.*, vol. 60, no. 6, pp. 399–408, June 2012.
+
+### Governing Equations & Stability Guards
+- **4-wide SIMD sidechain analysis:** Eight log-spaced bandpass filters detect per-band peak envelopes relative to the mean band energy $e_{\text{ref}}$ with 6 ms attack and 65 ms release ballistics.
+- **Soft-knee relative cut curve:** Excess above threshold (2.5 dB, 6 dB knee) applies up to $-12$ dB smooth peaking biquad attenuation; inactive bands are bypassed directly for zero coloration and minimal CPU.
+
+---
+
+## 23. ADAA1/ADAA2 Vacuum Tube Rack (`TUBE RACK`)
+
+### Primary Citations
+1. J. D. Parker, V. Zavalishin, and E. Le Bivic, "Reducing the Aliasing of Nonlinear Waveshaping Using Continuous-Time Convolution," *Proc. DAFx-16*, Brno, pp. 137–144, Sept. 2016 (ADAA1).
+2. S. Bilbao, F. Esqueda, J. D. Parker, and V. Välimäki, "Antiderivative Antialiasing for Memoryless Nonlinearities," *IEEE Signal Processing Letters*, vol. 24, no. 10, pp. 1564–1568, Oct. 2017 (ADAA2).
+3. N. Koren, "Improved Vacuum Tube Models for Spice Simulations," *AES Convention*, 1996.
+
+### Governing Equations & Stability Guards
+- **Five tube topologies:** `12AX7 Warm`, `EL34 Pentode`, `6L6 Grid`, `Starved Plate`, and `Cascode`, each with asymmetric bias and exact DC offset cancellation.
+- **Double-precision antiderivatives:** $F_1(x) = \frac{1}{g}\ln\cosh(g(x+b)) - x\tanh(gb)$ and $F_2(x)$ evaluated in `double` with singular-difference fallback when $|\Delta x| < 10^{-4}$ (ADAA2) or $10^{-5}$ (ADAA1).
+- **Power-rail sag:** Envelope follower tracks rectified input and modulates effective rail gain $g_{\text{rail}} = 1 / (1 + \beta v_{\text{sag}})$.
+
+---
+
+## 24. 3D FEM Acoustic Cavity Resonator (`FEM 3D`)
+
+### Primary Citations
+1. J. F. O'Brien, C. Shen, and C. M. Gatchalian, "Synthesizing Sounds from Rigid-Body Simulations," *Proc. ACM SIGGRAPH/Eurographics SCA*, pp. 175–181, 2002.
+2. S. Bilbao, *Numerical Sound Synthesis: Finite Difference Schemes and Simulation in Musical Acoustics*, Wiley, 2009.
+
+### Governing Equations & Stability Guards
+- **16-mode damped resonator banks:** Six precomputed eigenmode banks (`Violin`, `Dreadnought`, `Cathedral Bell`, `Organ Chamber`, `Concert Shell`, `Marimba Tube`) run as parallel 2-pole resonators $y[n] = a_1 y[n-1] + a_2 y[n-2] + b_0 x[n]$ evaluated 4-wide via SIMD.
+- **Stability & Nyquist pruning:** Pole radius clamped $r \le 0.9999$; modes outside $[15\,\text{Hz}, 0.46 f_s]$ are zeroed cleanly.
+
+---
+
+## 25. 16-Band Log-Spaced Spectral Freeze (`SPFRZ`)
+
+### Primary Citations
+1. M. Puckette, *Theory and Technique of Electronic Music*, World Scientific, 2007 (filterbank spectral resynthesis and envelope freezing).
+
+### Governing Equations & Stability Guards
+- **Filterbank analysis-resynthesis:** Sixteen log-spaced resonant bandpass filters ($80..9600\,\text{Hz}$) track instantaneous amplitude envelopes, morphing smoothly toward a captured/held spectrum as freeze increases.
+- **Pitch-shifted sinusoidal resynthesis:** Phase accumulators advance at shifted frequencies $f_k \cdot 2^{\Delta s / 12}$ (clamped $\le 0.42 f_s$), summed through `tanh` soft-limiting and a 1-pole DC blocker ($R = 0.996$).
+
+---
+
+## 26. YIN F0 Scale-Locked Pitch Correction (`HTUNE`)
+
+### Primary Citations
+1. A. de Cheveigné and H. Kawahara, "YIN, a fundamental frequency estimator for speech and music," *J. Acoust. Soc. Am.*, vol. 111, no. 4, pp. 1917–1930, Apr. 2002.
+
+### Governing Equations & Stability Guards
+- **CMND F0 estimation:** Every 128 samples, cumulative mean normalized difference finds the first dip below $0.14$ (fallback minimum $< 0.45$) across lags corresponding to $[100, 1000]\,\text{Hz}$.
+- **Scale snapping & dual-tap pitch shifting:** Detected MIDI pitch snaps to the nearest active degree in a 12-bit scale mask with optional humanize deadzone; shift ratio is clamped to $[0.5, 2.0]$ and smoothed into two 180°-offset crossfaded fractional delay taps.
+
+---
+
+## 27. Ambisonics FOA/HOA2 & MagLS / VBAP Spatializer (`AMBI-VBAP`)
+
+### Primary Citations
+1. V. Pulkki, "Virtual Sound Source Positioning Using Vector Base Amplitude Panning," *J. Audio Eng. Soc.*, vol. 45, no. 6, pp. 456–466, June 1997.
+2. C. Schörkhuber, M. Zaunschirm, and R. Höldrich, "Binaural Rendering of Ambisonic Signals via Magnitude Least Squares," *Proc. DAGA*, Munich, 2018.
+
+### Governing Equations & Stability Guards
+- **ACN/SN3D encoding:** First-order (`W,Y,Z,X`) and second-order (`W,Y,Z,X,V,T,R,S,U`) spherical harmonics normalized per SN3D convention.
+- **MagLS binaural stereo decode:** Crossover at 1.5 kHz applies high-frequency magnitude boost ($1.28\times$) plus $181\,\mu\text{s}$ interaural time delay (ITD) crossfeed bounded strictly inside the 64-sample ring buffer.
+- **2D/3D VBAP:** Vector-base inversion yields unit-norm non-negative speaker gains ($g_1^2 + g_2^2 (+ g_3^2) = 1$) with singular-determinant guard ($|\det| < 10^{-6}$).
+
+---
+
+## 28. ITU-R BS.1770-4 / EBU R128 & 4× FIR True-Peak Meter (`EBU R128 4× TP`)
+
+### Primary Citations
+1. ITU-R BS.1770-4, "Algorithms to Measure Audio Programme Loudness and True-Peak Audio Level," International Telecommunication Union, Oct. 2015 (Annex 1 & Annex 2).
+
+### Governing Equations & Stability Guards
+- **K-weighting cascade (double precision):** Stage-1 high-shelf pre-filter ($f_0 = 1681.97\,\text{Hz}$, $G = +4.00\,\text{dB}$) followed by Stage-2 revised low-frequency B-curve high-pass ($f_1 = 38.14\,\text{Hz}$), dynamically derived for any sample rate.
+- **Dual-gate loudness:** 100 ms blocks populate a 3 s ring buffer for Momentary (400 ms) and Short-Term (3 s) LUFS, plus a 0.1 LU resolution histogram implementing absolute ($-70\,\text{LKFS}$) and relative ($-10\,\text{LU}$) gating.
+- **49-tap 4× polyphase FIR True-Peak:** Three 12-tap interpolated polyphase branches plus direct sample tap evaluate inter-sample peaks with both decaying live meter (`true_peak_db`) and monotonic session hold (`true_peak_hold_db`).

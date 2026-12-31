@@ -15,7 +15,7 @@ target_include_directories(fl_core PUBLIC
 )
 
 target_link_libraries(fl_core
-    PUBLIC fl::hal fl::simd fl::dsp
+    PUBLIC fl::hal fl::simd fl::dsp fl::fx
     PRIVATE fl_v2_warnings
 )
 

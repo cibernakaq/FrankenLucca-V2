@@ -36,6 +36,11 @@ typedef enum fl_param_id {
     FL_PARAM_MACRO_5          = 22,
     FL_PARAM_MACRO_6          = 23,
     FL_PARAM_MACRO_7          = 24,
+    FL_PARAM_FX_TYPE          = 25,
+    FL_PARAM_FX_MIX           = 26,
+    FL_PARAM_FX_P0            = 27,
+    FL_PARAM_FX_P1            = 28,
+    FL_PARAM_FX_P2            = 29,
     FL_PARAM_COUNT
 } fl_param_id_t;
 

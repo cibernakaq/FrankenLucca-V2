@@ -57,6 +57,15 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_audio_quality_gate COMMAND test_audio_quality_gate)
 
+add_executable(test_fx_rack
+    test_fx_rack.c
+)
+target_link_libraries(test_fx_rack PRIVATE fl::core fl::engines fl::fx fl::ebur128 fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_fx_rack PRIVATE m)
+endif()
+add_test(NAME test_fx_rack COMMAND test_fx_rack)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

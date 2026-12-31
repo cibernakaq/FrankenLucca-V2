@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_fx.h"
 #include "fl_v2/fl_simd.h"
 #include "fl_v2/fl_spsc.h"
 #include "fl_v2/fl_voice_mgr.h"
@@ -8,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FL_V2_VERSION_STR     "2.0.0-sprint1.3"
+#define FL_V2_VERSION_STR     "2.0.0-sprint1.4"
 #define FL_V2_MIN_SAMPLE_RATE 8000.0
 #define FL_V2_MAX_SAMPLE_RATE 384000.0
 
@@ -29,8 +30,16 @@ struct fl_core {
     fl_mseg_node_t        shadow_mseg[FL_MSEG_MAX_NODES];
     uint32_t              shadow_mseg_count;
 
-    /* Audio-thread-owned 32-voice polyphonic engine. */
+    /* Audio-thread-owned 32-voice polyphonic engine & stereo FX rack. */
     fl_voice_mgr_t        voice_mgr;
+    fl_fx_rack_t          fx_rack;
+
+    /* Lock-free master loudness & 4x True-Peak telemetry (bit-packed floats). */
+    FL_ATOMIC(uint32_t)   tel_m_lufs;
+    FL_ATOMIC(uint32_t)   tel_s_lufs;
+    FL_ATOMIC(uint32_t)   tel_i_lufs;
+    FL_ATOMIC(uint32_t)   tel_tp_db;
+    FL_ATOMIC(uint32_t)   tel_tp_hold_db;
 };
 
 static uint32_t fl_float_to_bits(float v)
@@ -154,7 +163,13 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
 
     fl_spsc_init(&core->event_q);
     fl_smat_init(&core->shadow_smat);
+    fl_fx_rack_init(&core->fx_rack, sr);
     FL_ATOMIC_INIT(&core->active_voices_mirror, 0u);
+    FL_ATOMIC_INIT(&core->tel_m_lufs, fl_float_to_bits(-70.0f));
+    FL_ATOMIC_INIT(&core->tel_s_lufs, fl_float_to_bits(-70.0f));
+    FL_ATOMIC_INIT(&core->tel_i_lufs, fl_float_to_bits(-70.0f));
+    FL_ATOMIC_INIT(&core->tel_tp_db, fl_float_to_bits(-120.0f));
+    FL_ATOMIC_INIT(&core->tel_tp_hold_db, fl_float_to_bits(-120.0f));
 
     if (engine_list != NULL && engine_count > 0u) {
         if (!fl_voice_mgr_init(&core->voice_mgr, sr, engine_list, engine_count)) {
@@ -442,9 +457,32 @@ uint64_t fl_core_get_dropped_events(const fl_core_t *core)
     return fl_spsc_dropped_count(&((fl_core_t *)core)->event_q);
 }
 
+void fl_core_get_loudness_telemetry(const fl_core_t *core, fl_loudness_telemetry_t *out)
+{
+    fl_core_t *mut = (fl_core_t *)core;
+    if (out == NULL) {
+        return;
+    }
+    if (mut == NULL) {
+        out->momentary_lufs = -70.0f;
+        out->short_term_lufs = -70.0f;
+        out->integrated_lufs = -70.0f;
+        out->true_peak_db = -120.0f;
+        out->true_peak_hold_db = -120.0f;
+        return;
+    }
+    out->momentary_lufs = fl_bits_to_float(FL_ATOMIC_LOAD(&mut->tel_m_lufs, FL_MO_ACQUIRE));
+    out->short_term_lufs = fl_bits_to_float(FL_ATOMIC_LOAD(&mut->tel_s_lufs, FL_MO_ACQUIRE));
+    out->integrated_lufs = fl_bits_to_float(FL_ATOMIC_LOAD(&mut->tel_i_lufs, FL_MO_ACQUIRE));
+    out->true_peak_db = fl_bits_to_float(FL_ATOMIC_LOAD(&mut->tel_tp_db, FL_MO_ACQUIRE));
+    out->true_peak_hold_db = fl_bits_to_float(FL_ATOMIC_LOAD(&mut->tel_tp_hold_db, FL_MO_ACQUIRE));
+}
+
 void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frames)
 {
     fl_audio_ftz_state_t ftz;
+    fl_fx_type_t fx_type;
+    float fx_mix, fx_p0, fx_p1, fx_p2;
     uint32_t i;
 
     if (out_l == NULL || out_r == NULL || frames == 0u) {
@@ -461,6 +499,19 @@ void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frame
     ftz = fl_audio_ftz_enter();
     fl_core_drain_events(core);
     fl_voice_mgr_render(&core->voice_mgr, out_l, out_r, frames);
+    fx_type = (fl_fx_type_t)(int)core->voice_mgr.params[FL_PARAM_FX_TYPE];
+    fx_mix = core->voice_mgr.params[FL_PARAM_FX_MIX];
+    fx_p0 = core->voice_mgr.params[FL_PARAM_FX_P0];
+    fx_p1 = core->voice_mgr.params[FL_PARAM_FX_P1];
+    fx_p2 = core->voice_mgr.params[FL_PARAM_FX_P2];
+    fl_fx_rack_process_stereo(&core->fx_rack, fx_type, fx_mix, fx_p0, fx_p1, fx_p2,
+                              out_l, out_r, frames);
+    fl_fx_rack_meter_stereo(&core->fx_rack, out_l, out_r, frames);
+    FL_ATOMIC_STORE(&core->tel_m_lufs, fl_float_to_bits(core->fx_rack.lufs.momentary_lufs), FL_MO_RELEASE);
+    FL_ATOMIC_STORE(&core->tel_s_lufs, fl_float_to_bits(core->fx_rack.lufs.short_term_lufs), FL_MO_RELEASE);
+    FL_ATOMIC_STORE(&core->tel_i_lufs, fl_float_to_bits(core->fx_rack.lufs.integrated_lufs), FL_MO_RELEASE);
+    FL_ATOMIC_STORE(&core->tel_tp_db, fl_float_to_bits(core->fx_rack.lufs.true_peak_db), FL_MO_RELEASE);
+    FL_ATOMIC_STORE(&core->tel_tp_hold_db, fl_float_to_bits(core->fx_rack.lufs.true_peak_hold_db), FL_MO_RELEASE);
     FL_ATOMIC_STORE(&core->active_voices_mirror,
                     fl_voice_mgr_active_count(&core->voice_mgr),
                     FL_MO_RELEASE);

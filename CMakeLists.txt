@@ -77,6 +77,7 @@ endif()
 add_subdirectory(libs/fl_simd)
 add_subdirectory(libs/fl_hal)
 add_subdirectory(libs/fl_dsp)
+add_subdirectory(libs/fl_fx)
 add_subdirectory(libs/fl_core)
 add_subdirectory(libs/fl_engines)
 
