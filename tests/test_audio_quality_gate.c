@@ -23,7 +23,7 @@
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
 #define SFDR_FFT_N  4096u
-#define NUM_ENG     5u
+#define NUM_ENG     10u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -144,11 +144,16 @@ static double mfcc_dist_1_19(const double a[MFCC_DIM], const double b[MFCC_DIM])
 static void configure_engine_macros(fl_core_t *core, uint32_t eng, float macro_override)
 {
     static const float k_def[NUM_ENG][8] = {
-        { 0.50f, 0.50f, 0.50f, 0.50f, 0.50f, 0.50f, 0.50f, 0.50f }, /* PolyBLEP */
-        { 0.25f, 0.35f, 0.20f, 0.72f, 0.35f, 0.25f, 0.40f, 0.50f }, /* VA PRO */
-        { 0.40f, 0.55f, 0.35f, 0.45f, 0.30f, 0.50f, 0.60f, 0.45f }, /* COLLIDE-NL */
-        { 0.55f, 0.62f, 0.60f, 0.45f, 0.35f, 0.80f, 0.30f, 0.40f }, /* SEEDS */
-        { 0.35f, 0.55f, 0.50f, 0.38f, 0.78f, 0.25f, 0.45f, 0.35f }  /* HYPER8 */
+        { 0.50f, 0.50f, 0.50f, 0.50f, 0.50f, 0.50f, 0.50f, 0.50f }, /* 0: PolyBLEP */
+        { 0.25f, 0.35f, 0.20f, 0.72f, 0.35f, 0.25f, 0.40f, 0.50f }, /* 1: VA PRO */
+        { 0.40f, 0.55f, 0.35f, 0.45f, 0.30f, 0.50f, 0.60f, 0.45f }, /* 2: COLLIDE-NL */
+        { 0.55f, 0.62f, 0.60f, 0.45f, 0.35f, 0.80f, 0.30f, 0.40f }, /* 3: SEEDS */
+        { 0.35f, 0.55f, 0.50f, 0.38f, 0.78f, 0.25f, 0.45f, 0.35f }, /* 4: HYPER8 */
+        { 0.32f, 0.88f, 0.72f, 0.25f, 0.40f, 0.62f, 0.78f, 0.28f }, /* 5: VITALIS (PADsynth) */
+        { 0.05f, 0.35f, 0.40f, 0.68f, 0.42f, 0.28f, 0.35f, 0.10f }, /* 6: TAPE-TRON (Violins/Choir) */
+        { 0.42f, 0.78f, 0.35f, 0.52f, 0.45f, 0.50f, 0.22f, 0.65f }, /* 7: ADDITIVE-512 (Bell/Harm) */
+        { 0.08f, 0.62f, 0.74f, 0.48f, 0.66f, 0.35f, 0.68f, 0.42f }, /* 8: MODULAR-X (Buchla LPG) */
+        { 0.22f, 0.36f, 0.18f, 0.25f, 0.54f, 0.18f, 0.15f, 0.65f }  /* 9: VOX PRO (AUTO-SATB) */
     };
     uint32_t m;
     fl_core_set_param(core, FL_PARAM_ENGINE_ID, (float)eng);
@@ -381,8 +386,6 @@ static double measure_sfdr_db(uint32_t eng, float osc_wave, float macro_shape, f
 int main(void)
 {
     double mfcc[NUM_ENG][MFCC_DIM];
-    double mfcc_vapro_hi[MFCC_DIM];
-    double mfcc_h8_hi[MFCC_DIM];
     float *mono = (float *)malloc(SR * 2u * sizeof(float));
     uint32_t e, j;
     double sfdr_sine, sfdr_vapro;
@@ -433,27 +436,34 @@ int main(void)
         }
     }
 
-    /* Macro sweep shift verification on VA PRO & HYPER8 */
+    /* Macro sweep shift verification across 5 engines */
     {
+        static const uint32_t k_sweep_eng[5] = {
+            FL_ENGINE_VAPRO, FL_ENGINE_HYPER8, FL_ENGINE_VITALIS,
+            FL_ENGINE_MODULAR_X, FL_ENGINE_VOXPRO
+        };
+        static const char *const k_sweep_name[5] = {
+            "VA_PRO", "HYPER8", "VITALIS", "MODULAR_X", "VOX_PRO"
+        };
         double lufs_tmp = 0.0, tp_tmp = 0.0;
-        double d_vp, d_h8;
-        if (!render_measure_regime(FL_ENGINE_VAPRO, 0, 0.92f, &lufs_tmp, &tp_tmp, mono, SR * 2u)) {
-            free(mono);
-            return 1;
-        }
-        compute_mfcc20(mono, SR * 2u, mfcc_vapro_hi);
-        if (!render_measure_regime(FL_ENGINE_HYPER8, 0, 0.92f, &lufs_tmp, &tp_tmp, mono, SR * 2u)) {
-            free(mono);
-            return 1;
-        }
-        compute_mfcc20(mono, SR * 2u, mfcc_h8_hi);
-        d_vp = mfcc_dist_1_19(mfcc[FL_ENGINE_VAPRO], mfcc_vapro_hi);
-        d_h8 = mfcc_dist_1_19(mfcc[FL_ENGINE_HYPER8], mfcc_h8_hi);
-        printf("INFO: macro-sweep MFCC shift VA_PRO=%.3f HYPER8=%.3f\n", d_vp, d_h8);
-        if (d_vp <= 0.5 || d_h8 <= 0.5) {
-            fprintf(stderr, "FAIL: macro sweep did not shift timbre (VA_PRO=%.3f, HYPER8=%.3f)\n", d_vp, d_h8);
-            free(mono);
-            return 1;
+        double mfcc_hi[MFCC_DIM];
+        uint32_t si;
+        for (si = 0u; si < 5u; ++si) {
+            uint32_t se = k_sweep_eng[si];
+            double d;
+            if (!render_measure_regime(se, 0, 0.92f, &lufs_tmp, &tp_tmp, mono, SR * 2u)) {
+                free(mono);
+                return 1;
+            }
+            compute_mfcc20(mono, SR * 2u, mfcc_hi);
+            d = mfcc_dist_1_19(mfcc[se], mfcc_hi);
+            printf("INFO: macro-sweep MFCC shift %s=%.3f\n", k_sweep_name[si], d);
+            if (d <= 0.5) {
+                fprintf(stderr, "FAIL: macro sweep did not shift timbre on %s (d=%.3f)\n",
+                        k_sweep_name[si], d);
+                free(mono);
+                return 1;
+            }
         }
     }
 
@@ -467,6 +477,6 @@ int main(void)
     }
 
     free(mono);
-    printf("PASS: test_audio_quality_gate (5 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
+    printf("PASS: test_audio_quality_gate (10 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
     return 0;
 }

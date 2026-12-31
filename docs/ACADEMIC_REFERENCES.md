@@ -167,3 +167,74 @@ This document records the peer-reviewed literature, governing equations, discret
 1. ITU-R Recommendation BS.1770-4, "Algorithms to measure audio programme loudness and true-peak audio level," Oct. 2015.
 2. S. B. Davis and P. Mermelstein, "Comparison of Parametric Representations for Monosyllabic Word Recognition in Continuously Spoken Sentences," *IEEE Trans. ASSP*, vol. 28, no. 4, pp. 357–366, Aug. 1980 (20-dim MFCC via Hann-windowed FFT, 26-band triangular Mel filterbank, log energy, DCT-II).
 3. F. J. Harris, "On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform," *Proc. IEEE*, vol. 66, no. 1, pp. 51–83, Jan. 1978 (4-term Blackman–Harris window for SFDR aliasing measurement).
+
+---
+
+## 10. Spectral Morphing, PADsynth & Real 256-pt IFFT (`VITALIS`)
+
+### Primary Citations
+1. N. O. Paul, "PADsynth Algorithm," *ZynAddSubFX Technical Documentation*, 2005.
+2. J. W. Cooley and J. W. Tukey, "An Algorithm for the Machine Calculation of Complex Fourier Series," *Math. Comp.*, vol. 19, no. 90, pp. 297–301, Apr. 1965.
+3. F. Esqueda, V. Välimäki, and S. Bilbao, "Rounding Corners with BLAMP," *Proc. DAFx-16*, Brno, pp. 121–128, Sept. 2016.
+
+### Governing Equations & Stability Guards
+- **256-pt real IFFT via 128-pt complex radix-2 IFFT:** Hermite-packed spectrum bins $k \in [1, 127]$ with DC bin $0$ forced to zero, transformed via precomputed twiddle tables (`FL_VTL_TWID_COS/SIN[128]`) and 7-bit bit-reversal permutation.
+- **PADsynth Gaussian harmonic spreading:** Each partial $k \in [1, 64]$ distributes energy across neighboring bins $b = k + d$ weighted by $G_k(b) \propto \exp(-d^2 / (2\sigma^2))$ with deterministic hash phases, preserving RMS energy across morph sweeps via clamped normalization ($[0.45, 1.90]$).
+- **Strict band-limiting:** All harmonics above `max_h < 128` are zeroed prior to IFFT synthesis. Time-domain warps (Sync, Bend, PWM) apply PolyBLEP/PolyBLAMP residuals and 2× HIIR elliptic halfband decimation.
+
+---
+
+## 11. Mechanical Tape-Replay & Formant Body Synthesis (`TAPE-TRON`)
+
+### Primary Citations
+1. J. Chow, "Real-Time Physical Modelling for Analog Tape Machines," *Proc. DAFx-19*, Birmingham, pp. 1–7, Sept. 2019.
+2. J. O. Smith III, *Physical Audio Signal Processing*, W3K Publishing, 2010.
+3. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, Native Instruments, 2018 (TPT SVF resonators).
+
+### Governing Equations & Stability Guards
+- **Multi-strip formant body:** Each of the 10 tape strips combines PolyBLEP/PolyBLAMP oscillators (or 4-partial SIMD mallet bank) with 3 parallel TPT bandpass formant SVFs ($f_k, q_k, g_k$) and filtered attack chiff/air noise.
+- **Mechanical transport modulation:** Instantaneous phase increment scales with wow/flutter sinusoidal LFOs + bounded random walk and polyphony-coupled capstan sag: $dt_{\text{eff}} = dt \cdot (1 - s_{\text{cap}}) \cdot (1 + w_0 s_w + w_1 s_f)$.
+- **Tape head & saturation:** Highpass DC rolloff ($95\text{ Hz}$), head-bump ($82\text{ Hz}$), box-resonance ($860\text{ Hz}$), tone lowpass SVFs, and asymmetric cached `double` ADAA1 saturation with bias-DC cancellation and $5\text{e-}3$ midpoint fallback.
+
+---
+
+## 12. Coupled-Form Quadrature Additive Bank (`ADDITIVE-512`)
+
+### Primary Citations
+1. X. Serra and J. O. Smith III, "Spectral Modeling Synthesis: A Sound Analysis/Synthesis System Based on a Deterministic Plus Stochastic Decomposition," *Computer Music Journal*, vol. 14, no. 4, pp. 12–24, 1990.
+2. A. Freed, X. Rodet, and P. Depalle, "Synthesis and Control of Hundreds of Sinusoidal Partials on a Desktop Computer without Custom Hardware," *Proc. ICMC*, Tokyo, pp. 102–104, 1993.
+3. J. O. Smith III, *Digital Audio Signal Processing — Coupled-Form Oscillator*, W3K Publishing, 2010.
+
+### Governing Equations & Stability Guards
+- **4-wide SIMD coupled-form recurrence:** Each partial advances its quadrature phasor via
+  $$c_{n+1} = c_n \cos\omega_k - s_n \sin\omega_k, \qquad s_{n+1} = s_n \cos\omega_k + c_n \sin\omega_k$$
+- **Periodic Newton–Raphson radius renormalization:** Every 64 samples, radial drift is corrected via $g = 1.5 - 0.5(c^2 + s^2)$ (`c *= g`, `s *= g`), keeping amplitude drift negligible without per-sample `sqrt`/`div`.
+- **Nyquist cutoff:** Partials with $f_k \ge 0.48 f_s$ are silenced with linear fade starting at $0.85 \times 0.48 f_s$.
+
+---
+
+## 13. Semi-Modular TZFM, Asymmetric Wavefolding & Vactrol LPG (`MODULAR-X`)
+
+### Primary Citations
+1. F. Esqueda, H. Pöntynen, J. D. Parker, and S. Bilbao, "Virtual Analog Models of the Lockhart and Serge Wavefolders," *Proc. DAFx-17*, Edinburgh, pp. 424–431, Sept. 2017.
+2. J. D. Parker and S. D'Angelo, "A Digital Model of the Buchla Lowpass-Gate," *Proc. DAFx-13*, Maynooth, pp. 1–8, Sept. 2013.
+3. R. Hordijk, "The Blippoo Box: A Chaotic Electronic Music Instrument, Bent by Design," *Leonardo Music Journal*, vol. 19, pp. 35–43, 2009 (Rungler shift-register chaos).
+
+### Governing Equations & Stability Guards
+- **Thru-Zero Linear FM (TZFM):** Signed phase increment $dt_{\text{eff}} = \mathrm{clamp}(dt\,(1 + \text{fm} \cdot I), -0.42, 0.42)$ wraps symmetrically across zero phase.
+- **Asymmetric ADAA1 wavefolder & CP3 overdrive:** Sinusoidal folding with optional bias offset followed by ADAA1 `tanh`; CP3 mixer applies rail-biased ADAA1 saturation with exact `-tanh(bias)` DC cancellation.
+- **Cycle-safe 16-cord patch matrix & Vactrol LPG:** All patch feedback paths read 1-sample delayed `z1[]` state (zero algebraic loops); LPG cutoff follows $f_c \propto v_{\text{cv}}^2$ bounded strictly inside $(0, 0.66)$.
+
+---
+
+## 14. Liljencrants–Fant Glottal Source, Parallel Formant & FOF Vocal Synthesis (`VOX PRO`)
+
+### Primary Citations
+1. G. Fant, *Acoustic Theory of Speech Production*, Mouton, The Hague, 1960.
+2. G. Fant, J. Liljencrants, and Q. Lin, "A Four-Parameter Model of Glottal Flow," *STL-QPSR*, vol. 26, no. 4, pp. 1–13, 1985 (LF glottal derivative model).
+3. X. Rodet, "Time-Domain Formant-Wave-Function Synthesis," *Computer Music Journal*, vol. 8, no. 3, pp. 9–14, 1984 (CHANT/FOF).
+
+### Governing Equations & Stability Guards
+- **Piecewise LF glottal pulse derivative:** Parameterized by open quotient $t_e$, peak flow time $t_p = 0.65 t_e$, and return phase $t_a$, with quadratic PolyBLEP correction applied whenever $t_a < 3.5\,dt$ to prevent closure aliasing.
+- **Parallel formant SVF bank & FOF excitation:** 4-lane SIMD TPT SVFs ($F_1..F_4$) plus scalar $F_5$ driven by glottal excitation, pink aspiration noise, and consonant bursts, summed with pitch-synchronous damped FOF sinusoids and register-dependent vocal tract scaling (Chest/Mixed/Head/Falsetto/Fry + AUTO-SATB range mapping).
+- **Stability:** All SVF states clamped to $[-6, 6]$ and flushed against denormals; output passed through paired ADAA1 `tanh` saturation and RMS-normalized envelope scaling.

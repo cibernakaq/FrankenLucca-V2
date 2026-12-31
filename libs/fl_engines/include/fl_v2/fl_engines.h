@@ -16,6 +16,11 @@ typedef enum fl_engine_index {
     FL_ENGINE_COLLIDE_NL = 2,
     FL_ENGINE_SEEDS      = 3,
     FL_ENGINE_HYPER8     = 4,
+    FL_ENGINE_VITALIS    = 5,
+    FL_ENGINE_TAPETRON   = 6,
+    FL_ENGINE_ADD512     = 7,
+    FL_ENGINE_MODULAR_X  = 8,
+    FL_ENGINE_VOXPRO     = 9,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -23,11 +28,21 @@ extern const fl_engine_vtable_t fl_vtable_vapro;
 extern const fl_engine_vtable_t fl_vtable_collide_nl;
 extern const fl_engine_vtable_t fl_vtable_seeds;
 extern const fl_engine_vtable_t fl_vtable_hyper8;
+extern const fl_engine_vtable_t fl_vtable_vitalis;
+extern const fl_engine_vtable_t fl_vtable_tapetron;
+extern const fl_engine_vtable_t fl_vtable_add512;
+extern const fl_engine_vtable_t fl_vtable_modularx;
+extern const fl_engine_vtable_t fl_vtable_voxpro;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);
 const fl_engine_vtable_t *fl_engine_seeds_vtable(void);
 const fl_engine_vtable_t *fl_engine_hyper8_vtable(void);
+const fl_engine_vtable_t *fl_engine_vitalis_vtable(void);
+const fl_engine_vtable_t *fl_engine_tapetron_vtable(void);
+const fl_engine_vtable_t *fl_engine_add512_vtable(void);
+const fl_engine_vtable_t *fl_engine_modularx_vtable(void);
+const fl_engine_vtable_t *fl_engine_voxpro_vtable(void);
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
 void     fl_engines_attach_config(fl_core_config_t *cfg);

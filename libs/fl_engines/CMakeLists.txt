@@ -10,6 +10,16 @@ add_library(fl_engines STATIC
     src/fl_hyper8_dag.c
     src/fl_hyper8_render.c
     src/fl_engine_hyper8.c
+    src/fl_vitalis_fft.c
+    src/fl_engine_vitalis.c
+    src/fl_tapetron_tables.c
+    src/fl_engine_tapetron.c
+    src/fl_engine_add512.c
+    src/fl_modularx_dsp.c
+    src/fl_engine_modularx.c
+    src/fl_voxpro_tables.c
+    src/fl_voxpro_dsp.c
+    src/fl_engine_voxpro.c
     src/fl_engine_registry.c
 )
 add_library(fl::engines ALIAS fl_engines)
