@@ -1,0 +1,112 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FrankenLucca V2 — Clean-Room Open-Core Synthesizer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav wrap">
+    <div class="brand">FrankenLucca <span>V2</span></div>
+    <nav class="links">
+      <a href="#explorer">Engines &amp; Presets</a>
+      <a href="#docs">Manuals</a>
+      <a href="../apps/wasm_demo/web/index.html" class="pill">Launch /demo/</a>
+      <button id="themeToggle" class="ghost" type="button">Light</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero card">
+      <div>
+        <div class="eyebrow">Open-Core · Apache-2.0 DSP · 0% GPL</div>
+        <h1>32 Orthogonal Synthesis Engines. One Portable Real-Time Core.</h1>
+        <p class="lead">
+          Multi-instance C11/C++17 synthesizer core powering CLAP/VST3 DAW plugins,
+          WebAssembly AudioWorklet, Raspberry Pi 5 SBC, and <strong>FrankenLucca Studio Pro</strong>
+          with active Qualcomm Hexagon HTP NPU acceleration.
+        </p>
+        <div class="cta-row">
+          <a href="../apps/wasm_demo/web/index.html" class="btn primary">Play WebAssembly /demo/</a>
+          <a href="../docs/manual/INDEX.md" class="btn">Read User Manuals</a>
+          <a href="../docs/reference/ENGINES_AND_PARAMS.md" class="btn">Reference Catalog</a>
+        </div>
+      </div>
+      <div class="stats" id="heroStats">
+        <div class="stat"><strong id="statEngines">32</strong><span>Synthesis Engines</span></div>
+        <div class="stat"><strong id="statPresets">640</strong><span>Audited Presets</span></div>
+        <div class="stat"><strong id="statParams">36</strong><span>Typed Parameters</span></div>
+        <div class="stat"><strong>9</strong><span>ZDF Filter Modes</span></div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <article class="card">
+        <h3>Master Stereo ZDF Bus</h3>
+        <p>TPT zero-delay feedback SVF, 4-pole Ladder (NR2), TB-303 Diode, Sallen-Key LP/HP, and Oberheim SEM morph.</p>
+      </article>
+      <article class="card">
+        <h3>1024-Step Seq &amp; G3:GEN LAB</h3>
+        <p>Polymetric clock ratios, Bjorklund Euclidean, Neo-Riemannian Tonnetz P/L/R, Markov, L-Systems, Chaos, and Scala <code>.scl</code>.</p>
+      </article>
+      <article class="card">
+        <h3>Studio Pro + Active NPU</h3>
+        <p>Android Compose MVVM deck with A/B TLV compare, interactive 2D ZDF curve, MIDI Learn, and Hexagon HTP inference.</p>
+      </article>
+    </section>
+
+    <section id="explorer" class="card">
+      <div class="section-head">
+        <div>
+          <h2>Interactive Engine &amp; Preset Explorer</h2>
+          <p class="mut">Live catalog generated directly from the C source registry.</p>
+        </div>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Search engine or preset...">
+          <select id="categoryFilter"><option value="">All categories</option></select>
+        </div>
+      </div>
+      <div id="engineGrid" class="engine-grid"></div>
+      <div class="preset-wrap">
+        <div class="mut" id="presetCountLabel">Loading catalog...</div>
+        <div id="presetList" class="preset-list"></div>
+      </div>
+    </section>
+
+    <section id="docs" class="grid-3">
+      <a class="card doc-card" href="../docs/manual/01_QUICK_START.md">
+        <h3>01 · Quick Start</h3>
+        <p>Build CLAP/VST3, run Studio Pro on Android, launch WASM /demo/, or deploy to RPi5.</p>
+      </a>
+      <a class="card doc-card" href="../docs/manual/02_SYNTHESIS_AND_ZDF.md">
+        <h3>02 · Synthesis &amp; ZDF</h3>
+        <p>Deep tour of all synthesis families, Macros, MSEG, SMAT, and the 8-FX stereo rack.</p>
+      </a>
+      <a class="card doc-card" href="../docs/manual/03_SEQUENCER_GENLAB_TUNING.md">
+        <h3>03 · Seq, GEN LAB &amp; Tuning</h3>
+        <p>Polymetric rhythms, Tonnetz harmony, FLS2 TLV persistence, and Scala microtuning.</p>
+      </a>
+      <a class="card doc-card" href="../docs/manual/04_STUDIO_PRO_AND_NPU.md">
+        <h3>04 · Studio Pro &amp; NPU</h3>
+        <p>Tablet performance deck, A/B compare, live ZDF canvas, and Qualcomm QNN NPU assist.</p>
+      </a>
+      <a class="card doc-card" href="../docs/manual/05_USER_DSP_WASM_AND_DEV.md">
+        <h3>05 · UserDspWasm &amp; Dev</h3>
+        <p>Sandboxed wasm3 DSP authoring, sanitizers, Zero-GPL audit, and catalog generation.</p>
+      </a>
+      <a class="card doc-card" href="../docs/ACADEMIC_REFERENCES.md">
+        <h3>Academic Verification</h3>
+        <p>Peer-reviewed governing equations, stability proofs, and CFL guards for every engine.</p>
+      </a>
+    </section>
+  </main>
+
+  <footer class="wrap footer mut">
+    <span>FrankenLucca V2 · Apache-2.0 Core · 0% GPL/AGPL/LGPL</span>
+    <span>Companion host: FrankenLucca Studio Pro (Commercial)</span>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

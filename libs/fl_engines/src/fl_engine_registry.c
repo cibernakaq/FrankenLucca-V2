@@ -29,7 +29,15 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_scanned,
     &fl_vtable_chebyshev,
     &fl_vtable_phisem,
-    &fl_vtable_quantum
+    &fl_vtable_quantum,
+    &fl_vtable_fauna,
+    &fl_vtable_wavelet,
+    &fl_vtable_attractor,
+    &fl_vtable_portham,
+    &fl_vtable_morpho_rd,
+    &fl_vtable_subharm,
+    &fl_vtable_drumsyn,
+    &fl_vtable_drawbar
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

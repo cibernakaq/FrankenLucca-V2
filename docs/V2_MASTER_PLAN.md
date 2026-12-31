@@ -67,6 +67,12 @@ Re-licensed by sole author (`cibernakaq`) cleanly under `Apache-2.0` when import
 1. **Inspiración UX clean-room (0% copia de código):** Adoptar la ergonomía, flujos de trabajo y accesibilidad directa refinados en `Felucca Unleashed` y `FrankenLucca Studio` frente a sintetizadores flagship de hardware y software (acceso 1-tap, macro rings, feedback visual claro, comparación A/B y editores táctiles sin fricción), manteniendo `0%` GPL, cero framebuffer `800×600` LCD y cero puente `ED_CRV`.
 2. **Paridad o superioridad funcional y sonora:** El resultado final de `FrankenLucca V2` + `FrankenLucca Studio Pro` debe igualar o superar a `Felucca Unleashed` y `FrankenLucca Studio` en características, expresividad, secuenciación generativa y diversidad sonora objetiva (`ITU-R BS.1770-4`, `MFCC-20`, `SFDR`).
 
+### 3.1 Estrategia de Motores: Meta Curada de `48` Motores Ortogonales (`0%` GPL)
+En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza **profundidad técnica y diversidad tímbrica medible (`MFCC-20`)**:
+- **Base actual (`24` motores):** Sustractiva VA, FM/TZFM, Wavetable, Aditiva 512, Granular/Concatenativa/Pulsar, Modelado Físico (cuerda, piano, placa 2D FDTD, vientos/arco, labio metal, scanned, PHISEM), Voz/Formantes, Cinta, Modular, Estocástica/Cuántica/Enjambre, Chebyshev y Neural latente (`RAVE-AI`).
+- **Wave 3 (`24 → 32`):** `FAUNA` (siringe bioacústica), `WAVELET` (Morlet/Gabor multiresolución), `ATTRACTOR` (caos RK4 3D), `PORT-HAM` (Port-Hamiltoniano simpléctico), `MORPHO-RD` (reacción-difusión Gray–Scott), `SUBHARM` (Mixtur-Trautonium), `DRUM-SYN` (percusión electrónica 6 modelos) y `DRAWBAR-R` (órgano 9 barras + altavoz rotatorio).
+- **Waves 4–5 (`32 → 48`):** Completar nichos ortogonales restantes (e.g., `LYRIC-VOX`, `PHASE-VOC`, `SPECTRA-SMS`, `LPC-BEND`, `TEXTURA`, `WASSERSTEIN`, `BYTEBEAT`, `NOISE PRO`, `GLISSON`, `ITER-MOD`, `WGUIDE`, etc.) + bus maestro ZDF de 9 modos, 8 FX estéreo y `UserDspWasm`.
+
 ---
 
 ## 4. Clean-Room & Legal Verification Checklist

@@ -1,0 +1,218 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Generate docs/reference/ENGINES_AND_PARAMS.md and site/data/catalog.json from C sources."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+ENGINE_NOTES = {
+    "polyblep": "Band-limited PolyBLEP VA reference oscillator (Saw/Pulse/Tri).",
+    "vapro": "Classic dual-oscillator virtual analog synthesizer with zero-delay feedback feel.",
+    "collide_nl": "Nonlinear coupled-oscillator percussion and metallic resonator.",
+    "seeds": "Organic physical seed-grain and resonant excitation engine.",
+    "hyper8": "8-operator configurable DAG FM/PM synthesizer.",
+    "vitalis": "FFT-driven spectral wavetable and harmonic morphing engine.",
+    "tapetron": "Vintage tape-loop replay and pitch-flutter character engine.",
+    "add512": "512-partial additive harmonic synthesizer.",
+    "modularx": "Semi-modular West-Coast / patchable DSP voice engine.",
+    "voxpro": "Formant and glottal vocal tract synthesizer.",
+    "mosaic": "Concatenative kNN descriptor-space granular engine.",
+    "rave_ai": "Latent-space neural-style harmonic/noise spectral morph engine.",
+    "gendyn": "Xenakis stochastic breakpoint random-walk synthesizer.",
+    "piano_pm": "3-string unison physical-modeling piano with dispersion & felt hammer.",
+    "plate2d": "2D Kirchhoff-Love FDTD vibrating plate + modal hybrid.",
+    "wind_bow": "Unified flute/reed/brass/bowed-string waveguide physical model.",
+    "tzfm_lpg": "Through-zero linear FM with dual-RC vactrol Sallen-Key lowpass gate.",
+    "pulsar": "Roads pulsar formant synthesis with burst masking and stereo alternation.",
+    "brass_lip": "Coupled 2D lip-reed brass waveguide with bore reflection & mute filter.",
+    "swarm3d": "8-agent 3D Boids flocking micro-swarm with Doppler & SEM morphing.",
+    "scanned": "64-mass damped ring scanned synthesis with cubic Hermite stereo scan.",
+    "chebyshev": "8-order Chebyshev polynomial waveshaper with Nyquist partial fade.",
+    "phisem": "Stochastic Poisson particle collision synth with 4-mode passive cavities.",
+    "quantum": "12-eigenstate 1D quantum wavepacket synth across 4 potential wells.",
+    "fauna": "Bioacoustic coupled syrinx oscillator & trachea/beak formant filter.",
+    "wavelet": "4-scale Morlet/Gabor multi-resolution wavelet packet synthesizer.",
+    "attractor": "RK4 3D chaotic attractor ODEs (Lorenz, Rossler, Chua, Halvorsen).",
+    "port_ham": "Symplectic Stormer-Verlet Port-Hamiltonian Duffing resonator.",
+    "morpho_rd": "1D Gray-Scott reaction-diffusion PDE ring scanned at audio rate.",
+    "subharm": "Mixtur-Trautonium 4-voice integer subharmonic divider bank.",
+    "drum_syn": "6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact).",
+    "drawbar_r": "9-drawbar tonewheel organ with key-click, percussion & Doppler rotary.",
+}
+
+CATEGORIES = [
+    "Bass",
+    "Lead",
+    "Pad",
+    "Keys",
+    "Pluck",
+    "Percussion",
+    "Vocal/Organic",
+    "FX/Texture",
+]
+
+
+def parse_engines() -> list[dict]:
+    vtable_names: dict[str, tuple[str, str]] = {}
+    sources = list((ROOT / "libs/fl_engines/src").glob("*.c")) + [
+        ROOT / "libs/fl_core/src/fl_engine_polyblep.c"
+    ]
+    pat = re.compile(
+        r"const\s+fl_engine_vtable_t\s+(fl_vtable_\w+)\s*=\s*\{[^}]*?\"([^\"]+)\"\s*,\s*\"([^\"]+)\"",
+        re.S,
+    )
+    for src in sources:
+        text = src.read_text(encoding="utf-8")
+        for m in pat.finditer(text):
+            vtable_names[m.group(1)] = (m.group(2), m.group(3))
+
+    reg_text = (ROOT / "libs/fl_engines/src/fl_engine_registry.c").read_text(encoding="utf-8")
+    order = re.findall(r"&(fl_vtable_\w+)", reg_text)
+    engines = []
+    for idx, sym in enumerate(order):
+        slug, label = vtable_names.get(sym, (sym, sym.upper()))
+        engines.append(
+            {
+                "id": idx,
+                "slug": slug,
+                "name": label,
+                "description": ENGINE_NOTES.get(slug, "Clean-room Apache-2.0 synthesis engine."),
+            }
+        )
+    return engines
+
+
+def parse_params() -> list[dict]:
+    text = (ROOT / "libs/fl_core/src/fl_params.c").read_text(encoding="utf-8")
+    pat = re.compile(
+        r"\{\s*(FL_PARAM_\w+)\s*,\s*(0x[0-9A-Fa-f]+u)\s*,\s*\"([^\"]+)\"\s*,\s*\"([^\"]+)\"\s*,"
+        r"\s*([-0-9.]+f)\s*,\s*([-0-9.]+f)\s*,\s*([-0-9.]+f)\s*,\s*([-0-9.]+f)\s*,\s*([^}]+)\}",
+    )
+    params = []
+    for idx, m in enumerate(pat.finditer(text)):
+        params.append(
+            {
+                "id": idx,
+                "enum": m.group(1),
+                "tag": m.group(2).rstrip("u"),
+                "name": m.group(3),
+                "unit": m.group(4),
+                "min": float(m.group(5).rstrip("f")),
+                "max": float(m.group(6).rstrip("f")),
+                "default": float(m.group(7).rstrip("f")),
+            }
+        )
+    return params
+
+
+def parse_presets(engines: list[dict]) -> list[dict]:
+    eng_map = {e["id"]: e["name"] for e in engines}
+    pat = re.compile(
+        r"\{\s*(\d+)u\s*,\s*(\d+)u\s*,\s*(\d+)u\s*,\s*(\d+)u\s*,\s*(\d+)u\s*,\s*\"([^\"]+)\"",
+    )
+    presets = []
+    for path in sorted((ROOT / "libs/fl_presets/src").glob("fl_presets_bank_*.c")):
+        text = path.read_text(encoding="utf-8")
+        for m in pat.finditer(text):
+            eid = int(m.group(2))
+            cid = int(m.group(3))
+            presets.append(
+                {
+                    "id": int(m.group(1)),
+                    "engineId": eid,
+                    "engineName": eng_map.get(eid, f"Engine {eid}"),
+                    "categoryId": cid,
+                    "category": CATEGORIES[cid] if 0 <= cid < len(CATEGORIES) else "Other",
+                    "fxType": int(m.group(4)),
+                    "name": m.group(6),
+                }
+            )
+    presets.sort(key=lambda p: p["id"])
+    return presets
+
+
+def write_markdown(engines: list[dict], params: list[dict], presets: list[dict]) -> None:
+    out_path = ROOT / "docs/reference/ENGINES_AND_PARAMS.md"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    counts: dict[int, int] = {}
+    cat_counts: dict[str, int] = {c: 0 for c in CATEGORIES}
+    for p in presets:
+        counts[p["engineId"]] = counts.get(p["engineId"], 0) + 1
+        cat_counts[p["category"]] = cat_counts.get(p["category"], 0) + 1
+
+    lines = [
+        "# FrankenLucca V2 — Engines, Parameters & Preset Reference",
+        "",
+        "> Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.",
+        "",
+        f"- **Registered Engines:** `{len(engines)}`",
+        f"- **Typed Core Parameters (`fl_param_id_t`):** `{len(params)}`",
+        f"- **Factory Presets (`.rodata`):** `{len(presets)}`",
+        "",
+        "## Synthesis Engines",
+        "",
+        "| ID | Slug | Display Name | Presets | Architecture |",
+        "|---:|---|---|---:|---|",
+    ]
+    for e in engines:
+        lines.append(
+            f"| {e['id']} | `{e['slug']}` | **{e['name']}** | {counts.get(e['id'], 0)} | {e['description']} |"
+        )
+
+    lines += [
+        "",
+        "## Typed Parameter Bus (`fl_param_id_t`)",
+        "",
+        "| ID | Enum | TLV Tag | Name | Range | Default | Unit |",
+        "|---:|---|---|---|---:|---:|---|",
+    ]
+    for p in params:
+        lines.append(
+            f"| {p['id']} | `{p['enum']}` | `{p['tag']}` | {p['name']} | `{p['min']:g}..{p['max']:g}` | `{p['default']:g}` | {p['unit']} |"
+        )
+
+    lines += [
+        "",
+        "## Preset Distribution by Category",
+        "",
+        "| Category | Count |",
+        "|---|---:|",
+    ]
+    for cat in CATEGORIES:
+        lines.append(f"| {cat} | {cat_counts.get(cat, 0)} |")
+
+    lines.append("")
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_json(engines: list[dict], params: list[dict], presets: list[dict]) -> None:
+    out_path = ROOT / "site/data/catalog.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "engineCount": len(engines),
+        "paramCount": len(params),
+        "presetCount": len(presets),
+        "categories": CATEGORIES,
+        "engines": engines,
+        "params": params,
+        "presets": presets,
+    }
+    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def main() -> int:
+    engines = parse_engines()
+    params = parse_params()
+    presets = parse_presets(engines)
+    write_markdown(engines, params, presets)
+    write_json(engines, params, presets)
+    print(f"OK [gen_docs_catalog]: {len(engines)} engines, {len(params)} params, {len(presets)} presets")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

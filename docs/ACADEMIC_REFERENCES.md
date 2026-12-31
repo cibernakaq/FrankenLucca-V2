@@ -541,3 +541,99 @@ This document records the peer-reviewed literature, governing equations, discret
   3. *Infinite square well:* $E_n / E_0 = (n + 1)^2$ (metallic bell/plate overtones).
   4. *Double-well tunneling split:* paired symmetric/antisymmetric doublets $(n + 1) \pm \Delta_n$ producing organic chorus/beating.
 - **Unitary normalization & stereo conjugate readout:** Weights satisfy $\sum |c_n|^2 = 1$; modes with $\omega_n / (2\pi) \ge 0.45 f_s$ mute smoothly. Real and imaginary quadratures ($\text{Re}\,\Psi$, $\text{Im}\,\Psi$) feed stereo `FL_ZDF_SVF_LP` filters with optional decoherence drift.
+
+---
+
+## 38. Bioacoustic Syrinx Vocalizer (`FAUNA`, Engine 24)
+
+### Primary Citations
+1. N. H. Fletcher, "Bird song—A quantitative acoustic model," *J. Theoretical Biology*, vol. 135, no. 4, pp. 455–481, Dec. 1988.
+2. G. B. Mindlin and R. Laje, *The Physics of Birdsong*, Springer, 2005.
+
+### Governing Equations & Stability Guards
+- **Coupled labial oscillator + trachea/beak formant:** Simplified pitch-tracked Hopf/van der Pol membrane oscillator driven by air-sac pressure $P$ and FM trill envelope drives a dual-resonance trachea/beak `FL_ZDF_SVF_BP` + `FL_ZDF_SVF_LP` cavity with breath turbulence noise.
+- **Stability:** Oscillation amplitude softly saturated via `tanh`; resonator frequencies clamped to $[60\,\text{Hz}, 0.44 f_s]$ with passive Q bounds.
+
+---
+
+## 39. Multi-Resolution Wavelet Packet Synthesis (`WAVELET`, Engine 25)
+
+### Primary Citations
+1. S. Mallat, *A Wavelet Tour of Signal Processing: The Sparse Way*, 3rd ed., Academic Press, 2008.
+
+### Governing Equations & Stability Guards
+- **4-scale Morlet/Gabor wavelet bank:** At fundamental period phase $t \in [0, 1)$, four octave-scaled Gaussian-windowed cosine wavelets $\psi_s(t) = e^{-\frac{1}{2}((t - t_s)/\sigma_s)^2}\cos(2\pi k_s (t - t_s))$ sum with time-position shifts, chirp skew, and per-scale Nyquist muting ($k_s f_0 < 0.45 f_s$).
+- **Stability:** Strict Gaussian envelope decay prevents boundary clicks; stereo spread offsets wavelet centers between L/R channels.
+
+---
+
+## 40. 3D Continuous Chaotic Attractor Synthesis (`ATTRACTOR`, Engine 26)
+
+### Primary Citations
+1. E. N. Lorenz, "Deterministic Nonperiodic Flow," *J. Atmospheric Sciences*, vol. 20, no. 2, pp. 130–141, Mar. 1963.
+2. O. E. Rössler, "An equation for continuous chaos," *Physics Letters A*, vol. 57, no. 5, pp. 397–398, July 1976.
+3. L. O. Chua, T. Matsumoto, and M. Komuro, "The double scroll," *IEEE Trans. Circuits and Systems*, vol. 32, no. 8, pp. 797–818, Aug. 1985.
+
+### Governing Equations & Stability Guards
+- **4-mode RK4 chaotic integrator:** Selectable Lorenz, Rössler, Chua double-scroll, and Halvorsen ODEs stepped with 4th-order Runge–Kutta at scaled audio rate $\Delta t \propto f_0 / f_s$.
+- **Strict radius clamp & pitch-locked coupling:** State vector $(x, y, z)$ resets cleanly on NaN and clamps radial norm $\|s\| \le 40.0$; normalized trajectories modulate a pitch-locked carrier phase and stereo `FL_ZDF_SVF_LP` formant filter so melodic pitch stays musical across presets.
+
+---
+
+## 41. Symplectic Port-Hamiltonian Nonlinear Resonator (`PORT-HAM`, Engine 27)
+
+### Primary Citations
+1. A. van der Schaft and D. Jeltsema, "Port-Hamiltonian Systems Theory: An Introductory Overview," *Foundations and Trends in Systems and Control*, vol. 1, no. 2–3, pp. 173–378, 2014.
+2. A. Falaize and T. Hélie, "Passive Guaranteed Simulation of Analog Audio Circuits: A Port-Hamiltonian Approach," *Applied Sciences*, vol. 6, no. 10, p. 273, 2016 (also *Proc. DAFx-16*).
+
+### Governing Equations & Stability Guards
+- **Duffing/cubic Hamiltonian:** $H(q, p) = \frac{p^2}{2} + \frac{\omega_0^2}{2}q^2 + \frac{\alpha}{4}q^4$ with linear damping $R \ge 0$ and external sinusoidal/impulse forcing.
+- **Symplectic Störmer–Verlet integration:** Preserves energy bounds under nonlinear stiffness ($\alpha \ge 0$) with strict sub-stepping guard ($\omega_0 \Delta t \le 1.2$), soft state clamp, and passive damping $R > 0$.
+
+---
+
+## 42. 1D Gray–Scott Reaction-Diffusion Scanner (`MORPHO-RD`, Engine 28)
+
+### Primary Citations
+1. J. E. Pearson, "Complex Patterns in a Simple System," *Science*, vol. 261, no. 5118, pp. 189–192, July 1993.
+
+### Governing Equations & Stability Guards
+- **1D periodic Gray–Scott PDE ($N = 64$):**
+  $$u' = D_u \nabla^2 u - u v^2 + F(1 - u), \qquad v' = D_v \nabla^2 v + u v^2 - (F + k)v$$
+  updated at sub-rate every 32 audio samples with strict CFL clamp ($D_u \le 0.20, D_v \le 0.10, \Delta t \le 0.80$) and field bounds $u, v \in [0, 1]$.
+- **Audio-rate scanning:** Deviations $(v - \bar{v})$ are read via cubic Hermite interpolation at pitch $f_0$ with L/R spatial offset and DC blocker.
+
+---
+
+## 43. Subharmonic Mixtur-Trautonium Divider (`SUBHARM`, Engine 29)
+
+### Primary Citations
+1. O. Sala, "Electronic Music and the Mixtur-Trautonium," *Gravesaner Blätter*, 1955; F. Trautwein, *Elektrische Musik*, 1930.
+
+### Governing Equations & Stability Guards
+- **4-voice integer subharmonic divider bank:** Phase-locked dividers generate $f_k = f_0 / d_k$ ($d_k \in \{1..16\}$) alongside fundamental saw/pulse cores using PolyBLEP-style soft edge smoothing, feeding parallel formant bandpass resonators and a stereo `FL_ZDF_SVF_LP`.
+- **Stability:** All resonant poles strictly passive; outputs DC-blocked and `tanh`-limited.
+
+---
+
+## 44. Clean-Room 6-Model Electronic Drum & Percussion Synth (`DRUM-SYN`, Engine 30)
+
+### Primary Citations
+1. J. O. Smith III, *Physical Audio Signal Processing*, W3K Publishing, 2010.
+2. U. Zölzer, *DAFX: Digital Audio Effects*, 2nd ed., Wiley, 2011.
+
+### Governing Equations & Stability Guards
+- **Six orthogonal electronic percussion models:** (0) Bridged-T kick with exponential pitch sweep, (1) 2-op FM membrane tom/snare, (2) 6-oscillator inharmonic metallic hi-hat/cymbal through HPF, (3) multi-burst filtered-noise clap, (4) resonant dual-mode clave/rimshot, (5) sub-harmonic impact.
+- **Harmonic tail / melodic usability:** Optional pitched body tail keeps sustained & melodic preset categories cleanly audible above `-42 LUFS` with `TP <= +1.0 dBTP`.
+
+---
+
+## 45. 9-Drawbar Tonewheel Organ & Stereo Rotary Speaker (`DRAWBAR-R`, Engine 31)
+
+### Primary Citations
+1. J. Pekonen, T. Pihlajamäki, and V. Välimäki, "Computationally Efficient Hammond Organ Synthesis," *Proc. DAFx-11*, Paris, pp. 305–312, Sept. 2011.
+2. V. Välimäki, J. Parker, and J. S. Abel, "Parametric Spring Reverberation Effect" / Leslie Doppler rotating speaker delay-line model (*DAFx*).
+
+### Governing Equations & Stability Guards
+- **9-drawbar additive tonewheel bank:** Footage ratios $\{0.5, 1.5, 1, 2, 3, 4, 5, 6, 8\}\cdot f_0$ with per-partial Nyquist muting ($f_k < 0.45 f_s$), brief key-click transient, 2nd/3rd harmonic percussion decay, and warm tube overdrive.
+- **Stereo Doppler rotary cabinet:** Modulated short fractional delay taps (`0.8..3.2 ms`) simulate dual-speed chorale/tremolo horn and woofer rotation with stereo amplitude panning.

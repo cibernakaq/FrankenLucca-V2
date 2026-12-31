@@ -35,6 +35,14 @@ typedef enum fl_engine_index {
     FL_ENGINE_CHEBYSHEV  = 21,
     FL_ENGINE_PHISEM     = 22,
     FL_ENGINE_QUANTUM    = 23,
+    FL_ENGINE_FAUNA      = 24,
+    FL_ENGINE_WAVELET    = 25,
+    FL_ENGINE_ATTRACTOR  = 26,
+    FL_ENGINE_PORT_HAM   = 27,
+    FL_ENGINE_MORPHO_RD  = 28,
+    FL_ENGINE_SUBHARM    = 29,
+    FL_ENGINE_DRUM_SYN   = 30,
+    FL_ENGINE_DRAWBAR_R  = 31,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -61,6 +69,14 @@ extern const fl_engine_vtable_t fl_vtable_scanned;
 extern const fl_engine_vtable_t fl_vtable_chebyshev;
 extern const fl_engine_vtable_t fl_vtable_phisem;
 extern const fl_engine_vtable_t fl_vtable_quantum;
+extern const fl_engine_vtable_t fl_vtable_fauna;
+extern const fl_engine_vtable_t fl_vtable_wavelet;
+extern const fl_engine_vtable_t fl_vtable_attractor;
+extern const fl_engine_vtable_t fl_vtable_portham;
+extern const fl_engine_vtable_t fl_vtable_morpho_rd;
+extern const fl_engine_vtable_t fl_vtable_subharm;
+extern const fl_engine_vtable_t fl_vtable_drumsyn;
+extern const fl_engine_vtable_t fl_vtable_drawbar;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);
@@ -85,6 +101,14 @@ const fl_engine_vtable_t *fl_engine_scanned_vtable(void);
 const fl_engine_vtable_t *fl_engine_chebyshev_vtable(void);
 const fl_engine_vtable_t *fl_engine_phisem_vtable(void);
 const fl_engine_vtable_t *fl_engine_quantum_vtable(void);
+const fl_engine_vtable_t *fl_engine_fauna_vtable(void);
+const fl_engine_vtable_t *fl_engine_wavelet_vtable(void);
+const fl_engine_vtable_t *fl_engine_attractor_vtable(void);
+const fl_engine_vtable_t *fl_engine_portham_vtable(void);
+const fl_engine_vtable_t *fl_engine_morpho_rd_vtable(void);
+const fl_engine_vtable_t *fl_engine_subharm_vtable(void);
+const fl_engine_vtable_t *fl_engine_drumsyn_vtable(void);
+const fl_engine_vtable_t *fl_engine_drawbar_vtable(void);
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
 void     fl_engines_attach_config(fl_core_config_t *cfg);

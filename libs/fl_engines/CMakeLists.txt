@@ -36,6 +36,14 @@ add_library(fl_engines STATIC
     src/fl_engine_chebyshev.c
     src/fl_engine_phisem.c
     src/fl_engine_quantum.c
+    src/fl_engine_fauna.c
+    src/fl_engine_wavelet.c
+    src/fl_engine_attractor.c
+    src/fl_engine_portham.c
+    src/fl_engine_morpho_rd.c
+    src/fl_engine_subharm.c
+    src/fl_engine_drumsyn.c
+    src/fl_engine_drawbar.c
     src/fl_engine_registry.c
 )
 add_library(fl::engines ALIAS fl_engines)

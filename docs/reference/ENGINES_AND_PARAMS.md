@@ -1,0 +1,98 @@
+# FrankenLucca V2 — Engines, Parameters & Preset Reference
+
+> Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
+
+- **Registered Engines:** `32`
+- **Typed Core Parameters (`fl_param_id_t`):** `36`
+- **Factory Presets (`.rodata`):** `640`
+
+## Synthesis Engines
+
+| ID | Slug | Display Name | Presets | Architecture |
+|---:|---|---|---:|---|
+| 0 | `fl.polyblep.smoke` | **PolyBLEP Smoke** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 1 | `fl.vapro` | **VA PRO** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 2 | `fl.collide_nl` | **COLLIDE-NL** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 3 | `fl.seeds` | **SEEDS** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 4 | `fl.hyper8` | **HYPER8** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 5 | `fl.vitalis` | **VITALIS** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 6 | `fl.tapetron` | **TAPE-TRON** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 7 | `fl.add512` | **ADDITIVE-512** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 8 | `fl.modularx` | **MODULAR-X** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 9 | `fl.voxpro` | **VOX PRO** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 10 | `fl.mosaic` | **MOSAIC** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 11 | `fl.rave_ai` | **RAVE-AI** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 12 | `fl.gendyn` | **GENDYN** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 13 | `fl.piano_pm` | **PIANO-PM** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 14 | `fl.plate_2d` | **PLATE-2D** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 15 | `fl.wind_bow` | **WIND-BOW** | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 16 | `tzfm_lpg` | **TZFM-LPG** | 20 | Through-zero linear FM with dual-RC vactrol Sallen-Key lowpass gate. |
+| 17 | `pulsar` | **PULSAR** | 20 | Roads pulsar formant synthesis with burst masking and stereo alternation. |
+| 18 | `brass_lip` | **BRASS-LIP** | 20 | Coupled 2D lip-reed brass waveguide with bore reflection & mute filter. |
+| 19 | `swarm3d` | **SWARM-3D** | 20 | 8-agent 3D Boids flocking micro-swarm with Doppler & SEM morphing. |
+| 20 | `scanned` | **SCANNED** | 20 | 64-mass damped ring scanned synthesis with cubic Hermite stereo scan. |
+| 21 | `chebyshev` | **CHEBYSHEV** | 20 | 8-order Chebyshev polynomial waveshaper with Nyquist partial fade. |
+| 22 | `phisem` | **PHISEM** | 20 | Stochastic Poisson particle collision synth with 4-mode passive cavities. |
+| 23 | `quantum` | **QUANTUM** | 20 | 12-eigenstate 1D quantum wavepacket synth across 4 potential wells. |
+| 24 | `fauna` | **FAUNA** | 20 | Bioacoustic coupled syrinx oscillator & trachea/beak formant filter. |
+| 25 | `wavelet` | **WAVELET** | 20 | 4-scale Morlet/Gabor multi-resolution wavelet packet synthesizer. |
+| 26 | `attractor` | **ATTRACTOR** | 20 | RK4 3D chaotic attractor ODEs (Lorenz, Rossler, Chua, Halvorsen). |
+| 27 | `port_ham` | **PORT-HAM** | 20 | Symplectic Stormer-Verlet Port-Hamiltonian Duffing resonator. |
+| 28 | `morpho_rd` | **MORPHO-RD** | 20 | 1D Gray-Scott reaction-diffusion PDE ring scanned at audio rate. |
+| 29 | `subharm` | **SUBHARM** | 20 | Mixtur-Trautonium 4-voice integer subharmonic divider bank. |
+| 30 | `drum_syn` | **DRUM-SYN** | 20 | 6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact). |
+| 31 | `drawbar_r` | **DRAWBAR-R** | 20 | 9-drawbar tonewheel organ with key-click, percussion & Doppler rotary. |
+
+## Typed Parameter Bus (`fl_param_id_t`)
+
+| ID | Enum | TLV Tag | Name | Range | Default | Unit |
+|---:|---|---|---|---:|---:|---|
+| 0 | `FL_PARAM_MASTER_GAIN` | `0x0001` | Master Gain | `0..1` | `0.5` | gain |
+| 1 | `FL_PARAM_OSC_DETUNE_CENTS` | `0x0002` | Osc Detune | `-1200..1200` | `0` | cents |
+| 2 | `FL_PARAM_OSC_WAVEFORM` | `0x0003` | Osc Waveform | `0..2` | `0` | enum |
+| 3 | `FL_PARAM_OSC_PULSE_WIDTH` | `0x0004` | Osc Pulse Width | `0.05..0.95` | `0.5` | ratio |
+| 4 | `FL_PARAM_ENV_SMOOTH_MS` | `0x0005` | Env Smooth | `0.5..50` | `2` | ms |
+| 5 | `FL_PARAM_ENV_DELAY_MS` | `0x0010` | Env Delay | `0..5000` | `0` | ms |
+| 6 | `FL_PARAM_ENV_ATTACK_MS` | `0x0011` | Env Attack | `0.5..10000` | `2` | ms |
+| 7 | `FL_PARAM_ENV_DECAY_MS` | `0x0012` | Env Decay | `1..10000` | `150` | ms |
+| 8 | `FL_PARAM_ENV_SUSTAIN` | `0x0013` | Env Sustain | `0..1` | `1` | level |
+| 9 | `FL_PARAM_ENV_RELEASE_MS` | `0x0014` | Env Release | `1..10000` | `15` | ms |
+| 10 | `FL_PARAM_PORTAMENTO_MS` | `0x0015` | Portamento | `0..5000` | `0` | ms |
+| 11 | `FL_PARAM_LFO1_RATE_HZ` | `0x0020` | LFO1 Rate | `0.01..40` | `2` | Hz |
+| 12 | `FL_PARAM_LFO1_SHAPE` | `0x0021` | LFO1 Shape | `0..5` | `0` | enum |
+| 13 | `FL_PARAM_LFO2_RATE_HZ` | `0x0022` | LFO2 Rate | `0.01..40` | `0.5` | Hz |
+| 14 | `FL_PARAM_LFO2_SHAPE` | `0x0023` | LFO2 Shape | `0..5` | `1` | enum |
+| 15 | `FL_PARAM_MPE_PITCH_RANGE` | `0x0030` | MPE Pitch Range | `1..48` | `48` | semi |
+| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..31` | `0` | enum |
+| 17 | `FL_PARAM_MACRO_0` | `0x0041` | Macro 1 | `0..1` | `0.5` | norm |
+| 18 | `FL_PARAM_MACRO_1` | `0x0042` | Macro 2 | `0..1` | `0.5` | norm |
+| 19 | `FL_PARAM_MACRO_2` | `0x0043` | Macro 3 | `0..1` | `0.5` | norm |
+| 20 | `FL_PARAM_MACRO_3` | `0x0044` | Macro 4 | `0..1` | `0.5` | norm |
+| 21 | `FL_PARAM_MACRO_4` | `0x0045` | Macro 5 | `0..1` | `0.5` | norm |
+| 22 | `FL_PARAM_MACRO_5` | `0x0046` | Macro 6 | `0..1` | `0.5` | norm |
+| 23 | `FL_PARAM_MACRO_6` | `0x0047` | Macro 7 | `0..1` | `0.5` | norm |
+| 24 | `FL_PARAM_MACRO_7` | `0x0048` | Macro 8 | `0..1` | `0.5` | norm |
+| 25 | `FL_PARAM_FX_TYPE` | `0x0050` | FX Type | `0..7` | `0` | enum |
+| 26 | `FL_PARAM_FX_MIX` | `0x0051` | FX Mix | `0..1` | `0.5` | norm |
+| 27 | `FL_PARAM_FX_P0` | `0x0052` | FX Param 1 | `0..1` | `0.5` | norm |
+| 28 | `FL_PARAM_FX_P1` | `0x0053` | FX Param 2 | `0..1` | `0.5` | norm |
+| 29 | `FL_PARAM_FX_P2` | `0x0054` | FX Param 3 | `0..1` | `0.5` | norm |
+| 30 | `FL_PARAM_FILTER_ENABLED` | `0x0060` | ZDF Active | `0..1` | `0` | bool |
+| 31 | `FL_PARAM_FILTER_MODE` | `0x0061` | ZDF Mode | `0..8` | `4` | enum |
+| 32 | `FL_PARAM_FILTER_CUTOFF` | `0x0062` | ZDF Cutoff | `20..20000` | `8000` | Hz |
+| 33 | `FL_PARAM_FILTER_RESO` | `0x0063` | ZDF Resonance | `0..1` | `0.15` | norm |
+| 34 | `FL_PARAM_FILTER_DRIVE` | `0x0064` | ZDF Drive | `1..4` | `1` | x |
+| 35 | `FL_PARAM_FILTER_MORPH` | `0x0065` | ZDF Morph | `0..1` | `0` | norm |
+
+## Preset Distribution by Category
+
+| Category | Count |
+|---|---:|
+| Bass | 64 |
+| Lead | 64 |
+| Pad | 64 |
+| Keys | 96 |
+| Pluck | 64 |
+| Percussion | 64 |
+| Vocal/Organic | 64 |
+| FX/Texture | 160 |
