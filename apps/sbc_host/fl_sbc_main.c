@@ -7,6 +7,7 @@
 #include "fl_v2/fl_gen_lab.h"
 #include "fl_v2/fl_presets.h"
 #include "fl_v2/fl_seq.h"
+#include "fl_v2/fl_ui_core.h"
 
 #include <math.h>
 #include <stdint.h>
@@ -165,6 +166,51 @@ static int run_self_test(double sr)
     return (all_finite && sq > 1e-4) ? 0 : 1;
 }
 
+static int run_ui_self_test(double sr)
+{
+    fl_core_config_t cfg = fl_core_default_config(sr, SBC_BLOCK);
+    fl_core_t *core;
+    fl_seq_t *seq;
+    fl_ui_t *ui;
+    fl_ui_cmd_list_t *list;
+    uint8_t *rgba;
+    uint32_t p, pal;
+    int ok = 1;
+
+    fl_engines_attach_config(&cfg);
+    core = fl_core_create(&cfg);
+    seq = fl_seq_create(sr, 0x01C02026u);
+    ui = fl_ui_create();
+    list = (fl_ui_cmd_list_t *)calloc(1u, sizeof(*list));
+    rgba = (uint8_t *)calloc(480u * 300u * 4u, 1u);
+    if (core == NULL || seq == NULL || ui == NULL || list == NULL || rgba == NULL) {
+        ok = 0;
+    } else {
+        for (pal = 0u; pal < (uint32_t)FL_UI_PAL_COUNT; ++pal) {
+            fl_ui_set_palette(ui, (fl_ui_palette_t)pal);
+            for (p = 0u; p < (uint32_t)FL_UI_PAGE_COUNT; ++p) {
+                fl_ui_set_page(ui, (fl_ui_page_t)p);
+                fl_ui_build_frame(ui, core, seq, list);
+                if (list->cmd_count < 10u || list->cmd_count > FL_UI_MAX_CMDS) { ok = 0; }
+            }
+        }
+        fl_ui_set_palette(ui, FL_UI_PAL_FREAK);
+        fl_ui_set_page(ui, FL_UI_PAGE_HOME);
+        fl_ui_build_frame(ui, core, seq, list);
+        fl_ui_rasterize_rgba8888(list, rgba, 480u, 300u);
+        if (rgba[3] != 255u) { ok = 0; }
+    }
+    printf("fl_sbc_host ui-self-test: pages=%u palettes=%u cmds=%u ok=%d\n",
+           (unsigned)FL_UI_PAGE_COUNT, (unsigned)FL_UI_PAL_COUNT,
+           list ? list->cmd_count : 0u, ok);
+    free(rgba);
+    free(list);
+    fl_ui_destroy(ui);
+    fl_seq_destroy(seq);
+    fl_core_destroy(core);
+    return ok ? 0 : 1;
+}
+
 int main(int argc, char **argv)
 {
     double sr = 48000.0;
@@ -180,6 +226,8 @@ int main(int argc, char **argv)
     for (i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--self-test") == 0 || strcmp(argv[i], "--hw-panel-test") == 0) {
             return run_self_test(sr);
+        } else if (strcmp(argv[i], "--ui-self-test") == 0) {
+            return run_ui_self_test(sr);
         } else if (strcmp(argv[i], "--list-engines") == 0) {
             const fl_engine_vtable_t *const *list = NULL;
             uint32_t count = fl_engines_get_registry(&list);

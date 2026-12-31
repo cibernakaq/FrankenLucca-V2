@@ -1,0 +1,127 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Clean-room portable 16:10 (960x600) HiDPI 2D Vector Core Display Engine.
+ * Zero mutable process globals, zero heap allocations per frame, optional RGBA8888 fallback. */
+
+#ifndef FL_V2_UI_CORE_H
+#define FL_V2_UI_CORE_H
+
+#include <stdint.h>
+
+#include "fl_v2/fl_core.h"
+#include "fl_v2/fl_seq.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define FL_UI_WIDTH        960u
+#define FL_UI_HEIGHT       600u
+#define FL_UI_MAX_CMDS     1024u
+#define FL_UI_MAX_PTS      2048u
+#define FL_UI_STR_POOL_CAP 8192u
+
+typedef enum fl_ui_page {
+    FL_UI_PAGE_HOME    = 0,
+    FL_UI_PAGE_EDIT    = 1,
+    FL_UI_PAGE_FLT     = 2,
+    FL_UI_PAGE_ENV     = 3,
+    FL_UI_PAGE_MOD     = 4,
+    FL_UI_PAGE_FX      = 5,
+    FL_UI_PAGE_SEQ     = 6,
+    FL_UI_PAGE_PRESETS = 7,
+    FL_UI_PAGE_SYS     = 8,
+    FL_UI_PAGE_COUNT   = 9
+} fl_ui_page_t;
+
+typedef enum fl_ui_palette {
+    FL_UI_PAL_FREAK      = 0,
+    FL_UI_PAL_LEVIA      = 1,
+    FL_UI_PAL_TITAN      = 2,
+    FL_UI_PAL_DAYLIGHT   = 3,
+    FL_UI_PAL_HICONTRAST = 4,
+    FL_UI_PAL_COUNT      = 5
+} fl_ui_palette_t;
+
+typedef enum fl_ui_vis_mode {
+    FL_UI_VIS_SCOPE    = 0,
+    FL_UI_VIS_RADIAL   = 1,
+    FL_UI_VIS_SPECTRUM = 2,
+    FL_UI_VIS_BODE     = 3,
+    FL_UI_VIS_COUNT    = 4
+} fl_ui_vis_mode_t;
+
+typedef enum fl_ui_touch_kind {
+    FL_UI_TOUCH_DOWN = 0,
+    FL_UI_TOUCH_MOVE = 1,
+    FL_UI_TOUCH_UP   = 2
+} fl_ui_touch_kind_t;
+
+typedef enum fl_ui_cmd_type {
+    FL_UI_CMD_RECT         = 0,
+    FL_UI_CMD_RECT_OUTLINE = 1,
+    FL_UI_CMD_LINE         = 2,
+    FL_UI_CMD_ARC          = 3,
+    FL_UI_CMD_CIRCLE       = 4,
+    FL_UI_CMD_POLYLINE     = 5,
+    FL_UI_CMD_TEXT         = 6
+} fl_ui_cmd_type_t;
+
+typedef enum fl_ui_align {
+    FL_UI_ALIGN_LEFT   = 0,
+    FL_UI_ALIGN_CENTER = 1,
+    FL_UI_ALIGN_RIGHT  = 2
+} fl_ui_align_t;
+
+typedef struct fl_ui_cmd {
+    uint8_t  type;
+    uint8_t  align;
+    uint16_t aux_len;
+    uint32_t color; /* 0xRRGGBBAA */
+    float    a, b, c, d, e, f;
+    uint32_t aux_offset;
+} fl_ui_cmd_t;
+
+typedef struct fl_ui_cmd_list {
+    uint32_t    cmd_count;
+    uint32_t    pt_count;
+    uint32_t    str_used;
+    fl_ui_cmd_t cmds[FL_UI_MAX_CMDS];
+    float       pts_x[FL_UI_MAX_PTS];
+    float       pts_y[FL_UI_MAX_PTS];
+    char        str_pool[FL_UI_STR_POOL_CAP];
+} fl_ui_cmd_list_t;
+
+/** Opaque per-instance Core Display context (zero globals). */
+typedef struct fl_ui fl_ui_t;
+
+fl_ui_t         *fl_ui_create(void);
+void             fl_ui_destroy(fl_ui_t *ui);
+
+void             fl_ui_set_page(fl_ui_t *ui, fl_ui_page_t page);
+fl_ui_page_t     fl_ui_get_page(const fl_ui_t *ui);
+
+void             fl_ui_set_palette(fl_ui_t *ui, fl_ui_palette_t pal);
+fl_ui_palette_t  fl_ui_get_palette(const fl_ui_t *ui);
+
+void             fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode);
+fl_ui_vis_mode_t fl_ui_get_vis_mode(const fl_ui_t *ui);
+
+void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                       fl_ui_cmd_list_t *out_list);
+
+int  fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                 fl_ui_touch_kind_t kind, float x_960, float y_600);
+
+/* enc_idx 0..7 = E1..E8 under-screen encoders; 8..11 = Q1..Q4 Live Quad. */
+void fl_ui_encoder(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                   uint32_t enc_idx, int32_t detents, int fine_mode);
+
+/* Optional clean-room software RGBA8888 fallback rasterizer (zero malloc). */
+void fl_ui_rasterize_rgba8888(const fl_ui_cmd_list_t *list, uint8_t *rgba_out,
+                              uint32_t width, uint32_t height);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* FL_V2_UI_CORE_H */

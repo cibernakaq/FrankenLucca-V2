@@ -90,6 +90,7 @@ add_subdirectory(libs/fl_core)
 add_subdirectory(libs/fl_seq)
 add_subdirectory(libs/fl_engines)
 add_subdirectory(libs/fl_presets)
+add_subdirectory(libs/fl_ui_core)
 
 if(FL_V2_BUILD_WASM_DEMO)
     add_subdirectory(apps/wasm_demo)

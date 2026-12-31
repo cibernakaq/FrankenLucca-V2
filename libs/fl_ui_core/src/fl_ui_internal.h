@@ -1,0 +1,125 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Internal helpers, hit-testing & color palettes for libs/fl_ui_core. */
+
+#ifndef FL_V2_UI_INTERNAL_H
+#define FL_V2_UI_INTERNAL_H
+
+#include "fl_v2/fl_ui_core.h"
+
+#define FL_UI_MAX_HITS 128u
+
+typedef struct fl_ui_colors {
+    uint32_t bg;
+    uint32_t panel;
+    uint32_t card;
+    uint32_t card_alt;
+    uint32_t border;
+    uint32_t accent;
+    uint32_t accent2;
+    uint32_t warn;
+    uint32_t danger;
+    uint32_t text;
+    uint32_t text_dim;
+    uint32_t grid;
+} fl_ui_colors_t;
+
+typedef enum fl_ui_hit_kind {
+    FL_HIT_NONE        = 0,
+    FL_HIT_TAB         = 1,
+    FL_HIT_TRACK       = 2,
+    FL_HIT_VIS_CYCLE   = 3,
+    FL_HIT_BODE_XY     = 4,
+    FL_HIT_FLT_TOGGLE  = 5,
+    FL_HIT_FLT_ROUTE   = 6,
+    FL_HIT_MOD_PAGE    = 7,
+    FL_HIT_MOD_BYPASS  = 8,
+    FL_HIT_FX_SLOT     = 9,
+    FL_HIT_FX_MODE     = 10,
+    FL_HIT_LIM_TOGGLE  = 11,
+    FL_HIT_SEQ_STEP    = 12,
+    FL_HIT_SEQ_PLAY    = 13,
+    FL_HIT_GEN_ALGO    = 14,
+    FL_HIT_GEN_RUN     = 15,
+    FL_HIT_PRST_FAMILY = 16,
+    FL_HIT_PRST_ITEM   = 17,
+    FL_HIT_MUTATE      = 18,
+    FL_HIT_COMPARE_AB  = 19,
+    FL_HIT_SYS_PAL     = 20,
+    FL_HIT_SYS_TUNING  = 21,
+    FL_HIT_SYS_FOLLOW  = 22,
+    FL_HIT_KNOB_CARD   = 23
+} fl_ui_hit_kind_t;
+
+typedef struct fl_ui_hit {
+    float    x, y, w, h;
+    uint16_t kind;
+    uint16_t arg0;
+    uint16_t arg1;
+    uint16_t rsv;
+} fl_ui_hit_t;
+
+struct fl_ui {
+    fl_ui_page_t     active_page;
+    fl_ui_palette_t  palette;
+    fl_ui_vis_mode_t vis_mode;
+    uint8_t          smat_page;
+    uint8_t          fx_slot_sel;
+    uint8_t          seq_page;
+    uint8_t          gen_algo;
+    uint8_t          prst_family;
+    uint8_t          tuning_preset;
+    uint8_t          route_follow;
+    uint8_t          rsv;
+    uint32_t         prst_scroll;
+    uint32_t         active_preset_id;
+    uint16_t         active_drag_kind;
+    uint16_t         active_drag_arg0;
+    float            drag_start_y;
+    float            drag_start_val;
+    uint32_t         hit_count;
+    fl_ui_hit_t      hits[FL_UI_MAX_HITS];
+};
+
+const fl_ui_colors_t *fl_ui_get_colors(fl_ui_palette_t pal);
+float                 fl_ui_clampf(float v, float lo, float hi);
+
+void fl_ui_add_hit(fl_ui_t *ui, float x, float y, float w, float h,
+                   fl_ui_hit_kind_t kind, uint16_t arg0, uint16_t arg1);
+
+void fl_ui_emit_rect(fl_ui_cmd_list_t *l, float x, float y, float w, float h,
+                     float r, uint32_t color);
+void fl_ui_emit_outline(fl_ui_cmd_list_t *l, float x, float y, float w, float h,
+                        float r, float stroke, uint32_t color);
+void fl_ui_emit_line(fl_ui_cmd_list_t *l, float x0, float y0, float x1, float y1,
+                     float stroke, uint32_t color);
+void fl_ui_emit_arc(fl_ui_cmd_list_t *l, float cx, float cy, float r,
+                    float start_deg, float sweep_deg, float stroke, uint32_t color);
+void fl_ui_emit_circle(fl_ui_cmd_list_t *l, float cx, float cy, float r, uint32_t color);
+void fl_ui_emit_poly(fl_ui_cmd_list_t *l, const float *px, const float *py,
+                     uint32_t count, float stroke, uint32_t color);
+void fl_ui_emit_text(fl_ui_cmd_list_t *l, float x, float y, float font_px,
+                     fl_ui_align_t align, uint32_t color, const char *str);
+
+float fl_ui_zdf_mag_approx(float freq_hz, float cutoff_hz, float reso_01, int mode);
+
+/* Page renderers */
+void fl_ui_render_home(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                       const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                       const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_flt(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                      const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_env(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                      const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_mod(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                      const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_fx(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                     const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_seq(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                      const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_presets(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                      const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+
+#endif /* FL_V2_UI_INTERNAL_H */

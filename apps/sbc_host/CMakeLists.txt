@@ -7,7 +7,7 @@ add_executable(fl_sbc_host
 )
 
 target_link_libraries(fl_sbc_host
-    PRIVATE fl::core fl::seq fl::engines fl::presets fl_v2_warnings
+    PRIVATE fl::core fl::ui_core fl::seq fl::engines fl::presets fl_v2_warnings
 )
 
 if(FL_V2_SBC_ALSA)

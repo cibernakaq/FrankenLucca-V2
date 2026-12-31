@@ -119,6 +119,8 @@ int  fl_core_set_smat_slot_ex(fl_core_t *core, uint32_t track_idx, uint32_t slot
                               fl_mod_src_t src, fl_mod_dst_t dst, fl_mod_src_t via,
                               float amount, fl_mod_curve_t curve,
                               fl_mod_polarity_t polarity, int bypass);
+int  fl_core_get_smat_slot(const fl_core_t *core, uint32_t track_idx, uint32_t slot,
+                           fl_smat_slot_t *out_slot);
 
 /* Smart Mutate, 4-step Undo & Compare A/B (control thread). */
 void     fl_mutate_config_default(fl_mutate_config_t *cfg);

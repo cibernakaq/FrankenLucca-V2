@@ -439,6 +439,16 @@ int fl_core_set_smat_slot(fl_core_t *core, uint32_t slot, fl_mod_src_t src,
                                     amount, FL_MOD_CURVE_LIN, FL_MOD_POL_BI, 0);
 }
 
+int fl_core_get_smat_slot(const fl_core_t *core, uint32_t track_idx, uint32_t slot,
+                          fl_smat_slot_t *out_slot)
+{
+    if (core == NULL || out_slot == NULL || track_idx >= FL_MAX_TRACKS || slot >= FL_SMAT_MAX_SLOTS) {
+        return 0;
+    }
+    *out_slot = core->trk_shadow[track_idx].smat.slots[slot];
+    return 1;
+}
+
 uint32_t fl_core_engine_count(const fl_core_t *core) { return (core != NULL) ? core->voice_mgr.engine_count : 0u; }
 
 const char *fl_core_engine_name(const fl_core_t *core, uint32_t idx)
