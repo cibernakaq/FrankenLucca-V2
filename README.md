@@ -6,8 +6,11 @@ Clean-room, modular, **multi-instance** C11/C++17 synthesizer core (`Apache-2.0`
 - **Open-Core Companion Host:** `FrankenLucca Studio Pro` (Proprietary Commercial Android + Qualcomm QNN Hexagon NPU / MediaTek NeuroPilot host, `org.frankenlucca.studiopro`)
 - **Copyleft Policy:** **0% GPL / AGPL / LGPL** enforced by `tools/audit_zero_gpl.py`
 
-## Current Status — Fase 1 Complete (Sound MVF: 16 Engines + 8 FX + `UserDspWasm` + 320 Audited Presets)
-- Modular CMake static/interface libraries: `libs/fl_simd`, `libs/fl_hal`, `libs/fl_dsp`, `libs/fl_fx`, `libs/fl_wasm`, `libs/fl_core`, `libs/fl_engines`, `libs/fl_presets`, `plugins/fl_clap`
+## Current Status — Fase 3, Sprint 3.1 (Sequencer + Microtuning)
+- Modular CMake static/interface libraries: `libs/fl_simd`, `libs/fl_hal`, `libs/fl_dsp`, `libs/fl_fx`, `libs/fl_wasm`, `libs/fl_core`, `libs/fl_seq`, `libs/fl_engines`, `libs/fl_presets`, `plugins/fl_clap`
+- **1024-step × 4-track polymetric RT sequencer** (`libs/fl_seq`): sample-accurate BPM/clock mul-div, odd-step swing, ratchets (`1..8`), deterministic per-instance probability (`xoshiro128+`), parameter locks, and CRC-32 **`FLS2` TLV** serialization + fuzzer
+- **Per-instance microtuning** (`fl_tuning.{h,c}`): 7 built-in temperaments (`12-TET`, `Just 5-Limit`, `Pythagorean`, `19-TET`, `24-TET`, `31-TET`, `Bohlen-Pierce`), zero-malloc **Scala `.scl`** parser, log2 continuous interpolation, lock-free seqlock sync, and optional runtime **`MTS-ESP` (`0BSD`)** client shim (`libs/fl_hal/src/fl_mts_esp.c`)
+- Sequencer/microtuning academic references recorded in [`docs/SEQUENCER_ACADEMIC_REFERENCES.md`](docs/SEQUENCER_ACADEMIC_REFERENCES.md)
 - 16 registered synthesis engines (`fl_engine_vtable_t` ABI v2, live zero-malloc switching): `PolyBLEP Smoke`, `VA PRO`, `COLLIDE-NL`, `SEEDS`, `HYPER8`, `VITALIS`, `TAPE-TRON`, `ADDITIVE-512`, `MODULAR-X`, `VOX PRO`, `MOSAIC`, `RAVE-AI`, `GENDYN`, `PIANO-PM`, `PLATE-2D`, `WIND-BOW`
 - 8-module native `float32` stereo FX rack & master meter (`libs/fl_fx`): `DISPR`, `DYNEQ`, `TUBE RACK` (ADAA1/2), `FEM 3D` (16-mode SIMD), `SPFRZ`, `HTUNE` (YIN F0), `AMBI-VBAP` (FOA/HOA2 + MagLS), and `EBU R128 4× FIR True-Peak` lock-free telemetry
 - Fuel-metered, memory-capped multi-instance **`UserDspWasm` sandbox** (`libs/fl_wasm` + `wasm3` `MIT`, zero WASI/FS/network) with infinite-loop & `memory.grow` DoS guards
@@ -18,7 +21,7 @@ Clean-room, modular, **multi-instance** C11/C++17 synthesizer core (`Apache-2.0`
 - **`CLAP` (`MIT`, `1.2.9`) + `clap-wrapper` (`MIT`, `v0.18.0`) + Steinberg `VST3 SDK` (`MIT`, `v3.8.0_build_66`)** emitting self-contained `FrankenLuccaV2.clap` and `FrankenLuccaV2.vst3`
 - **`ITU-R BS.1770-4`** Dual-Regime loudness, 20-dim **MFCC** timbre diversity, and **SFDR** aliasing gates (`libebur128`, `MIT`)
 - Academic math verification recorded in [`docs/ACADEMIC_REFERENCES.md`](docs/ACADEMIC_REFERENCES.md)
-- Unit tests: `test_v2_multi_instance`, `test_spsc_tsan`, `test_simd_parity`, `test_tlv_fuzz`, `test_clap_multi_instance`, `test_bs1770_harness`, `test_audio_quality_gate`, `test_fx_rack`, `test_wasm_sandbox`, `test_preset_bank_audit` under `/W4 /WX` & `-Wall -Wextra -Wpedantic -Werror`
+- Unit tests: `test_v2_multi_instance`, `test_spsc_tsan`, `test_simd_parity`, `test_tlv_fuzz`, `test_clap_multi_instance`, `test_bs1770_harness`, `test_audio_quality_gate`, `test_fx_rack`, `test_wasm_sandbox`, `test_preset_bank_audit`, `test_seq_engine` under `/W4 /WX` & `-Wall -Wextra -Wpedantic -Werror`
 - CI workflow: `zero-gpl-audit`, `linux-x64-strict`, `windows-msvc-strict`, `linux-x64-sanitizers` (`ASan+UBSan` & `TSan`)
 
 ## Build, Test & Audit

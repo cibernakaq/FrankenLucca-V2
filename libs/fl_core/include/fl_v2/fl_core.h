@@ -10,6 +10,7 @@
 #include "fl_v2/fl_params.h"
 #include "fl_v2/fl_smat.h"
 #include "fl_v2/fl_tlv.h"
+#include "fl_v2/fl_tuning.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -51,6 +52,14 @@ void fl_core_mod_wheel(fl_core_t *core, uint8_t channel, float mod_01);
 int  fl_core_set_smat_slot(fl_core_t *core, uint32_t slot,
                            fl_mod_src_t src, fl_mod_dst_t dst,
                            fl_mod_src_t via, float amount);
+
+/* Per-instance microtuning API (lock-free seqlock into RT audio thread). */
+int  fl_core_set_tuning_table(fl_core_t *core, const fl_tuning_table_t *table);
+int  fl_core_set_tuning_preset(fl_core_t *core, fl_tuning_preset_t preset,
+                               uint8_t root_note, float ref_a4_hz);
+int  fl_core_load_tuning_scl(fl_core_t *core, const char *scl_text, size_t len,
+                             uint8_t root_note, float ref_a4_hz);
+void fl_core_get_tuning_table(const fl_core_t *core, fl_tuning_table_t *out_table);
 
 /* Versioned little-endian TLV state serialization (control thread). */
 size_t          fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t capacity);

@@ -30,6 +30,11 @@ struct fl_core {
     fl_mseg_node_t        shadow_mseg[FL_MSEG_MAX_NODES];
     uint32_t              shadow_mseg_count;
 
+    /* Lock-free seqlock microtuning table mirror (control -> audio thread). */
+    FL_ATOMIC(uint32_t)   tuning_seq;
+    fl_tuning_table_t     shadow_tuning;
+    uint32_t              audio_tuning_seq;
+
     /* Audio-thread-owned 32-voice polyphonic engine & stereo FX rack. */
     fl_voice_mgr_t        voice_mgr;
     fl_fx_rack_t          fx_rack;
@@ -163,6 +168,9 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
 
     fl_spsc_init(&core->event_q);
     fl_smat_init(&core->shadow_smat);
+    fl_tuning_init_12tet(&core->shadow_tuning, 440.0f);
+    FL_ATOMIC_INIT(&core->tuning_seq, 0u);
+    core->audio_tuning_seq = 0u;
     fl_fx_rack_init(&core->fx_rack, sr);
     FL_ATOMIC_INIT(&core->active_voices_mirror, 0u);
     FL_ATOMIC_INIT(&core->tel_m_lufs, fl_float_to_bits(-70.0f));
@@ -374,6 +382,64 @@ int fl_core_set_smat_slot(fl_core_t *core, uint32_t slot,
     return 1;
 }
 
+int fl_core_set_tuning_table(fl_core_t *core, const fl_tuning_table_t *table)
+{
+    uint32_t seq;
+    uint32_t i;
+    if (core == NULL || table == NULL) {
+        return 0;
+    }
+    for (i = 0u; i < 128u; ++i) {
+        if (!isfinite(table->freq_hz[i]) || table->freq_hz[i] <= 0.0f || table->freq_hz[i] > 24000.0f) {
+            return 0;
+        }
+    }
+    seq = FL_ATOMIC_LOAD(&core->tuning_seq, FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->tuning_seq, seq + 1u, FL_MO_RELEASE);
+    core->shadow_tuning = *table;
+    FL_ATOMIC_STORE(&core->tuning_seq, seq + 2u, FL_MO_RELEASE);
+    return 1;
+}
+
+int fl_core_set_tuning_preset(fl_core_t *core, fl_tuning_preset_t preset,
+                              uint8_t root_note, float ref_a4_hz)
+{
+    fl_tuning_table_t tbl;
+    if (core == NULL) {
+        return 0;
+    }
+    fl_tuning_load_preset(&tbl, preset, root_note, ref_a4_hz);
+    return fl_core_set_tuning_table(core, &tbl);
+}
+
+int fl_core_load_tuning_scl(fl_core_t *core, const char *scl_text, size_t len,
+                            uint8_t root_note, float ref_a4_hz)
+{
+    fl_tuning_table_t tbl;
+    if (core == NULL || !fl_tuning_parse_scl(&tbl, scl_text, len, root_note, ref_a4_hz)) {
+        return 0;
+    }
+    return fl_core_set_tuning_table(core, &tbl);
+}
+
+void fl_core_get_tuning_table(const fl_core_t *core, fl_tuning_table_t *out_table)
+{
+    fl_core_t *mut = (fl_core_t *)core;
+    uint32_t s0, s1;
+    if (out_table == NULL) {
+        return;
+    }
+    if (mut == NULL) {
+        fl_tuning_init_12tet(out_table, 440.0f);
+        return;
+    }
+    do {
+        s0 = FL_ATOMIC_LOAD(&mut->tuning_seq, FL_MO_ACQUIRE);
+        *out_table = mut->shadow_tuning;
+        s1 = FL_ATOMIC_LOAD(&mut->tuning_seq, FL_MO_ACQUIRE);
+    } while ((s0 & 1u) != 0u || s0 != s1);
+}
+
 size_t fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t capacity)
 {
     fl_tlv_snapshot_t snap;
@@ -497,6 +563,17 @@ void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frame
     }
 
     ftz = fl_audio_ftz_enter();
+    {
+        uint32_t s0 = FL_ATOMIC_LOAD(&core->tuning_seq, FL_MO_ACQUIRE);
+        if ((s0 & 1u) == 0u && s0 != core->audio_tuning_seq) {
+            fl_tuning_table_t candidate = core->shadow_tuning;
+            uint32_t s1 = FL_ATOMIC_LOAD(&core->tuning_seq, FL_MO_ACQUIRE);
+            if (s0 == s1) {
+                core->voice_mgr.tuning = candidate;
+                core->audio_tuning_seq = s0;
+            }
+        }
+    }
     fl_core_drain_events(core);
     fl_voice_mgr_render(&core->voice_mgr, out_l, out_r, frames);
     fx_type = (fl_fx_type_t)(int)core->voice_mgr.params[FL_PARAM_FX_TYPE];

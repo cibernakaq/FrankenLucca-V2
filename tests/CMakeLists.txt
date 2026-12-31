@@ -84,6 +84,15 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_preset_bank_audit COMMAND test_preset_bank_audit)
 
+add_executable(test_seq_engine
+    test_seq_engine.c
+)
+target_link_libraries(test_seq_engine PRIVATE fl::seq fl::core fl::hal fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_seq_engine PRIVATE m)
+endif()
+add_test(NAME test_seq_engine COMMAND test_seq_engine)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

@@ -1,0 +1,424 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* RT-safe 1024-step x 4-track polymetric sequencer engine (zero globals, zero malloc in RT). */
+
+#include "fl_v2/fl_seq.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+static uint32_t fl_splitmix32(uint32_t *state)
+{
+    uint32_t z = (*state += 0x9E3779B9u);
+    z = (z ^ (z >> 16u)) * 0x85EBCA6Bu;
+    z = (z ^ (z >> 13u)) * 0xC2B2AE35u;
+    return z ^ (z >> 16u);
+}
+
+static uint32_t fl_rotl32(uint32_t x, uint32_t k)
+{
+    return (x << k) | (x >> (32u - k));
+}
+
+static void fl_rng_seed(fl_seq_t *seq, uint32_t seed)
+{
+    uint32_t sm = seed != 0u ? seed : 0x51A7F00Du;
+    seq->rng_seed = seed;
+    seq->rng_state[0] = fl_splitmix32(&sm);
+    seq->rng_state[1] = fl_splitmix32(&sm);
+    seq->rng_state[2] = fl_splitmix32(&sm);
+    seq->rng_state[3] = fl_splitmix32(&sm);
+}
+
+static float fl_rng_unit_f(fl_seq_t *seq)
+{
+    uint32_t *s = seq->rng_state;
+    uint32_t result = s[0] + s[3];
+    uint32_t t = s[1] << 9u;
+    s[2] ^= s[0];
+    s[3] ^= s[1];
+    s[1] ^= s[2];
+    s[0] ^= s[3];
+    s[2] ^= t;
+    s[3] = fl_rotl32(s[3], 11u);
+    return (float)(result >> 8u) * (1.0f / 16777216.0f);
+}
+
+static float fl_seq_clampf(float v, float lo, float hi, float fallback)
+{
+    if (!isfinite(v)) {
+        return fallback;
+    }
+    if (v < lo) {
+        return lo;
+    }
+    if (v > hi) {
+        return hi;
+    }
+    return v;
+}
+
+static void fl_queue_note_off(fl_seq_t *seq, uint8_t ch, uint8_t note, uint64_t off_sample)
+{
+    uint32_t i;
+    uint32_t oldest_idx = 0u;
+    uint64_t earliest = UINT64_MAX;
+    for (i = 0u; i < FL_SEQ_MAX_PENDING_OFFS; ++i) {
+        if (!seq->pending_offs[i].active) {
+            seq->pending_offs[i].active = 1u;
+            seq->pending_offs[i].channel = ch;
+            seq->pending_offs[i].note = note;
+            seq->pending_offs[i].off_sample = off_sample;
+            return;
+        }
+        if (seq->pending_offs[i].off_sample < earliest) {
+            earliest = seq->pending_offs[i].off_sample;
+            oldest_idx = i;
+        }
+    }
+    seq->pending_offs[oldest_idx].channel = ch;
+    seq->pending_offs[oldest_idx].note = note;
+    seq->pending_offs[oldest_idx].off_sample = off_sample;
+}
+
+static void fl_queue_ratchet(fl_seq_t *seq, uint8_t ch, uint8_t note, uint8_t vel,
+                             uint64_t fire_sample, uint64_t off_sample)
+{
+    uint32_t i;
+    for (i = 0u; i < FL_SEQ_MAX_PENDING_RATCH; ++i) {
+        if (!seq->pending_ratchets[i].active) {
+            seq->pending_ratchets[i].active = 1u;
+            seq->pending_ratchets[i].channel = ch;
+            seq->pending_ratchets[i].note = note;
+            seq->pending_ratchets[i].velocity = vel;
+            seq->pending_ratchets[i].fire_sample = fire_sample;
+            seq->pending_ratchets[i].off_sample = off_sample;
+            return;
+        }
+    }
+}
+
+static void fl_flush_pending(fl_seq_t *seq, fl_core_t *core)
+{
+    uint32_t i;
+    for (i = 0u; i < FL_SEQ_MAX_PENDING_OFFS; ++i) {
+        if (seq->pending_offs[i].active) {
+            if (core != NULL) {
+                fl_core_note_off_ch(core, seq->pending_offs[i].channel,
+                                    seq->pending_offs[i].note, 0u);
+            }
+            seq->pending_offs[i].active = 0u;
+        }
+    }
+    for (i = 0u; i < FL_SEQ_MAX_PENDING_RATCH; ++i) {
+        seq->pending_ratchets[i].active = 0u;
+    }
+}
+
+static double fl_track_step_samples(const fl_seq_t *seq, const fl_seq_track_t *tr)
+{
+    double bpm = (double)fl_seq_clampf(seq->bpm, 20.0f, 300.0f, 120.0f);
+    double mul = (tr->clock_mul >= 1u) ? (double)tr->clock_mul : 1.0;
+    double div = (tr->clock_div >= 1u) ? (double)tr->clock_div : 1.0;
+    double base = (seq->sample_rate * 60.0) / (bpm * 4.0);
+    double out = base * (div / mul);
+    return (out >= 16.0) ? out : 16.0;
+}
+
+static void fl_fire_step(fl_seq_t *seq, fl_core_t *core, fl_seq_track_t *tr,
+                         const fl_seq_step_t *st, uint64_t now_sample,
+                         double step_samples)
+{
+    int note_i;
+    uint8_t note;
+    uint8_t vel;
+    uint8_t ratch;
+    double gate_frac;
+    uint64_t sub_len;
+    uint64_t gate_len;
+    uint8_t k;
+
+    if (!st->active || tr->muted) {
+        return;
+    }
+    if (st->probability <= 0.0f) {
+        return;
+    }
+    if (st->probability < 1.0f && fl_rng_unit_f(seq) > st->probability) {
+        return;
+    }
+
+    if ((st->flags & FL_SEQ_STEP_FLAG_PLOCK) != 0u &&
+        st->p_lock_param < (uint8_t)FL_PARAM_COUNT &&
+        isfinite(st->p_lock_value)) {
+        fl_core_set_param(core, (fl_param_id_t)st->p_lock_param, st->p_lock_value);
+    }
+
+    note_i = (int)st->note + (int)tr->transpose;
+    if (note_i < 0) { note_i = 0; }
+    if (note_i > 127) { note_i = 127; }
+    note = (uint8_t)note_i;
+    vel = (st->velocity > 0u) ? (uint8_t)(st->velocity & 0x7Fu) : 100u;
+    ratch = (st->ratchet >= 1u && st->ratchet <= FL_SEQ_MAX_RATCHET) ? st->ratchet : 1u;
+    gate_frac = (double)(st->gate_pct >= 1u && st->gate_pct <= 100u ? st->gate_pct : 50u) * 0.01;
+    sub_len = (uint64_t)(step_samples / (double)ratch);
+    if (sub_len < 8u) { sub_len = 8u; }
+    gate_len = (uint64_t)((double)sub_len * gate_frac);
+    if (gate_len < 4u) { gate_len = 4u; }
+
+    fl_core_note_on_ch(core, tr->midi_channel, note, vel);
+    seq->notes_triggered++;
+    fl_queue_note_off(seq, tr->midi_channel, note, now_sample + gate_len);
+
+    for (k = 1u; k < ratch; ++k) {
+        uint64_t fire_at = now_sample + (uint64_t)k * sub_len;
+        fl_queue_ratchet(seq, tr->midi_channel, note, vel, fire_at, fire_at + gate_len);
+    }
+}
+
+fl_seq_t *fl_seq_create(double sample_rate, uint32_t seed)
+{
+    fl_seq_t *seq = (fl_seq_t *)calloc(1u, sizeof(*seq));
+    if (seq == NULL) {
+        return NULL;
+    }
+    seq->sample_rate = (isfinite(sample_rate) && sample_rate >= 8000.0 && sample_rate <= 384000.0)
+        ? sample_rate : 48000.0;
+    seq->bpm = 120.0f;
+    seq->swing = 0.0f;
+    fl_seq_reset(seq, seed);
+    return seq;
+}
+
+void fl_seq_destroy(fl_seq_t *seq)
+{
+    free(seq);
+}
+
+void fl_seq_reset(fl_seq_t *seq, uint32_t seed)
+{
+    uint32_t t;
+    if (seq == NULL) {
+        return;
+    }
+    fl_rng_seed(seq, seed);
+    seq->sample_pos = 0u;
+    seq->notes_triggered = 0u;
+    memset(seq->pending_offs, 0, sizeof(seq->pending_offs));
+    memset(seq->pending_ratchets, 0, sizeof(seq->pending_ratchets));
+    for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
+        fl_seq_track_t *tr = &seq->tracks[t];
+        if (tr->length == 0u || tr->length > FL_SEQ_MAX_STEPS) {
+            tr->length = 16u;
+        }
+        if (tr->clock_mul == 0u || tr->clock_mul > 16u) {
+            tr->clock_mul = 1u;
+        }
+        if (tr->clock_div == 0u || tr->clock_div > 16u) {
+            tr->clock_div = 1u;
+        }
+        tr->midi_channel = (uint8_t)(t & 0x0Fu);
+        tr->cur_step = 0u;
+        tr->step_accum_samples = 0.0;
+    }
+}
+
+void fl_seq_set_bpm(fl_seq_t *seq, float bpm)
+{
+    if (seq != NULL) {
+        seq->bpm = fl_seq_clampf(bpm, 20.0f, 300.0f, 120.0f);
+    }
+}
+
+float fl_seq_get_bpm(const fl_seq_t *seq) { return (seq != NULL) ? seq->bpm : 120.0f; }
+
+void fl_seq_set_swing(fl_seq_t *seq, float swing_0_45)
+{
+    if (seq != NULL) {
+        seq->swing = fl_seq_clampf(swing_0_45, 0.0f, 0.45f, 0.0f);
+    }
+}
+
+float fl_seq_get_swing(const fl_seq_t *seq) { return (seq != NULL) ? seq->swing : 0.0f; }
+
+void fl_seq_set_playing(fl_seq_t *seq, int playing, fl_core_t *core)
+{
+    if (seq == NULL) {
+        return;
+    }
+    if (!playing && seq->playing) {
+        fl_flush_pending(seq, core);
+        if (core != NULL) {
+            fl_core_all_notes_off(core);
+        }
+    }
+    seq->playing = playing ? 1u : 0u;
+}
+
+int fl_seq_is_playing(const fl_seq_t *seq) { return (seq != NULL && seq->playing) ? 1 : 0; }
+
+void fl_seq_set_seed(fl_seq_t *seq, uint32_t seed)
+{
+    if (seq != NULL) {
+        fl_rng_seed(seq, seed);
+    }
+}
+
+int fl_seq_set_track_length(fl_seq_t *seq, uint32_t track, uint32_t length)
+{
+    if (seq == NULL || track >= FL_SEQ_MAX_TRACKS || length == 0u || length > FL_SEQ_MAX_STEPS) {
+        return 0;
+    }
+    seq->tracks[track].length = length;
+    if (seq->tracks[track].cur_step >= length) {
+        seq->tracks[track].cur_step = 0u;
+    }
+    return 1;
+}
+
+int fl_seq_set_track_clock(fl_seq_t *seq, uint32_t track, uint8_t mul, uint8_t div)
+{
+    if (seq == NULL || track >= FL_SEQ_MAX_TRACKS || mul == 0u || mul > 16u || div == 0u || div > 16u) {
+        return 0;
+    }
+    seq->tracks[track].clock_mul = mul;
+    seq->tracks[track].clock_div = div;
+    return 1;
+}
+
+int fl_seq_set_track_mute(fl_seq_t *seq, uint32_t track, int muted)
+{
+    if (seq == NULL || track >= FL_SEQ_MAX_TRACKS) {
+        return 0;
+    }
+    seq->tracks[track].muted = muted ? 1u : 0u;
+    return 1;
+}
+
+int fl_seq_set_track_transpose(fl_seq_t *seq, uint32_t track, int8_t semitones)
+{
+    if (seq == NULL || track >= FL_SEQ_MAX_TRACKS) {
+        return 0;
+    }
+    if (semitones < -48) { semitones = -48; }
+    if (semitones > 48) { semitones = 48; }
+    seq->tracks[track].transpose = semitones;
+    return 1;
+}
+
+int fl_seq_set_step(fl_seq_t *seq, uint32_t track, uint32_t step, const fl_seq_step_t *data)
+{
+    fl_seq_step_t s;
+    if (seq == NULL || data == NULL || track >= FL_SEQ_MAX_TRACKS || step >= FL_SEQ_MAX_STEPS) {
+        return 0;
+    }
+    s = *data;
+    s.active = s.active ? 1u : 0u;
+    s.note = (uint8_t)(s.note & 0x7Fu);
+    s.velocity = (uint8_t)(s.velocity & 0x7Fu);
+    if (s.gate_pct < 1u || s.gate_pct > 100u) { s.gate_pct = 50u; }
+    if (s.ratchet < 1u || s.ratchet > FL_SEQ_MAX_RATCHET) { s.ratchet = 1u; }
+    if (s.micro_ticks < -48) { s.micro_ticks = -48; }
+    if (s.micro_ticks > 48) { s.micro_ticks = 48; }
+    s.probability = fl_seq_clampf(s.probability, 0.0f, 1.0f, 1.0f);
+    if (!isfinite(s.p_lock_value)) {
+        s.flags &= (uint8_t)(0xFFu ^ FL_SEQ_STEP_FLAG_PLOCK);
+        s.p_lock_value = 0.0f;
+    }
+    seq->tracks[track].steps[step] = s;
+    return 1;
+}
+
+int fl_seq_get_step(const fl_seq_t *seq, uint32_t track, uint32_t step, fl_seq_step_t *out)
+{
+    if (seq == NULL || out == NULL || track >= FL_SEQ_MAX_TRACKS || step >= FL_SEQ_MAX_STEPS) {
+        return 0;
+    }
+    *out = seq->tracks[track].steps[step];
+    return 1;
+}
+
+void fl_seq_clear_track(fl_seq_t *seq, uint32_t track)
+{
+    if (seq == NULL || track >= FL_SEQ_MAX_TRACKS) {
+        return;
+    }
+    memset(seq->tracks[track].steps, 0, sizeof(seq->tracks[track].steps));
+    seq->tracks[track].cur_step = 0u;
+    seq->tracks[track].step_accum_samples = 0.0;
+}
+
+uint32_t fl_seq_track_step_index(const fl_seq_t *seq, uint32_t track)
+{
+    if (seq == NULL || track >= FL_SEQ_MAX_TRACKS) {
+        return 0u;
+    }
+    return seq->tracks[track].cur_step;
+}
+
+uint64_t fl_seq_notes_triggered(const fl_seq_t *seq)
+{
+    return (seq != NULL) ? seq->notes_triggered : 0u;
+}
+
+void fl_seq_process_block(fl_seq_t *seq, fl_core_t *core, uint32_t frames)
+{
+    uint32_t i;
+    uint32_t t;
+    uint64_t block_end;
+
+    if (seq == NULL || core == NULL || frames == 0u || !seq->playing) {
+        return;
+    }
+
+    block_end = seq->sample_pos + (uint64_t)frames;
+
+    /* 1. Dispatch due pending note-offs. */
+    for (i = 0u; i < FL_SEQ_MAX_PENDING_OFFS; ++i) {
+        if (seq->pending_offs[i].active && seq->pending_offs[i].off_sample < block_end) {
+            fl_core_note_off_ch(core, seq->pending_offs[i].channel,
+                                seq->pending_offs[i].note, 0u);
+            seq->pending_offs[i].active = 0u;
+        }
+    }
+
+    /* 2. Dispatch due ratchet sub-hits. */
+    for (i = 0u; i < FL_SEQ_MAX_PENDING_RATCH; ++i) {
+        if (seq->pending_ratchets[i].active && seq->pending_ratchets[i].fire_sample < block_end) {
+            fl_seq_pending_ratchet_t *r = &seq->pending_ratchets[i];
+            fl_core_note_on_ch(core, r->channel, r->note, r->velocity);
+            seq->notes_triggered++;
+            fl_queue_note_off(seq, r->channel, r->note, r->off_sample);
+            r->active = 0u;
+        }
+    }
+
+    /* 3. Advance polymetric tracks with sample-accurate accumulators + odd-step swing. */
+    for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
+        fl_seq_track_t *tr = &seq->tracks[t];
+        double base_step = fl_track_step_samples(seq, tr);
+        uint32_t guard = 0u;
+        while (tr->step_accum_samples < (double)frames && guard < 16u) {
+            uint64_t fire_sample = seq->sample_pos + (uint64_t)(tr->step_accum_samples + 0.5);
+            uint32_t step_idx = tr->cur_step % tr->length;
+            double next_dur = base_step;
+            if ((step_idx & 1u) == 0u) {
+                next_dur += (double)seq->swing * base_step;
+            } else {
+                next_dur -= (double)seq->swing * base_step;
+            }
+            if (next_dur < 16.0) { next_dur = 16.0; }
+
+            fl_fire_step(seq, core, tr, &tr->steps[step_idx], fire_sample, next_dur);
+            tr->cur_step = (step_idx + 1u) % tr->length;
+            tr->step_accum_samples += next_dur;
+            guard++;
+        }
+        tr->step_accum_samples -= (double)frames;
+        if (tr->step_accum_samples < 0.0) {
+            tr->step_accum_samples = 0.0;
+        }
+    }
+
+    seq->sample_pos = block_end;
+}

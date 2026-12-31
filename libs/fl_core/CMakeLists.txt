@@ -3,6 +3,7 @@ add_library(fl_core STATIC
     src/fl_params.c
     src/fl_engine_polyblep.c
     src/fl_smat.c
+    src/fl_tuning.c
     src/fl_voice_mgr.c
     src/fl_tlv.c
     src/fl_core.c

@@ -9,6 +9,7 @@ endif()
 
 add_library(fl_hal STATIC
     src/fl_hal_bind.c
+    src/fl_mts_esp.c
     ${FL_HAL_MC_SRC}
 )
 add_library(fl::hal ALIAS fl_hal)
@@ -22,6 +23,6 @@ target_link_libraries(fl_hal
     PUBLIC Threads::Threads
 )
 
-if(ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+if(NOT WIN32)
     target_link_libraries(fl_hal PRIVATE ${CMAKE_DL_LIBS})
 endif()

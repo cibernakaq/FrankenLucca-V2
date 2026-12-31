@@ -178,6 +178,7 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
     mgr->active_engine_idx = 0u;
     mgr->engine = mgr->engines[0];
     fl_smat_init(&mgr->smat);
+    fl_tuning_init_12tet(&mgr->tuning, 440.0f);
 
     for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
         const fl_param_desc_t *desc = fl_param_get_desc((fl_param_id_t)i);
@@ -382,7 +383,7 @@ void fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, fl
     v->pan = 0.0f;
 
     memset(&rctx, 0, sizeof(rctx));
-    rctx.freq_hz = (float)(440.0 * pow(2.0, ((double)v->current_midi - 69.0) / 12.0));
+    rctx.freq_hz = fl_tuning_midi_to_hz(&mgr->tuning, v->current_midi);
     rctx.detune_cents = mgr->params[FL_PARAM_OSC_DETUNE_CENTS];
     rctx.waveform = mgr->params[FL_PARAM_OSC_WAVEFORM];
     rctx.pulse_width = mgr->params[FL_PARAM_OSC_PULSE_WIDTH];
@@ -616,7 +617,7 @@ void fl_voice_mgr_render(fl_voice_mgr_t *mgr, float *out_l, float *out_r, uint32
 
             memset(&rctx, 0, sizeof(rctx));
             pitch_midi = v->current_midi + v->bend_semitones + dsts[FL_MOD_DST_PITCH_SEMITONES] * 12.0f;
-            rctx.freq_hz = (float)(440.0 * pow(2.0, ((double)pitch_midi - 69.0) / 12.0));
+            rctx.freq_hz = fl_tuning_midi_to_hz(&mgr->tuning, pitch_midi);
             rctx.detune_cents = mgr->params[FL_PARAM_OSC_DETUNE_CENTS] + dsts[FL_MOD_DST_DETUNE_CENTS] * 100.0f;
             rctx.waveform = mgr->params[FL_PARAM_OSC_WAVEFORM];
             rctx.pulse_width = fl_vm_clampf(mgr->params[FL_PARAM_OSC_PULSE_WIDTH] + dsts[FL_MOD_DST_PULSE_WIDTH] * 0.4f, 0.05f, 0.95f);

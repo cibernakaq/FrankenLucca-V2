@@ -13,6 +13,7 @@
 #include "fl_v2/fl_lfo.h"
 #include "fl_v2/fl_params.h"
 #include "fl_v2/fl_smat.h"
+#include "fl_v2/fl_tuning.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -76,6 +77,7 @@ typedef struct fl_voice_mgr {
     fl_voice_t                voices[FL_MAX_VOICES];
     fl_mpe_channel_t          channels[FL_MPE_CHANNELS];
     fl_smat_t                 smat;
+    fl_tuning_table_t         tuning;
     fl_mseg_node_t            mseg_template[FL_MSEG_MAX_NODES];
     uint32_t                  mseg_node_count;
     float                     params[FL_PARAM_COUNT];

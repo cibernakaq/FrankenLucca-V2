@@ -81,6 +81,7 @@ add_subdirectory(libs/fl_dsp)
 add_subdirectory(libs/fl_fx)
 add_subdirectory(libs/fl_wasm)
 add_subdirectory(libs/fl_core)
+add_subdirectory(libs/fl_seq)
 add_subdirectory(libs/fl_engines)
 add_subdirectory(libs/fl_presets)
 
