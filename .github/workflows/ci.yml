@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Configure & build (Release, -Werror)
+      - name: Configure & build (Release, -Werror, CLAP + VST3)
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel
@@ -31,7 +31,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Configure & build (Release, /W4 /WX)
+      - name: Configure & build (Release, /W4 /WX, CLAP + VST3)
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --config Release --parallel
@@ -44,11 +44,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: ASan + UBSan
         run: |
-          cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug -DFL_V2_ENABLE_ASAN=ON
+          cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug -DFL_V2_ENABLE_ASAN=ON -DFL_V2_BUILD_VST3=OFF
           cmake --build build-asan --parallel
           ctest --test-dir build-asan --output-on-failure
       - name: TSan
         run: |
-          cmake -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DFL_V2_ENABLE_TSAN=ON
+          cmake -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DFL_V2_ENABLE_TSAN=ON -DFL_V2_BUILD_VST3=OFF
           cmake --build build-tsan --parallel
           ctest --test-dir build-tsan --output-on-failure

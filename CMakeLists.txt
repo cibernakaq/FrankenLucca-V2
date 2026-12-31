@@ -1,6 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.21)
+if(POLICY CMP0091)
+    cmake_policy(SET CMP0091 NEW)
+endif()
 project(FrankenLuccaV2 VERSION 2.0.0 LANGUAGES C CXX)
+
+if(MSVC AND NOT DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL" CACHE STRING "MSVC runtime library")
+endif()
 
 include(CheckCCompilerFlag)
 
@@ -12,9 +19,20 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 option(FL_V2_BUILD_TESTS "Build FrankenLucca V2 unit tests" ON)
 option(FL_V2_ENABLE_ASAN "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(FL_V2_ENABLE_TSAN "Enable ThreadSanitizer" OFF)
+
+if(ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+    set(FL_V2_DEFAULT_PLUGINS OFF)
+else()
+    set(FL_V2_DEFAULT_PLUGINS ON)
+endif()
+
+option(FL_V2_BUILD_PLUGINS "Build CLAP / VST3 DAW plugins" ${FL_V2_DEFAULT_PLUGINS})
+option(FL_V2_BUILD_VST3 "Build VST3 wrapper via clap-wrapper + MIT VST3 SDK v3.8.0" ${FL_V2_DEFAULT_PLUGINS})
 
 add_library(fl_v2_warnings INTERFACE)
 if(MSVC)
@@ -50,10 +68,20 @@ if(FL_V2_ENABLE_TSAN)
     endif()
 endif()
 
+# Vendored permissive Bucket A (MIT) dependencies
+add_subdirectory(third_party/libebur128)
+if(FL_V2_BUILD_PLUGINS)
+    add_subdirectory(third_party/clap EXCLUDE_FROM_ALL)
+endif()
+
 add_subdirectory(libs/fl_simd)
 add_subdirectory(libs/fl_hal)
 add_subdirectory(libs/fl_dsp)
 add_subdirectory(libs/fl_core)
+
+if(FL_V2_BUILD_PLUGINS)
+    add_subdirectory(plugins/fl_clap)
+endif()
 
 if(FL_V2_BUILD_TESTS)
     enable_testing()

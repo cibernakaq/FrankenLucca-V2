@@ -38,3 +38,34 @@ if(NOT MSVC)
     target_link_libraries(test_tlv_fuzz PRIVATE m)
 endif()
 add_test(NAME test_tlv_fuzz COMMAND test_tlv_fuzz)
+
+add_executable(test_bs1770_harness
+    test_bs1770_harness.c
+)
+target_link_libraries(test_bs1770_harness PRIVATE fl::core fl::ebur128 fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_bs1770_harness PRIVATE m)
+endif()
+add_test(NAME test_bs1770_harness COMMAND test_bs1770_harness)
+
+if(FL_V2_BUILD_PLUGINS)
+    add_executable(test_clap_multi_instance
+        test_clap_multi_instance.c
+    )
+    target_link_libraries(test_clap_multi_instance PRIVATE fl::core clap fl_v2_warnings)
+    if(NOT MSVC)
+        target_link_libraries(test_clap_multi_instance PRIVATE m ${CMAKE_DL_LIBS})
+    endif()
+    add_dependencies(test_clap_multi_instance FrankenLuccaV2_clap)
+    if(FL_V2_BUILD_VST3)
+        add_dependencies(test_clap_multi_instance FrankenLuccaV2_vst3)
+        add_test(NAME test_clap_multi_instance
+                 COMMAND test_clap_multi_instance
+                     $<TARGET_FILE:FrankenLuccaV2_clap>
+                     $<TARGET_FILE:FrankenLuccaV2_vst3>)
+    else()
+        add_test(NAME test_clap_multi_instance
+                 COMMAND test_clap_multi_instance
+                     $<TARGET_FILE:FrankenLuccaV2_clap>)
+    endif()
+endif()
