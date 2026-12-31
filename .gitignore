@@ -1,0 +1,16 @@
+build/
+out/
+.cache/
+.vs/
+.vscode/
+__pycache__/
+*.pyc
+*.obj
+*.o
+*.exe
+*.dll
+*.so
+*.dylib
+*.clap
+*.vst3
+.DS_Store

@@ -1,0 +1,68 @@
+# FrankenLucca V2 Master Plan (`Apache-2.0` Core + Commercial Studio Pro)
+
+> **Baseline Origin:** Sealed V1 `Felucca Unleashed v5.70` / `FrankenLucca Studio 5.5.25` LTS (`~8.6/10`, `GPL-3.0-only`).
+> **License Architecture:** **Open-Core** — `FrankenLucca V2` (`Apache-2.0`) + `FrankenLucca Studio Pro` (`LicenseRef-FrankenLucca-Commercial`, `applicationId = org.frankenlucca.studiopro`).
+> **Total Effort to Tablet MVF with Active Hexagon NPU (Fases 0 + 1 + 2):** **`~9.5×–15.5×` V1 Wave 1** (`~25–30%` faster than the original `v5.61` blueprint thanks to `v5.63–v5.70` kernel isolation).
+
+---
+
+## 1. Verified Reusable Asset Inventory from V1 (`v5.70`)
+
+### Bucket B — Solo-Authored Isolated Zero-GPL (`72` Core files / `41,192` LOC, `65/65` standalone)
+Re-licensed by sole author (`cibernakaq`) cleanly under `Apache-2.0` when imported into `FrankenLucca V2`:
+- **Base headers (`3`):** `fl_orig_math.h`, `fl_orig_dsp.h`, `fl_orig_wdf.h`
+- **Engine kernels (`47`):** 100% of solo-authored original engines (`VITALIS`, `HYPER8`, `VA PRO`, `FAUNA`, `SEEDS`, `VOX PRO`, `LYRIC-VOX`, `COLLIDE-NL`, `TAPE-TRON`, `ADDITIVE-512`, `MODULAR-X`, `RAVE-AI`, `MOSAIC`, `GENDYN`, `WAVELET`, `GLISSON`, `TEXTURA`, `ITER-MOD`, `WASSERSTEIN`, `PHISEM`, `PORT-HAM`, `QUANTUM`, `MORPHO-RD`, `TZFM-LPG`, `WIND-BOW`, `ADDITIVE-64`, `PIANO-PM`, `CHEBYSHEV`, `SUBHARM`, `LPC-BEND`, `BRASS-LIP`, `BYTEBEAT`, `GRIMM`, `FRODHES`, `NOISE PRO`, `PLATE-2D`, `PHASE-VOC`, `PULSAR`, `SCANNED`, `NEURAL`, `SPECTRA-SMS`, `ATTRACTOR`, `BS2`, `SWARM-3D`, `WGUIDE`, etc.)
+- **FX / spatial (`9`):** `DISPR`, `DYNEQ`, `EBU R128 4× FIR TP`, `TUBE RACK`, `FEM 3D`, `ambi_vbap`, `mosaic_embed`, `spfrz`, `htune`
+- **Sequencer / generative (`9`):** `Aksak`, `FL-PAT v2`, `Symbolic Groove`, `Canon`, `ChordCond`, `Polyrhythm`, `seq_gen_acad`, `seq_gen_frontier`, `gen_editor`
+- **Portable infra (`4`):** `fl_simd.h` (NEON/SSE2/scalar), `platform/fl_hal.h`, `platform/fl_mc_posix.{h,c}` (`TSan`-clean)
+
+### Bucket A — Permissive Third-Party (Attribution Required in `THIRD_PARTY_NOTICES.md`)
+- `CLAP` (`MIT`) + `clap-wrapper` (`MIT`) for `VST3` / `AUv2` / Standalone DAW targets
+- `wasm3` (`MIT`), `RTNeural` (`BSD-3`), `signalsmith-*` (`MIT`), `chowdsp_wdf` (`BSD-3`), `libebur128` (`MIT`), `libMTSClient` (`0BSD`), `audio_decoders` (`MIT/PD`), `lzfse` (`BSD-3`)
+- `Mutable Instruments` (`MIT`), `Dexed msfa` (`Apache-2.0`), `Hügelton Felucca-Engines` (`MIT`), `DaisySP` / `klattsch` (`MIT`), `Saadet P5` & `keytouch` (`MPL-2.0`), `CC0`/`OFL` assets
+
+### Bucket C — Strictly Excluded (`0%` Allowed)
+`Felucca` core/LCD shell (`GPL-3.0-only`), `RemoteFM1` Android base, `Caravel`, `Stallion`, `Surge XT`/`sst-filters`, `Tessera`, `Quantum GammaWave`, `Guru-600`, `DUELL`, `Skiff`, `FuMi-1`, `KARMA/LXR-02`.
+
+---
+
+## 2. Phased Roadmap (`Fases 0 → 4+`)
+
+### Fase 0 — Core Kernel, HAL, CLAP & CI (`~10–14k` LOC · `2.5×–4×` Wave 1)
+- **Sprint 0.1 — Skeleton, Contracts & Gates (`~1.2×` Wave 1):**
+  - Modular CMake static libraries (`libs/fl_hal`, `libs/fl_simd`, `libs/fl_core`, `libs/fl_dsp`, `plugins/fl_clap`, `tests/`, `tools/`).
+  - Port `fl_simd.h`, evolve `fl_hal_host_t` with `void *ctx`, port `fl_mc_posix.{h,c}` (`TSan`-clean).
+  - Lock-free C11 `_Atomic` SPSC event/parameter queues, typed `fl_param_id_t` bus, multi-instance PolyBLEP smoke engine.
+  - Tests: `test_v2_multi_instance`, `test_spsc_tsan`, `test_simd_parity`.
+- **Sprint 0.2 — Voices, Modulation, TLV & Multi-Instance DAW (`~1.5×–2.5×` Wave 1):**
+  - 32-voice polyphonic voice manager (FTZ/DAZ entry, click-free steal, MPE, portamento).
+  - Decoupled DADSR/MSEG envelopes, LFOs, `SMAT` modulation matrix, and `fl_engine_vtable_t`.
+  - Versioned little-endian **TLV** state format with strict range/`isfinite()` validation + `ASan+UBSan` fuzzer.
+  - **`CLAP` (`MIT`) + `clap-wrapper` (`MIT`)** emitting `.clap` and `.vst3` verified with **2+ simultaneous instances** + `BS.1770-4` harness.
+
+### Fase 1 — Sound MVF (`~14–20k` LOC new/glue + `fl_orig/` · `2×–3.5×` Wave 1)
+- Wire `16–20` flagship engines behind `fl_engine_vtable_t` (`VITALIS`, `HYPER8`, `VA PRO`, `FAUNA`, `SEEDS`, `VOX PRO`, `LYRIC-VOX`, `COLLIDE-NL`, `TAPE-TRON`, `ADDITIVE-512`, `MODULAR-X`, `RAVE-AI`, `MOSAIC` + Bucket A `MI`/`Dexed`/`Hügelton`/`P5`).
+- Wire `fl_orig/fx/` (`DISPR`, `DYNEQ`, `TUBE RACK`, `FEM 3D`, `EBU R128 4× TP`, `SPFRZ`, `HTUNE`, `AMBI`) + `signalsmith`/`chowdsp_wdf`/`RTNeural`.
+- Integrate `UserDspWasm` (`wasm3` MIT with preemptive fuel metering & capped `memory.grow`).
+- Curate `300–400` audited presets passing `BS.1770-4` Dual-Regime, 20-dim MFCC diversity, and SFDR clarity gates.
+
+### Fase 2 — `FrankenLucca Studio Pro` Android + Hexagon NPU (`~22–32k` LOC · `5×–8×` Wave 1)
+- Executed in `FrankenLucca Studio Pro` (`applicationId = org.frankenlucca.studiopro`, side-by-side with V1 on `OPD2514`).
+- Hardened typed JNI bridge over `fl_core_t*` (zero `800×600` LCD, zero `ED_CRV` SysEx), `Oboe` RT audio, USB/BLE MIDI.
+- **Key Strategic Milestone:** Single `LiteRtRuntimeManager` linking **Qualcomm QNN Hexagon HTP NPU** (`SM8850P` / `OPD2514`) and **MediaTek NeuroPilot APU** with graceful GPU/CPU fallback and `onTrimMemory()`.
+- Flagship Kotlin/Compose MVVM UI (light & dark themes from Day 1, R8 + `detekt 2.0` + Android Lint + `OPD2514` instrumented tests).
+
+### Fase 3 — Sequencing & Clean-Room Macro Composer (`~8–12k` LOC + `fl_orig/seq/` · `2×–3×` Wave 1)
+- 1024-step multi-track sequencer + `G3:GEN LAB` porting all `9` `fl_orig/seq/` modules.
+- Fresh clean-room macro composer implemented from peer-reviewed literature (`SEQUENCER_ACADEMIC_REFERENCES.md`; zero Tessera/Skiff GPL code).
+- `MTS-ESP` (`0BSD`) microtuning client.
+
+### Fase 4+ — On-Demand Modular Expansion (`~2–4k` LOC / `1×–2×` Wave 1 per module)
+- Remaining `47` `fl_orig/` kernels, new Zavalishin ZDF filters, Wasm `/demo/` V2, Linux ARM64 SBC (Raspberry Pi 5 / CM5), commercial distribution.
+
+---
+
+## 3. Clean-Room & Legal Verification Checklist
+- Every commit passes `python tools/audit_zero_gpl.py` (`0` violations).
+- Every new/revised DSP engine logs verified academic citations in `docs/ACADEMIC_REFERENCES.md` prior to coding.
+- Confirm final commercial licensing / EULA terms with an IP attorney before public commercial distribution.

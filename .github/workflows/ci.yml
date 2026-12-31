@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  zero-gpl-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run ZERO_GPL_STRICT hygiene audit
+        run: python3 tools/audit_zero_gpl.py
+
+  linux-x64-strict:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure & build (Release, -Werror)
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure
+
+  linux-x64-sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ASan + UBSan
+        run: |
+          cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug -DFL_V2_ENABLE_ASAN=ON
+          cmake --build build-asan --parallel
+          ctest --test-dir build-asan --output-on-failure
+      - name: TSan
+        run: |
+          cmake -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DFL_V2_ENABLE_TSAN=ON
+          cmake --build build-tsan --parallel
+          ctest --test-dir build-tsan --output-on-failure
