@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+add_library(fl_core STATIC
+    src/fl_params.c
+    src/fl_core.c
+)
+add_library(fl::core ALIAS fl_core)
+add_library(fl_v2_core ALIAS fl_core)
+
+target_include_directories(fl_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(fl_core
+    PUBLIC fl::hal fl::simd fl::dsp
+    PRIVATE fl_v2_warnings
+)
+
+if(NOT MSVC)
+    target_link_libraries(fl_core PUBLIC m)
+endif()

@@ -27,6 +27,17 @@ jobs:
       - name: Run CTest
         run: ctest --test-dir build --output-on-failure
 
+  windows-msvc-strict:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure & build (Release, /W4 /WX)
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --parallel
+      - name: Run CTest
+        run: ctest --test-dir build -C Release --output-on-failure
+
   linux-x64-sanitizers:
     runs-on: ubuntu-latest
     steps:

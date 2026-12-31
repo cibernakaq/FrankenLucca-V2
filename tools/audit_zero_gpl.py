@@ -73,7 +73,14 @@ def extract_spdx_tokens(raw_value: str) -> list[str]:
 
 
 def should_check_os_leaks(rel_posix: str) -> bool:
-    return rel_posix.startswith("include/fl_v2/") or rel_posix.startswith("src/fl_core/")
+    return (
+        rel_posix.startswith("libs/fl_core/")
+        or rel_posix.startswith("libs/fl_dsp/")
+        or rel_posix.startswith("libs/fl_simd/")
+        or rel_posix.startswith("libs/fl_hal/include/")
+        or rel_posix.startswith("include/fl_v2/")
+        or rel_posix.startswith("src/fl_core/")
+    )
 
 
 def main() -> int:

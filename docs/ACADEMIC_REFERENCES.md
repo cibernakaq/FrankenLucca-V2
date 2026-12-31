@@ -1,0 +1,73 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Academic References & Mathematical Verification (`FrankenLucca V2`)
+
+This document records the peer-reviewed literature, governing equations, discretization choices, numerical stability guards, and known limitations for every DSP algorithm and fast-math kernel introduced in `FrankenLucca V2`.
+
+---
+
+## 1. PolyBLEP Band-Limited Oscillator (`libs/fl_dsp/src/fl_polyblep.c`)
+
+### Primary Citations
+1. V. Välimäki and A. Huovilainen, "Antialiasing Oscillators in Subtractive Synthesis," *IEEE Signal Processing Magazine*, vol. 24, no. 2, pp. 116–125, Mar. 2007.
+2. V. Välimäki, J. Pekonen, and J. Nam, "Perceptually Informed Synthesis of Bandlimited Classical Waveforms Using Integrated Polynomial Interpolation," *J. Acoust. Soc. Am. (JASA)*, vol. 131, no. 1, pp. 974–986, Jan. 2012.
+
+### Governing Equations & Equation-to-Code Correspondence
+- **Normalized phase & `FS` invariance:**
+  Phase $t \in [0, 1)$ is stored in `double` (`osc->phase`) to preserve pitch accuracy at low frequencies and high sample rates up to `384 kHz`.
+  The phase increment is clamped strictly at Nyquist:
+  $$dt = \mathrm{clamp}\!\left(\frac{f_0}{f_s},\; 0.0,\; 0.5\right)$$
+  Non-finite frequencies map to `0.0`.
+
+- **2-point, 2nd-order PolyBLEP residual $p(t, dt)$:**
+  When $dt > 0$:
+  $$p(t, dt) = \begin{cases}
+  2x - x^2 - 1, & t < dt,\quad x = \dfrac{t}{dt} \\[6pt]
+  x^2 + 2x + 1, & t > 1 - dt,\quad x = \dfrac{t - 1}{dt} \\[6pt]
+  0, & \text{otherwise}
+  \end{cases}$$
+  When $dt = 0$, $p(t, dt) = 0$.
+
+- **Sine:**
+  $$y_{\text{sine}}(t) = \sin(2\pi t)$$
+
+- **Rising Sawtooth (discontinuity of $+2$ at wrap $t = 0$):**
+  $$y_{\text{saw}}(t) = (2t - 1) - p(t, dt)$$
+
+- **Zero-DC Variable-Width Pulse:**
+  With duty cycle $w = \mathrm{clamp}(\text{pw}, 0.05, 0.95)$ and wrapped falling-edge phase $t_2 = t - w - \lfloor t - w \rfloor \in [0, 1)$:
+  $$y_{\text{pulse}}(t) = s(t) + p(t, dt) - p(t_2, dt) - (2w - 1)$$
+  where $s(t) = +1$ for $t < w$ and $-1$ otherwise.
+  - Rising edge at $t = 0$ contributes $+p(t, dt)$ (step from $-1$ to $+1$).
+  - Falling edge at $t = w$ contributes $-p(t_2, dt)$ (step from $+1$ to $-1$).
+  - Subtracting $(2w - 1)$ removes the exact theoretical DC mean $w(+1) + (1 - w)(-1) = 2w - 1$ for any duty cycle $w$.
+
+### Stability, Critique & Deviations
+- All outputs are guarded with `isfinite()`; non-finite values return `0.0f`.
+- **Published critique / known limitation:** The 2-point quadratic PolyBLEP residual achieves ~12 dB/oct alias suppression near Nyquist and exhibits slight passband droop at very high $f_0 / f_s$ ratios (Välimäki et al., 2012). This is intentional and sufficient for the Sprint 0.1 smoke engine; Fase 1 flagship subtractive engines (`VA PRO`, `HYPER8`) will employ higher-order PolyBLEP/DPW residuals or oversampled rendering.
+
+---
+
+## 2. SIMD Fast-Math Approximations (`libs/fl_simd/include/fl_v2/fl_simd.h`)
+
+### Primary Citations
+1. W. J. Cody and W. Waite, *Software Manual for the Elementary Functions*, Prentice-Hall, 1980.
+2. J.-M. Muller, *Elementary Functions: Algorithms and Implementation*, 3rd ed., Birkhäuser, 2016.
+3. G. A. Baker Jr. and P. Graves-Morris, *Padé Approximants*, 2nd ed., Cambridge University Press, 1996.
+
+### Approximations & Accuracy Targets
+- **`fl_vexp_4` (natural exponential $e^x$):**
+  Uses Cody–Waite range reduction with split constant $\ln 2 \approx c_{\text{hi}} + c_{\text{lo}}$ (`0.693145752f + 1.42860677e-6f`):
+  $$n = \left\lfloor x \log_2 e + 0.5 \right\rfloor, \qquad r = (x - n c_{\text{hi}}) - n c_{\text{lo}}, \qquad e^x \approx 2^{\,n + r \log_2 e}$$
+  Input is clamped to $[-87.3, 88.7]$; inputs below $-87.3$ return exact `0.0f`. Relative error $< 10^{-5}$ over the valid float32 normal range.
+- **`fl_vexp2_4` (base-2 exponential $2^x$):**
+  Splits $x = n + f$ with $n = \lfloor x + 0.5 \rfloor$, $f \in [-0.5, 0.5]$, evaluates a degree-6 minimax polynomial in $f$ via Horner's scheme, and injects exponent $n$ directly into IEEE-754 biased exponent bits (via `memcpy` in the scalar fallback to avoid strict-aliasing UB). Inputs below $-126.0$ underflow cleanly to `0.0f`. Relative error $< 10^{-6}$ on $[-125, 126]$.
+- **`fl_vsin_turns4` ($\sin(2\pi \phi)$):**
+  Reduces phase $\phi$ in turns to $x = 2\pi (\phi - \lfloor \phi + 0.5 \rfloor) \in [-\pi, \pi]$, then evaluates a degree-13 odd minimax polynomial in $x$ using Horner's scheme in $x^2$. Max absolute error $< 10^{-6}$ over $[-0.5, 0.5]$ turns.
+- **`fl_vfast_tanh4` (hyperbolic tangent):**
+  Clamped $[5/4]$ Padé rational approximant:
+  $$\tanh(x) \approx \frac{x\,(945 + 105 x^2 + x^4)}{945 + 420 x^2 + 15 x^4}$$
+  with $x$ clamped to $[-4.5, 4.5]$ and output clamped to $[-1.0, 1.0]$. Max absolute error $< 2 \times 10^{-3}$ on $[-4.5, 4.5]$, exact $\pm 1.0$ outside.
+- **`fl_vrsqrt4` (reciprocal square root $1/\sqrt{x}$, $x > 0$):**
+  Hardware reciprocal square root estimate refined by 2 Newton–Raphson iterations $y_{k+1} = y_k (1.5 - 0.5 x y_k^2)$ (or `vrsqrtsq_f32` on NEON). Relative error $< 10^{-5}$ for positive normal inputs.
+- **Denormal handling (`fl_audio_ftz_enter` / `fl_audio_ftz_leave`):**
+  Enables `FPCR.FZ` (bit 24) on AArch64 and `MXCSR.FTZ | MXCSR.DAZ` (`0x8040`) on x86/x64 SSE2, saving and restoring the caller's FP control register to maintain strict audio-thread isolation.

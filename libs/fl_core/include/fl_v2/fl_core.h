@@ -3,7 +3,9 @@
 #define FL_V2_CORE_H
 
 #include <stdint.h>
+
 #include "fl_v2/fl_hal.h"
+#include "fl_v2/fl_params.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -13,28 +15,26 @@ extern "C" {
 typedef struct fl_core fl_core_t;
 
 typedef struct fl_core_config {
-    double sample_rate;
-    uint32_t max_block_frames;
+    double        sample_rate;
+    uint32_t      max_block_frames;
     fl_hal_host_t hal;
 } fl_core_config_t;
 
-typedef enum fl_param_id {
-    FL_PARAM_MASTER_GAIN = 0,
-    FL_PARAM_OSC_DETUNE_CENTS = 1,
-    FL_PARAM_COUNT
-} fl_param_id_t;
-
-const char *fl_core_version_string(void);
+const char      *fl_core_version_string(void);
 fl_core_config_t fl_core_default_config(double sample_rate, uint32_t max_block_frames);
 
 fl_core_t *fl_core_create(const fl_core_config_t *config);
-void fl_core_destroy(fl_core_t *core);
+void       fl_core_destroy(fl_core_t *core);
 
-void fl_core_set_param(fl_core_t *core, fl_param_id_t id, float value);
-float fl_core_get_param(const fl_core_t *core, fl_param_id_t id);
+/* Control-thread API (wait-free / lock-free SPSC into RT audio thread). */
+void     fl_core_set_param(fl_core_t *core, fl_param_id_t id, float value);
+float    fl_core_get_param(const fl_core_t *core, fl_param_id_t id);
 
-void fl_core_note_on(fl_core_t *core, uint8_t note, uint8_t velocity);
-void fl_core_note_off(fl_core_t *core, uint8_t note);
+void     fl_core_note_on(fl_core_t *core, uint8_t note, uint8_t velocity);
+void     fl_core_note_off(fl_core_t *core, uint8_t note);
+void     fl_core_all_notes_off(fl_core_t *core);
+
+uint64_t fl_core_get_dropped_events(const fl_core_t *core);
 
 /**
  * Real-time audio callback (Law #4): zero malloc, zero locks, zero I/O.

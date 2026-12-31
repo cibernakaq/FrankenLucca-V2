@@ -2,6 +2,8 @@
 cmake_minimum_required(VERSION 3.21)
 project(FrankenLuccaV2 VERSION 2.0.0 LANGUAGES C CXX)
 
+include(CheckCCompilerFlag)
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -18,6 +20,12 @@ add_library(fl_v2_warnings INTERFACE)
 if(MSVC)
     target_compile_options(fl_v2_warnings INTERFACE /W4 /WX)
     target_compile_definitions(fl_v2_warnings INTERFACE _CRT_SECURE_NO_WARNINGS)
+    check_c_compiler_flag("/experimental:c11atomics" FL_MSVC_HAS_C11_ATOMICS)
+    if(FL_MSVC_HAS_C11_ATOMICS)
+        target_compile_options(fl_v2_warnings INTERFACE
+            $<$<COMPILE_LANGUAGE:C>:/experimental:c11atomics>
+        )
+    endif()
 else()
     target_compile_options(fl_v2_warnings INTERFACE -Wall -Wextra -Wpedantic -Werror)
 endif()
@@ -42,25 +50,12 @@ if(FL_V2_ENABLE_TSAN)
     endif()
 endif()
 
-add_library(fl_v2_core STATIC
-    src/fl_core/fl_core.c
-)
-target_include_directories(fl_v2_core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-target_link_libraries(fl_v2_core PRIVATE fl_v2_warnings)
-if(NOT MSVC)
-    target_link_libraries(fl_v2_core PUBLIC m)
-endif()
+add_subdirectory(libs/fl_simd)
+add_subdirectory(libs/fl_hal)
+add_subdirectory(libs/fl_dsp)
+add_subdirectory(libs/fl_core)
 
 if(FL_V2_BUILD_TESTS)
     enable_testing()
-    add_executable(test_v2_multi_instance
-        tests/test_v2_multi_instance.c
-    )
-    target_link_libraries(test_v2_multi_instance PRIVATE fl_v2_core fl_v2_warnings)
-    if(NOT MSVC)
-        target_link_libraries(test_v2_multi_instance PRIVATE m)
-    endif()
-    add_test(NAME test_v2_multi_instance COMMAND test_v2_multi_instance)
+    add_subdirectory(tests)
 endif()
