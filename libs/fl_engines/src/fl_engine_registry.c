@@ -15,7 +15,13 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_tapetron,
     &fl_vtable_add512,
     &fl_vtable_modularx,
-    &fl_vtable_voxpro
+    &fl_vtable_voxpro,
+    &fl_vtable_mosaic,
+    &fl_vtable_rave_ai,
+    &fl_vtable_gendyn,
+    &fl_vtable_piano_pm,
+    &fl_vtable_plate2d,
+    &fl_vtable_wind_bow
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

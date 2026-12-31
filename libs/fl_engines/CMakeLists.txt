@@ -20,6 +20,14 @@ add_library(fl_engines STATIC
     src/fl_voxpro_tables.c
     src/fl_voxpro_dsp.c
     src/fl_engine_voxpro.c
+    src/fl_mosaic_corpus.c
+    src/fl_engine_mosaic.c
+    src/fl_engine_rave_ai.c
+    src/fl_engine_gendyn.c
+    src/fl_engine_piano_pm.c
+    src/fl_plate2d_fdtd.c
+    src/fl_engine_plate2d.c
+    src/fl_engine_wind_bow.c
     src/fl_engine_registry.c
 )
 add_library(fl::engines ALIAS fl_engines)

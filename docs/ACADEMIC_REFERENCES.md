@@ -238,3 +238,86 @@ This document records the peer-reviewed literature, governing equations, discret
 - **Piecewise LF glottal pulse derivative:** Parameterized by open quotient $t_e$, peak flow time $t_p = 0.65 t_e$, and return phase $t_a$, with quadratic PolyBLEP correction applied whenever $t_a < 3.5\,dt$ to prevent closure aliasing.
 - **Parallel formant SVF bank & FOF excitation:** 4-lane SIMD TPT SVFs ($F_1..F_4$) plus scalar $F_5$ driven by glottal excitation, pink aspiration noise, and consonant bursts, summed with pitch-synchronous damped FOF sinusoids and register-dependent vocal tract scaling (Chest/Mixed/Head/Falsetto/Fry + AUTO-SATB range mapping).
 - **Stability:** All SVF states clamped to $[-6, 6]$ and flushed against denormals; output passed through paired ADAA1 `tanh` saturation and RMS-normalized envelope scaling.
+
+---
+
+## 15. Concatenative Corpus Granular Synthesis (`MOSAIC`)
+
+### Primary Citations
+1. D. Schwarz, G. Beller, B. Verbrugghe, and S. Britton, "Real-Time Corpus-Based Concatenative Synthesis with CataRT," *Proc. DAFx-06*, Montreal, pp. 279–282, Sept. 2006.
+2. D. Schwarz, "Corpus-Based Concatenative Synthesis," *IEEE Signal Processing Magazine*, vol. 24, no. 2, pp. 92–104, Mar. 2007.
+
+### Governing Equations & Stability Guards
+- **2D descriptor-space kNN atom matching:** Each grain atom is indexed by spectral centroid, spectral flatness/brightness, zero-crossing rate, and attack energy descriptor coordinates `(x, y)` inside 8 procedural corpora × 64 atoms × 512 samples (`int16_t`). Query coordinates select the nearest neighborhood with configurable search radius and pitch-lock mode.
+- **Hann-windowed overlap-add granulation:** Up to 16 simultaneous grains per voice overlap-add with raised-cosine Hann envelopes and stereo panning spread.
+- **Antiderivative antialiasing:** Output passes through paired ADAA2 `tanh` saturation (`flm_adaa2_t`) with finite/denormal protection and clamped output range $[-1, 1]$.
+
+---
+
+## 16. Neural-Style Latent Spectral & DDSP Synthesis (`RAVE-AI`)
+
+### Primary Citations
+1. A. Caillon and P. Esling, "RAVE: A Variational Autoencoder for Fast and High-Quality Neural Audio Synthesis," *arXiv:2111.05011*, 2021.
+2. J. Engel, L. Hantrakul, C. Gu, and A. Roberts, "DDSP: Differentiable Digital Signal Processing," *Proc. ICLR*, 2020.
+
+### Governing Equations & Stability Guards
+- **Latent prototype interpolation:** Twelve learned-style timbre prototypes embedded in `(lx, ly)` latent coordinates interpolate harmonic spectral envelopes, inharmonicity, formant shifts, and stochastic noise profiles.
+- **Deterministic + stochastic decomposition:** Harmonic additive oscillators sum with formant-filtered noise under TPT parameter smoothing (`flm_tpt_smooth_t`) and optional diffusion modulation.
+- **Stability:** Bounded harmonic roll-off below Nyquist, denormal guards, and ADAA2 soft-clipping saturation.
+
+---
+
+## 17. Dynamic Stochastic Synthesis (`GENDYN`)
+
+### Primary Citations
+1. I. Xenakis, *Formalized Music: Thought and Mathematics in Composition*, rev. ed., Pendragon Press, 1992 (Ch. IX & XIII).
+2. N. Collins, "Implementing GENDYN," *Computer Music Journal* / SuperCollider GENDYN technical reference.
+
+### Governing Equations & Stability Guards
+- **Breakpoint random walk:** A piecewise-linear waveform cycle of $K \in [6, 16]$ segments evolves via stochastic steps in segment duration ($\Delta t$) and breakpoint amplitude ($\Delta a$) drawn from 6 selectable distributions (Cauchy, Logistic, Hyperbolic Cosine, Arcsine, Exponential, Uniform).
+- **Elastic mirror barriers & pitch lock:** Both time and amplitude excursions reflect symmetrically at configurable mirror boundaries to guarantee bounded period and amplitude. Pitch-lock quantizes total cycle duration toward the target MIDI fundamental.
+- **Stability:** Total cycle length strictly clamped to audible bounds; TPT low-pass filter smoothing suppresses high-frequency foldover discontinuities.
+
+---
+
+## 18. Physical-Modeling String & Hammer Piano (`PIANO-PM`)
+
+### Primary Citations
+1. A. Chaigne and A. Askenfelt, "Numerical Simulations of Piano Strings. I. A Physical Model for a Struck String Using Finite Differences," *J. Acoust. Soc. Am.*, vol. 95, no. 2, pp. 1112–1118, Feb. 1994.
+2. J. O. Smith III, *Physical Audio Signal Processing*, W3K Publishing, 2010.
+3. B. Bank, S. Zambon, and F. Fontana, "A Modal-Based Real-Time Piano Synthesizer," *IEEE Trans. Audio, Speech, and Language Processing*, vol. 18, no. 4, pp. 809–821, May 2010.
+
+### Governing Equations & Stability Guards
+- **3-string unison waveguide:** Per-voice delay lines (`dl[3][2048]`) model slightly detuned unison string trichords with velocity-sensitive nonlinear felt-hammer excitation.
+- **Inharmonicity dispersion:** First-order allpass dispersion filter shifts upper partials sharp according to string stiffness coefficient $B$.
+- **Bridge/lid filtering & sympathetic feedback:** One-pole lid low-pass, loop loss damping strictly bounded $< 1$, and body/sympathetic coupling deliver realistic acoustic decay without instability.
+
+---
+
+## 19. 2D Kirchhoff–Love FDTD Plate & Modal Hybrid (`PLATE-2D`)
+
+### Primary Citations
+1. S. Bilbao, *Numerical Sound Synthesis: Finite Difference Schemes and Simulation in Musical Acoustics*, Wiley, 2009 (Ch. 12–13).
+
+### Governing Equations & Stability Guards
+- **2D biharmonic plate FDTD:** A $20 \times 20$ finite-difference mesh evolves transverse displacement $u^{n+1}$ under tension ($\lambda^2$), bending stiffness ($\mu^2$), and frequency-dependent/independent damping ($\sigma_0, \sigma_1$) with Neumann/clamped spatial masks.
+- **CFL stability guard:** Explicit step coefficients enforce the strict Courant–Friedrichs–Lewy condition
+  $$2\lambda^2 + 16\mu^2 + 8\sigma_1 \le 0.90$$
+  guaranteeing passivity and bounded energy across all materials and macro settings.
+- **Hybrid modal resonator & RT isolation:** Each voice owns an isolated $20 \times 20$ mesh (`fl_plate2d_voice_t`) paired with a 4-mode resonator bank and stereo pickup taps — zero mutable shared state and zero inter-voice locking.
+
+---
+
+## 20. Woodwind, Brass & Bowed-String Waveguide Models (`WIND-BOW`)
+
+### Primary Citations
+1. M. E. McIntyre, R. T. Schumacher, and J. Woodhouse, "On the Oscillations of Musical Instruments," *J. Acoust. Soc. Am.*, vol. 74, no. 5, pp. 1325–1345, Nov. 1983.
+2. J. O. Smith III, "Physical Modeling Using Digital Waveguides," *Computer Music Journal*, vol. 16, no. 4, pp. 74–91, 1992.
+
+### Governing Equations & Stability Guards
+- **Unified 4-model nonlinear excitation:**
+  - *Jet (Flute)*: Sigmoidal air-jet deflection coupled to delayed blowing pressure and breath turbulence.
+  - *Single Reed (Clarinet/Sax)*: Pressure-difference reflection function saturating with reed-channel closure.
+  - *Brass (Lip Reed)*: Second-order resonant lip oscillator modulated by bore pressure feedback.
+  - *Bowed String (Helmholtz Stick-Slip)*: Hyperbolic/ADAA1 friction curve coupling bow velocity and force to string velocity.
+- **Fractional bore waveguide:** Cubic Hermite interpolation (`flm_hermite4`) provides continuous pitch tracking; loop gain clamped strictly passive with allpass dispersion, tone low-pass, and body resonance shaping.

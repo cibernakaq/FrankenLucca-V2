@@ -21,6 +21,12 @@ typedef enum fl_engine_index {
     FL_ENGINE_ADD512     = 7,
     FL_ENGINE_MODULAR_X  = 8,
     FL_ENGINE_VOXPRO     = 9,
+    FL_ENGINE_MOSAIC     = 10,
+    FL_ENGINE_RAVE_AI    = 11,
+    FL_ENGINE_GENDYN     = 12,
+    FL_ENGINE_PIANO_PM   = 13,
+    FL_ENGINE_PLATE_2D   = 14,
+    FL_ENGINE_WIND_BOW   = 15,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -33,6 +39,12 @@ extern const fl_engine_vtable_t fl_vtable_tapetron;
 extern const fl_engine_vtable_t fl_vtable_add512;
 extern const fl_engine_vtable_t fl_vtable_modularx;
 extern const fl_engine_vtable_t fl_vtable_voxpro;
+extern const fl_engine_vtable_t fl_vtable_mosaic;
+extern const fl_engine_vtable_t fl_vtable_rave_ai;
+extern const fl_engine_vtable_t fl_vtable_gendyn;
+extern const fl_engine_vtable_t fl_vtable_piano_pm;
+extern const fl_engine_vtable_t fl_vtable_plate2d;
+extern const fl_engine_vtable_t fl_vtable_wind_bow;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);
@@ -43,6 +55,12 @@ const fl_engine_vtable_t *fl_engine_tapetron_vtable(void);
 const fl_engine_vtable_t *fl_engine_add512_vtable(void);
 const fl_engine_vtable_t *fl_engine_modularx_vtable(void);
 const fl_engine_vtable_t *fl_engine_voxpro_vtable(void);
+const fl_engine_vtable_t *fl_engine_mosaic_vtable(void);
+const fl_engine_vtable_t *fl_engine_rave_ai_vtable(void);
+const fl_engine_vtable_t *fl_engine_gendyn_vtable(void);
+const fl_engine_vtable_t *fl_engine_piano_pm_vtable(void);
+const fl_engine_vtable_t *fl_engine_plate2d_vtable(void);
+const fl_engine_vtable_t *fl_engine_wind_bow_vtable(void);
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
 void     fl_engines_attach_config(fl_core_config_t *cfg);

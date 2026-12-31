@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Sprint 1.1 Audio Quality Gate:
- *  1. Multi-engine registry & live zero-malloc switching across 2 instances.
+/* Sprint 1.3 Audio Quality Gate:
+ *  1. Multi-engine registry & live zero-malloc switching across 2 instances (16 engines).
  *  2. ITU-R BS.1770-4 Dual-Regime loudness (sustained + staccato) & True Peak.
- *  3. 20-dim MFCC timbre diversity across all 5 engines + macro sweep delta.
+ *  3. 20-dim MFCC timbre diversity across all 16 engines (120 pairs) + 10 macro sweeps.
  *  4. 4096-pt 4-term Blackman-Harris SFDR at C6 (1046.5 Hz, 48 kHz). */
 
 #include "fl_v2/fl_core.h"
@@ -23,7 +23,7 @@
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
 #define SFDR_FFT_N  4096u
-#define NUM_ENG     10u
+#define NUM_ENG     16u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -153,7 +153,13 @@ static void configure_engine_macros(fl_core_t *core, uint32_t eng, float macro_o
         { 0.05f, 0.35f, 0.40f, 0.68f, 0.42f, 0.28f, 0.35f, 0.10f }, /* 6: TAPE-TRON (Violins/Choir) */
         { 0.42f, 0.78f, 0.35f, 0.52f, 0.45f, 0.50f, 0.22f, 0.65f }, /* 7: ADDITIVE-512 (Bell/Harm) */
         { 0.08f, 0.62f, 0.74f, 0.48f, 0.66f, 0.35f, 0.68f, 0.42f }, /* 8: MODULAR-X (Buchla LPG) */
-        { 0.22f, 0.36f, 0.18f, 0.25f, 0.54f, 0.18f, 0.15f, 0.65f }  /* 9: VOX PRO (AUTO-SATB) */
+        { 0.22f, 0.36f, 0.18f, 0.25f, 0.54f, 0.18f, 0.15f, 0.65f }, /* 9: VOX PRO (AUTO-SATB) */
+        { 0.26f, 0.62f, 0.38f, 0.55f, 0.72f, 0.35f, 0.50f, 0.60f }, /* 10: MOSAIC (Concatenative) */
+        { 0.28f, 0.65f, 0.32f, 0.50f, 0.70f, 0.30f, 0.42f, 0.55f }, /* 11: RAVE-AI (Neural Latent) */
+        { 0.55f, 0.25f, 0.42f, 0.48f, 0.60f, 0.82f, 0.62f, 0.50f }, /* 12: GENDYN (Stochastic) */
+        { 0.10f, 0.62f, 0.35f, 0.28f, 0.65f, 0.55f, 0.18f, 0.72f }, /* 13: PIANO-PM (Stiff String) */
+        { 0.25f, 0.55f, 0.20f, 0.38f, 0.72f, 0.42f, 0.62f, 0.55f }, /* 14: PLATE-2D (Kirchhoff FDTD) */
+        { 0.85f, 0.74f, 0.45f, 0.35f, 0.30f, 0.64f, 0.58f, 0.25f }  /* 15: WIND-BOW (Helmholtz Bow) */
     };
     uint32_t m;
     fl_core_set_param(core, FL_PARAM_ENGINE_ID, (float)eng);
@@ -436,19 +442,22 @@ int main(void)
         }
     }
 
-    /* Macro sweep shift verification across 5 engines */
+    /* Macro sweep shift verification across 10 engines */
     {
-        static const uint32_t k_sweep_eng[5] = {
+        static const uint32_t k_sweep_eng[10] = {
             FL_ENGINE_VAPRO, FL_ENGINE_HYPER8, FL_ENGINE_VITALIS,
-            FL_ENGINE_MODULAR_X, FL_ENGINE_VOXPRO
+            FL_ENGINE_MODULAR_X, FL_ENGINE_VOXPRO,
+            FL_ENGINE_MOSAIC, FL_ENGINE_RAVE_AI, FL_ENGINE_GENDYN,
+            FL_ENGINE_PLATE_2D, FL_ENGINE_WIND_BOW
         };
-        static const char *const k_sweep_name[5] = {
-            "VA_PRO", "HYPER8", "VITALIS", "MODULAR_X", "VOX_PRO"
+        static const char *const k_sweep_name[10] = {
+            "VA_PRO", "HYPER8", "VITALIS", "MODULAR_X", "VOX_PRO",
+            "MOSAIC", "RAVE_AI", "GENDYN", "PLATE_2D", "WIND_BOW"
         };
         double lufs_tmp = 0.0, tp_tmp = 0.0;
         double mfcc_hi[MFCC_DIM];
         uint32_t si;
-        for (si = 0u; si < 5u; ++si) {
+        for (si = 0u; si < 10u; ++si) {
             uint32_t se = k_sweep_eng[si];
             double d;
             if (!render_measure_regime(se, 0, 0.92f, &lufs_tmp, &tp_tmp, mono, SR * 2u)) {
@@ -477,6 +486,6 @@ int main(void)
     }
 
     free(mono);
-    printf("PASS: test_audio_quality_gate (10 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
+    printf("PASS: test_audio_quality_gate (16 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
     return 0;
 }
