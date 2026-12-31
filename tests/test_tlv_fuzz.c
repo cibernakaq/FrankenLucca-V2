@@ -56,7 +56,7 @@ static int test_roundtrip_and_forward_compat(void)
     fl_core_config_t cfg = fl_core_default_config(48000.0, 256u);
     fl_core_t *src = fl_core_create(&cfg);
     fl_core_t *dst = fl_core_create(&cfg);
-    uint8_t buf[1024];
+    uint8_t buf[4096];
     uint8_t ext[1056];
     size_t need;
     size_t written;
@@ -141,7 +141,7 @@ static int test_error_rejections_and_fuzz(void)
 {
     fl_core_config_t cfg = fl_core_default_config(48000.0, 256u);
     fl_core_t *core = fl_core_create(&cfg);
-    uint8_t base[1024];
+    uint8_t base[4096];
     uint8_t work[1024];
     size_t base_len;
     fl_tlv_snapshot_t snap;

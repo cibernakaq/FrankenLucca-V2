@@ -142,11 +142,15 @@ static int run_self_test(double sr)
         fl_hw_panel_set_page(&panel, FL_HW_PAGE_ZDF_FILTER);
         fl_hw_panel_turn_encoder(&panel, core, seq, 0u, 1, 0);
         fl_hw_panel_turn_encoder(&panel, core, seq, 1u, 4, 0);
+        fl_hw_panel_turn_quad(&panel, core, seq, FL_HW_QUAD_BPM, 4, 0);
+        fl_hw_panel_turn_quad(&panel, core, seq, FL_HW_QUAD_CUTOFF, -2, 0);
+        fl_hw_panel_turn_quad(&panel, core, seq, FL_HW_QUAD_RESO, 3, 0);
         fl_hw_panel_snapshot(&panel, core, seq, &disp);
         ab_ok = ab_ok && fl_hw_panel_flip_ab(&panel, core);
-        printf("fl_sbc_host hw-panel: page=%s eng=%s fam=%s k0=%s ab=%d\n",
+        printf("fl_sbc_host hw-panel: page=%s eng=%s fam=%s k0=%s q1=%s trk_mask=0x%02x ab=%d\n",
                disp.page_title, disp.engine_name, disp.engine_family,
-               disp.knobs[0].label, ab_ok);
+               disp.knobs[0].label, disp.quad[FL_HW_QUAD_BPM].value_text,
+               (unsigned)disp.track_enabled_mask, ab_ok);
         if (!ab_ok || disp.engine_name == NULL || disp.engine_family == NULL) {
             all_finite = 0;
         }

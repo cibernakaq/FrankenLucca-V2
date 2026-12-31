@@ -264,6 +264,27 @@ void fl_lufs_init(fl_lufs_state_t *st, uint32_t sr);
 void fl_lufs_process_stereo_f32(fl_lufs_state_t *st, const float *l, const float *r, uint32_t n);
 
 /* -------------------------------------------------- Unified Rack --- */
+typedef struct fl_fx_insert {
+    double           sample_rate;
+    uint32_t         active_type;
+    fl_dispr_st_t    dispr[2];
+    fl_dyneq_st_t    dyneq[2];
+    fl_tube_rack_t   tube;
+    fl_fem_trk_cfg_t fem;
+    fl_spfrz_st_t    spfrz[2];
+    fl_htune_state_t htune;
+    fl_magls_state_t ambi;
+} fl_fx_insert_t;
+
+typedef struct fl_tp_limiter {
+    fl_tp4x_t tp;
+    float     env_gain;
+    float     ceiling_lin;
+    float     gr_db;
+    float     release_coeff;
+    double    sample_rate;
+} fl_tp_limiter_t;
+
 typedef struct fl_fx_rack {
     double           sample_rate;
     uint32_t         active_type;
@@ -278,6 +299,15 @@ typedef struct fl_fx_rack {
 } fl_fx_rack_t;
 
 const char *fl_fx_type_name(fl_fx_type_t type);
+void        fl_fx_insert_init(fl_fx_insert_t *ins, double sample_rate);
+void        fl_fx_insert_reset(fl_fx_insert_t *ins);
+void        fl_fx_insert_process_stereo(fl_fx_insert_t *ins, fl_fx_type_t type,
+                                        float mix01, float p0, float p1, float p2,
+                                        float *io_l, float *io_r, uint32_t frames);
+void        fl_tp_limiter_init(fl_tp_limiter_t *lim, double sample_rate, float ceiling_dbtp);
+void        fl_tp_limiter_reset(fl_tp_limiter_t *lim);
+void        fl_tp_limiter_process_stereo(fl_tp_limiter_t *lim,
+                                         float *io_l, float *io_r, uint32_t frames);
 void        fl_fx_rack_init(fl_fx_rack_t *rack, double sample_rate);
 void        fl_fx_rack_reset(fl_fx_rack_t *rack);
 void        fl_fx_rack_process_stereo(fl_fx_rack_t *rack, fl_fx_type_t type,

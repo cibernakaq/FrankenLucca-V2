@@ -1,0 +1,83 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Internal shared struct & helpers for fl_core.c / fl_mutate.c. */
+
+#ifndef FL_V2_CORE_INTERNAL_H
+#define FL_V2_CORE_INTERNAL_H
+
+#include "fl_v2/fl_core.h"
+#include "fl_track_dsp.h"
+#include "fl_v2/fl_fx.h"
+#include "fl_v2/fl_simd.h"
+#include "fl_v2/fl_spsc.h"
+#include "fl_v2/fl_voice_mgr.h"
+
+#include <string.h>
+
+typedef struct fl_track_undo_slot {
+    float     params[FL_PARAM_COUNT];
+    fl_smat_t smat;
+} fl_track_undo_slot_t;
+
+typedef struct fl_track_shadow {
+    FL_ATOMIC(uint32_t)  params[FL_PARAM_COUNT];
+    FL_ATOMIC(uint32_t)  active_voices;
+    FL_ATOMIC(uint32_t)  peak_l;
+    FL_ATOMIC(uint32_t)  peak_r;
+    FL_ATOMIC(uint32_t)  mod_dsts[FL_MOD_DST_COUNT];
+    uint8_t              enabled;
+    uint8_t              muted;
+    uint8_t              solo;
+    uint8_t              compare_is_b;
+    uint8_t              has_compare_a;
+    uint8_t              undo_count;
+    uint8_t              undo_head;
+    uint8_t              rsv;
+    uint32_t             mutate_rng;
+    fl_smat_t            smat;
+    fl_track_undo_slot_t undo[FL_MUTATE_UNDO_MAX];
+    fl_track_undo_slot_t cmp_a;
+    fl_track_undo_slot_t cmp_b;
+} fl_track_shadow_t;
+
+struct fl_core {
+    double                sample_rate;
+    uint32_t              max_block_frames;
+    fl_hal_host_t         hal;
+    fl_spsc_event_queue_t event_q;
+
+    FL_ATOMIC(uint32_t)   active_track_mirror;
+    FL_ATOMIC(uint32_t)   active_voices_mirror;
+    fl_track_shadow_t     trk_shadow[FL_MAX_TRACKS];
+    fl_mseg_node_t        shadow_mseg[FL_MSEG_MAX_NODES];
+    uint32_t              shadow_mseg_count;
+
+    FL_ATOMIC(uint32_t)   tuning_seq;
+    fl_tuning_table_t     shadow_tuning;
+    uint32_t              audio_tuning_seq;
+
+    fl_voice_mgr_t        voice_mgr;
+    fl_track_dsp_t        track_dsp[FL_MAX_TRACKS];
+    fl_tp_limiter_t       master_limiter;
+    fl_fx_rack_t          fx_rack;
+
+    FL_ATOMIC(uint32_t)   tel_m_lufs;
+    FL_ATOMIC(uint32_t)   tel_s_lufs;
+    FL_ATOMIC(uint32_t)   tel_i_lufs;
+    FL_ATOMIC(uint32_t)   tel_tp_db;
+    FL_ATOMIC(uint32_t)   tel_tp_hold_db;
+    FL_ATOMIC(uint32_t)   tel_lim_gr_db;
+    FL_ATOMIC(uint32_t)   tel_dyneq_gr[FL_DYNEQ_BANDS];
+    FL_ATOMIC(uint32_t)   tel_dyneq_mask;
+    FL_ATOMIC(uint32_t)   tel_dispr_fc;
+    FL_ATOMIC(uint32_t)   tel_dispr_r;
+    FL_ATOMIC(uint32_t)   tel_dispr_stages;
+
+    FL_ATOMIC(uint32_t)   scope_l[FL_SCOPE_RING_SIZE];
+    FL_ATOMIC(uint32_t)   scope_r[FL_SCOPE_RING_SIZE];
+    FL_ATOMIC(uint32_t)   scope_wpos;
+};
+
+static inline uint32_t fl_f2u(float v) { uint32_t b = 0u; memcpy(&b, &v, sizeof(b)); return b; }
+static inline float    fl_u2f(uint32_t b) { float v = 0.0f; memcpy(&v, &b, sizeof(v)); return v; }
+
+#endif /* FL_V2_CORE_INTERNAL_H */

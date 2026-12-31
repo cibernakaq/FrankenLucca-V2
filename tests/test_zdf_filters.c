@@ -138,7 +138,7 @@ static void test_master_zdf_bus_and_tlv(void)
     fl_core_t *a = fl_core_create(&cfg);
     fl_core_t *b = fl_core_create(&cfg);
     float la[256], ra[256], lb[256], rb[256];
-    uint8_t tlv[2048];
+    uint8_t tlv[4096];
     size_t tlv_len;
     double sq_byp = 0.0, sq_lp = 0.0;
     uint32_t blk, i;

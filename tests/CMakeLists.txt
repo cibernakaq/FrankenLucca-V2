@@ -111,6 +111,19 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_zdf_filters COMMAND test_zdf_filters)
 
+add_executable(test_v2_workstation_a1
+    test_v2_workstation_a1.c
+    ${CMAKE_SOURCE_DIR}/apps/sbc_host/fl_hw_panel.c
+)
+target_include_directories(test_v2_workstation_a1 PRIVATE
+    ${CMAKE_SOURCE_DIR}/apps/sbc_host
+)
+target_link_libraries(test_v2_workstation_a1 PRIVATE fl::core fl::engines fl::fx fl::seq fl::presets fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_v2_workstation_a1 PRIVATE m)
+endif()
+add_test(NAME test_v2_workstation_a1 COMMAND test_v2_workstation_a1)
+
 if(FL_V2_BUILD_WASM_DEMO)
     add_executable(test_wasm_demo_api
         test_wasm_demo_api.c

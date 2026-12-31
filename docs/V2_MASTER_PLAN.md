@@ -98,3 +98,26 @@ En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza *
 - **Encoders con Identidad Musical:** Anillos concéntricos de modulación (estilo Arturia Pigments 6), nombres reales por motor/FX, ajuste fino con `SHIFT`, doble-tap reset y halo ámbar en MIDI Learn.
 - **Superficie Multi-Táctil Intercambiable:** `PADS 4×8` isomórficos + `KEYS 2-OCT` expresivas + `XY PAD` asignable (estilo Waldorf Iridium / Push 3 / OP-XY).
 - **Sitio Web de Nivel Workstation:** Sitio estático cero-CDN en `site/` con lenguaje obsidian/ámbar/teal (`Light` & `Dark`), stage interactivo de 6 vistas en el hero, explorador de 48 motores con los 8 macros reales y audición WebAudio inmediata, comparativa de 4 columnas, blueprint SBC RPi5/CM5 y base de conocimiento filtrable.
+
+---
+
+## 6. Arquitectura V2.0 Flagship & Hoja de Ruta Vertical-Slice (Opción A Aprobada)
+
+### 6.1 Referentes *Flagship* de Hardware y Software (Clean-Room, `0%` GPL)
+- **Hardware Workstations & Boutiques:** Waldorf Iridium MK2, Arturia PolyBrute / MicroFreak, Elektron Digitakt II / Octatrack / Digitone, Teenage Engineering OP-1 Field / OP-XY, Ableton Push 3 / Akai MPC, Moog Muse / Sequential Prophet-5 Rev4 / Roland Juno-106 / Yamaha Montage & DX7 / Korg Wavestation / Buchla 259.
+- **Software *Flagship* (2025–2026):** Arturia Pigments 6 (anillos concéntricos de modulación en vivo, *Tap-to-Map*), Xfer Serum 2 (híbrido espectral/granular/modal + Clip View), Vital, Surge XT (navegador multi-columna con `KEEP OPEN` y tags), Phase Plant y u-he Diva.
+
+### 6.2 Frontera Oficial Core vs. `Studio Pro` (`16:10` `960×600` Core Display)
+- **`FrankenLucca V2` (`Apache-2.0`, multi-instancia `fl_core_t*`):** Contiene el **100%** del workstation (8 pistas `T1..T8`, `ENG A+B` *Cross-Morph*, doble filtro ZDF, `INS 1..3`, `SSS`, `SMAT 40`, Smart `MUTATE` + 4 Undo, Compare `A/B`, `Voice FLAVOUR`, limitador `BS.1770-4` `4×` FIR *True-Peak*, secuenciador `1024` pasos + `GEN LAB` + `.mid` lineal, **56 motores ortogonales**) **y** el motor de pantalla portátil **`libs/fl_ui_core`** (`16:10` `960×600` lógico, Lista de Comandos Vectoriales 2D sin heap + rasterizador RGBA8888 opcional, entrada táctil y sincronización con `12` encoders físicos: `8` `E1..E8` + `4` Live Quad `Q1..Q4`).
+- **`FrankenLucca Studio Pro` (`LicenseRef-FrankenLucca-Commercial`):** Carátula hardware boutique Android (`WS` + `DECK` Geometría A, 14 temas Light & Dark, OLED Side Rails, Live Quad, 8 encoders con anillos Pigments & `JOIN` catch, `4×4 RGB Pads`, `XYZ 3D`, Navegador Surge) **sin lógica DSP ni `ED_CRV` SysEx**, sumando ventajas exclusivas Android: **NPU Qualcomm QNN Hexagon HTP / MediaTek NeuroPilot activa**, `Studio Forge`, 8 perfiles MIDI auto-detectados y `Live Concert Mode`.
+
+### 6.3 Secuencia de Ejecución Vertical-Slice (Opción A)
+| Sprint | Alcance | Estado |
+|---|---|---|
+| **`V2-A0`** | Alineación de guardrails (`AGENTS.md` Ley #2/#6), arquitectura SBC (`7"+ 16:10`, 12 encoders) y Master Plan Sec. 6 | En curso |
+| **`V2-A1`** | Base Workstation en Core: `fl_fx_insert_t`, limitador `BS.1770-4` `4×` FIR TP, `58` params, `SMAT 40` (curvas/polaridades/bypass), TLV extendido, 8 pistas `T1..T8` (`0%` idle), `SSS`, `ENG A+B` morph, `Voice FLAVOUR`, Dual ZDF, `INS 1..3`, Smart `MUTATE` + 4 Undo + Compare `A/B`, `fl_hw_panel` 12 encoders (`E1..E8` + `Q1..Q4`) | En curso |
+| **`V2-B`** | Motor de Pantalla Portátil *Clean-Room* `libs/fl_ui_core` (`16:10` `960×600` HiDPI Vector Command List + RGBA8888 fallback + páginas `HOME`, `EDIT`, `FLT/EQ`, `ENV`, `MOD/SMAT`, `FX/MIX`, `SEQ/GEN`, `PRESETS`, `SYS`) | Pendiente |
+| **`V2-C`** | Rediseño Boutique `FrankenLucca Studio Pro` (`WS` + `DECK`, `libs/fl_ui_core` GPU-native, 14 temas, `4×4 RGB Pads`, `XYZ 3D`, Surge Preset Browser, NPU Hexagon/NeuroPilot activa) en tablet `OPD2514` | Pendiente |
+| **`V2-A2`** | Ola de Profundidad Sonora (`48 → 56` motores ortogonales) + `SEQ 1024` pasos / `17` Trig Conditions / `GEN LAB` / reproductor `.mid` lineal / meta-presets `FLV2` | Pendiente |
+| **`V2-D`** | RPi 5 / CM5 `DRM/KMS + GLES3`, DAW GUI nativa (`CLAP`/`VST3`) con `fl_ui_core`, `/demo/` Emscripten WASM real | Pendiente |
+| **`V2-E`** | Sitio Web *Flagship* (capturas reales V2 + `/demo/` WASM real) + Manuales/Tutoriales/Cookbook (`docs-craft`) | Pendiente |

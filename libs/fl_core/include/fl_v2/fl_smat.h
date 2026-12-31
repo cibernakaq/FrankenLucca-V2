@@ -10,7 +10,24 @@
 extern "C" {
 #endif
 
-#define FL_SMAT_MAX_SLOTS 16u
+#define FL_SMAT_MAX_SLOTS 40u
+
+typedef enum fl_mod_curve {
+    FL_MOD_CURVE_LIN  = 0,
+    FL_MOD_CURVE_EXP  = 1,
+    FL_MOD_CURVE_LOG  = 2,
+    FL_MOD_CURVE_SCRV = 3,
+    FL_MOD_CURVE_STEP = 4,
+    FL_MOD_CURVE_COUNT
+} fl_mod_curve_t;
+
+typedef enum fl_mod_polarity {
+    FL_MOD_POL_BI   = 0,
+    FL_MOD_POL_UNI  = 1,
+    FL_MOD_POL_ABS  = 2,
+    FL_MOD_POL_GATE = 3,
+    FL_MOD_POL_COUNT
+} fl_mod_polarity_t;
 
 typedef enum fl_mod_src {
     FL_MOD_SRC_NONE         = 0,
@@ -25,6 +42,8 @@ typedef enum fl_mod_src {
     FL_MOD_SRC_MPE_PITCH    = 9,
     FL_MOD_SRC_KEYTRACK     = 10,
     FL_MOD_SRC_MOD_WHEEL    = 11,
+    FL_MOD_SRC_FLAVOUR      = 12,
+    FL_MOD_SRC_RANDOM       = 13,
     FL_MOD_SRC_COUNT
 } fl_mod_src_t;
 
@@ -36,6 +55,14 @@ typedef enum fl_mod_dst {
     FL_MOD_DST_AMP_GAIN        = 4,
     FL_MOD_DST_PAN             = 5,
     FL_MOD_DST_LFO1_RATE       = 6,
+    FL_MOD_DST_FILTER_CUTOFF   = 7,
+    FL_MOD_DST_FILTER_RESO     = 8,
+    FL_MOD_DST_MACRO_0         = 9,
+    FL_MOD_DST_MACRO_1         = 10,
+    FL_MOD_DST_MACRO_2         = 11,
+    FL_MOD_DST_MACRO_3         = 12,
+    FL_MOD_DST_ENGINE_MORPH    = 13,
+    FL_MOD_DST_FX_MIX          = 14,
     FL_MOD_DST_COUNT
 } fl_mod_dst_t;
 
@@ -44,6 +71,10 @@ typedef struct fl_smat_slot {
     uint8_t dst;
     uint8_t via_src;
     uint8_t enabled;
+    uint8_t curve;
+    uint8_t polarity;
+    uint8_t bypass;
+    uint8_t rsv;
     float   amount;
 } fl_smat_slot_t;
 
@@ -55,6 +86,11 @@ void fl_smat_init(fl_smat_t *smat);
 int  fl_smat_set_slot(fl_smat_t *smat, uint32_t slot,
                       fl_mod_src_t src, fl_mod_dst_t dst,
                       fl_mod_src_t via_src, float amount);
+int  fl_smat_set_slot_ex(fl_smat_t *smat, uint32_t slot,
+                         fl_mod_src_t src, fl_mod_dst_t dst,
+                         fl_mod_src_t via_src, float amount,
+                         fl_mod_curve_t curve, fl_mod_polarity_t polarity,
+                         uint8_t bypass);
 void fl_smat_eval(const fl_smat_t *smat,
                   const float srcs[FL_MOD_SRC_COUNT],
                   float dsts[FL_MOD_DST_COUNT]);

@@ -1,0 +1,250 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Per-track polyphonic voice rendering (Dual-Engine Cross-Morph, Voice FLAVOUR,
+ * SMAT 40 live evaluation, and click-free steal tail). */
+
+#include "fl_v2/fl_voice_mgr.h"
+
+#include <math.h>
+#include <stddef.h>
+#include <string.h>
+
+#define FL_HALF_PI_HALF 0.78539816339744830962 /* pi / 4 */
+#define FL_HALF_PI      1.57079632679489661923 /* pi / 2 */
+
+static uint8_t *fl_vr_state_a(fl_voice_mgr_t *mgr, uint32_t vi)
+{
+    return mgr->voice_slab + ((size_t)vi * mgr->voice_stride);
+}
+
+static uint8_t *fl_vr_state_b(fl_voice_mgr_t *mgr, uint32_t vi)
+{
+    return mgr->voice_slab_b + ((size_t)vi * mgr->voice_stride);
+}
+
+static float fl_vr_clampf(float x, float lo, float hi)
+{
+    if (!isfinite(x)) { return lo; }
+    if (x < lo) { return lo; }
+    if (x > hi) { return hi; }
+    return x;
+}
+
+static void fl_vr_fill_macros(const float params[FL_PARAM_COUNT], fl_engine_render_ctx_t *ctx)
+{
+    uint32_t m;
+    for (m = 0u; m < FL_ENGINE_MACRO_COUNT; ++m) {
+        ctx->macro[m] = params[(uint32_t)FL_PARAM_MACRO_0 + m];
+    }
+}
+
+void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
+                                float *trk_l[FL_MAX_TRACKS],
+                                float *trk_r[FL_MAX_TRACKS],
+                                uint8_t trk_active[FL_MAX_TRACKS],
+                                uint32_t trk_voices[FL_MAX_TRACKS],
+                                uint32_t frames)
+{
+    uint32_t t, vi, s, d;
+    uint32_t cur_active = 0u, total_active = 0u;
+    float master_gain;
+    uint32_t chunk = (frames > FL_VOICE_SUBBLOCK) ? FL_VOICE_SUBBLOCK : frames;
+
+    if (mgr == NULL || trk_l == NULL || trk_r == NULL || chunk == 0u) {
+        return;
+    }
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        trk_active[t] = 0u;
+        trk_voices[t] = 0u;
+        for (d = 0u; d < (uint32_t)FL_MOD_DST_COUNT; ++d) {
+            mgr->tracks[t].last_mod_dsts[d] *= 0.85f;
+        }
+    }
+    for (vi = 0u; vi < FL_MAX_VOICES; ++vi) {
+        if (mgr->voices[vi].state != FL_VOICE_IDLE) {
+            cur_active++;
+        }
+    }
+    if (cur_active == 0u) {
+        cur_active = 1u;
+    }
+    master_gain = fl_param_sanitize(FL_PARAM_MASTER_GAIN, mgr->tracks[0].params[FL_PARAM_MASTER_GAIN]);
+
+    for (vi = 0u; vi < FL_MAX_VOICES; ++vi) {
+        fl_voice_t *v = &mgr->voices[vi];
+        fl_track_cfg_t *trk;
+        const fl_engine_vtable_t *vt_a, *vt_b;
+        float v_l[FL_VOICE_SUBBLOCK], v_r[FL_VOICE_SUBBLOCK];
+        float b_l[FL_VOICE_SUBBLOCK], b_r[FL_VOICE_SUBBLOCK];
+        float amp_env[FL_VOICE_SUBBLOCK];
+        float srcs[FL_MOD_SRC_COUNT], dsts[FL_MOD_DST_COUNT];
+        fl_engine_render_ctx_t rctx;
+        float lfo1_val = 0.0f, lfo2_val = 0.0f, env_mod_val = 0.0f, mseg_val = 0.0f;
+        float porta_ms, porta_coeff, flavour, pitch_midi, pan, theta, gain_l, gain_r, amp_mod, morph;
+
+        if (v->state == FL_VOICE_IDLE) {
+            continue;
+        }
+        t = v->track_idx;
+        if (t >= FL_MAX_TRACKS) { t = 0u; }
+        trk = &mgr->tracks[t];
+        if (!trk_active[t]) {
+            memset(trk_l[t], 0, chunk * sizeof(float));
+            memset(trk_r[t], 0, chunk * sizeof(float));
+            trk_active[t] = 1u;
+        }
+        trk_voices[t]++;
+
+        porta_ms = trk->params[FL_PARAM_PORTAMENTO_MS];
+        porta_coeff = (porta_ms > 0.0f)
+            ? (float)(1.0 - exp(-1.0 / (mgr->sample_rate * ((double)porta_ms * 0.001))))
+            : 1.0f;
+
+        for (s = 0u; s < chunk; ++s) {
+            amp_env[s] = fl_env_dadsr_next(&v->env_amp);
+            env_mod_val = fl_env_dadsr_next(&v->env_mod);
+            mseg_val = fl_env_mseg_next(&v->mseg);
+            lfo1_val = fl_lfo_next(&v->lfo1);
+            lfo2_val = fl_lfo_next(&v->lfo2);
+            v->current_midi += (v->target_midi - v->current_midi) * porta_coeff;
+        }
+
+        flavour = trk->params[FL_PARAM_VOICE_FLAVOUR];
+        srcs[FL_MOD_SRC_NONE] = 0.0f;
+        srcs[FL_MOD_SRC_ENV_AMP] = amp_env[chunk - 1u];
+        srcs[FL_MOD_SRC_ENV_MOD] = env_mod_val;
+        srcs[FL_MOD_SRC_MSEG] = mseg_val;
+        srcs[FL_MOD_SRC_LFO1] = lfo1_val;
+        srcs[FL_MOD_SRC_LFO2] = lfo2_val;
+        srcs[FL_MOD_SRC_VELOCITY] = v->velocity;
+        srcs[FL_MOD_SRC_MPE_PRESSURE] = v->pressure;
+        srcs[FL_MOD_SRC_MPE_SLIDE] = v->slide;
+        srcs[FL_MOD_SRC_MPE_PITCH] = v->bend_semitones / trk->params[FL_PARAM_MPE_PITCH_RANGE];
+        srcs[FL_MOD_SRC_KEYTRACK] = ((float)v->note - 60.0f) / 60.0f;
+        srcs[FL_MOD_SRC_MOD_WHEEL] = v->mod_wheel;
+        srcs[FL_MOD_SRC_FLAVOUR] = v->flavour_seed * flavour;
+        srcs[FL_MOD_SRC_RANDOM] = v->rand_seed;
+        fl_smat_eval(&trk->smat, srcs, dsts);
+        memcpy(trk->last_mod_dsts, dsts, sizeof(dsts));
+
+        if (dsts[FL_MOD_DST_LFO1_RATE] != 0.0f) {
+            double mod_rate = (double)trk->params[FL_PARAM_LFO1_RATE_HZ] *
+                              pow(2.0, (double)dsts[FL_MOD_DST_LFO1_RATE] * 2.0);
+            fl_lfo_set_rate(&v->lfo1, mod_rate);
+        }
+
+        memset(&rctx, 0, sizeof(rctx));
+        pitch_midi = v->current_midi + v->bend_semitones + dsts[FL_MOD_DST_PITCH_SEMITONES] * 12.0f;
+        rctx.freq_hz = fl_tuning_midi_to_hz(&mgr->tuning, pitch_midi);
+        rctx.detune_cents = trk->params[FL_PARAM_OSC_DETUNE_CENTS] +
+                            dsts[FL_MOD_DST_DETUNE_CENTS] * 100.0f +
+                            v->flavour_seed * flavour * 12.0f;
+        rctx.waveform = trk->params[FL_PARAM_OSC_WAVEFORM];
+        rctx.pulse_width = fl_vr_clampf(trk->params[FL_PARAM_OSC_PULSE_WIDTH] + dsts[FL_MOD_DST_PULSE_WIDTH] * 0.4f, 0.05f, 0.95f);
+        rctx.mod_cutoff = env_mod_val * 0.5f;
+        rctx.mod_timbre = fl_vr_clampf(v->slide + v->flavour_seed * flavour * 0.04f, 0.0f, 1.0f);
+        rctx.aftertouch = fl_vr_clampf(v->pressure, 0.0f, 1.0f);
+        rctx.velocity = v->velocity;
+        rctx.sample_rate = mgr->sample_rate;
+        rctx.voice_index = vi;
+        rctx.active_voices = cur_active;
+        rctx.note = v->note;
+        rctx.gate = (v->state == FL_VOICE_ACTIVE) ? 1u : 0u;
+        fl_vr_fill_macros(trk->params, &rctx);
+        for (d = 0u; d < 4u; ++d) {
+            rctx.macro[d] = fl_vr_clampf(rctx.macro[d] + dsts[FL_MOD_DST_MACRO_0 + d] * 0.5f, 0.0f, 1.0f);
+        }
+
+        memset(v_l, 0, chunk * sizeof(float));
+        memset(v_r, 0, chunk * sizeof(float));
+        vt_a = (v->engine_idx < mgr->engine_count) ? mgr->engines[v->engine_idx] : NULL;
+        if (vt_a != NULL && vt_a->voice_render != NULL) {
+            vt_a->voice_render(fl_vr_state_a(mgr, vi), mgr->engine_shared[v->engine_idx],
+                               &rctx, v_l, v_r, chunk);
+        }
+        if (v->dual_active) {
+            morph = fl_vr_clampf(trk->params[FL_PARAM_ENGINE_MORPH] + dsts[FL_MOD_DST_ENGINE_MORPH] * 0.5f, 0.0f, 1.0f);
+            vt_b = (v->engine_b_idx < mgr->engine_count) ? mgr->engines[v->engine_b_idx] : NULL;
+            if (vt_b != NULL && vt_b->voice_render != NULL && morph > 0.001f) {
+                float ga = cosf(morph * (float)FL_HALF_PI);
+                float gb = sinf(morph * (float)FL_HALF_PI);
+                memset(b_l, 0, chunk * sizeof(float));
+                memset(b_r, 0, chunk * sizeof(float));
+                vt_b->voice_render(fl_vr_state_b(mgr, vi), mgr->engine_shared[v->engine_b_idx],
+                                   &rctx, b_l, b_r, chunk);
+                for (s = 0u; s < chunk; ++s) {
+                    v_l[s] = v_l[s] * ga + b_l[s] * gb;
+                    v_r[s] = v_r[s] * ga + b_r[s] * gb;
+                }
+            }
+        }
+
+        pan = fl_vr_clampf(v->pan + dsts[FL_MOD_DST_PAN] + v->flavour_seed * flavour * 0.15f, -1.0f, 1.0f);
+        theta = (float)FL_HALF_PI_HALF * (pan + 1.0f);
+        gain_l = cosf(theta);
+        gain_r = sinf(theta);
+        amp_mod = fl_vr_clampf(1.0f + dsts[FL_MOD_DST_AMP_GAIN], 0.0f, 2.0f);
+
+        for (s = 0u; s < chunk; ++s) {
+            float g = amp_env[s] * v->velocity * amp_mod * master_gain;
+            float sl = v_l[s] * g * gain_l;
+            float sr_val = v_r[s] * g * gain_r;
+            if (v->steal_rem > 0u) {
+                sl += v->steal_tail_l;
+                sr_val += v->steal_tail_r;
+                v->steal_tail_l -= v->steal_decay_l;
+                v->steal_tail_r -= v->steal_decay_r;
+                v->steal_rem--;
+            }
+            if (!isfinite(sl)) { sl = 0.0f; }
+            if (!isfinite(sr_val)) { sr_val = 0.0f; }
+            v->last_out_l = sl;
+            v->last_out_r = sr_val;
+            trk_l[t][s] += sl;
+            trk_r[t][s] += sr_val;
+        }
+
+        if (!fl_env_dadsr_is_active(&v->env_amp)) {
+            v->state = FL_VOICE_IDLE;
+            v->last_out_l = 0.0f;
+            v->last_out_r = 0.0f;
+        } else {
+            total_active++;
+        }
+    }
+    mgr->active_count = total_active;
+}
+
+void fl_voice_mgr_render(fl_voice_mgr_t *mgr, float *out_l, float *out_r, uint32_t frames)
+{
+    uint32_t pos = 0u;
+    if (mgr == NULL || out_l == NULL || out_r == NULL || frames == 0u) {
+        return;
+    }
+    while (pos < frames) {
+        uint32_t chunk = frames - pos;
+        float buf_l[FL_MAX_TRACKS][FL_VOICE_SUBBLOCK];
+        float buf_r[FL_MAX_TRACKS][FL_VOICE_SUBBLOCK];
+        float *ptrs_l[FL_MAX_TRACKS];
+        float *ptrs_r[FL_MAX_TRACKS];
+        uint8_t active[FL_MAX_TRACKS];
+        uint32_t voices[FL_MAX_TRACKS];
+        uint32_t t, s;
+
+        if (chunk > FL_VOICE_SUBBLOCK) { chunk = FL_VOICE_SUBBLOCK; }
+        for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+            ptrs_l[t] = buf_l[t];
+            ptrs_r[t] = buf_r[t];
+        }
+        fl_voice_mgr_render_tracks(mgr, ptrs_l, ptrs_r, active, voices, chunk);
+        memset(out_l + pos, 0, chunk * sizeof(float));
+        memset(out_r + pos, 0, chunk * sizeof(float));
+        for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+            if (!active[t]) { continue; }
+            for (s = 0u; s < chunk; ++s) {
+                out_l[pos + s] += buf_l[t][s];
+                out_r[pos + s] += buf_r[t][s];
+            }
+        }
+        pos += chunk;
+    }
+}

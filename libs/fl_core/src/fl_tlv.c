@@ -72,7 +72,6 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
     size_t total_bytes;
     size_t off;
     uint32_t i;
-    uint32_t active_smat = 0u;
     uint32_t mseg_cnt;
     uint32_t crc;
 
@@ -82,11 +81,12 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
 
     payload_bytes += (size_t)FL_PARAM_COUNT * (4u + 8u);
     for (i = 0u; i < FL_SMAT_MAX_SLOTS; ++i) {
-        if (snap->smat.slots[i].enabled) {
-            active_smat++;
+        const fl_smat_slot_t *sl = &snap->smat.slots[i];
+        if (sl->enabled) {
+            int is_ex = (sl->curve != 0u || sl->polarity != 0u || sl->bypass != 0u);
+            payload_bytes += is_ex ? (4u + 12u) : (4u + 8u);
         }
     }
-    payload_bytes += (size_t)active_smat * (4u + 8u);
 
     mseg_cnt = snap->mseg_node_count;
     if (mseg_cnt > FL_MSEG_MAX_NODES) {
@@ -118,14 +118,29 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
         if (!sl->enabled) {
             continue;
         }
-        fl_put_le16(buf + off, FL_TLV_TAG_SMAT_SLOT);
-        fl_put_le16(buf + off + 2u, 8u);
-        buf[off + 4u] = (uint8_t)i;
-        buf[off + 5u] = sl->src;
-        buf[off + 6u] = sl->dst;
-        buf[off + 7u] = sl->via_src;
-        fl_put_f32_le(buf + off + 8u, sl->amount);
-        off += 12u;
+        if (sl->curve != 0u || sl->polarity != 0u || sl->bypass != 0u) {
+            fl_put_le16(buf + off, FL_TLV_TAG_SMAT_SLOT_EX);
+            fl_put_le16(buf + off + 2u, 12u);
+            buf[off + 4u] = (uint8_t)i;
+            buf[off + 5u] = sl->src;
+            buf[off + 6u] = sl->dst;
+            buf[off + 7u] = sl->via_src;
+            buf[off + 8u] = sl->curve;
+            buf[off + 9u] = sl->polarity;
+            buf[off + 10u] = sl->bypass;
+            buf[off + 11u] = 0u;
+            fl_put_f32_le(buf + off + 12u, sl->amount);
+            off += 16u;
+        } else {
+            fl_put_le16(buf + off, FL_TLV_TAG_SMAT_SLOT);
+            fl_put_le16(buf + off + 2u, 8u);
+            buf[off + 4u] = (uint8_t)i;
+            buf[off + 5u] = sl->src;
+            buf[off + 6u] = sl->dst;
+            buf[off + 7u] = sl->via_src;
+            fl_put_f32_le(buf + off + 8u, sl->amount);
+            off += 12u;
+        }
     }
 
     /* MSEG nodes */
@@ -272,6 +287,44 @@ fl_tlv_status_t fl_tlv_decode_snapshot(const uint8_t *buf, size_t len, fl_tlv_sn
             (void)fl_smat_set_slot(&tmp.smat, slot,
                                    (fl_mod_src_t)src, (fl_mod_dst_t)dst,
                                    (fl_mod_src_t)via, amt);
+            break;
+        }
+        case FL_TLV_TAG_SMAT_SLOT_EX: {
+            uint8_t slot, src, dst, via, curve, pol, byp;
+            float amt;
+            if (rec_len != 12u) {
+                return FL_TLV_ERR_BAD_RECORD_LEN;
+            }
+            slot = rec[0];
+            src = rec[1];
+            dst = rec[2];
+            via = rec[3];
+            curve = rec[4];
+            pol = rec[5];
+            byp = rec[6];
+            amt = fl_get_f32_le(rec + 8u);
+            if (!isfinite(amt)) {
+                return FL_TLV_ERR_NON_FINITE;
+            }
+            if (slot >= FL_SMAT_MAX_SLOTS) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            if (src >= (uint8_t)FL_MOD_SRC_COUNT ||
+                dst >= (uint8_t)FL_MOD_DST_COUNT ||
+                via >= (uint8_t)FL_MOD_SRC_COUNT ||
+                curve >= (uint8_t)FL_MOD_CURVE_COUNT ||
+                pol >= (uint8_t)FL_MOD_POL_COUNT) {
+                return FL_TLV_ERR_INVALID_ENUM;
+            }
+            if (amt < -1.0f || amt > 1.0f) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            (void)fl_smat_set_slot_ex(&tmp.smat, slot,
+                                      (fl_mod_src_t)src, (fl_mod_dst_t)dst,
+                                      (fl_mod_src_t)via, amt,
+                                      (fl_mod_curve_t)curve,
+                                      (fl_mod_polarity_t)pol,
+                                      byp ? 1u : 0u);
             break;
         }
         case FL_TLV_TAG_MSEG_NODE: {

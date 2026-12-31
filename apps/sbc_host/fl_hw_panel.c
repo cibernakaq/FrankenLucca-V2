@@ -182,6 +182,70 @@ void fl_hw_panel_push_encoder(fl_hw_panel_t *panel, fl_core_t *core, fl_seq_t *s
     }
 }
 
+void fl_hw_panel_turn_quad(fl_hw_panel_t *panel, fl_core_t *core, fl_seq_t *seq,
+                           uint32_t quad_idx, int32_t detents, int shift_held)
+{
+    float fine = shift_held ? 0.2f : 1.0f;
+    (void)panel;
+    if (core == NULL || quad_idx >= FL_HW_QUAD_COUNT || detents == 0) {
+        return;
+    }
+    switch ((fl_hw_quad_id_t)quad_idx) {
+    case FL_HW_QUAD_MASTER:
+        hwp_step_param(core, FL_PARAM_MASTER_GAIN, detents, 0.04f * fine);
+        break;
+    case FL_HW_QUAD_BPM: {
+        float bpm = fl_core_get_param(core, FL_PARAM_BPM);
+        float nxt = hwp_clamp(bpm + (float)detents * (shift_held ? 0.5f : 2.0f), 40.0f, 240.0f);
+        fl_core_set_param(core, FL_PARAM_BPM, nxt);
+        if (seq != NULL) {
+            fl_seq_set_bpm(seq, nxt);
+        }
+        break;
+    }
+    case FL_HW_QUAD_CUTOFF: {
+        float cut = fl_core_get_param(core, FL_PARAM_FILTER_CUTOFF);
+        cut = hwp_clamp(cut * powf(2.0f, (float)detents * 0.25f * fine), 20.0f, 20000.0f);
+        fl_core_set_param(core, FL_PARAM_FILTER_CUTOFF, cut);
+        fl_core_set_param(core, FL_PARAM_FILTER_ENABLED, 1.0f);
+        break;
+    }
+    case FL_HW_QUAD_RESO:
+        hwp_step_param(core, FL_PARAM_FILTER_RESO, detents, 0.05f * fine);
+        break;
+    default:
+        break;
+    }
+}
+
+void fl_hw_panel_push_quad(fl_hw_panel_t *panel, fl_core_t *core, fl_seq_t *seq,
+                           uint32_t quad_idx)
+{
+    (void)panel;
+    if (core == NULL || quad_idx >= FL_HW_QUAD_COUNT) {
+        return;
+    }
+    switch ((fl_hw_quad_id_t)quad_idx) {
+    case FL_HW_QUAD_MASTER:
+        fl_core_set_param(core, FL_PARAM_MASTER_GAIN,
+                          fl_core_get_param(core, FL_PARAM_MASTER_GAIN) > 0.01f ? 0.0f : 0.5f);
+        break;
+    case FL_HW_QUAD_BPM:
+        fl_core_set_param(core, FL_PARAM_BPM, 120.0f);
+        if (seq != NULL) { fl_seq_set_bpm(seq, 120.0f); }
+        break;
+    case FL_HW_QUAD_CUTOFF:
+        fl_core_set_param(core, FL_PARAM_FILTER_ENABLED,
+                          fl_core_get_param(core, FL_PARAM_FILTER_ENABLED) >= 0.5f ? 0.0f : 1.0f);
+        break;
+    case FL_HW_QUAD_RESO:
+        fl_core_set_param(core, FL_PARAM_FILTER_RESO, 0.15f);
+        break;
+    default:
+        break;
+    }
+}
+
 int fl_hw_panel_save_ab(fl_hw_panel_t *panel, const fl_core_t *core, uint8_t slot)
 {
     if (panel == NULL || core == NULL) { return 0; }
@@ -236,10 +300,32 @@ void fl_hw_panel_snapshot(const fl_hw_panel_t *panel, const fl_core_t *core,
     out->preset_id = panel->active_preset_id;
     out->preset_name = (pr != NULL && pr->name != NULL) ? pr->name : "Init";
     out->active_voices = fl_core_active_voices(core);
+    out->active_track = fl_core_get_active_track(core);
+    out->track_enabled_mask = 0u;
+    for (i = 0u; i < FL_CORE_MAX_TRACKS; ++i) {
+        if (fl_core_get_track_enabled(core, i)) {
+            out->track_enabled_mask |= (uint8_t)(1u << i);
+        }
+    }
     out->active_ab_slot = panel->active_ab_slot;
     out->lufs_momentary = tel.momentary_lufs;
     out->true_peak_db = tel.true_peak_db;
     (void)fl_core_read_scope(core, out->scope_l, out->scope_r, FL_HW_SCOPE_POINTS);
+
+    {
+        float mg = fl_core_get_param(core, FL_PARAM_MASTER_GAIN);
+        float bpm = (seq != NULL) ? fl_seq_get_bpm(seq) : fl_core_get_param(core, FL_PARAM_BPM);
+        float cut = fl_core_get_param(core, FL_PARAM_FILTER_CUTOFF);
+        float res = fl_core_get_param(core, FL_PARAM_FILTER_RESO);
+        (void)snprintf(tmp, sizeof(tmp), "%d%%", (int)(mg * 100.0f + 0.5f));
+        hwp_fill_slot(&out->quad[FL_HW_QUAD_MASTER], "MASTER", mg, tmp);
+        (void)snprintf(tmp, sizeof(tmp), "%d BPM", (int)(bpm + 0.5f));
+        hwp_fill_slot(&out->quad[FL_HW_QUAD_BPM], "BPM", (bpm - 40.0f) / 200.0f, tmp);
+        (void)snprintf(tmp, sizeof(tmp), "%d Hz", (int)(cut + 0.5f));
+        hwp_fill_slot(&out->quad[FL_HW_QUAD_CUTOFF], "CUTOFF", logf(cut / 20.0f) / logf(1000.0f), tmp);
+        (void)snprintf(tmp, sizeof(tmp), "%d%%", (int)(res * 100.0f + 0.5f));
+        hwp_fill_slot(&out->quad[FL_HW_QUAD_RESO], "RESO", res, tmp);
+    }
 
     if (panel->active_page == FL_HW_PAGE_OSC_MACROS) {
         for (i = 0u; i < FL_HW_ENCODER_COUNT; ++i) {

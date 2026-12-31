@@ -49,7 +49,14 @@ typedef enum fl_rt_event_type {
     FL_RT_EVENT_MPE_PRESSURE  = 6,
     FL_RT_EVENT_MPE_SLIDE     = 7,
     FL_RT_EVENT_MOD_WHEEL     = 8,
-    FL_RT_EVENT_SMAT_SLOT     = 9
+    FL_RT_EVENT_SMAT_SLOT     = 9,
+    FL_RT_EVENT_TRACK_SELECT  = 10,
+    FL_RT_EVENT_TRACK_ENABLE  = 11,
+    FL_RT_EVENT_TRACK_MIX     = 12,
+    FL_RT_EVENT_TRACK_PART    = 13,
+    FL_RT_EVENT_ROUTE_FOLLOW  = 14,
+    FL_RT_EVENT_SMAT_SLOT_EX  = 15,
+    FL_RT_EVENT_TRACK_PARAM   = 16
 } fl_rt_event_type_t;
 
 typedef struct fl_rt_event {

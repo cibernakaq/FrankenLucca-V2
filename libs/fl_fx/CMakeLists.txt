@@ -8,6 +8,7 @@ add_library(fl_fx STATIC
     src/fl_fx_htune.c
     src/fl_fx_ambi_vbap.c
     src/fl_fx_ebur128.c
+    src/fl_fx_limiter.c
     src/fl_fx_rack.c
 )
 add_library(fl::fx ALIAS fl_fx)

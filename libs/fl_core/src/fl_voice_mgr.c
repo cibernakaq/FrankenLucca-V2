@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FL_HALF_PI_HALF  0.78539816339744830962 /* pi / 4 */
 #define FL_STEAL_TAIL_MS 3.0f
 
 static size_t fl_align16_sz(size_t sz)
@@ -18,6 +17,11 @@ static size_t fl_align16_sz(size_t sz)
 static uint8_t *fl_vm_voice_state(fl_voice_mgr_t *mgr, uint32_t vi)
 {
     return mgr->voice_slab + ((size_t)vi * mgr->voice_stride);
+}
+
+static uint8_t *fl_vm_voice_state_b(fl_voice_mgr_t *mgr, uint32_t vi)
+{
+    return mgr->voice_slab_b + ((size_t)vi * mgr->voice_stride);
 }
 
 static float fl_vm_clampf(float x, float lo, float hi)
@@ -34,75 +38,66 @@ static float fl_vm_clampf(float x, float lo, float hi)
     return x;
 }
 
-static void fl_vm_fill_macros(const fl_voice_mgr_t *mgr, fl_engine_render_ctx_t *ctx)
+static float fl_vm_hash_bipolar(uint32_t seed)
+{
+    uint32_t h = seed * 0x27D4EB2Du;
+    h ^= h >> 15;
+    h *= 0x85EBCA6Bu;
+    h ^= h >> 13;
+    return ((float)(h & 0x00FFFFFFu) / 8388607.5f) - 1.0f;
+}
+
+static void fl_vm_sync_active_mirror(fl_voice_mgr_t *mgr)
+{
+    const fl_track_cfg_t *t = &mgr->tracks[mgr->active_track];
+    memcpy(mgr->params, t->params, sizeof(mgr->params));
+    mgr->smat = t->smat;
+    mgr->active_engine_idx = t->active_engine_idx;
+    if (mgr->active_engine_idx < mgr->engine_count) {
+        mgr->engine = mgr->engines[mgr->active_engine_idx];
+    }
+}
+
+static void fl_vm_fill_macros(const float params[FL_PARAM_COUNT], fl_engine_render_ctx_t *ctx)
 {
     uint32_t m;
     for (m = 0u; m < FL_ENGINE_MACRO_COUNT; ++m) {
-        ctx->macro[m] = mgr->params[(uint32_t)FL_PARAM_MACRO_0 + m];
+        ctx->macro[m] = params[(uint32_t)FL_PARAM_MACRO_0 + m];
     }
 }
 
-static void fl_vm_sync_envelopes(fl_voice_mgr_t *mgr)
+static void fl_vm_sync_voice_env(fl_voice_t *v, const float params[FL_PARAM_COUNT])
 {
     fl_env_dadsr_params_t p;
-    uint32_t i;
-
-    p.delay_ms = mgr->params[FL_PARAM_ENV_DELAY_MS];
-    p.attack_ms = mgr->params[FL_PARAM_ENV_ATTACK_MS];
-    p.decay_ms = mgr->params[FL_PARAM_ENV_DECAY_MS];
-    p.sustain = mgr->params[FL_PARAM_ENV_SUSTAIN];
-    p.release_ms = mgr->params[FL_PARAM_ENV_RELEASE_MS];
-
-    for (i = 0u; i < FL_MAX_VOICES; ++i) {
-        fl_env_dadsr_set_params(&mgr->voices[i].env_amp, &p);
-        fl_env_dadsr_set_params(&mgr->voices[i].env_mod, &p);
-    }
+    p.delay_ms = params[FL_PARAM_ENV_DELAY_MS];
+    p.attack_ms = params[FL_PARAM_ENV_ATTACK_MS];
+    p.decay_ms = params[FL_PARAM_ENV_DECAY_MS];
+    p.sustain = params[FL_PARAM_ENV_SUSTAIN];
+    p.release_ms = params[FL_PARAM_ENV_RELEASE_MS];
+    fl_env_dadsr_set_params(&v->env_amp, &p);
+    fl_env_dadsr_set_params(&v->env_mod, &p);
 }
 
-static void fl_vm_sync_lfos(fl_voice_mgr_t *mgr)
+static void fl_vm_sync_voice_lfo(fl_voice_t *v, const float params[FL_PARAM_COUNT])
 {
-    uint32_t i;
-    double r1 = (double)mgr->params[FL_PARAM_LFO1_RATE_HZ];
-    double r2 = (double)mgr->params[FL_PARAM_LFO2_RATE_HZ];
-    fl_lfo_shape_t s1 = (fl_lfo_shape_t)(int)mgr->params[FL_PARAM_LFO1_SHAPE];
-    fl_lfo_shape_t s2 = (fl_lfo_shape_t)(int)mgr->params[FL_PARAM_LFO2_SHAPE];
-
-    for (i = 0u; i < FL_MAX_VOICES; ++i) {
-        fl_lfo_set_rate(&mgr->voices[i].lfo1, r1);
-        fl_lfo_set_shape(&mgr->voices[i].lfo1, s1);
-        fl_lfo_set_rate(&mgr->voices[i].lfo2, r2);
-        fl_lfo_set_shape(&mgr->voices[i].lfo2, s2);
-    }
+    fl_lfo_set_rate(&v->lfo1, (double)params[FL_PARAM_LFO1_RATE_HZ]);
+    fl_lfo_set_shape(&v->lfo1, (fl_lfo_shape_t)(int)params[FL_PARAM_LFO1_SHAPE]);
+    fl_lfo_set_rate(&v->lfo2, (double)params[FL_PARAM_LFO2_RATE_HZ]);
+    fl_lfo_set_shape(&v->lfo2, (fl_lfo_shape_t)(int)params[FL_PARAM_LFO2_SHAPE]);
 }
 
-static void fl_vm_switch_engine_rt(fl_voice_mgr_t *mgr, uint32_t new_idx)
+static void fl_vm_sync_track_voices(fl_voice_mgr_t *mgr, uint32_t track_idx, int env_chg, int lfo_chg)
 {
     uint32_t i;
-    const void *shared;
-    if (new_idx >= mgr->engine_count || new_idx == mgr->active_engine_idx) {
-        return;
-    }
-
-    mgr->active_engine_idx = new_idx;
-    mgr->engine = mgr->engines[new_idx];
-    shared = mgr->engine_shared[new_idx];
-
-    memset(mgr->voice_slab, 0, FL_MAX_VOICES * mgr->voice_stride);
+    const float *params = mgr->tracks[track_idx].params;
     for (i = 0u; i < FL_MAX_VOICES; ++i) {
         fl_voice_t *v = &mgr->voices[i];
-        v->state = FL_VOICE_IDLE;
-        v->steal_rem = 0u;
-        v->last_out_l = 0.0f;
-        v->last_out_r = 0.0f;
-        v->env_amp.stage = FL_ENV_IDLE;
-        v->env_amp.level = 0.0f;
-        v->env_mod.stage = FL_ENV_IDLE;
-        v->env_mod.level = 0.0f;
-        if (mgr->engine->voice_init != NULL) {
-            mgr->engine->voice_init(fl_vm_voice_state(mgr, i), shared, mgr->sample_rate);
+        if (v->track_idx != (uint8_t)track_idx && v->state != FL_VOICE_IDLE) {
+            continue;
         }
+        if (env_chg) { fl_vm_sync_voice_env(v, params); }
+        if (lfo_chg) { fl_vm_sync_voice_lfo(v, params); }
     }
-    mgr->active_count = 0u;
 }
 
 int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
@@ -114,10 +109,8 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
     uint32_t src_count = engine_count;
     size_t max_voice_sz = 16u;
     size_t raw_bytes;
-    uintptr_t addr;
-    uintptr_t aligned;
-    uint32_t i;
-    uint32_t n;
+    uintptr_t addr, aligned;
+    uint32_t i, t, n;
 
     if (mgr == NULL) {
         return 0;
@@ -167,23 +160,43 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
     mgr->voice_stride = fl_align16_sz(max_voice_sz);
     raw_bytes = FL_MAX_VOICES * mgr->voice_stride + 16u;
     mgr->voice_slab_raw = (uint8_t *)calloc(1u, raw_bytes);
-    if (mgr->voice_slab_raw == NULL) {
+    mgr->voice_slab_b_raw = (uint8_t *)calloc(1u, raw_bytes);
+    if (mgr->voice_slab_raw == NULL || mgr->voice_slab_b_raw == NULL) {
         fl_voice_mgr_destroy(mgr);
         return 0;
     }
     addr = (uintptr_t)mgr->voice_slab_raw;
     aligned = (addr + 15u) & ~((uintptr_t)15u);
     mgr->voice_slab = (uint8_t *)aligned;
+    addr = (uintptr_t)mgr->voice_slab_b_raw;
+    aligned = (addr + 15u) & ~((uintptr_t)15u);
+    mgr->voice_slab_b = (uint8_t *)aligned;
 
-    mgr->active_engine_idx = 0u;
-    mgr->engine = mgr->engines[0];
     fl_smat_init(&mgr->smat);
     fl_tuning_init_12tet(&mgr->tuning, 440.0f);
 
-    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
-        const fl_param_desc_t *desc = fl_param_get_desc((fl_param_id_t)i);
-        mgr->params[i] = (desc != NULL) ? desc->default_val : 0.0f;
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        fl_track_cfg_t *trk = &mgr->tracks[t];
+        trk->enabled = (t == 0u) ? 1u : 0u;
+        trk->muted = 0u;
+        trk->solo = 0u;
+        trk->midi_channel = (uint8_t)t;
+        trk->key_lo = 0u;
+        trk->key_hi = 127u;
+        trk->part_mode = FL_PART_NORMAL;
+        trk->volume = (t == 0u) ? 1.0f : 0.85f;
+        trk->pan = 0.0f;
+        trk->active_engine_idx = 0u;
+        trk->engine_b_idx = 0u;
+        fl_smat_init(&trk->smat);
+        for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
+            const fl_param_desc_t *desc = fl_param_get_desc((fl_param_id_t)i);
+            trk->params[i] = (desc != NULL) ? desc->default_val : 0.0f;
+        }
     }
+    mgr->active_track = 0u;
+    mgr->route_follow = 0u;
+    fl_vm_sync_active_mirror(mgr);
 
     for (i = 0u; i < FL_MAX_VOICES; ++i) {
         fl_voice_t *v = &mgr->voices[i];
@@ -197,16 +210,17 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
         }
         v->current_midi = 60.0f;
         v->target_midi = 60.0f;
+        v->track_idx = 0u;
+        v->engine_idx = 0u;
         v->state = FL_VOICE_IDLE;
+        fl_vm_sync_voice_env(v, mgr->tracks[0].params);
+        fl_vm_sync_voice_lfo(v, mgr->tracks[0].params);
     }
 
     mgr->mseg_node_count = mgr->voices[0].mseg.node_count;
     for (n = 0u; n < mgr->mseg_node_count && n < FL_MSEG_MAX_NODES; ++n) {
         mgr->mseg_template[n] = mgr->voices[0].mseg.nodes[n];
     }
-
-    fl_vm_sync_envelopes(mgr);
-    fl_vm_sync_lfos(mgr);
     return 1;
 }
 
@@ -223,41 +237,144 @@ void fl_voice_mgr_destroy(fl_voice_mgr_t *mgr)
     free(mgr->voice_slab_raw);
     mgr->voice_slab_raw = NULL;
     mgr->voice_slab = NULL;
+    free(mgr->voice_slab_b_raw);
+    mgr->voice_slab_b_raw = NULL;
+    mgr->voice_slab_b = NULL;
     mgr->engine_count = 0u;
     mgr->engine = NULL;
 }
 
-void fl_voice_mgr_set_param(fl_voice_mgr_t *mgr, fl_param_id_t id, float value)
+void fl_voice_mgr_set_active_track(fl_voice_mgr_t *mgr, uint32_t track_idx)
 {
-    if (mgr == NULL || (int)id < 0 || id >= FL_PARAM_COUNT) {
+    if (mgr == NULL || track_idx >= FL_MAX_TRACKS) {
         return;
     }
-    mgr->params[id] = fl_param_sanitize(id, value);
+    mgr->active_track = track_idx;
+    fl_vm_sync_active_mirror(mgr);
+}
 
-    switch (id) {
-    case FL_PARAM_ENGINE_ID: {
-        uint32_t idx = (uint32_t)mgr->params[id];
+void fl_voice_mgr_set_track_enabled(fl_voice_mgr_t *mgr, uint32_t track_idx, uint8_t enabled)
+{
+    if (mgr == NULL || track_idx >= FL_MAX_TRACKS) {
+        return;
+    }
+    mgr->tracks[track_idx].enabled = enabled ? 1u : 0u;
+}
+
+void fl_voice_mgr_set_track_mix(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                uint32_t field, float value)
+{
+    fl_track_cfg_t *t;
+    if (mgr == NULL || track_idx >= FL_MAX_TRACKS || !isfinite(value)) {
+        return;
+    }
+    t = &mgr->tracks[track_idx];
+    switch (field) {
+    case 0u: t->volume = fl_vm_clampf(value, 0.0f, 1.5f); break;
+    case 1u: t->pan = fl_vm_clampf(value, -1.0f, 1.0f); break;
+    case 2u: t->muted = (value >= 0.5f) ? 1u : 0u; break;
+    case 3u: t->solo = (value >= 0.5f) ? 1u : 0u; break;
+    default: break;
+    }
+}
+
+void fl_voice_mgr_set_track_part(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                 uint8_t part_mode, uint8_t midi_ch,
+                                 uint8_t key_lo, uint8_t key_hi)
+{
+    fl_track_cfg_t *t;
+    if (mgr == NULL || track_idx >= FL_MAX_TRACKS) {
+        return;
+    }
+    t = &mgr->tracks[track_idx];
+    t->part_mode = (part_mode <= FL_PART_SPLIT) ? part_mode : FL_PART_NORMAL;
+    t->midi_channel = (uint8_t)(midi_ch & 0x0Fu);
+    t->key_lo = (uint8_t)(key_lo & 0x7Fu);
+    t->key_hi = (uint8_t)(key_hi & 0x7Fu);
+    if (t->key_hi < t->key_lo) {
+        uint8_t tmp = t->key_lo;
+        t->key_lo = t->key_hi;
+        t->key_hi = tmp;
+    }
+}
+
+void fl_voice_mgr_set_route_follow(fl_voice_mgr_t *mgr, uint8_t enabled)
+{
+    if (mgr == NULL) {
+        return;
+    }
+    mgr->route_follow = enabled ? 1u : 0u;
+}
+
+void fl_voice_mgr_set_track_param(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                  fl_param_id_t id, float value)
+{
+    float v;
+    fl_track_cfg_t *t;
+    if (mgr == NULL || track_idx >= FL_MAX_TRACKS || (int)id < 0 || id >= FL_PARAM_COUNT) {
+        return;
+    }
+    v = fl_param_sanitize(id, value);
+    t = &mgr->tracks[track_idx];
+    t->params[id] = v;
+
+    /* Seamless Sound Switching (SSS): never kill active/releasing voices on engine switch! */
+    if (id == FL_PARAM_ENGINE_ID) {
+        uint32_t idx = (uint32_t)v;
         if (idx >= mgr->engine_count) {
             idx = (mgr->engine_count > 0u) ? (mgr->engine_count - 1u) : 0u;
         }
-        fl_vm_switch_engine_rt(mgr, idx);
-        break;
+        t->active_engine_idx = idx;
+    } else if (id == FL_PARAM_ENGINE_B_ID) {
+        uint32_t idx = (uint32_t)v;
+        if (idx >= mgr->engine_count) {
+            idx = (mgr->engine_count > 0u) ? (mgr->engine_count - 1u) : 0u;
+        }
+        t->engine_b_idx = idx;
+    } else if (id == FL_PARAM_ENV_DELAY_MS || id == FL_PARAM_ENV_ATTACK_MS ||
+               id == FL_PARAM_ENV_DECAY_MS || id == FL_PARAM_ENV_SUSTAIN ||
+               id == FL_PARAM_ENV_RELEASE_MS) {
+        fl_vm_sync_track_voices(mgr, track_idx, 1, 0);
+    } else if (id == FL_PARAM_LFO1_RATE_HZ || id == FL_PARAM_LFO1_SHAPE ||
+               id == FL_PARAM_LFO2_RATE_HZ || id == FL_PARAM_LFO2_SHAPE) {
+        fl_vm_sync_track_voices(mgr, track_idx, 0, 1);
     }
-    case FL_PARAM_ENV_DELAY_MS:
-    case FL_PARAM_ENV_ATTACK_MS:
-    case FL_PARAM_ENV_DECAY_MS:
-    case FL_PARAM_ENV_SUSTAIN:
-    case FL_PARAM_ENV_RELEASE_MS:
-        fl_vm_sync_envelopes(mgr);
-        break;
-    case FL_PARAM_LFO1_RATE_HZ:
-    case FL_PARAM_LFO1_SHAPE:
-    case FL_PARAM_LFO2_RATE_HZ:
-    case FL_PARAM_LFO2_SHAPE:
-        fl_vm_sync_lfos(mgr);
-        break;
-    default:
-        break;
+
+    if (track_idx == mgr->active_track) {
+        fl_vm_sync_active_mirror(mgr);
+    }
+}
+
+void fl_voice_mgr_set_param(fl_voice_mgr_t *mgr, fl_param_id_t id, float value)
+{
+    uint32_t t;
+    if (mgr == NULL || (int)id < 0 || id >= FL_PARAM_COUNT) {
+        return;
+    }
+    if (id == FL_PARAM_MASTER_GAIN || id == FL_PARAM_MASTER_LIMITER ||
+        id == FL_PARAM_PRESET_FX_MODE || id == FL_PARAM_BPM) {
+        for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+            mgr->tracks[t].params[id] = fl_param_sanitize(id, value);
+        }
+        fl_vm_sync_active_mirror(mgr);
+        return;
+    }
+    fl_voice_mgr_set_track_param(mgr, mgr->active_track, id, value);
+}
+
+void fl_voice_mgr_set_track_smat_slot_ex(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                         uint32_t slot, fl_mod_src_t src,
+                                         fl_mod_dst_t dst, fl_mod_src_t via_src,
+                                         float amount, fl_mod_curve_t curve,
+                                         fl_mod_polarity_t polarity, uint8_t bypass)
+{
+    if (mgr == NULL || track_idx >= FL_MAX_TRACKS) {
+        return;
+    }
+    (void)fl_smat_set_slot_ex(&mgr->tracks[track_idx].smat, slot, src, dst, via_src,
+                              amount, curve, polarity, bypass);
+    if (track_idx == mgr->active_track) {
+        mgr->smat = mgr->tracks[track_idx].smat;
     }
 }
 
@@ -268,7 +385,8 @@ void fl_voice_mgr_set_smat_slot(fl_voice_mgr_t *mgr, uint32_t slot,
     if (mgr == NULL) {
         return;
     }
-    (void)fl_smat_set_slot(&mgr->smat, slot, src, dst, via_src, amount);
+    fl_voice_mgr_set_track_smat_slot_ex(mgr, mgr->active_track, slot, src, dst, via_src,
+                                        amount, FL_MOD_CURVE_LIN, FL_MOD_POL_BI, 0u);
 }
 
 void fl_voice_mgr_set_mseg_node(fl_voice_mgr_t *mgr, uint32_t idx, const fl_mseg_node_t *node)
@@ -301,7 +419,6 @@ static uint32_t fl_vm_alloc_voice(fl_voice_mgr_t *mgr)
             return i;
         }
     }
-
     for (i = 0u; i < FL_MAX_VOICES; ++i) {
         fl_voice_t *v = &mgr->voices[i];
         if (v->state == FL_VOICE_RELEASING) {
@@ -309,30 +426,35 @@ static uint32_t fl_vm_alloc_voice(fl_voice_mgr_t *mgr)
                 oldest_rel_age = v->age;
                 victim_rel = i;
             }
-        } else {
-            if (v->env_amp.level < quietest_lvl ||
-                (fabsf(v->env_amp.level - quietest_lvl) < 1.0e-4f && v->age < oldest_act_age)) {
-                quietest_lvl = v->env_amp.level;
-                oldest_act_age = v->age;
-                victim_act = i;
-            }
+        } else if (v->env_amp.level < quietest_lvl ||
+                   (fabsf(v->env_amp.level - quietest_lvl) < 1.0e-4f && v->age < oldest_act_age)) {
+            quietest_lvl = v->env_amp.level;
+            oldest_act_age = v->age;
+            victim_act = i;
         }
     }
-
     return (victim_rel < FL_MAX_VOICES) ? victim_rel : victim_act;
 }
 
-void fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, float velocity_01)
+void fl_voice_mgr_note_on_track(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                uint8_t channel, uint8_t note, float velocity_01)
 {
-    uint32_t idx;
+    uint32_t idx, eng_a, eng_b;
     fl_voice_t *v;
+    fl_track_cfg_t *trk;
     fl_mpe_channel_t *ch;
     fl_engine_render_ctx_t rctx;
+    const fl_engine_vtable_t *vt_a, *vt_b;
     uint8_t ch_idx = (uint8_t)(channel & 0x0Fu);
     uint8_t n = (uint8_t)(note & 0x7Fu);
     float vel = fl_vm_clampf(velocity_01, 0.0f, 1.0f);
+    float morph;
 
-    if (mgr == NULL || mgr->engine == NULL) {
+    if (mgr == NULL || track_idx >= FL_MAX_TRACKS || mgr->engine_count == 0u) {
+        return;
+    }
+    trk = &mgr->tracks[track_idx];
+    if (!trk->enabled) {
         return;
     }
     if (vel <= 0.0f) {
@@ -346,9 +468,7 @@ void fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, fl
 
     if (v->state != FL_VOICE_IDLE) {
         uint32_t tail_len = (uint32_t)(mgr->sample_rate * ((double)FL_STEAL_TAIL_MS * 0.001));
-        if (tail_len < 16u) {
-            tail_len = 16u;
-        }
+        if (tail_len < 16u) { tail_len = 16u; }
         v->steal_tail_l = v->last_out_l;
         v->steal_tail_r = v->last_out_r;
         v->steal_decay_l = v->steal_tail_l / (float)tail_len;
@@ -362,31 +482,46 @@ void fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, fl
         v->steal_tail_r = 0.0f;
     }
 
+    eng_a = (trk->active_engine_idx < mgr->engine_count) ? trk->active_engine_idx : 0u;
+    eng_b = (trk->engine_b_idx < mgr->engine_count) ? trk->engine_b_idx : 0u;
+    morph = trk->params[FL_PARAM_ENGINE_MORPH];
+
     v->channel = ch_idx;
     v->note = n;
+    v->track_idx = (uint8_t)track_idx;
+    v->engine_idx = (uint8_t)eng_a;
+    v->engine_b_idx = (uint8_t)eng_b;
+    v->dual_active = (morph > 0.001f && eng_b != eng_a) ? 1u : 0u;
     v->velocity = vel;
     v->bend_semitones = ch->bend_semitones;
     v->pressure = ch->pressure;
     v->slide = ch->slide;
     v->mod_wheel = ch->mod_wheel;
     v->target_midi = (float)n;
-    if (mgr->has_last_note && mgr->params[FL_PARAM_PORTAMENTO_MS] > 0.0f) {
-        v->current_midi = mgr->last_note_midi;
+    if (trk->has_last_note && trk->params[FL_PARAM_PORTAMENTO_MS] > 0.0f) {
+        v->current_midi = trk->last_note_midi;
     } else {
         v->current_midi = (float)n;
     }
+    trk->last_note_midi = (float)n;
+    trk->has_last_note = 1u;
     mgr->last_note_midi = (float)n;
     mgr->has_last_note = 1u;
 
     v->age = ++mgr->note_counter;
+    v->flavour_seed = fl_vm_hash_bipolar(idx * 31u + (uint32_t)v->age * 17u);
+    v->rand_seed = fl_vm_hash_bipolar((uint32_t)v->age * 0x9E37u + (uint32_t)n);
     v->state = FL_VOICE_ACTIVE;
     v->pan = 0.0f;
 
+    fl_vm_sync_voice_env(v, trk->params);
+    fl_vm_sync_voice_lfo(v, trk->params);
+
     memset(&rctx, 0, sizeof(rctx));
     rctx.freq_hz = fl_tuning_midi_to_hz(&mgr->tuning, v->current_midi);
-    rctx.detune_cents = mgr->params[FL_PARAM_OSC_DETUNE_CENTS];
-    rctx.waveform = mgr->params[FL_PARAM_OSC_WAVEFORM];
-    rctx.pulse_width = mgr->params[FL_PARAM_OSC_PULSE_WIDTH];
+    rctx.detune_cents = trk->params[FL_PARAM_OSC_DETUNE_CENTS];
+    rctx.waveform = trk->params[FL_PARAM_OSC_WAVEFORM];
+    rctx.pulse_width = trk->params[FL_PARAM_OSC_PULSE_WIDTH];
     rctx.mod_timbre = v->slide;
     rctx.aftertouch = v->pressure;
     rctx.velocity = vel;
@@ -395,16 +530,86 @@ void fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, fl
     rctx.active_voices = mgr->active_count + 1u;
     rctx.note = n;
     rctx.gate = 1u;
-    fl_vm_fill_macros(mgr, &rctx);
+    fl_vm_fill_macros(trk->params, &rctx);
 
-    if (mgr->engine->voice_note_on != NULL) {
-        mgr->engine->voice_note_on(fl_vm_voice_state(mgr, idx),
-                                   mgr->engine_shared[mgr->active_engine_idx],
-                                   &rctx, (uint32_t)v->age);
+    vt_a = mgr->engines[eng_a];
+    if (vt_a != NULL) {
+        memset(fl_vm_voice_state(mgr, idx), 0, mgr->voice_stride);
+        if (vt_a->voice_init != NULL) {
+            vt_a->voice_init(fl_vm_voice_state(mgr, idx), mgr->engine_shared[eng_a], mgr->sample_rate);
+        }
+        if (vt_a->voice_note_on != NULL) {
+            vt_a->voice_note_on(fl_vm_voice_state(mgr, idx), mgr->engine_shared[eng_a], &rctx, (uint32_t)v->age);
+        }
     }
+    if (v->dual_active) {
+        vt_b = mgr->engines[eng_b];
+        if (vt_b != NULL) {
+            memset(fl_vm_voice_state_b(mgr, idx), 0, mgr->voice_stride);
+            if (vt_b->voice_init != NULL) {
+                vt_b->voice_init(fl_vm_voice_state_b(mgr, idx), mgr->engine_shared[eng_b], mgr->sample_rate);
+            }
+            if (vt_b->voice_note_on != NULL) {
+                vt_b->voice_note_on(fl_vm_voice_state_b(mgr, idx), mgr->engine_shared[eng_b], &rctx, (uint32_t)v->age);
+            }
+        }
+    }
+
     fl_env_dadsr_gate_on(&v->env_amp);
     fl_env_dadsr_gate_on(&v->env_mod);
     fl_env_mseg_gate_on(&v->mseg);
+}
+
+void fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, float velocity_01)
+{
+    uint8_t ch_idx = (uint8_t)(channel & 0x0Fu);
+    uint8_t n = (uint8_t)(note & 0x7Fu);
+    uint32_t t, triggered = 0u, enabled_count = 0u, only_track = 0u;
+
+    if (mgr == NULL) {
+        return;
+    }
+    if (velocity_01 <= 0.0f) {
+        fl_voice_mgr_note_off(mgr, ch_idx, n);
+        return;
+    }
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        if (mgr->tracks[t].enabled) {
+            enabled_count++;
+            only_track = t;
+        }
+    }
+    if (mgr->route_follow && ch_idx == 0u) {
+        for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+            const fl_track_cfg_t *trk = &mgr->tracks[t];
+            if (!trk->enabled || n < trk->key_lo || n > trk->key_hi) {
+                continue;
+            }
+            if (t == mgr->active_track || trk->part_mode == FL_PART_LAYER || trk->part_mode == FL_PART_SPLIT) {
+                fl_voice_mgr_note_on_track(mgr, t, ch_idx, n, velocity_01);
+                triggered++;
+            }
+        }
+        return;
+    }
+
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        const fl_track_cfg_t *trk = &mgr->tracks[t];
+        if (!trk->enabled || n < trk->key_lo || n > trk->key_hi) {
+            continue;
+        }
+        if (trk->midi_channel == ch_idx || trk->part_mode == FL_PART_LAYER || trk->part_mode == FL_PART_SPLIT) {
+            fl_voice_mgr_note_on_track(mgr, t, ch_idx, n, velocity_01);
+            triggered++;
+        }
+    }
+    /* Single-track MPE mode: route all MIDI channels 0..15 to the sole enabled track. */
+    if (triggered == 0u && enabled_count == 1u) {
+        const fl_track_cfg_t *trk = &mgr->tracks[only_track];
+        if (n >= trk->key_lo && n <= trk->key_hi) {
+            fl_voice_mgr_note_on_track(mgr, only_track, ch_idx, n, velocity_01);
+        }
+    }
 }
 
 void fl_voice_mgr_note_off(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note)
@@ -412,7 +617,6 @@ void fl_voice_mgr_note_off(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note)
     uint32_t i;
     uint8_t ch_idx = (uint8_t)(channel & 0x0Fu);
     uint8_t n = (uint8_t)(note & 0x7Fu);
-
     if (mgr == NULL) {
         return;
     }
@@ -447,13 +651,10 @@ void fl_voice_mgr_all_notes_off(fl_voice_mgr_t *mgr)
 void fl_voice_mgr_mpe_pitch(fl_voice_mgr_t *mgr, uint8_t channel, float semitones)
 {
     uint8_t ch_idx = (uint8_t)(channel & 0x0Fu);
-    float range;
-    float clamped;
+    float range, clamped;
     uint32_t i;
-    if (mgr == NULL || !isfinite(semitones)) {
-        return;
-    }
-    range = mgr->params[FL_PARAM_MPE_PITCH_RANGE];
+    if (mgr == NULL || !isfinite(semitones)) { return; }
+    range = mgr->tracks[mgr->active_track].params[FL_PARAM_MPE_PITCH_RANGE];
     clamped = fl_vm_clampf(semitones, -range, range);
     mgr->channels[ch_idx].bend_semitones = clamped;
     for (i = 0u; i < FL_MAX_VOICES; ++i) {
@@ -468,9 +669,7 @@ void fl_voice_mgr_mpe_pressure(fl_voice_mgr_t *mgr, uint8_t channel, float press
     uint8_t ch_idx = (uint8_t)(channel & 0x0Fu);
     float clamped = fl_vm_clampf(pressure_01, 0.0f, 1.0f);
     uint32_t i;
-    if (mgr == NULL) {
-        return;
-    }
+    if (mgr == NULL) { return; }
     mgr->channels[ch_idx].pressure = clamped;
     for (i = 0u; i < FL_MAX_VOICES; ++i) {
         if (mgr->voices[i].state != FL_VOICE_IDLE && mgr->voices[i].channel == ch_idx) {
@@ -484,9 +683,7 @@ void fl_voice_mgr_mpe_slide(fl_voice_mgr_t *mgr, uint8_t channel, float slide_01
     uint8_t ch_idx = (uint8_t)(channel & 0x0Fu);
     float clamped = fl_vm_clampf(slide_01, 0.0f, 1.0f);
     uint32_t i;
-    if (mgr == NULL) {
-        return;
-    }
+    if (mgr == NULL) { return; }
     mgr->channels[ch_idx].slide = clamped;
     for (i = 0u; i < FL_MAX_VOICES; ++i) {
         if (mgr->voices[i].state != FL_VOICE_IDLE && mgr->voices[i].channel == ch_idx) {
@@ -500,9 +697,7 @@ void fl_voice_mgr_mod_wheel(fl_voice_mgr_t *mgr, uint8_t channel, float mod_01)
     uint8_t ch_idx = (uint8_t)(channel & 0x0Fu);
     float clamped = fl_vm_clampf(mod_01, 0.0f, 1.0f);
     uint32_t i;
-    if (mgr == NULL) {
-        return;
-    }
+    if (mgr == NULL) { return; }
     mgr->channels[ch_idx].mod_wheel = clamped;
     for (i = 0u; i < FL_MAX_VOICES; ++i) {
         if (mgr->voices[i].state != FL_VOICE_IDLE && mgr->voices[i].channel == ch_idx) {
@@ -514,173 +709,4 @@ void fl_voice_mgr_mod_wheel(fl_voice_mgr_t *mgr, uint8_t channel, float mod_01)
 uint32_t fl_voice_mgr_active_count(const fl_voice_mgr_t *mgr)
 {
     return (mgr != NULL) ? mgr->active_count : 0u;
-}
-
-void fl_voice_mgr_render(fl_voice_mgr_t *mgr, float *out_l, float *out_r, uint32_t frames)
-{
-    uint32_t pos = 0u;
-    float master_gain;
-    float porta_ms;
-    float porta_coeff;
-    const void *shared;
-    uint32_t i;
-    uint32_t active = 0u;
-    uint32_t cur_active = 0u;
-
-    if (mgr == NULL || mgr->engine == NULL || out_l == NULL || out_r == NULL || frames == 0u) {
-        return;
-    }
-
-    for (i = 0u; i < FL_MAX_VOICES; ++i) {
-        if (mgr->voices[i].state != FL_VOICE_IDLE) {
-            cur_active++;
-        }
-    }
-    if (cur_active == 0u) {
-        cur_active = 1u;
-    }
-
-    shared = mgr->engine_shared[mgr->active_engine_idx];
-    master_gain = fl_param_sanitize(FL_PARAM_MASTER_GAIN, mgr->params[FL_PARAM_MASTER_GAIN]);
-    porta_ms = mgr->params[FL_PARAM_PORTAMENTO_MS];
-    porta_coeff = (porta_ms > 0.0f)
-        ? (float)(1.0 - exp(-1.0 / (mgr->sample_rate * ((double)porta_ms * 0.001))))
-        : 1.0f;
-
-    while (pos < frames) {
-        uint32_t chunk = frames - pos;
-        float mix_l[FL_VOICE_SUBBLOCK];
-        float mix_r[FL_VOICE_SUBBLOCK];
-        uint32_t s;
-        uint32_t vi;
-
-        if (chunk > FL_VOICE_SUBBLOCK) {
-            chunk = FL_VOICE_SUBBLOCK;
-        }
-        memset(mix_l, 0, chunk * sizeof(float));
-        memset(mix_r, 0, chunk * sizeof(float));
-
-        for (vi = 0u; vi < FL_MAX_VOICES; ++vi) {
-            fl_voice_t *v = &mgr->voices[vi];
-            float v_l[FL_VOICE_SUBBLOCK];
-            float v_r[FL_VOICE_SUBBLOCK];
-            float amp_env[FL_VOICE_SUBBLOCK];
-            float srcs[FL_MOD_SRC_COUNT];
-            float dsts[FL_MOD_DST_COUNT];
-            fl_engine_render_ctx_t rctx;
-            float lfo1_val = 0.0f;
-            float lfo2_val = 0.0f;
-            float env_mod_val = 0.0f;
-            float mseg_val = 0.0f;
-            float pitch_midi;
-            float pan;
-            float theta;
-            float gain_l;
-            float gain_r;
-            float amp_mod;
-
-            if (v->state == FL_VOICE_IDLE && v->steal_rem == 0u) {
-                continue;
-            }
-            if (v->state == FL_VOICE_IDLE) {
-                continue;
-            }
-
-            for (s = 0u; s < chunk; ++s) {
-                amp_env[s] = fl_env_dadsr_next(&v->env_amp);
-                env_mod_val = fl_env_dadsr_next(&v->env_mod);
-                mseg_val = fl_env_mseg_next(&v->mseg);
-                lfo1_val = fl_lfo_next(&v->lfo1);
-                lfo2_val = fl_lfo_next(&v->lfo2);
-                v->current_midi += (v->target_midi - v->current_midi) * porta_coeff;
-            }
-
-            srcs[FL_MOD_SRC_NONE] = 0.0f;
-            srcs[FL_MOD_SRC_ENV_AMP] = amp_env[chunk - 1u];
-            srcs[FL_MOD_SRC_ENV_MOD] = env_mod_val;
-            srcs[FL_MOD_SRC_MSEG] = mseg_val;
-            srcs[FL_MOD_SRC_LFO1] = lfo1_val;
-            srcs[FL_MOD_SRC_LFO2] = lfo2_val;
-            srcs[FL_MOD_SRC_VELOCITY] = v->velocity;
-            srcs[FL_MOD_SRC_MPE_PRESSURE] = v->pressure;
-            srcs[FL_MOD_SRC_MPE_SLIDE] = v->slide;
-            srcs[FL_MOD_SRC_MPE_PITCH] = v->bend_semitones / mgr->params[FL_PARAM_MPE_PITCH_RANGE];
-            srcs[FL_MOD_SRC_KEYTRACK] = ((float)v->note - 60.0f) / 60.0f;
-            srcs[FL_MOD_SRC_MOD_WHEEL] = v->mod_wheel;
-            fl_smat_eval(&mgr->smat, srcs, dsts);
-
-            if (dsts[FL_MOD_DST_LFO1_RATE] != 0.0f) {
-                double mod_rate = (double)mgr->params[FL_PARAM_LFO1_RATE_HZ] *
-                                  pow(2.0, (double)dsts[FL_MOD_DST_LFO1_RATE] * 2.0);
-                fl_lfo_set_rate(&v->lfo1, mod_rate);
-            }
-
-            memset(&rctx, 0, sizeof(rctx));
-            pitch_midi = v->current_midi + v->bend_semitones + dsts[FL_MOD_DST_PITCH_SEMITONES] * 12.0f;
-            rctx.freq_hz = fl_tuning_midi_to_hz(&mgr->tuning, pitch_midi);
-            rctx.detune_cents = mgr->params[FL_PARAM_OSC_DETUNE_CENTS] + dsts[FL_MOD_DST_DETUNE_CENTS] * 100.0f;
-            rctx.waveform = mgr->params[FL_PARAM_OSC_WAVEFORM];
-            rctx.pulse_width = fl_vm_clampf(mgr->params[FL_PARAM_OSC_PULSE_WIDTH] + dsts[FL_MOD_DST_PULSE_WIDTH] * 0.4f, 0.05f, 0.95f);
-            rctx.mod_cutoff = env_mod_val * 0.5f;
-            rctx.mod_timbre = fl_vm_clampf(v->slide, 0.0f, 1.0f);
-            rctx.aftertouch = fl_vm_clampf(v->pressure, 0.0f, 1.0f);
-            rctx.velocity = v->velocity;
-            rctx.sample_rate = mgr->sample_rate;
-            rctx.voice_index = vi;
-            rctx.active_voices = cur_active;
-            rctx.note = v->note;
-            rctx.gate = (v->state == FL_VOICE_ACTIVE) ? 1u : 0u;
-            fl_vm_fill_macros(mgr, &rctx);
-
-            memset(v_l, 0, chunk * sizeof(float));
-            memset(v_r, 0, chunk * sizeof(float));
-            if (mgr->engine->voice_render != NULL) {
-                mgr->engine->voice_render(fl_vm_voice_state(mgr, vi), shared, &rctx, v_l, v_r, chunk);
-            }
-
-            pan = fl_vm_clampf(v->pan + dsts[FL_MOD_DST_PAN], -1.0f, 1.0f);
-            theta = (float)FL_HALF_PI_HALF * (pan + 1.0f);
-            gain_l = cosf(theta);
-            gain_r = sinf(theta);
-            amp_mod = fl_vm_clampf(1.0f + dsts[FL_MOD_DST_AMP_GAIN], 0.0f, 2.0f);
-
-            for (s = 0u; s < chunk; ++s) {
-                float g = amp_env[s] * v->velocity * amp_mod * master_gain;
-                float sl = v_l[s] * g * gain_l;
-                float sr_val = v_r[s] * g * gain_r;
-                if (v->steal_rem > 0u) {
-                    sl += v->steal_tail_l;
-                    sr_val += v->steal_tail_r;
-                    v->steal_tail_l -= v->steal_decay_l;
-                    v->steal_tail_r -= v->steal_decay_r;
-                    v->steal_rem--;
-                }
-                if (!isfinite(sl)) { sl = 0.0f; }
-                if (!isfinite(sr_val)) { sr_val = 0.0f; }
-                v->last_out_l = sl;
-                v->last_out_r = sr_val;
-                mix_l[s] += sl;
-                mix_r[s] += sr_val;
-            }
-
-            if (!fl_env_dadsr_is_active(&v->env_amp)) {
-                v->state = FL_VOICE_IDLE;
-                v->last_out_l = 0.0f;
-                v->last_out_r = 0.0f;
-            }
-        }
-
-        for (s = 0u; s < chunk; ++s) {
-            out_l[pos + s] = isfinite(mix_l[s]) ? mix_l[s] : 0.0f;
-            out_r[pos + s] = isfinite(mix_r[s]) ? mix_r[s] : 0.0f;
-        }
-        pos += chunk;
-    }
-
-    for (i = 0u; i < FL_MAX_VOICES; ++i) {
-        if (mgr->voices[i].state != FL_VOICE_IDLE) {
-            active++;
-        }
-    }
-    mgr->active_count = active;
 }

@@ -228,7 +228,7 @@ static int test_core_multi_instance_and_tlv(void)
     fl_loudness_telemetry_t ta, tb;
     double diff_sq = 0.0;
     uint32_t blk, i;
-    uint8_t state_buf[2048];
+    uint8_t state_buf[4096];
     size_t st_len;
 
     fl_engines_attach_config(&cfg);

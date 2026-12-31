@@ -1,0 +1,310 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Smart Mutate engine with 8-group mask, guardrails, 4-step Undo & A/B Compare. */
+
+#include "fl_core_internal.h"
+
+#include <math.h>
+#include <stddef.h>
+#include <string.h>
+
+static uint32_t fl_mut_xorshift(uint32_t *state)
+{
+    uint32_t x = (*state != 0u) ? *state : 0x6D2B79F5u;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    *state = x;
+    return x;
+}
+
+static float fl_mut_bipolar(uint32_t *state)
+{
+    uint32_t r = fl_mut_xorshift(state) & 0x00FFFFFFu;
+    return ((float)r / 8388607.5f) - 1.0f;
+}
+
+static void fl_mut_nudge(fl_core_t *core, uint32_t track_idx, fl_param_id_t id,
+                         float amt, uint32_t *rng)
+{
+    const fl_param_desc_t *d = fl_param_get_desc(id);
+    float cur, span, nxt;
+    if (d == NULL) {
+        return;
+    }
+    cur = fl_core_get_track_param(core, track_idx, id);
+    span = d->max_val - d->min_val;
+    nxt = cur + fl_mut_bipolar(rng) * span * amt;
+    if (nxt < d->min_val) { nxt = d->min_val; }
+    if (nxt > d->max_val) { nxt = d->max_val; }
+    fl_core_set_track_param(core, track_idx, id, nxt);
+}
+
+void fl_mutate_config_default(fl_mutate_config_t *cfg)
+{
+    if (cfg == NULL) {
+        return;
+    }
+    cfg->group_mask = FL_MUT_OSC | FL_MUT_FLT | FL_MUT_ENV | FL_MUT_MOD;
+    cfg->intensity = 0.35f;
+    cfg->guardrails = FL_MUT_KEEP_PLAYABLE;
+    cfg->seed = 0x51A7F00Du;
+}
+
+void fl_mutate_apply_params(fl_core_t *core, uint32_t track_idx,
+                            const fl_mutate_config_t *cfg, uint32_t *rng_state)
+{
+    float amt;
+    uint32_t gmask, guard;
+    int keep_play, lock_pitch, lock_fx;
+    uint32_t m;
+
+    if (core == NULL || cfg == NULL || rng_state == NULL) {
+        return;
+    }
+    amt = isfinite(cfg->intensity) ? cfg->intensity : 0.35f;
+    if (amt < 0.05f) { amt = 0.05f; }
+    if (amt > 1.0f) { amt = 1.0f; }
+    gmask = cfg->group_mask;
+    guard = cfg->guardrails;
+    keep_play = (guard & FL_MUT_KEEP_PLAYABLE) != 0u;
+    lock_pitch = (guard & FL_MUT_LOCK_PITCH) != 0u;
+    lock_fx = (guard & FL_MUT_LOCK_FX) != 0u;
+
+    if ((gmask & FL_MUT_OSC) != 0u) {
+        float osc_amt = keep_play ? (amt * 0.65f) : amt;
+        if (!lock_pitch) {
+            fl_mut_nudge(core, track_idx, FL_PARAM_OSC_DETUNE_CENTS, osc_amt * 0.08f, rng_state);
+        }
+        fl_mut_nudge(core, track_idx, FL_PARAM_OSC_PULSE_WIDTH, osc_amt * 0.5f, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_ENGINE_MORPH, osc_amt * 0.45f, rng_state);
+        for (m = 0u; m < 4u; ++m) {
+            fl_mut_nudge(core, track_idx, (fl_param_id_t)((uint32_t)FL_PARAM_MACRO_0 + m),
+                         osc_amt, rng_state);
+        }
+    }
+
+    if ((gmask & FL_MUT_DEEP) != 0u) {
+        for (m = 4u; m < 8u; ++m) {
+            fl_mut_nudge(core, track_idx, (fl_param_id_t)((uint32_t)FL_PARAM_MACRO_0 + m),
+                         amt, rng_state);
+        }
+        fl_mut_nudge(core, track_idx, FL_PARAM_VOICE_FLAVOUR, amt * 0.4f, rng_state);
+    }
+
+    if ((gmask & FL_MUT_FLT) != 0u) {
+        float cut_amt = keep_play ? (amt * 0.55f) : amt;
+        fl_mut_nudge(core, track_idx, FL_PARAM_FILTER_CUTOFF, cut_amt, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_FILTER_RESO, keep_play ? (amt * 0.35f) : amt, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_FILTER_DRIVE, amt * 0.4f, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_FILTER_MORPH, amt * 0.5f, rng_state);
+        if (keep_play) {
+            float c = fl_core_get_track_param(core, track_idx, FL_PARAM_FILTER_CUTOFF);
+            if (c < 180.0f) {
+                fl_core_set_track_param(core, track_idx, FL_PARAM_FILTER_CUTOFF, 180.0f);
+            }
+        }
+    }
+
+    if ((gmask & FL_MUT_ENV) != 0u) {
+        fl_mut_nudge(core, track_idx, FL_PARAM_ENV_ATTACK_MS, amt * 0.12f, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_ENV_DECAY_MS, amt * 0.18f, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_ENV_SUSTAIN, keep_play ? (amt * 0.4f) : amt, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_ENV_RELEASE_MS, amt * 0.15f, rng_state);
+        if (keep_play) {
+            float sus = fl_core_get_track_param(core, track_idx, FL_PARAM_ENV_SUSTAIN);
+            float rel = fl_core_get_track_param(core, track_idx, FL_PARAM_ENV_RELEASE_MS);
+            if (sus < 0.15f) {
+                fl_core_set_track_param(core, track_idx, FL_PARAM_ENV_SUSTAIN, 0.15f);
+            }
+            if (rel > 2500.0f) {
+                fl_core_set_track_param(core, track_idx, FL_PARAM_ENV_RELEASE_MS, 2500.0f);
+            }
+        }
+    }
+
+    if ((gmask & FL_MUT_MOD) != 0u) {
+        fl_mut_nudge(core, track_idx, FL_PARAM_LFO1_RATE_HZ, amt * 0.25f, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_LFO2_RATE_HZ, amt * 0.25f, rng_state);
+        if (!lock_pitch) {
+            fl_mut_nudge(core, track_idx, FL_PARAM_PORTAMENTO_MS, amt * 0.08f, rng_state);
+        }
+    }
+
+    if ((gmask & (FL_MUT_FX | FL_MUT_SPACE)) != 0u && !lock_fx) {
+        float fx_amt = keep_play ? (amt * 0.5f) : amt;
+        fl_mut_nudge(core, track_idx, FL_PARAM_FX_MIX, fx_amt * 0.5f, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_FX_P0, fx_amt, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_FX_P1, fx_amt, rng_state);
+        fl_mut_nudge(core, track_idx, FL_PARAM_FX_P2, fx_amt, rng_state);
+    }
+}
+
+static void fl_snap_track_shadow(fl_track_shadow_t *sh, fl_track_undo_slot_t *out)
+{
+    uint32_t i;
+    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
+        out->params[i] = fl_u2f(FL_ATOMIC_LOAD(&sh->params[i], FL_MO_ACQUIRE));
+    }
+    out->smat = sh->smat;
+}
+
+static void fl_restore_track_shadow(fl_core_t *core, uint32_t t, const fl_track_undo_slot_t *in)
+{
+    uint32_t i;
+    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
+        fl_core_set_track_param(core, t, (fl_param_id_t)i, in->params[i]);
+    }
+    for (i = 0u; i < FL_SMAT_MAX_SLOTS; ++i) {
+        const fl_smat_slot_t *sl = &in->smat.slots[i];
+        (void)fl_core_set_smat_slot_ex(core, t, i, (fl_mod_src_t)sl->src,
+                                       (fl_mod_dst_t)sl->dst, (fl_mod_src_t)sl->via_src,
+                                       sl->amount, (fl_mod_curve_t)sl->curve,
+                                       (fl_mod_polarity_t)sl->polarity, (int)sl->bypass);
+    }
+}
+
+void fl_core_mutate(fl_core_t *core, uint32_t track_idx, const fl_mutate_config_t *cfg)
+{
+    fl_track_shadow_t *sh;
+    fl_mutate_config_t def;
+    const fl_mutate_config_t *use_cfg;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    sh = &core->trk_shadow[track_idx];
+    fl_snap_track_shadow(sh, &sh->undo[sh->undo_head]);
+    sh->undo_head = (uint8_t)((sh->undo_head + 1u) % FL_MUTATE_UNDO_MAX);
+    if (sh->undo_count < FL_MUTATE_UNDO_MAX) { sh->undo_count++; }
+    fl_mutate_config_default(&def);
+    use_cfg = (cfg != NULL) ? cfg : &def;
+    if (use_cfg->seed != 0u) { sh->mutate_rng ^= use_cfg->seed; }
+    fl_mutate_apply_params(core, track_idx, use_cfg, &sh->mutate_rng);
+}
+
+int fl_core_undo_mutate(fl_core_t *core, uint32_t track_idx)
+{
+    fl_track_shadow_t *sh;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0; }
+    sh = &core->trk_shadow[track_idx];
+    if (sh->undo_count == 0u) { return 0; }
+    sh->undo_head = (uint8_t)((sh->undo_head + FL_MUTATE_UNDO_MAX - 1u) % FL_MUTATE_UNDO_MAX);
+    sh->undo_count--;
+    fl_restore_track_shadow(core, track_idx, &sh->undo[sh->undo_head]);
+    return 1;
+}
+
+uint32_t fl_core_undo_depth(const fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0u; }
+    return (uint32_t)core->trk_shadow[track_idx].undo_count;
+}
+
+void fl_core_compare_capture_a(fl_core_t *core, uint32_t track_idx)
+{
+    fl_track_shadow_t *sh;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    sh = &core->trk_shadow[track_idx];
+    fl_snap_track_shadow(sh, &sh->cmp_a);
+    sh->has_compare_a = 1u;
+    sh->compare_is_b = 0u;
+}
+
+int fl_core_compare_toggle_ab(fl_core_t *core, uint32_t track_idx)
+{
+    fl_track_shadow_t *sh;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0; }
+    sh = &core->trk_shadow[track_idx];
+    if (!sh->has_compare_a) { fl_core_compare_capture_a(core, track_idx); return 0; }
+    if (!sh->compare_is_b) {
+        fl_snap_track_shadow(sh, &sh->cmp_b);
+        fl_restore_track_shadow(core, track_idx, &sh->cmp_a);
+        sh->compare_is_b = 1u;
+    } else {
+        fl_restore_track_shadow(core, track_idx, &sh->cmp_b);
+        sh->compare_is_b = 0u;
+    }
+    return (int)sh->compare_is_b;
+}
+
+int fl_core_compare_is_b(const fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0; }
+    return (int)core->trk_shadow[track_idx].compare_is_b;
+}
+
+int fl_core_set_tuning_table(fl_core_t *core, const fl_tuning_table_t *table)
+{
+    uint32_t seq, i;
+    if (core == NULL || table == NULL) { return 0; }
+    for (i = 0u; i < 128u; ++i) {
+        if (!isfinite(table->freq_hz[i]) || table->freq_hz[i] <= 0.0f || table->freq_hz[i] > 24000.0f) { return 0; }
+    }
+    seq = FL_ATOMIC_LOAD(&core->tuning_seq, FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->tuning_seq, seq + 1u, FL_MO_RELEASE);
+    core->shadow_tuning = *table;
+    FL_ATOMIC_STORE(&core->tuning_seq, seq + 2u, FL_MO_RELEASE);
+    return 1;
+}
+
+int fl_core_set_tuning_preset(fl_core_t *core, fl_tuning_preset_t preset, uint8_t root_note, float ref_a4_hz)
+{
+    fl_tuning_table_t tbl;
+    if (core == NULL) { return 0; }
+    fl_tuning_load_preset(&tbl, preset, root_note, ref_a4_hz);
+    return fl_core_set_tuning_table(core, &tbl);
+}
+
+int fl_core_load_tuning_scl(fl_core_t *core, const char *scl_text, size_t len, uint8_t root_note, float ref_a4_hz)
+{
+    fl_tuning_table_t tbl;
+    if (core == NULL || !fl_tuning_parse_scl(&tbl, scl_text, len, root_note, ref_a4_hz)) { return 0; }
+    return fl_core_set_tuning_table(core, &tbl);
+}
+
+void fl_core_get_tuning_table(const fl_core_t *core, fl_tuning_table_t *out_table)
+{
+    fl_core_t *mut = (fl_core_t *)core;
+    uint32_t s0, s1;
+    if (out_table == NULL) { return; }
+    if (mut == NULL) { fl_tuning_init_12tet(out_table, 440.0f); return; }
+    do {
+        s0 = FL_ATOMIC_LOAD(&mut->tuning_seq, FL_MO_ACQUIRE);
+        *out_table = mut->shadow_tuning;
+        s1 = FL_ATOMIC_LOAD(&mut->tuning_seq, FL_MO_ACQUIRE);
+    } while ((s0 & 1u) != 0u || s0 != s1);
+}
+
+size_t fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t capacity)
+{
+    fl_tlv_snapshot_t snap;
+    uint32_t t, i;
+    if (core == NULL) { return 0u; }
+    t = fl_core_get_active_track(core);
+    memset(&snap, 0, sizeof(snap));
+    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) { snap.params[i] = fl_core_get_track_param(core, t, (fl_param_id_t)i); }
+    snap.smat = core->trk_shadow[t].smat;
+    snap.mseg_node_count = core->shadow_mseg_count;
+    for (i = 0u; i < snap.mseg_node_count && i < FL_MSEG_MAX_NODES; ++i) { snap.mseg_nodes[i] = core->shadow_mseg[i]; }
+    return fl_tlv_encode_snapshot(&snap, buf, capacity);
+}
+
+fl_tlv_status_t fl_core_load_state(fl_core_t *core, const uint8_t *buf, size_t len)
+{
+    fl_tlv_snapshot_t snap;
+    fl_tlv_status_t st;
+    uint32_t t, i;
+    if (core == NULL || buf == NULL) { return FL_TLV_ERR_NULL; }
+    st = fl_tlv_decode_snapshot(buf, len, &snap);
+    if (st != FL_TLV_OK) { return st; }
+    t = fl_core_get_active_track(core);
+    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) { fl_core_set_track_param(core, t, (fl_param_id_t)i, snap.params[i]); }
+    for (i = 0u; i < FL_SMAT_MAX_SLOTS; ++i) {
+        const fl_smat_slot_t *sl = &snap.smat.slots[i];
+        (void)fl_core_set_smat_slot_ex(core, t, i, (fl_mod_src_t)sl->src, (fl_mod_dst_t)sl->dst,
+                                       (fl_mod_src_t)sl->via_src, sl->amount,
+                                       (fl_mod_curve_t)sl->curve, (fl_mod_polarity_t)sl->polarity, (int)sl->bypass);
+    }
+    if (snap.mseg_node_count > 0u) {
+        core->shadow_mseg_count = snap.mseg_node_count;
+        for (i = 0u; i < snap.mseg_node_count && i < FL_MSEG_MAX_NODES; ++i) { core->shadow_mseg[i] = snap.mseg_nodes[i]; }
+    }
+    return FL_TLV_OK;
+}

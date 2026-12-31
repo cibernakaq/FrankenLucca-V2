@@ -20,9 +20,10 @@ extern "C" {
 #define FL_TLV_HEADER_BYTES 16u
 #define FL_TLV_VERSION      1u
 
-#define FL_TLV_TAG_PARAM_F32 0x0001u
-#define FL_TLV_TAG_SMAT_SLOT 0x0002u
-#define FL_TLV_TAG_MSEG_NODE 0x0003u
+#define FL_TLV_TAG_PARAM_F32    0x0001u
+#define FL_TLV_TAG_SMAT_SLOT    0x0002u
+#define FL_TLV_TAG_MSEG_NODE    0x0003u
+#define FL_TLV_TAG_SMAT_SLOT_EX 0x0004u
 
 typedef enum fl_tlv_status {
     FL_TLV_OK                      = 0,

@@ -5,6 +5,9 @@ add_library(fl_core STATIC
     src/fl_smat.c
     src/fl_tuning.c
     src/fl_voice_mgr.c
+    src/fl_voice_render.c
+    src/fl_track_dsp.c
+    src/fl_mutate.c
     src/fl_tlv.c
     src/fl_core.c
 )

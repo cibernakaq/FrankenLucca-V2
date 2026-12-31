@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* 32-voice polyphonic voice manager with pre-allocated multi-engine slabs,
- * MPE, portamento, SMAT, equal-power panning, and click-free steal tail. */
+/* 8-track multitimbral, 32-voice polyphonic voice manager with pre-allocated
+ * dual-engine slabs, Seamless Sound Switching (SSS), Voice FLAVOUR,
+ * MPE, portamento, SMAT 40, equal-power panning, and click-free steal tail. */
 
 #ifndef FL_V2_VOICE_MGR_H
 #define FL_V2_VOICE_MGR_H
@@ -21,8 +22,13 @@ extern "C" {
 
 #define FL_MAX_VOICES     32u
 #define FL_MAX_ENGINES    64u
+#define FL_MAX_TRACKS     8u
 #define FL_MPE_CHANNELS   16u
 #define FL_VOICE_SUBBLOCK 64u
+
+#define FL_PART_NORMAL 0u
+#define FL_PART_LAYER  1u
+#define FL_PART_SPLIT  2u
 
 typedef enum fl_voice_state {
     FL_VOICE_IDLE      = 0,
@@ -36,6 +42,25 @@ typedef struct fl_mpe_channel {
     float slide;
     float mod_wheel;
 } fl_mpe_channel_t;
+
+typedef struct fl_track_cfg {
+    uint8_t  enabled;
+    uint8_t  muted;
+    uint8_t  solo;
+    uint8_t  midi_channel;
+    uint8_t  key_lo;
+    uint8_t  key_hi;
+    uint8_t  part_mode;
+    uint8_t  has_last_note;
+    float    volume;
+    float    pan;
+    uint32_t active_engine_idx;
+    uint32_t engine_b_idx;
+    float    last_note_midi;
+    float    params[FL_PARAM_COUNT];
+    fl_smat_t smat;
+    float    last_mod_dsts[FL_MOD_DST_COUNT];
+} fl_track_cfg_t;
 
 typedef struct fl_voice {
     fl_env_dadsr_t   env_amp;
@@ -51,6 +76,8 @@ typedef struct fl_voice {
     float            current_midi;
     float            target_midi;
     float            pan;
+    float            flavour_seed;
+    float            rand_seed;
     float            last_out_l;
     float            last_out_r;
     float            steal_tail_l;
@@ -61,6 +88,11 @@ typedef struct fl_voice {
     uint64_t         age;
     uint8_t          channel;
     uint8_t          note;
+    uint8_t          track_idx;
+    uint8_t          engine_idx;
+    uint8_t          engine_b_idx;
+    uint8_t          dual_active;
+    uint8_t          rsv[2];
     fl_voice_state_t state;
 } fl_voice_t;
 
@@ -73,9 +105,15 @@ typedef struct fl_voice_mgr {
     const fl_engine_vtable_t *engine;
     uint8_t                  *voice_slab_raw;
     uint8_t                  *voice_slab;
+    uint8_t                  *voice_slab_b_raw;
+    uint8_t                  *voice_slab_b;
     size_t                    voice_stride;
     fl_voice_t                voices[FL_MAX_VOICES];
     fl_mpe_channel_t          channels[FL_MPE_CHANNELS];
+    fl_track_cfg_t            tracks[FL_MAX_TRACKS];
+    uint32_t                  active_track;
+    uint8_t                   route_follow;
+    uint8_t                   rsv[3];
     fl_smat_t                 smat;
     fl_tuning_table_t         tuning;
     fl_mseg_node_t            mseg_template[FL_MSEG_MAX_NODES];
@@ -91,12 +129,29 @@ int      fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
                            const fl_engine_vtable_t *const *engines,
                            uint32_t engine_count);
 void     fl_voice_mgr_destroy(fl_voice_mgr_t *mgr);
+void     fl_voice_mgr_set_active_track(fl_voice_mgr_t *mgr, uint32_t track_idx);
+void     fl_voice_mgr_set_track_enabled(fl_voice_mgr_t *mgr, uint32_t track_idx, uint8_t enabled);
+void     fl_voice_mgr_set_track_mix(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                    uint32_t field, float value);
+void     fl_voice_mgr_set_track_part(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                     uint8_t part_mode, uint8_t midi_ch,
+                                     uint8_t key_lo, uint8_t key_hi);
+void     fl_voice_mgr_set_route_follow(fl_voice_mgr_t *mgr, uint8_t enabled);
 void     fl_voice_mgr_set_param(fl_voice_mgr_t *mgr, fl_param_id_t id, float value);
+void     fl_voice_mgr_set_track_param(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                      fl_param_id_t id, float value);
 void     fl_voice_mgr_set_smat_slot(fl_voice_mgr_t *mgr, uint32_t slot,
                                     fl_mod_src_t src, fl_mod_dst_t dst,
                                     fl_mod_src_t via_src, float amount);
+void     fl_voice_mgr_set_track_smat_slot_ex(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                             uint32_t slot, fl_mod_src_t src,
+                                             fl_mod_dst_t dst, fl_mod_src_t via_src,
+                                             float amount, fl_mod_curve_t curve,
+                                             fl_mod_polarity_t polarity, uint8_t bypass);
 void     fl_voice_mgr_set_mseg_node(fl_voice_mgr_t *mgr, uint32_t idx, const fl_mseg_node_t *node);
 void     fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, float velocity_01);
+void     fl_voice_mgr_note_on_track(fl_voice_mgr_t *mgr, uint32_t track_idx,
+                                    uint8_t channel, uint8_t note, float velocity_01);
 void     fl_voice_mgr_note_off(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note);
 void     fl_voice_mgr_all_notes_off(fl_voice_mgr_t *mgr);
 void     fl_voice_mgr_mpe_pitch(fl_voice_mgr_t *mgr, uint8_t channel, float semitones);
@@ -104,6 +159,12 @@ void     fl_voice_mgr_mpe_pressure(fl_voice_mgr_t *mgr, uint8_t channel, float p
 void     fl_voice_mgr_mpe_slide(fl_voice_mgr_t *mgr, uint8_t channel, float slide_01);
 void     fl_voice_mgr_mod_wheel(fl_voice_mgr_t *mgr, uint8_t channel, float mod_01);
 uint32_t fl_voice_mgr_active_count(const fl_voice_mgr_t *mgr);
+void     fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
+                                    float *trk_l[FL_MAX_TRACKS],
+                                    float *trk_r[FL_MAX_TRACKS],
+                                    uint8_t trk_active[FL_MAX_TRACKS],
+                                    uint32_t trk_voices[FL_MAX_TRACKS],
+                                    uint32_t frames);
 void     fl_voice_mgr_render(fl_voice_mgr_t *mgr, float *out_l, float *out_r, uint32_t frames);
 
 #ifdef __cplusplus

@@ -19,6 +19,39 @@ static float fl_smat_clampf(float x, float lo, float hi)
     return x;
 }
 
+static float fl_smat_apply_polarity(float x, uint8_t polarity)
+{
+    switch ((fl_mod_polarity_t)polarity) {
+    case FL_MOD_POL_UNI:
+        return fl_smat_clampf(0.5f * (x + 1.0f), 0.0f, 1.0f);
+    case FL_MOD_POL_ABS:
+        return fabsf(fl_smat_clampf(x, -1.0f, 1.0f));
+    case FL_MOD_POL_GATE:
+        return (x > 0.05f) ? 1.0f : 0.0f;
+    case FL_MOD_POL_BI:
+    default:
+        return fl_smat_clampf(x, -1.0f, 1.0f);
+    }
+}
+
+static float fl_smat_apply_curve(float x, uint8_t curve)
+{
+    float xc = fl_smat_clampf(x, -1.0f, 1.0f);
+    switch ((fl_mod_curve_t)curve) {
+    case FL_MOD_CURVE_EXP:
+        return (xc >= 0.0f) ? (xc * xc) : -(xc * xc);
+    case FL_MOD_CURVE_LOG:
+        return (xc >= 0.0f) ? sqrtf(xc) : -sqrtf(-xc);
+    case FL_MOD_CURVE_SCRV:
+        return xc * (1.5f - 0.5f * xc * xc);
+    case FL_MOD_CURVE_STEP:
+        return floorf(xc * 4.0f + 0.5f) * 0.25f;
+    case FL_MOD_CURVE_LIN:
+    default:
+        return xc;
+    }
+}
+
 void fl_smat_init(fl_smat_t *smat)
 {
     if (smat == NULL) {
@@ -27,9 +60,11 @@ void fl_smat_init(fl_smat_t *smat)
     memset(smat, 0, sizeof(*smat));
 }
 
-int fl_smat_set_slot(fl_smat_t *smat, uint32_t slot,
-                     fl_mod_src_t src, fl_mod_dst_t dst,
-                     fl_mod_src_t via_src, float amount)
+int fl_smat_set_slot_ex(fl_smat_t *smat, uint32_t slot,
+                        fl_mod_src_t src, fl_mod_dst_t dst,
+                        fl_mod_src_t via_src, float amount,
+                        fl_mod_curve_t curve, fl_mod_polarity_t polarity,
+                        uint8_t bypass)
 {
     float clamped;
     if (smat == NULL || slot >= FL_SMAT_MAX_SLOTS) {
@@ -44,6 +79,12 @@ int fl_smat_set_slot(fl_smat_t *smat, uint32_t slot,
     if ((int)via_src < 0 || via_src >= FL_MOD_SRC_COUNT) {
         return 0;
     }
+    if ((int)curve < 0 || curve >= FL_MOD_CURVE_COUNT) {
+        return 0;
+    }
+    if ((int)polarity < 0 || polarity >= FL_MOD_POL_COUNT) {
+        return 0;
+    }
     if (!isfinite(amount)) {
         return 0;
     }
@@ -52,9 +93,21 @@ int fl_smat_set_slot(fl_smat_t *smat, uint32_t slot,
     smat->slots[slot].src = (uint8_t)src;
     smat->slots[slot].dst = (uint8_t)dst;
     smat->slots[slot].via_src = (uint8_t)via_src;
+    smat->slots[slot].curve = (uint8_t)curve;
+    smat->slots[slot].polarity = (uint8_t)polarity;
+    smat->slots[slot].bypass = bypass ? 1u : 0u;
+    smat->slots[slot].rsv = 0u;
     smat->slots[slot].amount = clamped;
     smat->slots[slot].enabled = (src != FL_MOD_SRC_NONE && dst != FL_MOD_DST_NONE && clamped != 0.0f) ? 1u : 0u;
     return 1;
+}
+
+int fl_smat_set_slot(fl_smat_t *smat, uint32_t slot,
+                     fl_mod_src_t src, fl_mod_dst_t dst,
+                     fl_mod_src_t via_src, float amount)
+{
+    return fl_smat_set_slot_ex(smat, slot, src, dst, via_src, amount,
+                               FL_MOD_CURVE_LIN, FL_MOD_POL_BI, 0u);
 }
 
 void fl_smat_eval(const fl_smat_t *smat,
@@ -77,13 +130,14 @@ void fl_smat_eval(const fl_smat_t *smat,
         float s_val;
         float via_val;
         float contrib;
-        if (!sl->enabled) {
+        if (!sl->enabled || sl->bypass) {
             continue;
         }
         if (sl->src >= (uint8_t)FL_MOD_SRC_COUNT || sl->dst >= (uint8_t)FL_MOD_DST_COUNT) {
             continue;
         }
-        s_val = srcs[sl->src];
+        s_val = fl_smat_apply_polarity(srcs[sl->src], sl->polarity);
+        s_val = fl_smat_apply_curve(s_val, sl->curve);
         if (sl->via_src != (uint8_t)FL_MOD_SRC_NONE && sl->via_src < (uint8_t)FL_MOD_SRC_COUNT) {
             via_val = srcs[sl->via_src];
         } else {
