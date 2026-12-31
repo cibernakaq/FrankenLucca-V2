@@ -1,6 +1,6 @@
 # FrankenLucca V2 — WebAssembly `/demo/` V2
 
-Clean-room `Apache-2.0` browser build exposing all **40 engines**, **800 presets**, master Zavalishin ZDF filters, `G3:GEN LAB`, 1024-step sequencer, and microtuning via `AudioWorklet`.
+Clean-room `Apache-2.0` browser build exposing all **48 engines**, **960 presets**, master Zavalishin ZDF filters, `G3:GEN LAB`, 1024-step sequencer, and microtuning via `AudioWorklet`.
 
 ## Build with Emscripten
 

@@ -38,7 +38,7 @@ cp build-wasm/apps/wasm_demo/frankenlucca_v2_demo.{js,wasm} apps/wasm_demo/web/
 python3 -m http.server 8080 --directory apps/wasm_demo/web
 ```
 
-Open `http://localhost:8080/`, click **Start Audio**, choose any of the 800 factory presets, and play the keyboard strip.
+Open `http://localhost:8080/`, click **Start Audio**, choose any of the 960 factory presets, and play the keyboard strip.
 
 ## Option D — Linux ARM64 SBC (Raspberry Pi 5 / CM5)
 

@@ -21,7 +21,7 @@ static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
     { FL_PARAM_LFO2_RATE_HZ,     0x0022u, "LFO2 Rate",       "Hz",    0.01f,   40.0f,    0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE },
     { FL_PARAM_LFO2_SHAPE,       0x0023u, "LFO2 Shape",      "enum",  0.0f,    5.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_MPE_PITCH_RANGE,  0x0030u, "MPE Pitch Range", "semi",  1.0f,    48.0f,    48.0f,  48.0f,  FL_PARAM_FLAG_AUTOMATABLE },
-    { FL_PARAM_ENGINE_ID,        0x0040u, "Engine",          "enum",  0.0f,    39.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_ENGINE_ID,        0x0040u, "Engine",          "enum",  0.0f,    47.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_MACRO_0,          0x0041u, "Macro 1",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_MACRO_1,          0x0042u, "Macro 2",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_MACRO_2,          0x0043u, "Macro 3",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },

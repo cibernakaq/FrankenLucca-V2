@@ -23,7 +23,7 @@ Every change runs these verification checks before merging:
 | **Strict Warnings** | CMake Release (`/W4 /WX`, `-Wall -Wextra -Wpedantic -Werror`) | Zero warnings across Core, Engines, Seq, WASM, CLAP, VST3 |
 | **Sanitizers** | `ASan + UBSan` & `TSan` | Zero memory errors, undefined behavior, or data races |
 | **Audio Quality Gate** | `test_audio_quality_gate` | ITU-R BS.1770-4 loudness, SFDR aliasing, MFCC-20 diversity |
-| **Factory Preset Audit** | `test_preset_bank_audit --full-800` | `800/800` presets within Dual-Regime LUFS & True-Peak bounds |
+| **Factory Preset Audit** | `test_preset_bank_audit --full-960` | `960/960` presets within Dual-Regime LUFS & True-Peak bounds |
 
 ## Regenerating Reference Sheets & Website Data
 

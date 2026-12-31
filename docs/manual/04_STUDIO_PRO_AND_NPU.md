@@ -11,7 +11,7 @@
 | **Perform** | Flagship strip (`‹`/`›` presets, **A/B TLV Compare**, `ZDF ON/BYPASS` pill, engine badge jump), 8 **Live Mod Rings**, non-return Mod Wheel, elastic Pitch Strip, and 4×8 **Isomorphic Pad Grid** |
 | **Seq & Gen** | 1024-step sequencer grid, `G3:GEN LAB` generator cards, non-destructive editor chips, `FLS2` TLV check, and **Microtuning** `.scl` editor |
 | **Mod / MSEG** | **Zavalishin ZDF Master Filter** (interactive 2D frequency-response canvas, 9 mode chips, Cutoff/Reso/Drive/Morph + MIDI Learn), **Touch MSEG** DADSR/FX editor, and 8 Mod Rings |
-| **Presets** | Full 800-preset browser with instant search, 8 category filters, 40-engine selector, and live `FLV2` TLV round-trip verification |
+| **Presets** | Full 960-preset browser with instant search, 8 category filters, 48-engine selector, and live `FLV2` TLV round-trip verification |
 | **NPU & Forge** | Silicon status badge, **NPU Assist** toggle & blend slider, 10× live inference benchmark, and ITU-R BS.1770-4 loudness readout |
 
 ## Active Hardware NPU Acceleration

@@ -99,8 +99,8 @@ static int run_self_test(double sr)
         fl_core_destroy(core);
         return 1;
     }
-    if (fl_core_engine_count(core) < 40u || fl_preset_count() < 800u) {
-        fprintf(stderr, "FAIL: expected >=40 engines & >=800 presets\n");
+    if (fl_core_engine_count(core) < 48u || fl_preset_count() < 960u) {
+        fprintf(stderr, "FAIL: expected >=48 engines & >=960 presets\n");
         fl_seq_destroy(seq);
         fl_core_destroy(core);
         return 1;

@@ -50,6 +50,14 @@ ENGINE_NOTES = {
     "acid_303": "PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder.",
     "bytebeat": "Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP).",
     "wguide_k": "Extended Karplus-Strong fractional dual-string sympathetic waveguide.",
+    "glisson": "Microsound granular cloud with per-grain exponential pitch glissando.",
+    "iter_mod": "Anti-aliased discrete nonlinear maps (Arnold circle, sine, logistic, Henon).",
+    "textura": "Sparse velvet-noise statistical texture driving 6 passive modal bands.",
+    "noise_pro": "Continuous 1/f^a colored noise with passive pitch-comb & LFSR blend.",
+    "frodhes": "Electro-mechanical tine electric piano with asymmetric pickup bark.",
+    "phase_dist": "Piecewise-linear & windowed resonant phase distortion synthesizer.",
+    "vosim_fof": "Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer.",
+    "wavefold_w": "ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub.",
 }
 
 CATEGORIES = [

@@ -725,3 +725,93 @@ This document records the peer-reviewed literature, governing equations, discret
 
 ### Governing Equations & Stability Guards
 - **Fractional dual-string waveguide (`2048`-sample fixed buffer/voice):** Cubic Hermite fractional delay read, pick-position comb excitation, 1-pole loop damping, passive feedback gain strictly $\le 0.996$, and sympathetic detuned second string with optional sustain excitation scaled by macro so both plucked and sustained presets remain passive and audible above `-42 LUFS`.
+
+---
+
+## 54. Glisson Microsound Granular Synthesizer (`GLISSON`, Engine 40)
+
+### Primary Citations
+1. C. Roads, *Microsound*, MIT Press, 2001 (Ch. 3: "Glisson Synthesis").
+
+### Governing Equations & Stability Guards
+- **4-grain overlapping microsound cloud:** Each grain uses a Hann window $w(u) = 0.5(1 - \cos(2\pi u))$ ($u \in [0, 1]$) with independent exponential/linear pitch trajectory $f(u) = f_0 \cdot 2^{\Delta s \cdot u / 12}$ ($\Delta s \in [-12, +12]$ semitones), grain trigger rate `[12, 90] Hz`, duration `[18, 160] ms`, and stereo pan alternation.
+- **Onset & stability:** Grain 0 triggers immediately on `note_on` for crisp staccato energy; instantaneous phase increment strictly clamped to `< 0.45 f_s`.
+
+---
+
+## 55. Iterated Nonlinear Circle & Logistic Map Synthesizer (`ITER-MOD`, Engine 41)
+
+### Primary Citations
+1. M. J. Feigenbaum, "Quantitative Universality for a Class of Nonlinear Transformations," *J. Statistical Physics*, vol. 19, no. 1, pp. 25–52, 1978.
+2. J. Pressing, "Nonlinear Maps as Generators of Musical Design," *Computer Music Journal*, vol. 12, no. 2, pp. 35–46, Summer 1988.
+
+### Governing Equations & Stability Guards
+- **Four discrete nonlinear maps:** (0) Arnold Circle Map $\theta_{n+1} = (\theta_n + \Omega - \frac{K}{2\pi}\sin(2\pi\theta_n)) \bmod 1$, (1) Coupled Sine-Map, (2) Tent-Logistic map, and (3) bounded 2D Hénon-style map.
+- **Stability & anti-aliasing:** State variables strictly clamped inside $[0, 1)$ or $[-1, 1]$; pitch-tracked clock runs **4× boxcar averaging** into a stereo `FL_ZDF_SVF_LP` reconstruction filter and 1-pole DC blocker with L/R initial-condition offset.
+
+---
+
+## 56. Statistical Sound-Texture & Velvet-Noise Modal Cloud (`TEXTURA`, Engine 42)
+
+### Primary Citations
+1. J. H. McDermott and E. P. Simoncelli, "Sound Texture Perception via Statistics of the Auditory Periphery," *Neuron*, vol. 71, no. 5, pp. 926–940, Sept. 2011.
+2. V. Välimäki, H.-M. Lehtonen, and M. Takanen, "A Perceptual Study on Velvet Noise and Its Variants at Different Pulse Densities," *IEEE Trans. Audio, Speech, and Language Processing*, vol. 21, no. 7, pp. 1481–1488, July 2013.
+
+### Governing Equations & Stability Guards
+- **Velvet-noise excitation + 6-band passive modal filterbank:** Sparse unit-impulse velvet noise drives 6 parallel `FL_ZDF_SVF_BP` spectral bands tuned to harmonic/inharmonic ratios around $f_0$, modulated by slow statistical amplitude envelopes and blended with a pitched tonal anchor.
+- **Stability:** All bandpass centers clamped strictly to $[80\,\text{Hz}, 0.44 f_s]$ with bounded passive Q.
+
+---
+
+## 57. Precision Colored & Pitch-Comb Spectral Noise Workstation (`NOISE-PRO`, Engine 43)
+
+### Primary Citations
+1. M. S. Keshner, "$1/f$ Noise," *Proceedings of the IEEE*, vol. 70, no. 3, pp. 212–218, Mar. 1982.
+2. R. Bristow-Johnson, "Cookbook Formulae for Audio EQ Biquad Filter Coefficients," 2005.
+
+### Governing Equations & Stability Guards
+- **Continuous $1/f^\alpha$ slope + passive pitch comb:** Paul Kellet 3-stage pink/brown shaping blended smoothly through white to first-difference blue/violet noise feeds a fixed `2048`-sample pitch-tracked comb delay ($\text{fb} \le 0.92$), dual resonant `FL_ZDF_SVF_BP` formants, LFSR metallic noise blend, and sample-and-hold clock crush.
+
+---
+
+## 58. Electro-Mechanical Tine Electric Piano (`FRODHES`, Engine 44)
+
+### Primary Citations
+1. G. Borin, G. De Poli, and D. Rocchesso, "Elimination of Delay-Free Loops in Discrete-Time Models of Nonlinear Acoustic Systems," *IEEE Trans. Speech and Audio Processing*, vol. 8, no. 5, pp. 597–606, Sept. 2000.
+2. J. Pakarinen and D. T. Yeh, "A Review of Digital Techniques for Modeling Vacuum-Tube Guitar Amplifiers," *Computer Music Journal*, vol. 33, no. 2, pp. 85–100, Summer 2009.
+
+### Governing Equations & Stability Guards
+- **Tonebar + metallic tine + asymmetric pickup:** Warm fundamental/2nd/3rd tonebar harmonics combine with fast-decaying inharmonic tine chimes ($6.27 f_0$, $14.1 f_0$, Nyquist-gated $< 0.44 f_s$), brief key-thump transient, asymmetric soft pickup bark $f(x) = \frac{x + b}{1 + |x + b|} - \frac{b}{1 + |b|}$, and stereo suitcase tremolo.
+
+---
+
+## 59. Phase Distortion & Windowed Resonant PD Synthesizer (`PHASE-DIST`, Engine 45)
+
+### Primary Citations
+1. M. Ishibashi, "Electronic Musical Instrument," *U.S. Patent 4,658,691*, Apr. 1987.
+2. V. Lazzarini, J. Timoney, and T. Lysaght, "The Generation of Natural-Synthetic Spectra by Means of Adaptive Frequency Modulation," *Computer Music Journal*, vol. 32, no. 2, pp. 9–22, Summer 2008.
+
+### Governing Equations & Stability Guards
+- **Piecewise-linear phase transfer + windowed resonant cosine:** Dual detuned phase accumulators pass through 7 selectable transfer functions (Saw, Square, Pulse, Double-Sine, Res-Saw, Res-Tri, Res-Trap) driven by an exponential DCW envelope, optional ring modulation, and stereo phase offset.
+
+---
+
+## 60. Kaegi VOSIM & Rodet FOF Time-Domain Formant Synthesizer (`VOSIM-FOF`, Engine 46)
+
+### Primary Citations
+1. W. Kaegi and S. Tempelaars, "VOSIM — A New Sound Synthesis System," *J. Audio Eng. Soc.*, vol. 26, no. 6, pp. 418–425, June 1978.
+2. X. Rodet, "Time-Domain Formant-Wave-Function Synthesis," *Computer Music Journal*, vol. 8, no. 3, pp. 9–14, Fall 1984.
+
+### Governing Equations & Stability Guards
+- **Analytical time-domain formant wavelets:** Pitch-synchronous crossfade between VOSIM $\sin^2(\pi f_c t) \cdot b^k$ pulse bursts and Rodet FOF damped cosines with half-raised-cosine attack skirts across dual formants $(F_1, F_2)$ strictly clamped to `< 0.42 f_s`.
+
+---
+
+## 61. ADAA1 Anti-Aliased West-Coast Wavefolder (`WAVEFOLD-W`, Engine 47)
+
+### Primary Citations
+1. J. D. Parker, V. Zavalishin, and E. Le Bivic, "Reducing the Aliasing of Nonlinear Waveshaping Using Continuous-Time Convolution," *Proc. DAFx-16*, Brno, pp. 137–144, Sept. 2016.
+2. F. Esqueda, H. Pöntinen, V. Välimäki, and J. D. Parker, "Virtual Analog Buchla 259 Wavefolder," *Proc. DAFx-17*, Edinburgh, pp. 49–55, Sept. 2017.
+
+### Governing Equations & Stability Guards
+- **First-order antiderivative antialiasing (`ADAA1`) on $\sin(g x)$:** Using $F_1(u) = -\cos(g u)/g$ and ill-conditioned midpoint fallback $|x - x_1| < 10^{-4} \implies \sin(0.5 g (x + x_1))$, paired with DC symmetry bias, linear-FM timbre modulator, optional 2nd cascaded ADAA1 fold, analog sub-octave divider, and gentle lowpass tilt.

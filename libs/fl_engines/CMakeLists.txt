@@ -52,6 +52,14 @@ add_library(fl_engines STATIC
     src/fl_engine_acid303.c
     src/fl_engine_bytebeat.c
     src/fl_engine_wguide_k.c
+    src/fl_engine_glisson.c
+    src/fl_engine_iter_mod.c
+    src/fl_engine_textura.c
+    src/fl_engine_noise_pro.c
+    src/fl_engine_frodhes.c
+    src/fl_engine_phase_dist.c
+    src/fl_engine_vosim_fof.c
+    src/fl_engine_wavefold_w.c
     src/fl_engine_registry.c
 )
 add_library(fl::engines ALIAS fl_engines)

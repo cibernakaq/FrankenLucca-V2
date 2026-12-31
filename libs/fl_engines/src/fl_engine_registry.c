@@ -45,7 +45,15 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_wasserstein,
     &fl_vtable_acid303,
     &fl_vtable_bytebeat,
-    &fl_vtable_wguide_k
+    &fl_vtable_wguide_k,
+    &fl_vtable_glisson,
+    &fl_vtable_iter_mod,
+    &fl_vtable_textura,
+    &fl_vtable_noise_pro,
+    &fl_vtable_frodhes,
+    &fl_vtable_phase_dist,
+    &fl_vtable_vosim_fof,
+    &fl_vtable_wavefold_w
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

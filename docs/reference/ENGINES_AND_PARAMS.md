@@ -2,9 +2,9 @@
 
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
-- **Registered Engines:** `40`
+- **Registered Engines:** `48`
 - **Typed Core Parameters (`fl_param_id_t`):** `36`
-- **Factory Presets (`.rodata`):** `800`
+- **Factory Presets (`.rodata`):** `960`
 
 ## Synthesis Engines
 
@@ -50,6 +50,14 @@
 | 37 | `acid_303` | **ACID-303** | 20 | PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder. |
 | 38 | `bytebeat` | **BYTEBEAT** | 20 | Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP). |
 | 39 | `wguide_k` | **WGUIDE-K** | 20 | Extended Karplus-Strong fractional dual-string sympathetic waveguide. |
+| 40 | `glisson` | **GLISSON** | 20 | Microsound granular cloud with per-grain exponential pitch glissando. |
+| 41 | `iter_mod` | **ITER-MOD** | 20 | Anti-aliased discrete nonlinear maps (Arnold circle, sine, logistic, Henon). |
+| 42 | `textura` | **TEXTURA** | 20 | Sparse velvet-noise statistical texture driving 6 passive modal bands. |
+| 43 | `noise_pro` | **NOISE-PRO** | 20 | Continuous 1/f^a colored noise with passive pitch-comb & LFSR blend. |
+| 44 | `frodhes` | **FRODHES** | 20 | Electro-mechanical tine electric piano with asymmetric pickup bark. |
+| 45 | `phase_dist` | **PHASE-DIST** | 20 | Piecewise-linear & windowed resonant phase distortion synthesizer. |
+| 46 | `vosim_fof` | **VOSIM-FOF** | 20 | Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer. |
+| 47 | `wavefold_w` | **WAVEFOLD-W** | 20 | ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub. |
 
 ## Typed Parameter Bus (`fl_param_id_t`)
 
@@ -71,7 +79,7 @@
 | 13 | `FL_PARAM_LFO2_RATE_HZ` | `0x0022` | LFO2 Rate | `0.01..40` | `0.5` | Hz |
 | 14 | `FL_PARAM_LFO2_SHAPE` | `0x0023` | LFO2 Shape | `0..5` | `1` | enum |
 | 15 | `FL_PARAM_MPE_PITCH_RANGE` | `0x0030` | MPE Pitch Range | `1..48` | `48` | semi |
-| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..39` | `0` | enum |
+| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..47` | `0` | enum |
 | 17 | `FL_PARAM_MACRO_0` | `0x0041` | Macro 1 | `0..1` | `0.5` | norm |
 | 18 | `FL_PARAM_MACRO_1` | `0x0042` | Macro 2 | `0..1` | `0.5` | norm |
 | 19 | `FL_PARAM_MACRO_2` | `0x0043` | Macro 3 | `0..1` | `0.5` | norm |
@@ -96,11 +104,11 @@
 
 | Category | Count |
 |---|---:|
-| Bass | 80 |
-| Lead | 80 |
-| Pad | 80 |
-| Keys | 120 |
-| Pluck | 80 |
-| Percussion | 80 |
-| Vocal/Organic | 80 |
-| FX/Texture | 200 |
+| Bass | 96 |
+| Lead | 96 |
+| Pad | 96 |
+| Keys | 144 |
+| Pluck | 96 |
+| Percussion | 96 |
+| Vocal/Organic | 96 |
+| FX/Texture | 240 |

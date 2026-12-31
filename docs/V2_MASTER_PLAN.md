@@ -71,7 +71,7 @@ Re-licensed by sole author (`cibernakaq`) cleanly under `Apache-2.0` when import
 En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza **profundidad técnica y diversidad tímbrica medible (`MFCC-20`)**:
 - **Base actual (`24` motores):** Sustractiva VA, FM/TZFM, Wavetable, Aditiva 512, Granular/Concatenativa/Pulsar, Modelado Físico (cuerda, piano, placa 2D FDTD, vientos/arco, labio metal, scanned, PHISEM), Voz/Formantes, Cinta, Modular, Estocástica/Cuántica/Enjambre, Chebyshev y Neural latente (`RAVE-AI`).
 - **Wave 3 (`24 → 32`):** `FAUNA` (siringe bioacústica), `WAVELET` (Morlet/Gabor multiresolución), `ATTRACTOR` (caos RK4 3D), `PORT-HAM` (Port-Hamiltoniano simpléctico), `MORPHO-RD` (reacción-difusión Gray–Scott), `SUBHARM` (Mixtur-Trautonium), `DRUM-SYN` (percusión electrónica 6 modelos) y `DRAWBAR-R` (órgano 9 barras + altavoz rotatorio).
-- **Waves 4–5 (`32 → 48`):** Completar nichos ortogonales restantes (e.g., `LYRIC-VOX`, `PHASE-VOC`, `SPECTRA-SMS`, `LPC-BEND`, `TEXTURA`, `WASSERSTEIN`, `BYTEBEAT`, `NOISE PRO`, `GLISSON`, `ITER-MOD`, `WGUIDE`, etc.) + bus maestro ZDF de 9 modos, 8 FX estéreo y `UserDspWasm`.
+- **Waves 4–5 (`32 → 48`, COMPLETO ✅):** `LYRIC-VOX`, `LPC-BEND`, `PHASE-VOC`, `SPECTRA-SMS`, `WASSERSTEIN`, `ACID-303`, `BYTEBEAT`, `WGUIDE-K` (OLA 4) + `GLISSON`, `ITER-MOD`, `TEXTURA`, `NOISE-PRO`, `FRODHES`, `PHASE-DIST`, `VOSIM-FOF`, `WAVEFOLD-W` (OLA 5) — **48 motores ortogonales + 960 presets auditados** + bus maestro ZDF de 9 modos, 8 FX estéreo y `UserDspWasm`.
 
 ---
 

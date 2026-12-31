@@ -38,11 +38,11 @@ int main(void)
         return 1;
     }
 
-    CHECK(fl_demo_engine_count(a) == 40u, "40 engines exposed");
-    CHECK(fl_demo_preset_count() == 800u, "800 presets exposed");
+    CHECK(fl_demo_engine_count(a) == 48u, "48 engines exposed");
+    CHECK(fl_demo_preset_count() == 960u, "960 presets exposed");
     CHECK(strlen(fl_demo_engine_name(a, 16u)) > 0u, "TZFM-LPG name non-empty");
-    CHECK(strlen(fl_demo_engine_name(a, 39u)) > 0u, "WGUIDE-K name non-empty");
-    CHECK(strlen(fl_demo_preset_name(799u)) > 0u, "preset 799 name non-empty");
+    CHECK(strlen(fl_demo_engine_name(a, 47u)) > 0u, "WAVEFOLD-W name non-empty");
+    CHECK(strlen(fl_demo_preset_name(959u)) > 0u, "preset 959 name non-empty");
 
     CHECK(fl_demo_apply_preset(a, 322u), "apply TZFM-LPG preset");
     CHECK(fl_demo_apply_preset(b, 384u), "apply SWARM-3D preset");
