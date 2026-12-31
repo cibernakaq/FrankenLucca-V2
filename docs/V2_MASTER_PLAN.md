@@ -121,3 +121,4 @@ En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza *
 | **`V2-A2`** | Ola de Profundidad Sonora (`48 → 56` motores ortogonales, `1120` presets) + `SEQ 1024` pasos / `17` Trig Conditions / `GEN LAB` / reproductor `.mid` lineal SMF Type 0/1 / meta-presets `FLM2` | Completo ✅ |
 | **`V2-D`** | RPi 5 / CM5 `DRM/KMS + GLES3`, DAW GUI nativa (`CLAP`/`VST3`) con `fl_ui_core`, `/demo/` Emscripten WASM real | Completo ✅ |
 | **`V2-E`** | Sitio Web *Flagship* (`56` motores, `1,120` presets, captura real `OPD2514`, `/demo/` WASM real `809 KB`), matriz `V1 vs V2` y manuales/cookbook (`docs-craft`) | Completo ✅ |
+| **`V2-F`** | Paridad total `Studio Pro 2.0.0-beta3` (`versionCode=11`): `FLM2` Meta-Presets (`16` kits), SMF `.mid` export/player, `FILL` + inspector `17` Trig Conds, `14` temas chasis, navegador Surge 3-col, `JOIN` catch knobs, pads `4×4` velocidad, `8` perfiles MIDI y `Live Concert Lock` | Completo ✅ |
