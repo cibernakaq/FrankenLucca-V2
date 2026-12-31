@@ -6,18 +6,19 @@ Clean-room, modular, **multi-instance** C11/C++17 synthesizer core (`Apache-2.0`
 - **Open-Core Companion Host:** `FrankenLucca Studio Pro` (Proprietary Commercial Android + Qualcomm QNN Hexagon NPU / MediaTek NeuroPilot host, `org.frankenlucca.studiopro`)
 - **Copyleft Policy:** **0% GPL / AGPL / LGPL** enforced by `tools/audit_zero_gpl.py`
 
-## Current Status — Fase 1, Sprint 1.5 (16 Flagship Engines + 8-Module FX Rack + Fuel-Metered `UserDspWasm`)
-- Modular CMake static/interface libraries: `libs/fl_simd`, `libs/fl_hal`, `libs/fl_dsp`, `libs/fl_fx`, `libs/fl_wasm`, `libs/fl_core`, `libs/fl_engines`, `plugins/fl_clap`
+## Current Status — Fase 1 Complete (Sound MVF: 16 Engines + 8 FX + `UserDspWasm` + 320 Audited Presets)
+- Modular CMake static/interface libraries: `libs/fl_simd`, `libs/fl_hal`, `libs/fl_dsp`, `libs/fl_fx`, `libs/fl_wasm`, `libs/fl_core`, `libs/fl_engines`, `libs/fl_presets`, `plugins/fl_clap`
 - 16 registered synthesis engines (`fl_engine_vtable_t` ABI v2, live zero-malloc switching): `PolyBLEP Smoke`, `VA PRO`, `COLLIDE-NL`, `SEEDS`, `HYPER8`, `VITALIS`, `TAPE-TRON`, `ADDITIVE-512`, `MODULAR-X`, `VOX PRO`, `MOSAIC`, `RAVE-AI`, `GENDYN`, `PIANO-PM`, `PLATE-2D`, `WIND-BOW`
 - 8-module native `float32` stereo FX rack & master meter (`libs/fl_fx`): `DISPR`, `DYNEQ`, `TUBE RACK` (ADAA1/2), `FEM 3D` (16-mode SIMD), `SPFRZ`, `HTUNE` (YIN F0), `AMBI-VBAP` (FOA/HOA2 + MagLS), and `EBU R128 4× FIR True-Peak` lock-free telemetry
 - Fuel-metered, memory-capped multi-instance **`UserDspWasm` sandbox** (`libs/fl_wasm` + `wasm3` `MIT`, zero WASI/FS/network) with infinite-loop & `memory.grow` DoS guards
+- **320 immutable `.rodata` factory presets** (`libs/fl_presets`, 20 × 16 engines across 8 categories) with TLV export & automated `BS.1770-4` / `MFCC-20` audit
 - Portable `fl_simd.h` (NEON / SSE2 / scalar + FTZ/DAZ) and zero-global multi-instance `fl_mc_pool_t` (`fl_mc_posix.c` / `fl_mc_win32.c`)
 - 32-voice polyphonic voice manager (pre-allocated slab, click-free steal tail, MPE, portamento, equal-power pan), DADSR/MSEG envelopes, LFOs, and `SMAT` modulation matrix
 - Versioned little-endian **TLV** state format with IEEE CRC-32, bounds/enum/`isfinite()` validation, and transactional decode
 - **`CLAP` (`MIT`, `1.2.9`) + `clap-wrapper` (`MIT`, `v0.18.0`) + Steinberg `VST3 SDK` (`MIT`, `v3.8.0_build_66`)** emitting self-contained `FrankenLuccaV2.clap` and `FrankenLuccaV2.vst3`
 - **`ITU-R BS.1770-4`** Dual-Regime loudness, 20-dim **MFCC** timbre diversity, and **SFDR** aliasing gates (`libebur128`, `MIT`)
 - Academic math verification recorded in [`docs/ACADEMIC_REFERENCES.md`](docs/ACADEMIC_REFERENCES.md)
-- Unit tests: `test_v2_multi_instance`, `test_spsc_tsan`, `test_simd_parity`, `test_tlv_fuzz`, `test_clap_multi_instance`, `test_bs1770_harness`, `test_audio_quality_gate`, `test_fx_rack`, `test_wasm_sandbox` under `/W4 /WX` & `-Wall -Wextra -Wpedantic -Werror`
+- Unit tests: `test_v2_multi_instance`, `test_spsc_tsan`, `test_simd_parity`, `test_tlv_fuzz`, `test_clap_multi_instance`, `test_bs1770_harness`, `test_audio_quality_gate`, `test_fx_rack`, `test_wasm_sandbox`, `test_preset_bank_audit` under `/W4 /WX` & `-Wall -Wextra -Wpedantic -Werror`
 - CI workflow: `zero-gpl-audit`, `linux-x64-strict`, `windows-msvc-strict`, `linux-x64-sanitizers` (`ASan+UBSan` & `TSan`)
 
 ## Build, Test & Audit

@@ -82,6 +82,7 @@ add_subdirectory(libs/fl_fx)
 add_subdirectory(libs/fl_wasm)
 add_subdirectory(libs/fl_core)
 add_subdirectory(libs/fl_engines)
+add_subdirectory(libs/fl_presets)
 
 if(FL_V2_BUILD_PLUGINS)
     add_subdirectory(plugins/fl_clap)

@@ -75,6 +75,15 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_wasm_sandbox COMMAND test_wasm_sandbox)
 
+add_executable(test_preset_bank_audit
+    test_preset_bank_audit.c
+)
+target_link_libraries(test_preset_bank_audit PRIVATE fl::core fl::engines fl::presets fl::ebur128 fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_preset_bank_audit PRIVATE m)
+endif()
+add_test(NAME test_preset_bank_audit COMMAND test_preset_bank_audit)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

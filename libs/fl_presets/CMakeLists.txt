@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+add_library(fl_presets STATIC
+    src/fl_presets_bank_a.c
+    src/fl_presets_bank_b.c
+    src/fl_presets_bank_c.c
+    src/fl_presets_bank_d.c
+    src/fl_presets.c
+)
+add_library(fl::presets ALIAS fl_presets)
+add_library(fl_v2_presets ALIAS fl_presets)
+
+target_include_directories(fl_presets PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(fl_presets
+    PUBLIC fl::core fl::engines fl::fx
+    PRIVATE fl_v2_warnings
+)
+
+if(NOT MSVC)
+    target_link_libraries(fl_presets PUBLIC m)
+endif()

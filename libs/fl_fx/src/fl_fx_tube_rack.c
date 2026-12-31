@@ -144,9 +144,11 @@ void fl_tube_rack_process_f32(fl_tube_rack_t *tr, uint32_t ch, float *buf, uint3
 
     x1 = tr->x1[c];
     x2 = tr->x2[c];
-    F1_1 = tr->F1_1[c];
-    F2_1 = tr->F2_1[c];
-    F2_2 = tr->F2_2[c];
+    /* Seed antiderivative history on the active (model, bias) curve so cold
+     * start after reset or live bias/model changes cannot divide across curves. */
+    F1_1 = fl_tube_F1(x1, bias, g);
+    F2_1 = fl_tube_F2(x1, bias, g);
+    F2_2 = fl_tube_F2(x2, bias, g);
     vs = tr->v_sag[c];
 
     for (i = 0u; i < n; ++i) {
