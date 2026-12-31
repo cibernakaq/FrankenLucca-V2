@@ -66,6 +66,15 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_fx_rack COMMAND test_fx_rack)
 
+add_executable(test_wasm_sandbox
+    test_wasm_sandbox.c
+)
+target_link_libraries(test_wasm_sandbox PRIVATE fl::wasm fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_wasm_sandbox PRIVATE m)
+endif()
+add_test(NAME test_wasm_sandbox COMMAND test_wasm_sandbox)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

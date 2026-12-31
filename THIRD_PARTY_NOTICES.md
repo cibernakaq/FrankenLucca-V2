@@ -21,12 +21,12 @@
 | `clap-wrapper` | `free-audio/clap-wrapper` (`v0.18.0`, `third_party/clap-wrapper`) | `MIT` | Fase 0 (Sprint 0.2B) |
 | `VST3 SDK` | `steinbergmedia/vst3sdk` (`v3.8.0_build_66`, fetched on demand when `FL_V2_BUILD_VST3=ON`) | `MIT` | Fase 0 (Sprint 0.2B) |
 | `libebur128` | `jiixyj/libebur128` (`third_party/libebur128`) | `MIT` | Fase 0 (Sprint 0.2B) |
+| `wasm3` | `wasm3/wasm3` (`0.5.0`, `third_party/wasm3`, minimal patch: fuel metering & `maxMemoryPages`, zero WASI) | `MIT` | Fase 1 (Sprint 1.5) |
 
 ## Planned Bucket A Dependencies (Fases 1–3 — Not Yet Vendored)
 
 | Component | Upstream / Origin | License | Target Phase |
 |---|---|---|---|
-| `wasm3` | `wasm3/wasm3` (`UserDspWasm` sandbox) | `MIT` | Fase 1 |
 | `RTNeural` | `jatinchowdhury18/RTNeural` | `BSD-3-Clause` | Fase 1 |
 | `signalsmith-dsp` / `linear` / `stretch` | `Signalsmith-Audio` | `MIT` | Fase 1 |
 | `chowdsp_wdf` | `Chowdhury-DSP/chowdsp_wdf` | `BSD-3-Clause` | Fase 1 |

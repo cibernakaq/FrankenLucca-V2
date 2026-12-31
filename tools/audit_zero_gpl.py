@@ -77,6 +77,8 @@ def should_check_os_leaks(rel_posix: str) -> bool:
         rel_posix.startswith("libs/fl_core/")
         or rel_posix.startswith("libs/fl_engines/")
         or rel_posix.startswith("libs/fl_dsp/")
+        or rel_posix.startswith("libs/fl_fx/")
+        or rel_posix.startswith("libs/fl_wasm/")
         or rel_posix.startswith("libs/fl_simd/")
         or rel_posix.startswith("libs/fl_hal/include/")
         or rel_posix.startswith("plugins/fl_clap/")

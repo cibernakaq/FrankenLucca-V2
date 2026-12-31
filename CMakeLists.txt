@@ -70,6 +70,7 @@ endif()
 
 # Vendored permissive Bucket A (MIT) dependencies
 add_subdirectory(third_party/libebur128)
+add_subdirectory(third_party/wasm3)
 if(FL_V2_BUILD_PLUGINS)
     add_subdirectory(third_party/clap EXCLUDE_FROM_ALL)
 endif()
@@ -78,6 +79,7 @@ add_subdirectory(libs/fl_simd)
 add_subdirectory(libs/fl_hal)
 add_subdirectory(libs/fl_dsp)
 add_subdirectory(libs/fl_fx)
+add_subdirectory(libs/fl_wasm)
 add_subdirectory(libs/fl_core)
 add_subdirectory(libs/fl_engines)
 
