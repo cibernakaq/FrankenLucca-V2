@@ -118,3 +118,52 @@ This document records the peer-reviewed literature, governing equations, discret
 - For pan position $p \in [-1, 1]$ and angle $\theta = \frac{\pi}{4}(p + 1) \in [0, \pi/2]$:
   $$g_L = \cos(\theta), \qquad g_R = \sin(\theta), \qquad g_L^2 + g_R^2 = 1$$
   Preserves constant acoustic power across the stereo field (center $p = 0 \Rightarrow g_L = g_R = \frac{\sqrt{2}}{2} \approx -3.01\text{ dB}$).
+
+---
+
+## 6. ADAA1 / ADAA2, PolyBLAMP & 2× HIIR Oversampling (`libs/fl_dsp/include/fl_v2/fl_orig_math.h`)
+
+### Primary Citations
+1. J. D. Parker, V. Zavalishin, and E. Le Bivic, "Reducing the Aliasing of Nonlinear Waveshaping Using Continuous-Time Convolution," *Proc. DAFx-16*, Brno, pp. 137–144, Sept. 2016.
+2. F. Esqueda, V. Välimäki, and S. Bilbao, "Rounding Corners with BLAMP," *Proc. DAFx-16*, Brno, pp. 121–128, Sept. 2016.
+3. L. de Soras, *HIIR: Oversampling and Hilbert Transform Library* (polyphase allpass halfband elliptic filter coefficients; tbw = 0.08, −63.82 dB stopband).
+
+### Governing Equations & Stability Guards
+- **ADAA1:** $y[n] = \dfrac{F_1(x[n]) - F_1(x[n-1])}{x[n] - x[n-1]}$ with ill-conditioning fallback $f\!\left(\frac{x[n]+x[n-1]}{2}\right)$ when $|\Delta x| < \epsilon$.
+- **ADAA2:** Second-order divided difference of $F_2(x)$ evaluated in `double` with 3-difference guard falling back to ADAA1/midpoint (zero catastrophic cancellation).
+- **PolyBLAMP triangle:** Cubic residual $\frac{4}{3} dt (1 - d/dt)^3$ applied at slope discontinuities $p \in \{0, 0.5\}$.
+- **IEEE-754 strict-aliasing safety:** `flm_exp_d` injects exponent bits using `memcpy` (zero `union` type-punning UB).
+
+---
+
+## 7. NR2 Nonlinear ZDF Filters & Matched Biquads (`libs/fl_dsp/include/fl_v2/fl_orig_wdf.h`)
+
+### Primary Citations
+1. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, Native Instruments, 2018.
+2. M. Vicanek, "Matched One-Pole and Two-Pole Digital Filters," 2016.
+3. S. J. Orfanidis, "Digital Parametric Equalizer Design with Prescribed Nyquist-Frequency Gain," *J. Audio Eng. Soc.*, vol. 45, no. 6, pp. 444–455, 1997.
+
+### Governing Equations
+- TPT trapezoidal integrators ($g = \tan(\pi f_c / f_s)$, $G = g / (1+g)$) coupled with 2-iteration Newton–Raphson (`NR2`) and analytic Jacobians for 4-pole Transistor Ladder, TB-303 Diode Ladder, Korg-35 Sallen-Key (LP/HP), and Oberheim SEM SVF.
+- Zero-DC asymmetric saturation $f(x) = (\tanh(x+b) - \tanh(b)) / (1 - \tanh^2(b))$ preserves small-signal gain $f'(0) = 1$ and resonance threshold across bias sweeps.
+
+---
+
+## 8. Bilbao SAV Collision & LuGre Friction (`COLLIDE-NL`)
+
+### Primary Citations
+1. S. Bilbao, A. Torin, and V. Chatziioannou, "Numerical Modeling of Collisions in Musical Instruments," *Acta Acustica united with Acustica*, vol. 101, pp. 155–173, 2015.
+2. C. Canudas de Wit, H. Olsson, K. J. Åström, and P. Lischinsky, "A New Model for Control of Systems with Friction," *IEEE Trans. Automatic Control*, vol. 40, no. 3, pp. 419–425, 1995.
+
+### Governing Equations
+- Energy-passive Scalar Auxiliary Variable (`SAV`) discretization of cubic Duffing spring ($V(d) = \frac{1}{4} k_3 d^4$) and one-sided Hertzian collision ($\frac{1}{3} K_c [d - g]_+^3$) coupled between two modal resonators (Body A: 6 modes, Body B: 4 modes) via 4-lane SIMD predictors/correctors.
+- Optional LuGre bristle friction state $z$ for stick-slip excitation (`STK_SLP` topology).
+
+---
+
+## 9. Objective Audio Quality Gates (`tests/test_audio_quality_gate.c`)
+
+### Primary Citations
+1. ITU-R Recommendation BS.1770-4, "Algorithms to measure audio programme loudness and true-peak audio level," Oct. 2015.
+2. S. B. Davis and P. Mermelstein, "Comparison of Parametric Representations for Monosyllabic Word Recognition in Continuously Spoken Sentences," *IEEE Trans. ASSP*, vol. 28, no. 4, pp. 357–366, Aug. 1980 (20-dim MFCC via Hann-windowed FFT, 26-band triangular Mel filterbank, log energy, DCT-II).
+3. F. J. Harris, "On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform," *Proc. IEEE*, vol. 66, no. 1, pp. 51–83, Jan. 1978 (4-term Blackman–Harris window for SFDR aliasing measurement).

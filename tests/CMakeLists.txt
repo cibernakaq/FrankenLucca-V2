@@ -48,6 +48,15 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_bs1770_harness COMMAND test_bs1770_harness)
 
+add_executable(test_audio_quality_gate
+    test_audio_quality_gate.c
+)
+target_link_libraries(test_audio_quality_gate PRIVATE fl::core fl::engines fl::ebur128 fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_audio_quality_gate PRIVATE m)
+endif()
+add_test(NAME test_audio_quality_gate COMMAND test_audio_quality_gate)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

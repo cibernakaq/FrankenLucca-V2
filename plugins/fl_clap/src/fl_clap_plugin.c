@@ -5,6 +5,7 @@
 #include <clap/clap.h>
 
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_engines.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -449,6 +450,7 @@ static bool fl_clap_init(const clap_plugin_t *plugin)
     }
     if (inst->core == NULL) {
         cfg = fl_core_default_config(inst->sample_rate, inst->max_frames);
+        fl_engines_attach_config(&cfg);
         inst->core = fl_core_create(&cfg);
     }
     return (inst->core != NULL);
@@ -495,6 +497,7 @@ static bool fl_clap_activate(const clap_plugin_t *plugin,
     }
 
     cfg = fl_core_default_config(sample_rate, max_frames_count > 0u ? max_frames_count : 512u);
+    fl_engines_attach_config(&cfg);
     next_core = fl_core_create(&cfg);
     if (next_core == NULL) {
         free(saved);

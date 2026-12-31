@@ -5,35 +5,33 @@
 #include <math.h>
 #include <stddef.h>
 
-#ifdef __cplusplus
-static_assert(sizeof(fl_polyblep_osc_t) <= FL_ENGINE_VOICE_STATE_MAX,
-              "fl_polyblep_osc_t exceeds FL_ENGINE_VOICE_STATE_MAX");
-#else
-_Static_assert(sizeof(fl_polyblep_osc_t) <= FL_ENGINE_VOICE_STATE_MAX,
-               "fl_polyblep_osc_t exceeds FL_ENGINE_VOICE_STATE_MAX");
-#endif
-
-static void polyblep_v_init(void *state, double sample_rate)
+static void polyblep_v_init(void *state, const void *shared, double sample_rate)
 {
     fl_polyblep_osc_t *osc = (fl_polyblep_osc_t *)state;
+    (void)shared;
     fl_polyblep_init(osc, sample_rate);
 }
 
-static void polyblep_v_note_on(void *state, float freq_hz, float velocity, uint32_t seed)
+static void polyblep_v_note_on(void *state, const void *shared,
+                               const fl_engine_render_ctx_t *ctx, uint32_t seed)
 {
     fl_polyblep_osc_t *osc = (fl_polyblep_osc_t *)state;
-    (void)velocity;
+    (void)shared;
     (void)seed;
-    fl_polyblep_set_freq(osc, (double)freq_hz);
+    if (osc != NULL && ctx != NULL) {
+        fl_polyblep_set_freq(osc, (double)ctx->freq_hz);
+    }
 }
 
-static void polyblep_v_render(void *state, const fl_engine_render_ctx_t *ctx,
+static void polyblep_v_render(void *state, const void *shared,
+                              const fl_engine_render_ctx_t *ctx,
                               float *out_l, float *out_r, uint32_t frames)
 {
     fl_polyblep_osc_t *osc = (fl_polyblep_osc_t *)state;
     double detune_ratio;
     double freq_hz;
     uint32_t i;
+    (void)shared;
 
     if (osc == NULL || ctx == NULL || out_l == NULL || out_r == NULL || frames == 0u) {
         return;
@@ -52,11 +50,13 @@ static void polyblep_v_render(void *state, const fl_engine_render_ctx_t *ctx,
     }
 }
 
-static const fl_engine_vtable_t k_polyblep_vtable = {
+const fl_engine_vtable_t fl_vtable_polyblep = {
     FL_ENGINE_ABI_VERSION,
     "fl.polyblep.smoke",
     "PolyBLEP Smoke",
+    0u,
     sizeof(fl_polyblep_osc_t),
+    NULL,
     polyblep_v_init,
     polyblep_v_note_on,
     polyblep_v_render
@@ -64,5 +64,5 @@ static const fl_engine_vtable_t k_polyblep_vtable = {
 
 const fl_engine_vtable_t *fl_engine_polyblep_vtable(void)
 {
-    return &k_polyblep_vtable;
+    return &fl_vtable_polyblep;
 }

@@ -19,10 +19,12 @@ extern "C" {
 typedef struct fl_core fl_core_t;
 
 typedef struct fl_core_config {
-    double                    sample_rate;
-    uint32_t                  max_block_frames;
-    fl_hal_host_t             hal;
-    const fl_engine_vtable_t *engine; /* NULL = default PolyBLEP smoke engine */
+    double                           sample_rate;
+    uint32_t                         max_block_frames;
+    fl_hal_host_t                    hal;
+    const fl_engine_vtable_t        *engine;       /* Single engine override (optional) */
+    const fl_engine_vtable_t *const *engines;      /* Multi-engine registry table (optional) */
+    uint32_t                         engine_count; /* Number of entries in `engines` */
 } fl_core_config_t;
 
 const char      *fl_core_version_string(void);
@@ -55,8 +57,10 @@ size_t          fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t c
 fl_tlv_status_t fl_core_load_state(fl_core_t *core, const uint8_t *buf, size_t len);
 
 /* Lock-free telemetry. */
-uint32_t fl_core_active_voices(const fl_core_t *core);
-uint64_t fl_core_get_dropped_events(const fl_core_t *core);
+uint32_t    fl_core_engine_count(const fl_core_t *core);
+const char *fl_core_engine_name(const fl_core_t *core, uint32_t idx);
+uint32_t    fl_core_active_voices(const fl_core_t *core);
+uint64_t    fl_core_get_dropped_events(const fl_core_t *core);
 
 /**
  * Real-time audio callback (Law #4): zero malloc, zero locks, zero I/O.

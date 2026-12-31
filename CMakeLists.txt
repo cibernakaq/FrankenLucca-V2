@@ -78,6 +78,7 @@ add_subdirectory(libs/fl_simd)
 add_subdirectory(libs/fl_hal)
 add_subdirectory(libs/fl_dsp)
 add_subdirectory(libs/fl_core)
+add_subdirectory(libs/fl_engines)
 
 if(FL_V2_BUILD_PLUGINS)
     add_subdirectory(plugins/fl_clap)

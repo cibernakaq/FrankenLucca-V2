@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Zero-global immutable synthesis engine registry (Law #1: .rodata only). */
+
+#include "fl_v2/fl_engines.h"
+
+#include <stddef.h>
+
+static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_COUNT] = {
+    &fl_vtable_polyblep,
+    &fl_vtable_vapro,
+    &fl_vtable_collide_nl,
+    &fl_vtable_seeds,
+    &fl_vtable_hyper8
+};
+
+uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)
+{
+    if (out_list != NULL) {
+        *out_list = k_fl_engine_registry;
+    }
+    return (uint32_t)FL_ENGINE_REGISTRY_COUNT;
+}
+
+void fl_engines_attach_config(fl_core_config_t *cfg)
+{
+    if (cfg == NULL) {
+        return;
+    }
+    cfg->engines = k_fl_engine_registry;
+    cfg->engine_count = (uint32_t)FL_ENGINE_REGISTRY_COUNT;
+}

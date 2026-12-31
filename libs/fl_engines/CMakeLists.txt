@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+add_library(fl_engines STATIC
+    src/fl_engine_vapro.c
+    src/fl_collide_nl_tables.c
+    src/fl_engine_collide_nl.c
+    src/fl_seeds_tables.c
+    src/fl_engine_seeds.c
+    src/fl_hyper8_tables.c
+    src/fl_hyper8_dsp.c
+    src/fl_hyper8_dag.c
+    src/fl_hyper8_render.c
+    src/fl_engine_hyper8.c
+    src/fl_engine_registry.c
+)
+add_library(fl::engines ALIAS fl_engines)
+add_library(fl_v2_engines ALIAS fl_engines)
+
+target_include_directories(fl_engines PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(fl_engines
+    PUBLIC fl::core fl::dsp fl::simd
+    PRIVATE fl_v2_warnings
+)
+
+if(NOT MSVC)
+    target_link_libraries(fl_engines PUBLIC m)
+endif()

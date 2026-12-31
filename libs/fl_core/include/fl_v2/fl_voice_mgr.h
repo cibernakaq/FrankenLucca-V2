@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* 32-voice polyphonic voice manager with MPE, portamento, SMAT, and click-free steal. */
+/* 32-voice polyphonic voice manager with pre-allocated multi-engine slabs,
+ * MPE, portamento, SMAT, equal-power panning, and click-free steal tail. */
 
 #ifndef FL_V2_VOICE_MGR_H
 #define FL_V2_VOICE_MGR_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "fl_v2/fl_engine.h"
@@ -17,6 +19,7 @@ extern "C" {
 #endif
 
 #define FL_MAX_VOICES     32u
+#define FL_MAX_ENGINES    32u
 #define FL_MPE_CHANNELS   16u
 #define FL_VOICE_SUBBLOCK 64u
 
@@ -34,7 +37,6 @@ typedef struct fl_mpe_channel {
 } fl_mpe_channel_t;
 
 typedef struct fl_voice {
-    uint64_t         engine_storage[FL_ENGINE_VOICE_STATE_MAX / sizeof(uint64_t)];
     fl_env_dadsr_t   env_amp;
     fl_env_dadsr_t   env_mod;
     fl_env_mseg_t    mseg;
@@ -63,7 +65,14 @@ typedef struct fl_voice {
 
 typedef struct fl_voice_mgr {
     double                    sample_rate;
+    const fl_engine_vtable_t *engines[FL_MAX_ENGINES];
+    void                     *engine_shared[FL_MAX_ENGINES];
+    uint32_t                  engine_count;
+    uint32_t                  active_engine_idx;
     const fl_engine_vtable_t *engine;
+    uint8_t                  *voice_slab_raw;
+    uint8_t                  *voice_slab;
+    size_t                    voice_stride;
     fl_voice_t                voices[FL_MAX_VOICES];
     fl_mpe_channel_t          channels[FL_MPE_CHANNELS];
     fl_smat_t                 smat;
@@ -76,7 +85,10 @@ typedef struct fl_voice_mgr {
     uint32_t                  active_count;
 } fl_voice_mgr_t;
 
-void     fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate, const fl_engine_vtable_t *engine);
+int      fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
+                           const fl_engine_vtable_t *const *engines,
+                           uint32_t engine_count);
+void     fl_voice_mgr_destroy(fl_voice_mgr_t *mgr);
 void     fl_voice_mgr_set_param(fl_voice_mgr_t *mgr, fl_param_id_t id, float value);
 void     fl_voice_mgr_set_smat_slot(fl_voice_mgr_t *mgr, uint32_t slot,
                                     fl_mod_src_t src, fl_mod_dst_t dst,

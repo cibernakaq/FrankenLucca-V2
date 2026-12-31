@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FL_V2_VERSION_STR     "2.0.0-sprint0.2a"
+#define FL_V2_VERSION_STR     "2.0.0-sprint1.1"
 #define FL_V2_MIN_SAMPLE_RATE 8000.0
 #define FL_V2_MAX_SAMPLE_RATE 384000.0
 
@@ -119,7 +119,9 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
     double sr = 48000.0;
     uint32_t max_frames = 512u;
     uint32_t i;
-    const fl_engine_vtable_t *engine = NULL;
+    const fl_engine_vtable_t *single_engine = NULL;
+    const fl_engine_vtable_t *const *engine_list = NULL;
+    uint32_t engine_count = 0u;
 
     if (config != NULL) {
         if (isfinite(config->sample_rate) &&
@@ -132,7 +134,9 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
         if (config->max_block_frames > 0u) {
             max_frames = config->max_block_frames;
         }
-        engine = config->engine;
+        single_engine = config->engine;
+        engine_list = config->engines;
+        engine_count = config->engine_count;
     }
 
     core = (fl_core_t *)calloc(1u, sizeof(*core));
@@ -151,7 +155,25 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
     fl_spsc_init(&core->event_q);
     fl_smat_init(&core->shadow_smat);
     FL_ATOMIC_INIT(&core->active_voices_mirror, 0u);
-    fl_voice_mgr_init(&core->voice_mgr, sr, engine);
+
+    if (engine_list != NULL && engine_count > 0u) {
+        if (!fl_voice_mgr_init(&core->voice_mgr, sr, engine_list, engine_count)) {
+            free(core);
+            return NULL;
+        }
+    } else if (single_engine != NULL) {
+        const fl_engine_vtable_t *one[1];
+        one[0] = single_engine;
+        if (!fl_voice_mgr_init(&core->voice_mgr, sr, one, 1u)) {
+            free(core);
+            return NULL;
+        }
+    } else {
+        if (!fl_voice_mgr_init(&core->voice_mgr, sr, NULL, 0u)) {
+            free(core);
+            return NULL;
+        }
+    }
 
     for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
         const fl_param_desc_t *desc = fl_param_get_desc((fl_param_id_t)i);
@@ -174,6 +196,10 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
 
 void fl_core_destroy(fl_core_t *core)
 {
+    if (core == NULL) {
+        return;
+    }
+    fl_voice_mgr_destroy(&core->voice_mgr);
     free(core);
 }
 
@@ -385,6 +411,19 @@ fl_tlv_status_t fl_core_load_state(fl_core_t *core, const uint8_t *buf, size_t l
         }
     }
     return FL_TLV_OK;
+}
+
+uint32_t fl_core_engine_count(const fl_core_t *core)
+{
+    return (core != NULL) ? core->voice_mgr.engine_count : 0u;
+}
+
+const char *fl_core_engine_name(const fl_core_t *core, uint32_t idx)
+{
+    if (core == NULL || idx >= core->voice_mgr.engine_count || core->voice_mgr.engines[idx] == NULL) {
+        return NULL;
+    }
+    return core->voice_mgr.engines[idx]->name;
 }
 
 uint32_t fl_core_active_voices(const fl_core_t *core)

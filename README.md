@@ -6,15 +6,16 @@ Clean-room, modular, **multi-instance** C11/C++17 synthesizer core (`Apache-2.0`
 - **Open-Core Companion Host:** `FrankenLucca Studio Pro` (Proprietary Commercial Android + Qualcomm QNN Hexagon NPU / MediaTek NeuroPilot host, `org.frankenlucca.studiopro`)
 - **Copyleft Policy:** **0% GPL / AGPL / LGPL** enforced by `tools/audit_zero_gpl.py`
 
-## Current Status — Fase 0 Complete (Sprints 0.1 + 0.2A + 0.2B)
-- Modular CMake static/interface libraries: `libs/fl_simd`, `libs/fl_hal`, `libs/fl_dsp`, `libs/fl_core`, `plugins/fl_clap`
+## Current Status — Fase 1, Sprint 1.1 (Flagship Engines + Audio Quality Gates)
+- Modular CMake static/interface libraries: `libs/fl_simd`, `libs/fl_hal`, `libs/fl_dsp`, `libs/fl_core`, `libs/fl_engines`, `plugins/fl_clap`
+- 5 registered synthesis engines (`fl_engine_vtable_t` ABI v2, live zero-malloc switching): `PolyBLEP Smoke`, `VA PRO`, `COLLIDE-NL`, `SEEDS`, `HYPER8`
 - Portable `fl_simd.h` (NEON / SSE2 / scalar + FTZ/DAZ) and zero-global multi-instance `fl_mc_pool_t` (`fl_mc_posix.c` / `fl_mc_win32.c`)
-- 32-voice polyphonic voice manager (click-free steal tail, MPE, portamento, equal-power pan), `fl_engine_vtable_t`, DADSR/MSEG envelopes, LFOs, and `SMAT` modulation matrix
+- 32-voice polyphonic voice manager (pre-allocated slab, click-free steal tail, MPE, portamento, equal-power pan), DADSR/MSEG envelopes, LFOs, and `SMAT` modulation matrix
 - Versioned little-endian **TLV** state format with IEEE CRC-32, bounds/enum/`isfinite()` validation, and transactional decode
 - **`CLAP` (`MIT`, `1.2.9`) + `clap-wrapper` (`MIT`, `v0.18.0`) + Steinberg `VST3 SDK` (`MIT`, `v3.8.0_build_66`)** emitting self-contained `FrankenLuccaV2.clap` and `FrankenLuccaV2.vst3`
-- **`ITU-R BS.1770-4`** loudness & true-peak harness (`libebur128`, `MIT`)
+- **`ITU-R BS.1770-4`** Dual-Regime loudness, 20-dim **MFCC** timbre diversity, and **SFDR** aliasing gates (`libebur128`, `MIT`)
 - Academic math verification recorded in [`docs/ACADEMIC_REFERENCES.md`](docs/ACADEMIC_REFERENCES.md)
-- Unit tests: `test_v2_multi_instance`, `test_spsc_tsan`, `test_simd_parity`, `test_tlv_fuzz`, `test_clap_multi_instance`, `test_bs1770_harness` under `/W4 /WX` & `-Wall -Wextra -Wpedantic -Werror`
+- Unit tests: `test_v2_multi_instance`, `test_spsc_tsan`, `test_simd_parity`, `test_tlv_fuzz`, `test_clap_multi_instance`, `test_bs1770_harness`, `test_audio_quality_gate` under `/W4 /WX` & `-Wall -Wextra -Wpedantic -Werror`
 - CI workflow: `zero-gpl-audit`, `linux-x64-strict`, `windows-msvc-strict`, `linux-x64-sanitizers` (`ASan+UBSan` & `TSan`)
 
 ## Build, Test & Audit

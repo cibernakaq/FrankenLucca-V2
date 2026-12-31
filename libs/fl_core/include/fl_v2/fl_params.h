@@ -27,6 +27,15 @@ typedef enum fl_param_id {
     FL_PARAM_LFO2_RATE_HZ     = 13,
     FL_PARAM_LFO2_SHAPE       = 14,
     FL_PARAM_MPE_PITCH_RANGE  = 15,
+    FL_PARAM_ENGINE_ID        = 16,
+    FL_PARAM_MACRO_0          = 17,
+    FL_PARAM_MACRO_1          = 18,
+    FL_PARAM_MACRO_2          = 19,
+    FL_PARAM_MACRO_3          = 20,
+    FL_PARAM_MACRO_4          = 21,
+    FL_PARAM_MACRO_5          = 22,
+    FL_PARAM_MACRO_6          = 23,
+    FL_PARAM_MACRO_7          = 24,
     FL_PARAM_COUNT
 } fl_param_id_t;
 
