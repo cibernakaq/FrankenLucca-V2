@@ -1,0 +1,114 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FrankenLucca V2 — WebAssembly /demo/ V2</title>
+  <style>
+    :root { --bg: #0f1218; --card: #181e29; --border: #2c3547; --accent: #35d0ba; --accent2: #ffb454; --fg: #eef2f7; --mut: #94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); padding: 20px; }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    button, select, input[type=range] { accent-color: var(--accent); }
+    button, select { background: #222a39; color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+    button.primary { background: var(--accent); color: #091311; font-weight: 700; border-color: var(--accent); }
+    .macros { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .keys { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+    .keys button { padding: 18px 0; font-size: 12px; }
+    .mut { color: var(--mut); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card row">
+      <div>
+        <h2 style="margin:0">FrankenLucca V2 <span class="mut">Apache-2.0 · 20 Engines · 400 Presets</span></h2>
+        <div id="status" class="mut">Click Start Audio to initialize AudioWorklet + WASM core.</div>
+      </div>
+      <div class="row">
+        <button id="btnStart" class="primary">Start Audio</button>
+        <button id="btnSeq">Play Seq</button>
+        <button id="btnPanic">Panic</button>
+      </div>
+    </div>
+
+    <div class="card row">
+      <label>Preset <select id="selPreset"></select></label>
+      <label>G3:GEN LAB <select id="selAlgo">
+        <option value="0">Aksak</option><option value="1" selected>FL-PAT v2</option>
+        <option value="2">Groove</option><option value="3">Polyrhythm</option>
+        <option value="4">Canon</option><option value="5">ChordCond</option>
+        <option value="6">Tonnetz</option><option value="7">Markov</option>
+        <option value="8">L-System</option><option value="9">Chaos</option>
+      </select></label>
+      <button id="btnGen">Generate T1</button>
+      <label>Tuning <select id="selTuning">
+        <option value="0">12-TET</option><option value="1">Just 5-Limit</option>
+        <option value="2">Pythagorean</option><option value="3">19-TET</option>
+        <option value="4">24-TET</option><option value="5">31-TET</option>
+        <option value="6">Bohlen-Pierce</option>
+      </select></label>
+    </div>
+
+    <div class="card macros" id="macroGrid"></div>
+    <div class="card keys" id="keyGrid"></div>
+  </div>
+  <script>
+    const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    const selPreset = document.getElementById("selPreset");
+    for (let i = 0; i < 400; i++) {
+      const o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = `#${i} (Engine ${Math.floor(i / 20)})`;
+      selPreset.appendChild(o);
+    }
+    let workletNode = null;
+    let seqOn = false;
+    const send = (msg) => { if (workletNode) workletNode.port.postMessage(msg); };
+    const mg = document.getElementById("macroGrid");
+    for (let m = 0; m < 8; m++) {
+      const l = document.createElement("label");
+      l.innerHTML = `<div class="mut">Macro ${m + 1}</div><input type="range" min="0" max="1" step="0.01" value="0.5">`;
+      l.querySelector("input").oninput = (e) => send({ type: "param", id: 17 + m, value: parseFloat(e.target.value) });
+      mg.appendChild(l);
+    }
+    const kg = document.getElementById("keyGrid");
+    NOTES.forEach((n, i) => {
+      const b = document.createElement("button");
+      b.textContent = `${n}4`;
+      const midi = 60 + i;
+      b.onpointerdown = () => send({ type: "noteOn", note: midi, vel: 108 });
+      b.onpointerup = () => send({ type: "noteOff", note: midi });
+      b.onpointerleave = () => send({ type: "noteOff", note: midi });
+      kg.appendChild(b);
+    });
+    document.getElementById("btnStart").onclick = async () => {
+      const status = document.getElementById("status");
+      try {
+        const ac = new AudioContext({ sampleRate: 48000 });
+        await ac.audioWorklet.addModule("fl_worklet.js");
+        const wasmBinary = await (await fetch("frankenlucca_v2_demo.wasm")).arrayBuffer();
+        workletNode = new AudioWorkletNode(ac, "frankenlucca-v2-processor", {
+          outputChannelCount: [2],
+          processorOptions: { wasmBinary },
+        });
+        workletNode.port.onmessage = (e) => {
+          if (e.data.type === "ready") status.textContent = `Ready: ${e.data.engines} engines, ${e.data.presets} presets @ ${ac.sampleRate} Hz`;
+          if (e.data.type === "error") status.textContent = `Error: ${e.data.message}`;
+        };
+        workletNode.connect(ac.destination);
+      } catch (err) {
+        status.textContent = "Build frankenlucca_v2_demo.wasm with emcmake (see README.md). " + err;
+      }
+    };
+    selPreset.onchange = (e) => send({ type: "preset", index: parseInt(e.target.value, 10) });
+    document.getElementById("btnSeq").onclick = (e) => { seqOn = !seqOn; e.target.textContent = seqOn ? "Stop Seq" : "Play Seq"; send({ type: "seqPlay", playing: seqOn }); };
+    document.getElementById("btnPanic").onclick = () => send({ type: "allNotesOff" });
+    document.getElementById("btnGen").onclick = () => send({ type: "gen", track: 0, algo: parseInt(document.getElementById("selAlgo").value, 10), seed: (Math.random() * 0xFFFFFF) | 0, length: 16, scale: 2 });
+    document.getElementById("selTuning").onchange = (e) => send({ type: "tuning", preset: parseInt(e.target.value, 10), refA4: 440 });
+  </script>
+</body>
+</html>

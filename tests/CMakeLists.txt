@@ -111,6 +111,21 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_zdf_filters COMMAND test_zdf_filters)
 
+if(FL_V2_BUILD_WASM_DEMO)
+    add_executable(test_wasm_demo_api
+        test_wasm_demo_api.c
+    )
+    target_link_libraries(test_wasm_demo_api PRIVATE fl::wasm_demo fl_v2_warnings)
+    if(NOT MSVC)
+        target_link_libraries(test_wasm_demo_api PRIVATE m)
+    endif()
+    add_test(NAME test_wasm_demo_api COMMAND test_wasm_demo_api)
+endif()
+
+if(FL_V2_BUILD_SBC_HOST)
+    add_test(NAME test_sbc_host_cli COMMAND $<TARGET_FILE:fl_sbc_host> --self-test)
+endif()
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

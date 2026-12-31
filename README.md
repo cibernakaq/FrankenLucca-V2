@@ -6,7 +6,9 @@ Clean-room, modular, **multi-instance** C11/C++17 synthesizer core (`Apache-2.0`
 - **Open-Core Companion Host:** `FrankenLucca Studio Pro` (Proprietary Commercial Android + Qualcomm QNN Hexagon NPU / MediaTek NeuroPilot host, `org.frankenlucca.studiopro`)
 - **Copyleft Policy:** **0% GPL / AGPL / LGPL** enforced by `tools/audit_zero_gpl.py`
 
-## Current Status — Fase 4, Sprint 4.1 (ZDF Filters + 20 Engines + 400 Presets)
+## Current Status — Fase 4, Sprint 4.2 (ZDF + 20 Engines + 400 Presets + WASM `/demo/` V2 + RPi5 SBC)
+- **WebAssembly `/demo/` V2** (`apps/wasm_demo/`): explicit-context C ABI bridge (`fl_demo_ctx_t*`), Emscripten build target, `AudioWorkletProcessor` (`web/fl_worklet.js`), and browser UI (`web/index.html`) exposing all 20 engines, 400 presets, `G3:GEN LAB`, and microtuning
+- **Linux ARM64 SBC host** (`apps/sbc_host/`, `cmake/toolchains/rpi5-aarch64.cmake`): standalone CLI & WAV renderer with Cortex-A76 NEON toolchain and optional ALSA PCM output (`FL_V2_SBC_ALSA`)
 - **Standalone Zavalishin ZDF (TPT) VA Filter Suite** (`libs/fl_dsp/src/fl_zdf_filter.c`): SVF (LP/BP/HP/Notch), 4-pole Transistor Ladder (`NR2`), TB-303 Diode Ladder, nonlinear Sallen-Key LP/HP, and Oberheim SEM morph
 - **20 registered synthesis engines** (`fl_engine_vtable_t` ABI v2, live zero-malloc switching): `PolyBLEP Smoke`, `VA PRO`, `COLLIDE-NL`, `SEEDS`, `HYPER8`, `VITALIS`, `TAPE-TRON`, `ADDITIVE-512`, `MODULAR-X`, `VOX PRO`, `MOSAIC`, `RAVE-AI`, `GENDYN`, `PIANO-PM`, `PLATE-2D`, `WIND-BOW`, **`TZFM-LPG`**, **`PULSAR`**, **`BRASS-LIP`**, **`SWARM-3D`**
 - **400 immutable `.rodata` factory presets** (`libs/fl_presets`, 20 × 20 engines across 8 categories) with TLV export & automated `BS.1770-4` / `MFCC-20` audit
@@ -23,7 +25,7 @@ Clean-room, modular, **multi-instance** C11/C++17 synthesizer core (`Apache-2.0`
 - **`CLAP` (`MIT`, `1.2.9`) + `clap-wrapper` (`MIT`, `v0.18.0`) + Steinberg `VST3 SDK` (`MIT`, `v3.8.0_build_66`)** emitting self-contained `FrankenLuccaV2.clap` and `FrankenLuccaV2.vst3`
 - **`ITU-R BS.1770-4`** Dual-Regime loudness, 20-dim **MFCC** timbre diversity, and **SFDR** aliasing gates (`libebur128`, `MIT`)
 - Academic math verification recorded in [`docs/ACADEMIC_REFERENCES.md`](docs/ACADEMIC_REFERENCES.md)
-- Unit tests: `test_v2_multi_instance`, `test_spsc_tsan`, `test_simd_parity`, `test_tlv_fuzz`, `test_clap_multi_instance`, `test_bs1770_harness`, `test_audio_quality_gate`, `test_fx_rack`, `test_wasm_sandbox`, `test_preset_bank_audit`, `test_seq_engine`, `test_gen_lab`, `test_zdf_filters` under `/W4 /WX` & `-Wall -Wextra -Wpedantic -Werror`
+- Unit tests: `test_v2_multi_instance`, `test_spsc_tsan`, `test_simd_parity`, `test_tlv_fuzz`, `test_clap_multi_instance`, `test_bs1770_harness`, `test_audio_quality_gate`, `test_fx_rack`, `test_wasm_sandbox`, `test_preset_bank_audit`, `test_seq_engine`, `test_gen_lab`, `test_zdf_filters`, `test_wasm_demo_api`, `test_sbc_host_cli` under `/W4 /WX` & `-Wall -Wextra -Wpedantic -Werror`
 - CI workflow: `zero-gpl-audit`, `linux-x64-strict`, `windows-msvc-strict`, `linux-x64-sanitizers` (`ASan+UBSan` & `TSan`)
 
 ## Build, Test & Audit

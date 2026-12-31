@@ -1,0 +1,228 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Explicit-context WebAssembly /demo/ V2 host adapter (zero mutable globals). */
+
+#include "fl_wasm_demo_api.h"
+
+#include "fl_v2/fl_core.h"
+#include "fl_v2/fl_engines.h"
+#include "fl_v2/fl_gen_lab.h"
+#include "fl_v2/fl_presets.h"
+#include "fl_v2/fl_seq.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define FL_DEMO_SCRATCH_FRAMES 1024u
+
+struct fl_demo_ctx {
+    fl_core_t *core;
+    fl_seq_t  *seq;
+    double     sample_rate;
+    float      scratch_l[FL_DEMO_SCRATCH_FRAMES];
+    float      scratch_r[FL_DEMO_SCRATCH_FRAMES];
+};
+
+FL_DEMO_EXPORT fl_demo_ctx_t *fl_demo_create(double sample_rate)
+{
+    fl_demo_ctx_t *ctx = (fl_demo_ctx_t *)calloc(1u, sizeof(*ctx));
+    fl_core_config_t cfg;
+    fl_gen_config_t gcfg;
+    double sr = (isfinite(sample_rate) && sample_rate >= 8000.0 && sample_rate <= 192000.0)
+        ? sample_rate : 48000.0;
+
+    if (ctx == NULL) {
+        return NULL;
+    }
+    ctx->sample_rate = sr;
+    cfg = fl_core_default_config(sr, 256u);
+    fl_engines_attach_config(&cfg);
+    ctx->core = fl_core_create(&cfg);
+    ctx->seq = fl_seq_create(sr, 0x13572468u);
+    if (ctx->core == NULL || ctx->seq == NULL) {
+        fl_demo_destroy(ctx);
+        return NULL;
+    }
+    (void)fl_preset_apply(ctx->core, 0u);
+    fl_gen_config_default(&gcfg, FL_GEN_ALGO_FL_PAT_V2);
+    gcfg.length = 16u;
+    gcfg.pulses = 5u;
+    gcfg.root_note = 48u;
+    gcfg.scale = FL_GEN_SCALE_PENTATONIC_MINOR;
+    (void)fl_gen_generate_track(ctx->seq, 0u, &gcfg);
+    return ctx;
+}
+
+FL_DEMO_EXPORT void fl_demo_destroy(fl_demo_ctx_t *ctx)
+{
+    if (ctx == NULL) {
+        return;
+    }
+    if (ctx->seq != NULL) {
+        fl_seq_destroy(ctx->seq);
+        ctx->seq = NULL;
+    }
+    if (ctx->core != NULL) {
+        fl_core_destroy(ctx->core);
+        ctx->core = NULL;
+    }
+    free(ctx);
+}
+
+FL_DEMO_EXPORT uint32_t fl_demo_engine_count(const fl_demo_ctx_t *ctx)
+{
+    return (ctx != NULL && ctx->core != NULL) ? fl_core_engine_count(ctx->core) : 0u;
+}
+
+FL_DEMO_EXPORT const char *fl_demo_engine_name(const fl_demo_ctx_t *ctx, uint32_t idx)
+{
+    const char *name;
+    if (ctx == NULL || ctx->core == NULL) {
+        return "";
+    }
+    name = fl_core_engine_name(ctx->core, idx);
+    return (name != NULL) ? name : "";
+}
+
+FL_DEMO_EXPORT uint32_t fl_demo_preset_count(void)
+{
+    return fl_preset_count();
+}
+
+FL_DEMO_EXPORT const char *fl_demo_preset_name(uint32_t idx)
+{
+    const fl_preset_t *p = fl_preset_get(idx);
+    return (p != NULL && p->name != NULL) ? p->name : "";
+}
+
+FL_DEMO_EXPORT int fl_demo_apply_preset(fl_demo_ctx_t *ctx, uint32_t idx)
+{
+    if (ctx == NULL || ctx->core == NULL) {
+        return 0;
+    }
+    return fl_preset_apply(ctx->core, idx);
+}
+
+FL_DEMO_EXPORT void fl_demo_set_param(fl_demo_ctx_t *ctx, uint32_t param_id, float value)
+{
+    if (ctx == NULL || ctx->core == NULL || param_id >= (uint32_t)FL_PARAM_COUNT) {
+        return;
+    }
+    fl_core_set_param(ctx->core, (fl_param_id_t)param_id, value);
+}
+
+FL_DEMO_EXPORT void fl_demo_note_on(fl_demo_ctx_t *ctx, uint8_t note, uint8_t vel)
+{
+    if (ctx != NULL && ctx->core != NULL) {
+        fl_core_note_on(ctx->core, note, vel);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_note_off(fl_demo_ctx_t *ctx, uint8_t note)
+{
+    if (ctx != NULL && ctx->core != NULL) {
+        fl_core_note_off(ctx->core, note);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_all_notes_off(fl_demo_ctx_t *ctx)
+{
+    if (ctx != NULL && ctx->core != NULL) {
+        fl_core_all_notes_off(ctx->core);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_seq_set_playing(fl_demo_ctx_t *ctx, int playing)
+{
+    if (ctx != NULL && ctx->seq != NULL && ctx->core != NULL) {
+        fl_seq_set_playing(ctx->seq, playing, ctx->core);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_seq_set_bpm(fl_demo_ctx_t *ctx, float bpm)
+{
+    if (ctx != NULL && ctx->seq != NULL) {
+        fl_seq_set_bpm(ctx->seq, bpm);
+    }
+}
+
+FL_DEMO_EXPORT int fl_demo_gen_track(fl_demo_ctx_t *ctx, uint32_t track,
+                                     uint32_t algo, uint32_t seed,
+                                     uint32_t length, uint32_t scale)
+{
+    fl_gen_config_t cfg;
+    if (ctx == NULL || ctx->seq == NULL || track >= FL_SEQ_MAX_TRACKS ||
+        algo >= (uint32_t)FL_GEN_ALGO_COUNT) {
+        return 0;
+    }
+    fl_gen_config_default(&cfg, (fl_gen_algo_t)algo);
+    cfg.seed = seed;
+    cfg.length = (length > 0u && length <= FL_SEQ_MAX_STEPS) ? length : 16u;
+    cfg.scale = (scale < (uint32_t)FL_GEN_SCALE_COUNT) ? (fl_gen_scale_t)scale : FL_GEN_SCALE_MINOR_NATURAL;
+    cfg.root_note = (track == 0u) ? 48u : 60u;
+    return fl_gen_generate_track(ctx->seq, track, &cfg);
+}
+
+FL_DEMO_EXPORT int fl_demo_set_tuning_preset(fl_demo_ctx_t *ctx,
+                                             uint32_t preset, float ref_a4_hz)
+{
+    if (ctx == NULL || ctx->core == NULL || preset >= (uint32_t)FL_TUNING_CUSTOM) {
+        return 0;
+    }
+    return fl_core_set_tuning_preset(ctx->core, (fl_tuning_preset_t)preset, 69u, ref_a4_hz);
+}
+
+FL_DEMO_EXPORT int fl_demo_load_tuning_scl(fl_demo_ctx_t *ctx,
+                                           const char *scl_text, size_t len,
+                                           float ref_a4_hz)
+{
+    if (ctx == NULL || ctx->core == NULL || scl_text == NULL || len == 0u) {
+        return 0;
+    }
+    return fl_core_load_tuning_scl(ctx->core, scl_text, len, 60u, ref_a4_hz);
+}
+
+FL_DEMO_EXPORT void fl_demo_process_interleaved(fl_demo_ctx_t *ctx,
+                                                float *out_stereo, uint32_t frames)
+{
+    uint32_t offset = 0u;
+    if (ctx == NULL || ctx->core == NULL || out_stereo == NULL || frames == 0u) {
+        return;
+    }
+    while (offset < frames) {
+        uint32_t chunk = frames - offset;
+        uint32_t i;
+        if (chunk > FL_DEMO_SCRATCH_FRAMES) {
+            chunk = FL_DEMO_SCRATCH_FRAMES;
+        }
+        if (ctx->seq != NULL && ctx->seq->playing) {
+            fl_seq_process_block(ctx->seq, ctx->core, chunk);
+        }
+        fl_core_process(ctx->core, ctx->scratch_l, ctx->scratch_r, chunk);
+        for (i = 0u; i < chunk; ++i) {
+            out_stereo[(offset + i) * 2u] = ctx->scratch_l[i];
+            out_stereo[(offset + i) * 2u + 1u] = ctx->scratch_r[i];
+        }
+        offset += chunk;
+    }
+}
+
+FL_DEMO_EXPORT float fl_demo_get_momentary_lufs(const fl_demo_ctx_t *ctx)
+{
+    fl_loudness_telemetry_t loud;
+    if (ctx == NULL || ctx->core == NULL) {
+        return -70.0f;
+    }
+    fl_core_get_loudness_telemetry(ctx->core, &loud);
+    return isfinite(loud.momentary_lufs) ? loud.momentary_lufs : -70.0f;
+}
+
+FL_DEMO_EXPORT float fl_demo_get_true_peak_db(const fl_demo_ctx_t *ctx)
+{
+    fl_loudness_telemetry_t loud;
+    if (ctx == NULL || ctx->core == NULL) {
+        return -120.0f;
+    }
+    fl_core_get_loudness_telemetry(ctx->core, &loud);
+    return isfinite(loud.true_peak_db) ? loud.true_peak_db : -120.0f;
+}
