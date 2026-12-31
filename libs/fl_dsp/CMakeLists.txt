@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 add_library(fl_dsp STATIC
     src/fl_polyblep.c
+    src/fl_env.c
+    src/fl_lfo.c
 )
 add_library(fl::dsp ALIAS fl_dsp)
 

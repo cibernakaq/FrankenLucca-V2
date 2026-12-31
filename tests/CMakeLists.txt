@@ -29,3 +29,12 @@ if(NOT MSVC)
     target_link_libraries(test_simd_parity PRIVATE m)
 endif()
 add_test(NAME test_simd_parity COMMAND test_simd_parity)
+
+add_executable(test_tlv_fuzz
+    test_tlv_fuzz.c
+)
+target_link_libraries(test_tlv_fuzz PRIVATE fl::core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_tlv_fuzz PRIVATE m)
+endif()
+add_test(NAME test_tlv_fuzz COMMAND test_tlv_fuzz)

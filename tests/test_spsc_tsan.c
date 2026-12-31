@@ -227,10 +227,19 @@ static FL_TEST_THREAD_RET core_control_thread(FL_TEST_THREAD_ARG raw)
         fl_core_set_param(ctx->core, FL_PARAM_OSC_DETUNE_CENTS, detune);
         fl_core_set_param(ctx->core, FL_PARAM_OSC_WAVEFORM, wave);
         fl_core_set_param(ctx->core, FL_PARAM_OSC_PULSE_WIDTH, pw);
+        if ((i & 15u) == 0u) {
+            uint8_t ch = (uint8_t)(i & 0x0Fu);
+            fl_core_mpe_pitch_bend(ctx->core, ch, (float)((int)(i % 12u) - 6));
+            fl_core_mpe_pressure(ctx->core, ch, (float)(i % 10u) * 0.1f);
+            fl_core_mpe_slide(ctx->core, ch, (float)(i % 8u) * 0.125f);
+            (void)fl_core_set_smat_slot(ctx->core, i % FL_SMAT_MAX_SLOTS,
+                                        FL_MOD_SRC_LFO1, FL_MOD_DST_PITCH_SEMITONES,
+                                        FL_MOD_SRC_NONE, 0.05f);
+        }
         if ((i & 7u) == 0u) {
-            fl_core_note_on(ctx->core, (uint8_t)(48u + (i % 24u)), 100u);
+            fl_core_note_on_ch(ctx->core, (uint8_t)(i & 0x0Fu), (uint8_t)(48u + (i % 24u)), 100u);
         } else if ((i & 7u) == 5u) {
-            fl_core_note_off(ctx->core, (uint8_t)(48u + ((i - 5u) % 24u)));
+            fl_core_note_off_ch(ctx->core, (uint8_t)((i - 5u) & 0x0Fu), (uint8_t)(48u + ((i - 5u) % 24u)), 0u);
         }
     }
     atomic_store_explicit(&ctx->done, 1, memory_order_release);

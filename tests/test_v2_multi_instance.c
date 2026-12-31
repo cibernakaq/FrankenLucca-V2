@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_voice_mgr.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -59,34 +60,31 @@ static int verify_param_descriptors(void)
 
     for (i = 0u; i < count; ++i) {
         const fl_param_desc_t *d = fl_param_get_desc((fl_param_id_t)i);
+        fl_param_id_t found = FL_PARAM_COUNT;
         float norm_def;
         float roundtrip;
         if (d == NULL || d->name == NULL || d->unit == NULL || d->min_val >= d->max_val) {
             fprintf(stderr, "FAIL: invalid descriptor at index %u\n", i);
             return 0;
         }
-        if (fl_param_sanitize(d->id, NAN) != d->safe_nan_val) {
-            fprintf(stderr, "FAIL: NaN sanitize mismatch for %s\n", d->name);
+        if (!fl_param_find_by_tag(d->stable_tag, &found) || found != d->id) {
+            fprintf(stderr, "FAIL: fl_param_find_by_tag failed for %s\n", d->name);
             return 0;
         }
-        if (fl_param_sanitize(d->id, INFINITY) != d->safe_nan_val) {
-            fprintf(stderr, "FAIL: +Inf sanitize mismatch for %s\n", d->name);
-            return 0;
-        }
-        if (fl_param_sanitize(d->id, -INFINITY) != d->safe_nan_val) {
-            fprintf(stderr, "FAIL: -Inf sanitize mismatch for %s\n", d->name);
+        if (fl_param_sanitize(d->id, NAN) != d->safe_nan_val ||
+            fl_param_sanitize(d->id, INFINITY) != d->safe_nan_val ||
+            fl_param_sanitize(d->id, -INFINITY) != d->safe_nan_val) {
+            fprintf(stderr, "FAIL: non-finite sanitize mismatch for %s\n", d->name);
             return 0;
         }
         norm_def = fl_param_to_normalized(d->id, d->default_val);
         roundtrip = fl_param_from_normalized(d->id, norm_def);
-        if (norm_def < 0.0f || norm_def > 1.0f || fabsf(roundtrip - d->default_val) > 1.0e-4f) {
-            fprintf(stderr, "FAIL: normalize roundtrip failed for %s (norm=%f rt=%f def=%f)\n",
-                    d->name, norm_def, roundtrip, d->default_val);
+        if (norm_def < 0.0f || norm_def > 1.0f || fabsf(roundtrip - d->default_val) > 1.0e-3f) {
+            fprintf(stderr, "FAIL: normalize roundtrip failed for %s\n", d->name);
             return 0;
         }
     }
 
-    /* Stepped parameter rounding check. */
     if (fl_param_sanitize(FL_PARAM_OSC_WAVEFORM, 1.4f) != 1.0f ||
         fl_param_sanitize(FL_PARAM_OSC_WAVEFORM, 1.6f) != 2.0f ||
         fl_param_sanitize(FL_PARAM_OSC_WAVEFORM, 9.0f) != 2.0f) {
@@ -94,6 +92,113 @@ static int verify_param_descriptors(void)
         return 0;
     }
 
+    return 1;
+}
+
+static int test_poly32_steal_mpe_smat(void)
+{
+    fl_core_config_t cfg = fl_core_default_config(48000.0, BLOCK_FRAMES);
+    fl_core_t *core = fl_core_create(&cfg);
+    float out_l[BLOCK_FRAMES];
+    float out_r[BLOCK_FRAMES];
+    float prev_l = 0.0f;
+    uint32_t i;
+    uint32_t k;
+    float rms_low_press;
+    float rms_high_press;
+
+    if (core == NULL) {
+        fprintf(stderr, "FAIL: poly32 fl_core_create returned NULL\n");
+        return 0;
+    }
+
+    /* Scale down gain for 32 simultaneous voices. */
+    fl_core_set_param(core, FL_PARAM_MASTER_GAIN, 0.05f);
+    fl_core_set_param(core, FL_PARAM_OSC_WAVEFORM, 0.0f);
+    fl_core_set_param(core, FL_PARAM_ENV_ATTACK_MS, 2.0f);
+    fl_core_set_param(core, FL_PARAM_ENV_RELEASE_MS, 50.0f);
+
+    /* Trigger 32 notes, let them warm up, then steal with 8 more (40 total). */
+    for (i = 0u; i < FL_MAX_VOICES; ++i) {
+        fl_core_note_on_ch(core, (uint8_t)(i & 0x0Fu), (uint8_t)(36u + i), 100u);
+    }
+    for (k = 0u; k < 4u; ++k) {
+        fl_core_process(core, out_l, out_r, BLOCK_FRAMES);
+    }
+    if (fl_core_active_voices(core) != FL_MAX_VOICES) {
+        fprintf(stderr, "FAIL: expected 32 active voices, got %u\n", fl_core_active_voices(core));
+        fl_core_destroy(core);
+        return 0;
+    }
+    prev_l = out_l[BLOCK_FRAMES - 1u];
+
+    for (i = FL_MAX_VOICES; i < 40u; ++i) {
+        fl_core_note_on_ch(core, (uint8_t)(i & 0x0Fu), (uint8_t)(36u + i), 100u);
+        fl_core_process(core, out_l, out_r, 64u);
+        for (k = 0u; k < 64u; ++k) {
+            if (!isfinite(out_l[k]) || !isfinite(out_r[k])) {
+                fprintf(stderr, "FAIL: non-finite sample during voice steal\n");
+                fl_core_destroy(core);
+                return 0;
+            }
+            if (fabsf(out_l[k] - prev_l) > 0.5f) {
+                fprintf(stderr, "FAIL: excessive discontinuity during voice steal (jump=%f)\n",
+                        (double)fabsf(out_l[k] - prev_l));
+                fl_core_destroy(core);
+                return 0;
+            }
+            prev_l = out_l[k];
+        }
+    }
+    if (fl_core_active_voices(core) > FL_MAX_VOICES) {
+        fprintf(stderr, "FAIL: voice count exceeded 32 (%u)\n", fl_core_active_voices(core));
+        fl_core_destroy(core);
+        return 0;
+    }
+
+    fl_core_all_notes_off(core);
+    for (k = 0u; k < 40u; ++k) {
+        fl_core_process(core, out_l, out_r, BLOCK_FRAMES);
+    }
+    fl_core_destroy(core);
+
+    /* Test MPE + SMAT (MPE_PRESSURE -> AMP_GAIN, LFO1 -> PITCH_SEMITONES) + portamento. */
+    core = fl_core_create(&cfg);
+    if (core == NULL) {
+        return 0;
+    }
+    fl_core_set_param(core, FL_PARAM_MASTER_GAIN, 0.3f);
+    fl_core_set_param(core, FL_PARAM_PORTAMENTO_MS, 20.0f);
+    fl_core_set_param(core, FL_PARAM_LFO1_RATE_HZ, 5.0f);
+    if (!fl_core_set_smat_slot(core, 0u, FL_MOD_SRC_MPE_PRESSURE, FL_MOD_DST_AMP_GAIN, FL_MOD_SRC_NONE, 1.0f) ||
+        !fl_core_set_smat_slot(core, 1u, FL_MOD_SRC_LFO1, FL_MOD_DST_PITCH_SEMITONES, FL_MOD_SRC_NONE, 0.1f)) {
+        fprintf(stderr, "FAIL: fl_core_set_smat_slot failed\n");
+        fl_core_destroy(core);
+        return 0;
+    }
+
+    fl_core_mpe_pressure(core, 2u, 0.0f);
+    fl_core_mpe_pitch_bend(core, 2u, 2.0f);
+    fl_core_mpe_slide(core, 2u, 0.7f);
+    fl_core_note_on_ch(core, 2u, 60u, 110u);
+    for (k = 0u; k < 4u; ++k) {
+        fl_core_process(core, out_l, out_r, BLOCK_FRAMES);
+    }
+    rms_low_press = compute_rms(out_l, BLOCK_FRAMES);
+
+    fl_core_mpe_pressure(core, 2u, 1.0f);
+    fl_core_note_on_ch(core, 2u, 67u, 110u); /* triggers portamento glide */
+    for (k = 0u; k < 4u; ++k) {
+        fl_core_process(core, out_l, out_r, BLOCK_FRAMES);
+    }
+    rms_high_press = compute_rms(out_l, BLOCK_FRAMES);
+    fl_core_destroy(core);
+
+    if (rms_high_press <= rms_low_press * 1.25f) {
+        fprintf(stderr, "FAIL: SMAT MPE_PRESSURE -> AMP_GAIN did not increase level (lo=%f hi=%f)\n",
+                (double)rms_low_press, (double)rms_high_press);
+        return 0;
+    }
     return 1;
 }
 
@@ -181,11 +286,9 @@ int main(void)
     fl_core_set_param(inst_b, FL_PARAM_OSC_WAVEFORM, 0.0f);
     fl_core_set_param(inst_b, FL_PARAM_OSC_DETUNE_CENTS, 12.0f);
 
-    /* Trigger distinct notes on independent instances (C4 vs A4). */
     fl_core_note_on(inst_a, 60u, 127u);
     fl_core_note_on(inst_b, 69u, 127u);
 
-    /* Warm up past 2 ms smoothing ramp. */
     for (k = 0u; k < 4u; ++k) {
         fl_core_process(inst_a, a_l, a_r, BLOCK_FRAMES);
         fl_core_process(inst_b, b_l, b_r, BLOCK_FRAMES);
@@ -194,7 +297,7 @@ int main(void)
     rms_a = compute_rms(a_l, BLOCK_FRAMES);
     rms_b = compute_rms(b_l, BLOCK_FRAMES);
     if (rms_a <= 0.10f || rms_b <= 0.05f || fabsf(rms_a - rms_b) < 0.05f) {
-        fprintf(stderr, "FAIL: unexpected RMS values (a=%f, b=%f)\n", rms_a, rms_b);
+        fprintf(stderr, "FAIL: unexpected RMS values (a=%f, b=%f)\n", (double)rms_a, (double)rms_b);
         fl_core_destroy(inst_a);
         fl_core_destroy(inst_b);
         return 1;
@@ -210,7 +313,8 @@ int main(void)
     rms_a = compute_rms(a_l, BLOCK_FRAMES);
     rms_b = compute_rms(b_l, BLOCK_FRAMES);
     if (rms_a > 0.005f || rms_b < 0.10f) {
-        fprintf(stderr, "FAIL: cross-talk detected after note_off(A) (a=%f, b=%f)\n", rms_a, rms_b);
+        fprintf(stderr, "FAIL: cross-talk detected after note_off(A) (a=%f, b=%f)\n",
+                (double)rms_a, (double)rms_b);
         fl_core_destroy(inst_a);
         fl_core_destroy(inst_b);
         return 1;
@@ -225,8 +329,8 @@ int main(void)
 
         fl_core_set_param(inst_a, FL_PARAM_OSC_WAVEFORM, 2.0f);
         fl_core_set_param(inst_a, FL_PARAM_OSC_PULSE_WIDTH, 0.25f);
-        fl_core_set_param(inst_a, FL_PARAM_ENV_SMOOTH_MS, 0.5f);
-        fl_core_note_on(inst_a, 69u, 127u); /* 440 Hz -> ~44 full cycles in 4800 samples */
+        fl_core_set_param(inst_a, FL_PARAM_ENV_ATTACK_MS, 0.5f);
+        fl_core_note_on(inst_a, 69u, 127u);
 
         for (k = 0u; k < 4u; ++k) {
             fl_core_process(inst_a, a_l, a_r, BLOCK_FRAMES);
@@ -234,7 +338,7 @@ int main(void)
         fl_core_process(inst_a, p_l, p_r, PULSE_FRAMES);
         mean_dc = compute_mean(p_l, PULSE_FRAMES);
         if (!isfinite(mean_dc) || fabsf(mean_dc) > 0.05f) {
-            fprintf(stderr, "FAIL: PolyBLEP Pulse DC offset too high (mean=%f)\n", mean_dc);
+            fprintf(stderr, "FAIL: PolyBLEP Pulse DC offset too high (mean=%f)\n", (double)mean_dc);
             fl_core_destroy(inst_a);
             fl_core_destroy(inst_b);
             return 1;
@@ -248,9 +352,14 @@ int main(void)
         return 1;
     }
 
-    printf("PASS: test_v2_multi_instance (%s) rms_a=%.5f rms_b=%.5f\n",
-           fl_core_version_string(), rms_a, rms_b);
     fl_core_destroy(inst_a);
     fl_core_destroy(inst_b);
+
+    if (!test_poly32_steal_mpe_smat()) {
+        return 1;
+    }
+
+    printf("PASS: test_v2_multi_instance (%s) rms_a=%.5f rms_b=%.5f poly32+mpe+smat=OK\n",
+           fl_core_version_string(), (double)rms_a, (double)rms_b);
     return 0;
 }

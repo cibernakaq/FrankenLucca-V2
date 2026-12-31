@@ -71,3 +71,50 @@ This document records the peer-reviewed literature, governing equations, discret
   Hardware reciprocal square root estimate refined by 2 Newton–Raphson iterations $y_{k+1} = y_k (1.5 - 0.5 x y_k^2)$ (or `vrsqrtsq_f32` on NEON). Relative error $< 10^{-5}$ for positive normal inputs.
 - **Denormal handling (`fl_audio_ftz_enter` / `fl_audio_ftz_leave`):**
   Enables `FPCR.FZ` (bit 24) on AArch64 and `MXCSR.FTZ | MXCSR.DAZ` (`0x8040`) on x86/x64 SSE2, saving and restoring the caller's FP control register to maintain strict audio-thread isolation.
+
+---
+
+## 3. DADSR & MSEG Envelopes (`libs/fl_dsp/src/fl_env.c`)
+
+### Primary Citations
+1. W. C. Pirkle, *Designing Software Synthesizer Plugins in C++*, 2nd ed., Focal Press / Routledge, 2021 (analog-modeled exponential RC envelope discretization with target overshoot).
+2. U. Zölzer (ed.), *DAFX: Digital Audio Effects*, 2nd ed., Wiley, 2011.
+
+### Governing Equations
+- **Target-overshoot exponential RC segments (`FL_ENV_ATTACK`, `FL_ENV_DECAY`, `FL_ENV_RELEASE`):**
+  For segment time $T$ (seconds) and overshoot ratio $\varepsilon = 10^{-3}$ ($-60\text{ dB}$ settling threshold):
+  $$\alpha = 1 - \exp\!\left(-\frac{\ln(1 + 1/\varepsilon)}{T\,f_s}\right)$$
+  $$y[n] = y[n-1] + \alpha\,(y_{\text{target}} - y[n-1])$$
+  - Attack: $y_{\text{target}} = 1 + \varepsilon$, transitions to `DECAY` when $y \ge 1.0$.
+  - Decay: $y_{\text{target}} = S - \varepsilon$, transitions to `SUSTAIN` when $y \le S + 10^{-5}$.
+  - Release: $y_{\text{target}} = -\varepsilon$, transitions to `IDLE` ($y = 0$) when $y \le 10^{-5}$.
+  - `FS`-invariant across `8 kHz`–`384 kHz`. Retriggering from `gate_on` ramps cleanly from the current level (zero reset click).
+- **Click-free steal fade (`FL_ENV_STEAL`):**
+  Linear ramp to `0.0` over `3.0 ms` ($\Delta = y_{\text{cur}} / \max(1, 0.003 f_s)$).
+- **MSEG piecewise power-curve segments:**
+  With normalized segment progress $u \in [0, 1]$ and curvature exponent $\gamma = 2^c$ ($c \in [-4, 4]$):
+  $$y(u) = y_0 + (y_1 - y_0)\,u^{\gamma}$$
+
+---
+
+## 4. LFO & Sample-and-Hold PRNG (`libs/fl_dsp/src/fl_lfo.c`)
+
+### Primary Citations
+1. G. Marsaglia, "Xorshift RNGs," *Journal of Statistical Software*, vol. 8, no. 14, pp. 1–6, 2003.
+
+### Governing Equations
+- Phase accumulator in normalized turns $t \in [0, 1)$ with `FS`-invariant increment $dt = \mathrm{clamp}(f / f_s, 0.0, 0.5)$.
+- Per-instance deterministic 32-bit `xorshift32` state (triples `13, 17, 5`, zero mutable process globals) stepped on every phase wrap for Sample & Hold. Non-zero default seed `0x9E3779B9u` prevents the zero fixed point.
+- Unipolar mapping: $y_{\text{uni}} = 0.5\,(y_{\text{bi}} + 1.0)$.
+
+---
+
+## 5. Equal-Power Stereo Panning (`libs/fl_core/src/fl_voice_mgr.c`)
+
+### Primary Citations
+1. M. A. Gerzon, "Panpot Laws for Multispeaker Stereo," *92nd AES Convention*, Preprint 3309, Mar. 1992.
+
+### Governing Equations
+- For pan position $p \in [-1, 1]$ and angle $\theta = \frac{\pi}{4}(p + 1) \in [0, \pi/2]$:
+  $$g_L = \cos(\theta), \qquad g_R = \sin(\theta), \qquad g_L^2 + g_R^2 = 1$$
+  Preserves constant acoustic power across the stereo field (center $p = 0 \Rightarrow g_L = g_R = \frac{\sqrt{2}}{2} \approx -3.01\text{ dB}$).

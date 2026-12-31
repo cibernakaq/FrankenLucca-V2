@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "fl_v2/fl_core.h"
-#include "fl_v2/fl_polyblep.h"
 #include "fl_v2/fl_simd.h"
 #include "fl_v2/fl_spsc.h"
+#include "fl_v2/fl_voice_mgr.h"
 
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define FL_V2_VERSION_STR     "2.0.0-sprint0.1"
+#define FL_V2_VERSION_STR     "2.0.0-sprint0.2a"
 #define FL_V2_MIN_SAMPLE_RATE 8000.0
 #define FL_V2_MAX_SAMPLE_RATE 384000.0
 
@@ -22,15 +22,15 @@ struct fl_core {
 
     /* Bit-packed IEEE-754 float shadow mirror for wait-free control reads. */
     FL_ATOMIC(uint32_t)   shadow_params[FL_PARAM_COUNT];
+    FL_ATOMIC(uint32_t)   active_voices_mirror;
 
-    /* Audio-thread-owned state (only mutated inside fl_core_process). */
-    float                 rt_params[FL_PARAM_COUNT];
-    fl_polyblep_osc_t     osc;
-    float                 current_amp;
-    float                 target_amp;
-    float                 velocity_amp;
-    uint8_t               active_note;
-    uint8_t               note_active;
+    /* Control-thread-owned shadow state for TLV save/load (zero audio-thread contention). */
+    fl_smat_t             shadow_smat;
+    fl_mseg_node_t        shadow_mseg[FL_MSEG_MAX_NODES];
+    uint32_t              shadow_mseg_count;
+
+    /* Audio-thread-owned 32-voice polyphonic engine. */
+    fl_voice_mgr_t        voice_mgr;
 };
 
 static uint32_t fl_float_to_bits(float v)
@@ -47,82 +47,49 @@ static float fl_bits_to_float(uint32_t bits)
     return v;
 }
 
-static void fl_core_update_osc_pitch(fl_core_t *core)
-{
-    double detune_semitones = (double)core->rt_params[FL_PARAM_OSC_DETUNE_CENTS] / 100.0;
-    double midi_pitch = (double)core->active_note + detune_semitones;
-    double freq_hz = 440.0 * pow(2.0, (midi_pitch - 69.0) / 12.0);
-    fl_polyblep_set_freq(&core->osc, freq_hz);
-}
-
-static void fl_core_apply_rt_param(fl_core_t *core, fl_param_id_t id, float raw_value)
-{
-    float value = fl_param_sanitize(id, raw_value);
-    if ((int)id < 0 || id >= FL_PARAM_COUNT) {
-        return;
-    }
-    core->rt_params[id] = value;
-
-    switch (id) {
-    case FL_PARAM_OSC_DETUNE_CENTS:
-        fl_core_update_osc_pitch(core);
-        break;
-    case FL_PARAM_OSC_WAVEFORM: {
-        int wave_idx = (int)value;
-        fl_polyblep_set_wave(&core->osc, (fl_polyblep_wave_t)wave_idx);
-        break;
-    }
-    case FL_PARAM_OSC_PULSE_WIDTH:
-        fl_polyblep_set_pulse_width(&core->osc, value);
-        break;
-    case FL_PARAM_MASTER_GAIN:
-    case FL_PARAM_ENV_SMOOTH_MS:
-    case FL_PARAM_COUNT:
-    default:
-        break;
-    }
-}
-
 static void fl_core_drain_events(fl_core_t *core)
 {
     fl_rt_event_t ev;
     while (fl_spsc_pop(&core->event_q, &ev)) {
         switch ((fl_rt_event_type_t)ev.type) {
         case FL_RT_EVENT_PARAM:
-            fl_core_apply_rt_param(core, (fl_param_id_t)ev.id, ev.value);
+            fl_voice_mgr_set_param(&core->voice_mgr, (fl_param_id_t)ev.id, ev.value);
             break;
         case FL_RT_EVENT_NOTE_ON: {
+            uint8_t ch = (uint8_t)((ev.id >> 8u) & 0x0Fu);
             uint8_t note = (uint8_t)(ev.id & 0x7Fu);
-            float vel_amp = ev.value;
-            if (!isfinite(vel_amp) || vel_amp <= 0.0f) {
-                if (core->note_active && core->active_note == note) {
-                    core->note_active = 0u;
-                    core->target_amp = 0.0f;
-                }
-            } else {
-                if (vel_amp > 1.0f) {
-                    vel_amp = 1.0f;
-                }
-                core->active_note = note;
-                core->velocity_amp = vel_amp;
-                core->target_amp = vel_amp;
-                core->note_active = 1u;
-                fl_core_update_osc_pitch(core);
-            }
+            fl_voice_mgr_note_on(&core->voice_mgr, ch, note, ev.value);
             break;
         }
         case FL_RT_EVENT_NOTE_OFF: {
+            uint8_t ch = (uint8_t)((ev.id >> 8u) & 0x0Fu);
             uint8_t note = (uint8_t)(ev.id & 0x7Fu);
-            if (core->note_active && core->active_note == note) {
-                core->note_active = 0u;
-                core->target_amp = 0.0f;
-            }
+            fl_voice_mgr_note_off(&core->voice_mgr, ch, note);
             break;
         }
         case FL_RT_EVENT_ALL_NOTES_OFF:
-            core->note_active = 0u;
-            core->target_amp = 0.0f;
+            fl_voice_mgr_all_notes_off(&core->voice_mgr);
             break;
+        case FL_RT_EVENT_MPE_PITCH:
+            fl_voice_mgr_mpe_pitch(&core->voice_mgr, (uint8_t)(ev.id & 0x0Fu), ev.value);
+            break;
+        case FL_RT_EVENT_MPE_PRESSURE:
+            fl_voice_mgr_mpe_pressure(&core->voice_mgr, (uint8_t)(ev.id & 0x0Fu), ev.value);
+            break;
+        case FL_RT_EVENT_MPE_SLIDE:
+            fl_voice_mgr_mpe_slide(&core->voice_mgr, (uint8_t)(ev.id & 0x0Fu), ev.value);
+            break;
+        case FL_RT_EVENT_MOD_WHEEL:
+            fl_voice_mgr_mod_wheel(&core->voice_mgr, (uint8_t)(ev.id & 0x0Fu), ev.value);
+            break;
+        case FL_RT_EVENT_SMAT_SLOT: {
+            uint32_t slot = ev.id & 0xFFu;
+            fl_mod_src_t src = (fl_mod_src_t)((ev.id >> 8u) & 0xFFu);
+            fl_mod_dst_t dst = (fl_mod_dst_t)((ev.id >> 16u) & 0xFFu);
+            fl_mod_src_t via = (fl_mod_src_t)((ev.id >> 24u) & 0xFFu);
+            fl_voice_mgr_set_smat_slot(&core->voice_mgr, slot, src, dst, via, ev.value);
+            break;
+        }
         case FL_RT_EVENT_NONE:
         default:
             break;
@@ -142,6 +109,7 @@ fl_core_config_t fl_core_default_config(double sample_rate, uint32_t max_block_f
     cfg.sample_rate = sample_rate;
     cfg.max_block_frames = max_block_frames;
     cfg.hal.abi_version = FL_HAL_ABI_VERSION;
+    cfg.engine = NULL;
     return cfg;
 }
 
@@ -151,6 +119,7 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
     double sr = 48000.0;
     uint32_t max_frames = 512u;
     uint32_t i;
+    const fl_engine_vtable_t *engine = NULL;
 
     if (config != NULL) {
         if (isfinite(config->sample_rate) &&
@@ -163,6 +132,7 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
         if (config->max_block_frames > 0u) {
             max_frames = config->max_block_frames;
         }
+        engine = config->engine;
     }
 
     core = (fl_core_t *)calloc(1u, sizeof(*core));
@@ -179,27 +149,24 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
     }
 
     fl_spsc_init(&core->event_q);
-    fl_polyblep_init(&core->osc, sr);
+    fl_smat_init(&core->shadow_smat);
+    FL_ATOMIC_INIT(&core->active_voices_mirror, 0u);
+    fl_voice_mgr_init(&core->voice_mgr, sr, engine);
 
     for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
         const fl_param_desc_t *desc = fl_param_get_desc((fl_param_id_t)i);
         float def = (desc != NULL) ? desc->default_val : 0.0f;
         FL_ATOMIC_INIT(&core->shadow_params[i], fl_float_to_bits(def));
-        core->rt_params[i] = def;
     }
 
-    core->active_note = 60u;
-    core->note_active = 0u;
-    core->current_amp = 0.0f;
-    core->target_amp = 0.0f;
-    core->velocity_amp = 0.0f;
-    fl_core_update_osc_pitch(core);
-    fl_polyblep_set_wave(&core->osc, (fl_polyblep_wave_t)(int)core->rt_params[FL_PARAM_OSC_WAVEFORM]);
-    fl_polyblep_set_pulse_width(&core->osc, core->rt_params[FL_PARAM_OSC_PULSE_WIDTH]);
+    core->shadow_mseg_count = core->voice_mgr.mseg_node_count;
+    for (i = 0u; i < core->shadow_mseg_count && i < FL_MSEG_MAX_NODES; ++i) {
+        core->shadow_mseg[i] = core->voice_mgr.mseg_template[i];
+    }
 
     if (core->hal.log.log_msg != NULL) {
         void *log_ctx = (core->hal.log.ctx != NULL) ? core->hal.log.ctx : core->hal.ctx;
-        core->hal.log.log_msg(log_ctx, (int)FL_LOG_INFO, "fl_core_create: initialized instance");
+        core->hal.log.log_msg(log_ctx, (int)FL_LOG_INFO, "fl_core_create: initialized 32-voice instance");
     }
 
     return core;
@@ -238,34 +205,45 @@ float fl_core_get_param(const fl_core_t *core, fl_param_id_t id)
     return fl_bits_to_float(bits);
 }
 
-void fl_core_note_on(fl_core_t *core, uint8_t note, uint8_t velocity)
+void fl_core_note_on_ch(fl_core_t *core, uint8_t channel, uint8_t note, uint8_t velocity)
 {
     fl_rt_event_t ev;
     if (core == NULL) {
         return;
     }
     if (velocity == 0u) {
-        fl_core_note_off(core, note);
+        fl_core_note_off_ch(core, channel, note, 0u);
         return;
     }
     ev.type = (uint32_t)FL_RT_EVENT_NOTE_ON;
     ev.sample_offset = 0u;
-    ev.id = (uint32_t)(note & 0x7Fu);
+    ev.id = ((uint32_t)(channel & 0x0Fu) << 8u) | (uint32_t)(note & 0x7Fu);
     ev.value = (float)velocity / 127.0f;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
-void fl_core_note_off(fl_core_t *core, uint8_t note)
+void fl_core_note_off_ch(fl_core_t *core, uint8_t channel, uint8_t note, uint8_t release_vel)
 {
     fl_rt_event_t ev;
+    (void)release_vel;
     if (core == NULL) {
         return;
     }
     ev.type = (uint32_t)FL_RT_EVENT_NOTE_OFF;
     ev.sample_offset = 0u;
-    ev.id = (uint32_t)(note & 0x7Fu);
+    ev.id = ((uint32_t)(channel & 0x0Fu) << 8u) | (uint32_t)(note & 0x7Fu);
     ev.value = 0.0f;
     (void)fl_spsc_push(&core->event_q, &ev);
+}
+
+void fl_core_note_on(fl_core_t *core, uint8_t note, uint8_t velocity)
+{
+    fl_core_note_on_ch(core, 0u, note, velocity);
+}
+
+void fl_core_note_off(fl_core_t *core, uint8_t note)
+{
+    fl_core_note_off_ch(core, 0u, note, 0u);
 }
 
 void fl_core_all_notes_off(fl_core_t *core)
@@ -281,6 +259,142 @@ void fl_core_all_notes_off(fl_core_t *core)
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
+void fl_core_mpe_pitch_bend(fl_core_t *core, uint8_t channel, float semitones)
+{
+    fl_rt_event_t ev;
+    if (core == NULL || !isfinite(semitones)) {
+        return;
+    }
+    ev.type = (uint32_t)FL_RT_EVENT_MPE_PITCH;
+    ev.sample_offset = 0u;
+    ev.id = (uint32_t)(channel & 0x0Fu);
+    ev.value = semitones;
+    (void)fl_spsc_push(&core->event_q, &ev);
+}
+
+void fl_core_mpe_pressure(fl_core_t *core, uint8_t channel, float pressure_01)
+{
+    fl_rt_event_t ev;
+    if (core == NULL || !isfinite(pressure_01)) {
+        return;
+    }
+    ev.type = (uint32_t)FL_RT_EVENT_MPE_PRESSURE;
+    ev.sample_offset = 0u;
+    ev.id = (uint32_t)(channel & 0x0Fu);
+    ev.value = pressure_01;
+    (void)fl_spsc_push(&core->event_q, &ev);
+}
+
+void fl_core_mpe_slide(fl_core_t *core, uint8_t channel, float slide_01)
+{
+    fl_rt_event_t ev;
+    if (core == NULL || !isfinite(slide_01)) {
+        return;
+    }
+    ev.type = (uint32_t)FL_RT_EVENT_MPE_SLIDE;
+    ev.sample_offset = 0u;
+    ev.id = (uint32_t)(channel & 0x0Fu);
+    ev.value = slide_01;
+    (void)fl_spsc_push(&core->event_q, &ev);
+}
+
+void fl_core_mod_wheel(fl_core_t *core, uint8_t channel, float mod_01)
+{
+    fl_rt_event_t ev;
+    if (core == NULL || !isfinite(mod_01)) {
+        return;
+    }
+    ev.type = (uint32_t)FL_RT_EVENT_MOD_WHEEL;
+    ev.sample_offset = 0u;
+    ev.id = (uint32_t)(channel & 0x0Fu);
+    ev.value = mod_01;
+    (void)fl_spsc_push(&core->event_q, &ev);
+}
+
+int fl_core_set_smat_slot(fl_core_t *core, uint32_t slot,
+                          fl_mod_src_t src, fl_mod_dst_t dst,
+                          fl_mod_src_t via, float amount)
+{
+    fl_rt_event_t ev;
+    if (core == NULL) {
+        return 0;
+    }
+    if (!fl_smat_set_slot(&core->shadow_smat, slot, src, dst, via, amount)) {
+        return 0;
+    }
+    ev.type = (uint32_t)FL_RT_EVENT_SMAT_SLOT;
+    ev.sample_offset = 0u;
+    ev.id = (slot & 0xFFu) |
+            (((uint32_t)src & 0xFFu) << 8u) |
+            (((uint32_t)dst & 0xFFu) << 16u) |
+            (((uint32_t)via & 0xFFu) << 24u);
+    ev.value = core->shadow_smat.slots[slot].amount;
+    (void)fl_spsc_push(&core->event_q, &ev);
+    return 1;
+}
+
+size_t fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t capacity)
+{
+    fl_tlv_snapshot_t snap;
+    uint32_t i;
+
+    if (core == NULL) {
+        return 0u;
+    }
+    memset(&snap, 0, sizeof(snap));
+    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
+        snap.params[i] = fl_core_get_param(core, (fl_param_id_t)i);
+    }
+    snap.smat = core->shadow_smat;
+    snap.mseg_node_count = core->shadow_mseg_count;
+    for (i = 0u; i < snap.mseg_node_count && i < FL_MSEG_MAX_NODES; ++i) {
+        snap.mseg_nodes[i] = core->shadow_mseg[i];
+    }
+    return fl_tlv_encode_snapshot(&snap, buf, capacity);
+}
+
+fl_tlv_status_t fl_core_load_state(fl_core_t *core, const uint8_t *buf, size_t len)
+{
+    fl_tlv_snapshot_t snap;
+    fl_tlv_status_t st;
+    uint32_t i;
+
+    if (core == NULL || buf == NULL) {
+        return FL_TLV_ERR_NULL;
+    }
+    st = fl_tlv_decode_snapshot(buf, len, &snap);
+    if (st != FL_TLV_OK) {
+        return st;
+    }
+
+    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
+        fl_core_set_param(core, (fl_param_id_t)i, snap.params[i]);
+    }
+    for (i = 0u; i < FL_SMAT_MAX_SLOTS; ++i) {
+        const fl_smat_slot_t *sl = &snap.smat.slots[i];
+        (void)fl_core_set_smat_slot(core, i,
+                                    (fl_mod_src_t)sl->src,
+                                    (fl_mod_dst_t)sl->dst,
+                                    (fl_mod_src_t)sl->via_src,
+                                    sl->amount);
+    }
+    if (snap.mseg_node_count > 0u) {
+        core->shadow_mseg_count = snap.mseg_node_count;
+        for (i = 0u; i < snap.mseg_node_count && i < FL_MSEG_MAX_NODES; ++i) {
+            core->shadow_mseg[i] = snap.mseg_nodes[i];
+        }
+    }
+    return FL_TLV_OK;
+}
+
+uint32_t fl_core_active_voices(const fl_core_t *core)
+{
+    if (core == NULL) {
+        return 0u;
+    }
+    return FL_ATOMIC_LOAD(&((fl_core_t *)core)->active_voices_mirror, FL_MO_ACQUIRE);
+}
+
 uint64_t fl_core_get_dropped_events(const fl_core_t *core)
 {
     if (core == NULL) {
@@ -293,9 +407,6 @@ void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frame
 {
     fl_audio_ftz_state_t ftz;
     uint32_t i;
-    float master_gain;
-    float smooth_ms;
-    float amp_coeff;
 
     if (out_l == NULL || out_r == NULL || frames == 0u) {
         return;
@@ -310,26 +421,9 @@ void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frame
 
     ftz = fl_audio_ftz_enter();
     fl_core_drain_events(core);
-
-    master_gain = fl_param_sanitize(FL_PARAM_MASTER_GAIN, core->rt_params[FL_PARAM_MASTER_GAIN]);
-    smooth_ms = fl_param_sanitize(FL_PARAM_ENV_SMOOTH_MS, core->rt_params[FL_PARAM_ENV_SMOOTH_MS]);
-    amp_coeff = (float)(1.0 - exp(-1.0 / (core->sample_rate * ((double)smooth_ms * 0.001))));
-
-    for (i = 0u; i < frames; ++i) {
-        float s;
-        core->current_amp += (core->target_amp - core->current_amp) * amp_coeff;
-        if (fabsf(core->current_amp) < 1.0e-7f && core->target_amp == 0.0f) {
-            core->current_amp = 0.0f;
-        }
-
-        s = fl_polyblep_next(&core->osc) * core->current_amp * master_gain;
-        if (!isfinite(s)) {
-            s = 0.0f;
-        }
-
-        out_l[i] = s;
-        out_r[i] = s;
-    }
-
+    fl_voice_mgr_render(&core->voice_mgr, out_l, out_r, frames);
+    FL_ATOMIC_STORE(&core->active_voices_mirror,
+                    fl_voice_mgr_active_count(&core->voice_mgr),
+                    FL_MO_RELEASE);
     fl_audio_ftz_leave(ftz);
 }

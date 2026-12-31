@@ -5,61 +5,22 @@
 #include <stddef.h>
 
 static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
-    {
-        FL_PARAM_MASTER_GAIN,
-        0x0001u,
-        "Master Gain",
-        "gain",
-        0.0f,
-        1.0f,
-        0.5f,
-        0.0f,
-        FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED
-    },
-    {
-        FL_PARAM_OSC_DETUNE_CENTS,
-        0x0002u,
-        "Osc Detune",
-        "cents",
-        -1200.0f,
-        1200.0f,
-        0.0f,
-        0.0f,
-        FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED
-    },
-    {
-        FL_PARAM_OSC_WAVEFORM,
-        0x0003u,
-        "Osc Waveform",
-        "enum",
-        0.0f,
-        2.0f,
-        0.0f,
-        0.0f,
-        FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED
-    },
-    {
-        FL_PARAM_OSC_PULSE_WIDTH,
-        0x0004u,
-        "Osc Pulse Width",
-        "ratio",
-        0.05f,
-        0.95f,
-        0.5f,
-        0.5f,
-        FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED
-    },
-    {
-        FL_PARAM_ENV_SMOOTH_MS,
-        0x0005u,
-        "Env Smooth",
-        "ms",
-        0.5f,
-        50.0f,
-        2.0f,
-        2.0f,
-        FL_PARAM_FLAG_AUTOMATABLE
-    }
+    { FL_PARAM_MASTER_GAIN,      0x0001u, "Master Gain",     "gain",  0.0f,    1.0f,     0.5f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_OSC_DETUNE_CENTS, 0x0002u, "Osc Detune",      "cents", -1200.0f,1200.0f,  0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_OSC_WAVEFORM,     0x0003u, "Osc Waveform",    "enum",  0.0f,    2.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_OSC_PULSE_WIDTH,  0x0004u, "Osc Pulse Width", "ratio", 0.05f,   0.95f,    0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_ENV_SMOOTH_MS,    0x0005u, "Env Smooth",      "ms",    0.5f,    50.0f,    2.0f,   2.0f,   FL_PARAM_FLAG_AUTOMATABLE },
+    { FL_PARAM_ENV_DELAY_MS,     0x0010u, "Env Delay",       "ms",    0.0f,    5000.0f,  0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE },
+    { FL_PARAM_ENV_ATTACK_MS,    0x0011u, "Env Attack",      "ms",    0.5f,    10000.0f, 2.0f,   2.0f,   FL_PARAM_FLAG_AUTOMATABLE },
+    { FL_PARAM_ENV_DECAY_MS,     0x0012u, "Env Decay",       "ms",    1.0f,    10000.0f, 150.0f, 150.0f, FL_PARAM_FLAG_AUTOMATABLE },
+    { FL_PARAM_ENV_SUSTAIN,      0x0013u, "Env Sustain",     "level", 0.0f,    1.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE },
+    { FL_PARAM_ENV_RELEASE_MS,   0x0014u, "Env Release",     "ms",    1.0f,    10000.0f, 15.0f,  15.0f,  FL_PARAM_FLAG_AUTOMATABLE },
+    { FL_PARAM_PORTAMENTO_MS,    0x0015u, "Portamento",      "ms",    0.0f,    5000.0f,  0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE },
+    { FL_PARAM_LFO1_RATE_HZ,     0x0020u, "LFO1 Rate",       "Hz",    0.01f,   40.0f,    2.0f,   2.0f,   FL_PARAM_FLAG_AUTOMATABLE },
+    { FL_PARAM_LFO1_SHAPE,       0x0021u, "LFO1 Shape",      "enum",  0.0f,    5.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_LFO2_RATE_HZ,     0x0022u, "LFO2 Rate",       "Hz",    0.01f,   40.0f,    0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE },
+    { FL_PARAM_LFO2_SHAPE,       0x0023u, "LFO2 Shape",      "enum",  0.0f,    5.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_MPE_PITCH_RANGE,  0x0030u, "MPE Pitch Range", "semi",  1.0f,    48.0f,    48.0f,  48.0f,  FL_PARAM_FLAG_AUTOMATABLE }
 };
 
 uint32_t fl_param_count(void)
@@ -73,6 +34,21 @@ const fl_param_desc_t *fl_param_get_desc(fl_param_id_t id)
         return NULL;
     }
     return &k_fl_param_descs[id];
+}
+
+int fl_param_find_by_tag(uint32_t stable_tag, fl_param_id_t *out_id)
+{
+    uint32_t i;
+    if (out_id == NULL) {
+        return 0;
+    }
+    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
+        if (k_fl_param_descs[i].stable_tag == stable_tag) {
+            *out_id = k_fl_param_descs[i].id;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 float fl_param_sanitize(fl_param_id_t id, float value)

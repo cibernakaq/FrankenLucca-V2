@@ -44,7 +44,12 @@ typedef enum fl_rt_event_type {
     FL_RT_EVENT_PARAM         = 1,
     FL_RT_EVENT_NOTE_ON       = 2,
     FL_RT_EVENT_NOTE_OFF      = 3,
-    FL_RT_EVENT_ALL_NOTES_OFF = 4
+    FL_RT_EVENT_ALL_NOTES_OFF = 4,
+    FL_RT_EVENT_MPE_PITCH     = 5,
+    FL_RT_EVENT_MPE_PRESSURE  = 6,
+    FL_RT_EVENT_MPE_SLIDE     = 7,
+    FL_RT_EVENT_MOD_WHEEL     = 8,
+    FL_RT_EVENT_SMAT_SLOT     = 9
 } fl_rt_event_type_t;
 
 typedef struct fl_rt_event {

@@ -1,0 +1,317 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "fl_v2/fl_tlv.h"
+
+#include <math.h>
+#include <string.h>
+
+static void fl_put_le16(uint8_t *p, uint16_t v)
+{
+    p[0] = (uint8_t)(v & 0xFFu);
+    p[1] = (uint8_t)((v >> 8u) & 0xFFu);
+}
+
+static void fl_put_le32(uint8_t *p, uint32_t v)
+{
+    p[0] = (uint8_t)(v & 0xFFu);
+    p[1] = (uint8_t)((v >> 8u) & 0xFFu);
+    p[2] = (uint8_t)((v >> 16u) & 0xFFu);
+    p[3] = (uint8_t)((v >> 24u) & 0xFFu);
+}
+
+static void fl_put_f32_le(uint8_t *p, float v)
+{
+    uint32_t bits = 0u;
+    memcpy(&bits, &v, sizeof(bits));
+    fl_put_le32(p, bits);
+}
+
+static uint16_t fl_get_le16(const uint8_t *p)
+{
+    return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8u));
+}
+
+static uint32_t fl_get_le32(const uint8_t *p)
+{
+    return (uint32_t)p[0] |
+           ((uint32_t)p[1] << 8u) |
+           ((uint32_t)p[2] << 16u) |
+           ((uint32_t)p[3] << 24u);
+}
+
+static float fl_get_f32_le(const uint8_t *p)
+{
+    uint32_t bits = fl_get_le32(p);
+    float v = 0.0f;
+    memcpy(&v, &bits, sizeof(v));
+    return v;
+}
+
+/* IEEE 802.3 CRC-32 (reflected polynomial 0xEDB88320, zero global state). */
+uint32_t fl_tlv_crc32(const uint8_t *data, size_t len)
+{
+    uint32_t crc = 0xFFFFFFFFu;
+    size_t i;
+    int bit;
+
+    if (data == NULL && len > 0u) {
+        return 0u;
+    }
+    for (i = 0u; i < len; ++i) {
+        crc ^= (uint32_t)data[i];
+        for (bit = 0; bit < 8; ++bit) {
+            uint32_t mask = (uint32_t)(-(int32_t)(crc & 1u));
+            crc = (crc >> 1u) ^ (0xEDB88320u & mask);
+        }
+    }
+    return crc ^ 0xFFFFFFFFu;
+}
+
+size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_t capacity)
+{
+    size_t payload_bytes = 0u;
+    size_t total_bytes;
+    size_t off;
+    uint32_t i;
+    uint32_t active_smat = 0u;
+    uint32_t mseg_cnt;
+    uint32_t crc;
+
+    if (snap == NULL) {
+        return 0u;
+    }
+
+    payload_bytes += (size_t)FL_PARAM_COUNT * (4u + 8u);
+    for (i = 0u; i < FL_SMAT_MAX_SLOTS; ++i) {
+        if (snap->smat.slots[i].enabled) {
+            active_smat++;
+        }
+    }
+    payload_bytes += (size_t)active_smat * (4u + 8u);
+
+    mseg_cnt = snap->mseg_node_count;
+    if (mseg_cnt > FL_MSEG_MAX_NODES) {
+        mseg_cnt = FL_MSEG_MAX_NODES;
+    }
+    payload_bytes += (size_t)mseg_cnt * (4u + 16u);
+    total_bytes = FL_TLV_HEADER_BYTES + payload_bytes;
+
+    if (buf == NULL || capacity < total_bytes) {
+        return total_bytes;
+    }
+
+    off = FL_TLV_HEADER_BYTES;
+
+    /* Parameters */
+    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
+        const fl_param_desc_t *desc = fl_param_get_desc((fl_param_id_t)i);
+        float val = fl_param_sanitize((fl_param_id_t)i, snap->params[i]);
+        fl_put_le16(buf + off, FL_TLV_TAG_PARAM_F32);
+        fl_put_le16(buf + off + 2u, 8u);
+        fl_put_le32(buf + off + 4u, desc != NULL ? desc->stable_tag : 0u);
+        fl_put_f32_le(buf + off + 8u, val);
+        off += 12u;
+    }
+
+    /* Enabled SMAT slots */
+    for (i = 0u; i < FL_SMAT_MAX_SLOTS; ++i) {
+        const fl_smat_slot_t *sl = &snap->smat.slots[i];
+        if (!sl->enabled) {
+            continue;
+        }
+        fl_put_le16(buf + off, FL_TLV_TAG_SMAT_SLOT);
+        fl_put_le16(buf + off + 2u, 8u);
+        buf[off + 4u] = (uint8_t)i;
+        buf[off + 5u] = sl->src;
+        buf[off + 6u] = sl->dst;
+        buf[off + 7u] = sl->via_src;
+        fl_put_f32_le(buf + off + 8u, sl->amount);
+        off += 12u;
+    }
+
+    /* MSEG nodes */
+    for (i = 0u; i < mseg_cnt; ++i) {
+        const fl_mseg_node_t *n = &snap->mseg_nodes[i];
+        fl_put_le16(buf + off, FL_TLV_TAG_MSEG_NODE);
+        fl_put_le16(buf + off + 2u, 16u);
+        buf[off + 4u] = (uint8_t)i;
+        buf[off + 5u] = (uint8_t)(n->flags & 0x07u);
+        fl_put_le16(buf + off + 6u, 0u);
+        fl_put_f32_le(buf + off + 8u, n->time_s);
+        fl_put_f32_le(buf + off + 12u, n->level);
+        fl_put_f32_le(buf + off + 16u, n->curve);
+        off += 20u;
+    }
+
+    crc = fl_tlv_crc32(buf + FL_TLV_HEADER_BYTES, payload_bytes);
+    memcpy(buf, FL_TLV_MAGIC_BYTES, 4u);
+    fl_put_le16(buf + 4u, FL_TLV_VERSION);
+    fl_put_le16(buf + 6u, 0u);
+    fl_put_le32(buf + 8u, (uint32_t)payload_bytes);
+    fl_put_le32(buf + 12u, crc);
+
+    return total_bytes;
+}
+
+fl_tlv_status_t fl_tlv_decode_snapshot(const uint8_t *buf, size_t len, fl_tlv_snapshot_t *out_snap)
+{
+    uint16_t version;
+    uint32_t payload_bytes;
+    uint32_t expected_crc;
+    uint32_t actual_crc;
+    size_t off;
+    size_t payload_end;
+    uint32_t i;
+    fl_tlv_snapshot_t tmp;
+
+    if (buf == NULL || out_snap == NULL) {
+        return FL_TLV_ERR_NULL;
+    }
+    if (len < FL_TLV_HEADER_BYTES) {
+        return FL_TLV_ERR_BUFFER_TOO_SMALL;
+    }
+    if (memcmp(buf, FL_TLV_MAGIC_BYTES, 4u) != 0) {
+        return FL_TLV_ERR_BAD_MAGIC;
+    }
+
+    version = fl_get_le16(buf + 4u);
+    if (version != FL_TLV_VERSION) {
+        return FL_TLV_ERR_UNSUPPORTED_VERSION;
+    }
+
+    payload_bytes = fl_get_le32(buf + 8u);
+    if ((size_t)payload_bytes > len - FL_TLV_HEADER_BYTES) {
+        return FL_TLV_ERR_TRUNCATED;
+    }
+
+    expected_crc = fl_get_le32(buf + 12u);
+    actual_crc = fl_tlv_crc32(buf + FL_TLV_HEADER_BYTES, (size_t)payload_bytes);
+    if (actual_crc != expected_crc) {
+        return FL_TLV_ERR_BAD_CRC;
+    }
+
+    /* Decode into a clean temporary snapshot so errors never partially mutate output. */
+    memset(&tmp, 0, sizeof(tmp));
+    fl_smat_init(&tmp.smat);
+    for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
+        const fl_param_desc_t *desc = fl_param_get_desc((fl_param_id_t)i);
+        tmp.params[i] = (desc != NULL) ? desc->default_val : 0.0f;
+    }
+
+    off = FL_TLV_HEADER_BYTES;
+    payload_end = FL_TLV_HEADER_BYTES + (size_t)payload_bytes;
+
+    while (off < payload_end) {
+        uint16_t tag;
+        uint16_t rec_len;
+        const uint8_t *rec;
+
+        if (payload_end - off < 4u) {
+            return FL_TLV_ERR_TRUNCATED;
+        }
+        tag = fl_get_le16(buf + off);
+        rec_len = fl_get_le16(buf + off + 2u);
+        off += 4u;
+
+        if ((size_t)rec_len > payload_end - off) {
+            return FL_TLV_ERR_TRUNCATED;
+        }
+        rec = buf + off;
+        off += (size_t)rec_len;
+
+        switch (tag) {
+        case FL_TLV_TAG_PARAM_F32: {
+            uint32_t stable_tag;
+            float val;
+            fl_param_id_t pid;
+            const fl_param_desc_t *desc;
+            if (rec_len != 8u) {
+                return FL_TLV_ERR_BAD_RECORD_LEN;
+            }
+            stable_tag = fl_get_le32(rec);
+            val = fl_get_f32_le(rec + 4u);
+            if (!isfinite(val)) {
+                return FL_TLV_ERR_NON_FINITE;
+            }
+            if (fl_param_find_by_tag(stable_tag, &pid)) {
+                desc = fl_param_get_desc(pid);
+                if (desc == NULL || val < desc->min_val || val > desc->max_val) {
+                    return FL_TLV_ERR_OUT_OF_RANGE;
+                }
+                tmp.params[pid] = fl_param_sanitize(pid, val);
+            }
+            break;
+        }
+        case FL_TLV_TAG_SMAT_SLOT: {
+            uint8_t slot;
+            uint8_t src;
+            uint8_t dst;
+            uint8_t via;
+            float amt;
+            if (rec_len != 8u) {
+                return FL_TLV_ERR_BAD_RECORD_LEN;
+            }
+            slot = rec[0];
+            src = rec[1];
+            dst = rec[2];
+            via = rec[3];
+            amt = fl_get_f32_le(rec + 4u);
+            if (!isfinite(amt)) {
+                return FL_TLV_ERR_NON_FINITE;
+            }
+            if (slot >= FL_SMAT_MAX_SLOTS) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            if (src >= (uint8_t)FL_MOD_SRC_COUNT ||
+                dst >= (uint8_t)FL_MOD_DST_COUNT ||
+                via >= (uint8_t)FL_MOD_SRC_COUNT) {
+                return FL_TLV_ERR_INVALID_ENUM;
+            }
+            if (amt < -1.0f || amt > 1.0f) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            (void)fl_smat_set_slot(&tmp.smat, slot,
+                                   (fl_mod_src_t)src, (fl_mod_dst_t)dst,
+                                   (fl_mod_src_t)via, amt);
+            break;
+        }
+        case FL_TLV_TAG_MSEG_NODE: {
+            uint8_t idx;
+            uint8_t flags;
+            float t_s;
+            float lvl;
+            float crv;
+            if (rec_len != 16u) {
+                return FL_TLV_ERR_BAD_RECORD_LEN;
+            }
+            idx = rec[0];
+            flags = rec[1];
+            t_s = fl_get_f32_le(rec + 4u);
+            lvl = fl_get_f32_le(rec + 8u);
+            crv = fl_get_f32_le(rec + 12u);
+            if (!isfinite(t_s) || !isfinite(lvl) || !isfinite(crv)) {
+                return FL_TLV_ERR_NON_FINITE;
+            }
+            if (idx >= FL_MSEG_MAX_NODES) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            if (t_s < 0.001f || t_s > 30.0f || lvl < 0.0f || lvl > 1.0f || crv < -4.0f || crv > 4.0f) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            tmp.mseg_nodes[idx].time_s = t_s;
+            tmp.mseg_nodes[idx].level = lvl;
+            tmp.mseg_nodes[idx].curve = crv;
+            tmp.mseg_nodes[idx].flags = (uint8_t)(flags & 0x07u);
+            if ((uint32_t)idx + 1u > tmp.mseg_node_count) {
+                tmp.mseg_node_count = (uint32_t)idx + 1u;
+            }
+            break;
+        }
+        default:
+            /* Unknown tag safely skipped (bounds already verified). */
+            break;
+        }
+    }
+
+    *out_snap = tmp;
+    return FL_TLV_OK;
+}
