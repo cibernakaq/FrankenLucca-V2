@@ -183,7 +183,6 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
     fl_fx_rack_init(&core->fx_rack, sr);
     fl_send_bus_init(core, sr);
     fl_core_ext_init(core, sr);
-    fl_perf_init(core);
     for (t = 0u; t < FL_MAX_TRACKS; ++t) { fl_track_dsp_init(&core->track_dsp[t], sr); }
 
     if (engine_list != NULL && engine_count > 0u) {
@@ -210,6 +209,7 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
             FL_ATOMIC_INIT(&sh->params[i], fl_f2u(desc != NULL ? desc->default_val : 0.0f));
         }
     }
+    fl_perf_init(core);
 
     core->shadow_mseg_count = core->voice_mgr.mseg_node_count;
     for (i = 0u; i < core->shadow_mseg_count && i < FL_MSEG_MAX_NODES; ++i) {

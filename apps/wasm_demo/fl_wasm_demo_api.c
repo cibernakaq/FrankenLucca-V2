@@ -6,9 +6,11 @@
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_engines.h"
 #include "fl_v2/fl_gen_lab.h"
+#include "fl_v2/fl_live_gen.h"
 #include "fl_v2/fl_meta_preset.h"
 #include "fl_v2/fl_presets.h"
 #include "fl_v2/fl_seq.h"
+#include "fl_v2/fl_text_seed.h"
 #include "fl_v2/fl_ui_core.h"
 
 #include <math.h>
@@ -22,6 +24,7 @@ struct fl_demo_ctx {
     fl_seq_t         *seq;
     fl_ui_t          *ui;
     fl_ui_cmd_list_t *ui_list;
+    fl_live_gen_t     lg;
     double            sample_rate;
     float             scratch_l[FL_DEMO_SCRATCH_FRAMES];
     float             scratch_r[FL_DEMO_SCRATCH_FRAMES];
@@ -51,6 +54,8 @@ FL_DEMO_EXPORT fl_demo_ctx_t *fl_demo_create(double sample_rate)
     }
     /* Browser demo has no dedicated hardware buttons — keep clickable LCD nav tabs ON. */
     fl_ui_set_show_nav_tabs(ctx->ui, 1);
+    fl_live_gen_init(&ctx->lg, 0x464C3232ULL);
+    fl_ui_attach_live_gen(ctx->ui, &ctx->lg);
     (void)fl_preset_apply(ctx->core, 0u);
     fl_gen_config_default(&gcfg, FL_GEN_ALGO_FL_PAT_V2);
     gcfg.length = 16u;
@@ -301,4 +306,39 @@ FL_DEMO_EXPORT float fl_demo_get_true_peak_db(const fl_demo_ctx_t *ctx)
     if (ctx == NULL || ctx->core == NULL) { return -120.0f; }
     fl_core_get_loudness_telemetry(ctx->core, &loud);
     return isfinite(loud.true_peak_db) ? loud.true_peak_db : -120.0f;
+}
+
+FL_DEMO_EXPORT int fl_demo_live_gen_apply(fl_demo_ctx_t *ctx, uint32_t scene_idx,
+                                          float drift01, int seed_lock)
+{
+    uint32_t s = scene_idx % FL_LIVE_GEN_SCENES;
+    if (ctx == NULL || ctx->seq == NULL) { return 0; }
+    ctx->lg.active_scene = (uint8_t)s;
+    ctx->lg.rules.evolve_drift = isfinite(drift01)
+        ? (drift01 < 0.0f ? 0.0f : (drift01 > 1.0f ? 1.0f : drift01)) : 0.2f;
+    ctx->lg.rules.seed_lock = seed_lock ? 1u : 0u;
+    fl_live_gen_apply_to_seq(&ctx->lg, ctx->seq, 16u);
+    return 1;
+}
+
+FL_DEMO_EXPORT int fl_demo_live_gen_text_seed(fl_demo_ctx_t *ctx, const char *text,
+                                              int cutup, uint32_t seed)
+{
+    if (ctx == NULL || ctx->seq == NULL || text == NULL) { return -1; }
+    return fl_text_seed_generate(text, &ctx->lg.rules, cutup, seed, ctx->seq, 0u);
+}
+
+FL_DEMO_EXPORT int fl_demo_live_gen_export_uri(fl_demo_ctx_t *ctx, char *out_uri,
+                                               uint32_t capacity)
+{
+    size_t n;
+    if (ctx == NULL || out_uri == NULL || capacity == 0u) { return -1; }
+    n = fl_live_gen_export_uri(&ctx->lg, out_uri, (size_t)capacity);
+    return (n > 0u) ? (int)n : -1;
+}
+
+FL_DEMO_EXPORT int fl_demo_live_gen_import_uri(fl_demo_ctx_t *ctx, const char *uri)
+{
+    if (ctx == NULL || uri == NULL) { return -1; }
+    return fl_live_gen_import_uri(&ctx->lg, uri);
 }

@@ -42,14 +42,18 @@ void fl_ui_render_arranger(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *s
         playing = (tel.playing != 0u);
     }
 
-    /* Row 1: PAT/WORK sub-view switch + 7 Form preset chips + PLAY + TO 1024 */
-    fl_ui_emit_rect(l, 12.0f, 140.0f, 52.0f, 34.0f, 5.0f, c->card);
-    fl_ui_emit_text(l, 38.0f, 151.0f, 10.0f, FL_UI_ALIGN_CENTER, c->text, "PAT");
-    fl_ui_add_hit(ui, 12.0f, 140.0f, 52.0f, 34.0f, FL_HIT_SEQ_SUBVIEW, 0u, 0u);
+    /* Row 1: PAT/WORK/LIVE sub-view switch + 7 Form preset chips + PLAY + TO 1024 */
+    fl_ui_emit_rect(l, 12.0f, 140.0f, 40.0f, 34.0f, 5.0f, c->card);
+    fl_ui_emit_text(l, 32.0f, 151.0f, 9.0f, FL_UI_ALIGN_CENTER, c->text, "PAT");
+    fl_ui_add_hit(ui, 12.0f, 140.0f, 40.0f, 34.0f, FL_HIT_SEQ_SUBVIEW, 0u, 0u);
 
-    fl_ui_emit_rect(l, 68.0f, 140.0f, 62.0f, 34.0f, 5.0f, c->accent);
-    fl_ui_emit_text(l, 99.0f, 151.0f, 10.0f, FL_UI_ALIGN_CENTER, c->bg, "WORK");
-    fl_ui_add_hit(ui, 68.0f, 140.0f, 62.0f, 34.0f, FL_HIT_SEQ_SUBVIEW, 1u, 0u);
+    fl_ui_emit_rect(l, 55.0f, 140.0f, 44.0f, 34.0f, 5.0f, c->accent);
+    fl_ui_emit_text(l, 77.0f, 151.0f, 9.0f, FL_UI_ALIGN_CENTER, c->bg, "WORK");
+    fl_ui_add_hit(ui, 55.0f, 140.0f, 44.0f, 34.0f, FL_HIT_SEQ_SUBVIEW, 1u, 0u);
+
+    fl_ui_emit_rect(l, 102.0f, 140.0f, 36.0f, 34.0f, 5.0f, c->card);
+    fl_ui_emit_text(l, 120.0f, 151.0f, 9.0f, FL_UI_ALIGN_CENTER, c->text, "LIVE");
+    fl_ui_add_hit(ui, 102.0f, 140.0f, 36.0f, 34.0f, FL_HIT_SEQ_SUBVIEW, 2u, 0u);
 
     for (i = 0u; i < 7u; ++i) {
         float fx = 140.0f + (float)i * 78.0f;

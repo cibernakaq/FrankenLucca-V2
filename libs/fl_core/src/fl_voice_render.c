@@ -134,6 +134,16 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
                     ln->cur_val = 0.0f;
                 }
             }
+            if (trk->auto_lane.enabled) {
+                float al_val = fl_auto_lane_process(&trk->auto_lane, mgr->sample_rate, (float)bpm, chunk);
+                fl_param_id_t pid = (fl_param_id_t)trk->auto_lane.target_param_id;
+                if ((pid >= FL_PARAM_MACRO_0 && pid <= FL_PARAM_MACRO_7) ||
+                    pid == FL_PARAM_FILTER_CUTOFF || pid == FL_PARAM_FILTER_RESO ||
+                    pid == FL_PARAM_ENGINE_MORPH || pid == FL_PARAM_FX_MIX ||
+                    pid == FL_PARAM_FX2_MIX || pid == FL_PARAM_FX3_MIX) {
+                    trk->params[pid] = fl_param_from_normalized(pid, al_val);
+                }
+            }
         }
 
         flavour = trk->params[FL_PARAM_VOICE_FLAVOUR];

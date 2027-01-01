@@ -9,6 +9,7 @@ add_library(fl_core STATIC
     src/fl_track_dsp.c
     src/fl_send_bus.c
     src/fl_arp.c
+    src/fl_auto_lane.c
     src/fl_midi_clock.c
     src/fl_cc_learn.c
     src/fl_compress.c

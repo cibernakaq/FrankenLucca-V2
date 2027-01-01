@@ -392,3 +392,13 @@ if(NOT MSVC)
     target_link_libraries(test_live_gen_wotja PRIVATE m)
 endif()
 add_test(NAME test_live_gen_wotja COMMAND test_live_gen_wotja)
+
+# v2.2.0: 16-step Motion Lanes, 64-pt FL-AUTO interpolation & TLV 0x0010/0x0011.
+add_executable(test_motion_auto_tlv
+    test_motion_auto_tlv.c
+)
+target_link_libraries(test_motion_auto_tlv PRIVATE fl::core fl::engines fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_motion_auto_tlv PRIVATE m)
+endif()
+add_test(NAME test_motion_auto_tlv COMMAND test_motion_auto_tlv)

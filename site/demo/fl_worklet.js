@@ -54,6 +54,25 @@ class FrankenLuccaV2Processor extends AudioWorkletProcessor {
                     msg.seed | 0, msg.length | 0, msg.scale | 0);
                 break;
             case "tuning": m._fl_demo_set_tuning_preset(this.ctx, msg.preset | 0, msg.refA4 || 440); break;
+            case "liveGenApply":
+                m._fl_demo_live_gen_apply(this.ctx, msg.scene | 0, msg.drift || 0.2, msg.lock ? 1 : 0);
+                break;
+            case "liveGenText": {
+                const len = m.lengthBytesUTF8(msg.text || "") + 1;
+                const p = m._malloc(len);
+                m.stringToUTF8(msg.text || "", p, len);
+                m._fl_demo_live_gen_text_seed(this.ctx, p, msg.cutup ? 1 : 0, msg.seed | 0);
+                m._free(p);
+                break;
+            }
+            case "liveGenImportUri": {
+                const len = m.lengthBytesUTF8(msg.uri || "") + 1;
+                const p = m._malloc(len);
+                m.stringToUTF8(msg.uri || "", p, len);
+                m._fl_demo_live_gen_import_uri(this.ctx, p);
+                m._free(p);
+                break;
+            }
             case "dispose":
                 m._free(this.bufPtr);
                 m._fl_demo_destroy(this.ctx);

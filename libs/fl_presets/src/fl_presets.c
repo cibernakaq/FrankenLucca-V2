@@ -85,7 +85,10 @@ const fl_preset_t *fl_preset_get(uint32_t index)
     if (index < FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 4u) {
         return &k_fl_presets_bank_s[index - (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 3u)];
     }
-    return &k_fl_presets_bank_t[index - (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 4u)];
+    if (index < FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 4u + FL_PRESET_H4_COUNT) {
+        return &k_fl_presets_bank_t[index - (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 4u)];
+    }
+    return &k_fl_presets_bank_u[index - (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 4u + FL_PRESET_H4_COUNT)];
 }
 
 const fl_preset_t *fl_preset_find_by_name(const char *name)
@@ -162,6 +165,11 @@ int fl_preset_apply(fl_core_t *core, uint32_t index)
     } else {
         (void)fl_core_set_smat_slot(core, 0u, FL_MOD_SRC_NONE, FL_MOD_DST_NONE,
                                     FL_MOD_SRC_NONE, 0.0f);
+    }
+    {
+        uint32_t at = fl_core_get_active_track(core);
+        fl_core_set_track_preset_id(core, at, index);
+        fl_core_track_capture_baseline(core, at);
     }
     return 1;
 }

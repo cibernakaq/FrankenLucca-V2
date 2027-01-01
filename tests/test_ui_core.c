@@ -105,11 +105,33 @@ static int test_touch_interactions(void)
         fprintf(stderr, "FAIL: tap T2 on HOME\n"); ok = 0; goto done;
     }
 
-    /* Tap visualizer (left well) -> cycle mode RADIAL -> WATERFALL */
+    /* Tap visualizer (left well) -> cycle mode RADIAL -> WATERFALL EXACTLY ONCE (ignore HOLD/MOVE!) */
     if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 220.0f, 300.0f) ||
         fl_ui_get_vis_mode(ui) != FL_UI_VIS_WATERFALL) {
         fprintf(stderr, "FAIL: tap visualizer cycle\n"); ok = 0; goto done;
     }
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_MOVE, 222.0f, 301.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_MOVE, 224.0f, 302.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_MOVE, 225.0f, 303.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_UP, 225.0f, 303.0f);
+    if (fl_ui_get_vis_mode(ui) != FL_UI_VIS_WATERFALL) {
+        fprintf(stderr, "FAIL: TOUCH_MOVE re-triggered FL_HIT_VIS_CYCLE (got %u)\n", (unsigned)fl_ui_get_vis_mode(ui));
+        ok = 0; goto done;
+    }
+    /* Test Core-First ARP 30 encoder binding (PG 6, subpage 1) */
+    fl_ui_set_page(ui, FL_UI_PAGE_SEQ);
+    fl_ui_set_subpage(ui, 1u);
+    fl_ui_build_frame(ui, core, seq, list);
+    fl_ui_encoder(ui, core, seq, 0u, 15, 0);
+    {
+        fl_arp_config_t acfg;
+        uint32_t at = fl_core_get_active_track(core);
+        if (fl_core_get_arp_config(core, at, &acfg) == 0 || acfg.mode != 15u) {
+            fprintf(stderr, "FAIL: ARP 30 Core encoder E1 did not advance mode (got %u)\n", (unsigned)acfg.mode);
+            ok = 0; goto done;
+        }
+    }
+    fl_ui_set_subpage(ui, 0u);
 
     /* Enable optional top nav tabs before testing tab tap, then tap FLT tab (index 2) */
     fl_ui_set_show_nav_tabs(ui, 1);

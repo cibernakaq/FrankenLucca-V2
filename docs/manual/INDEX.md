@@ -6,7 +6,7 @@ Welcome to **FrankenLucca V2**, a clean-room, multi-instance synthesizer worksta
 
 ```mermaid
 flowchart LR
-    CORE["FrankenLucca V2 Core (Apache-2.0)\n78 Engines · 1,604 Presets · 59 FX · 16 FLM2\n8T · Dual ZDF · SEQ 1024 · Live Gen · 30 ARP"]
+    CORE["FrankenLucca V2 Core (Apache-2.0)\n78 Engines · 1,641 Presets · 59 FX · 16 FLM2\n8T · Dual ZDF · SEQ 1024 · Live Gen · 30 ARP"]
     DAW["Desktop DAW Plugins\nCLAP 1.2.9 + CLAP_EXT_GUI + VST3"]
     PRO["FrankenLucca Studio Pro\nAndroid WS+DECK + Hexagon HTP NPU"]
     WEB["WebAssembly /demo/ V2\nReal 809 KB AudioWorklet + Core LCD"]
@@ -33,7 +33,7 @@ flowchart LR
 
 - [V1 vs. V2 Parity Matrix](../V1_VS_V2_PARITY_MATRIX.md) — Direct benchmark against **Felucca Unleashed V1** and **FrankenLucca Studio V1**.
 - [Synthesis Engine Specification Guide](../reference/ENGINE_GUIDE.md) — Sumilla, key features, best instruments & musical uses, 8 macros, and limitations for all 78 engines.
-- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, families, TLV tags, 67 parameters, 59 FX, and all 78 engines (1,604 presets).
+- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, families, TLV tags, 67 parameters, 59 FX, and all 78 engines (1,641 presets).
 - [Hardware SBC Architecture](../HARDWARE_SBC_ARCHITECTURE.md) — Raspberry Pi 5 / CM5 `PREEMPT_RT`, 12 encoders & `DRM/KMS + GLES3`.
 - [Academic References](../ACADEMIC_REFERENCES.md) — 83 peer-reviewed DSP verification entries and stability guards.
 - [Env, LFO, Filter & FX Academic Audit](../ENV_LFO_FX_ACADEMIC_AUDIT.md) — Verification of `fl_env`, `fl_lfo`, `fl_zdf_filter` & all `fl_fx` processors.

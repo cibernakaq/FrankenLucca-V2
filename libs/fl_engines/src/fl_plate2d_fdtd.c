@@ -79,7 +79,7 @@ static int fl_p2d_node_active(uint32_t ix, uint32_t iy, int circular)
     }
 }
 
-static float fl_p2d_sample_grid(const float u[FL_P2D_NX][FL_P2D_NY], float x, float y)
+static float fl_p2d_sample_grid(float u[FL_P2D_NX][FL_P2D_NY], float x, float y)
 {
     float xc = flm_clampf(x, 1.0f, (float)(FL_P2D_NX - 2u) - 0.001f);
     float yc = flm_clampf(y, 1.0f, (float)(FL_P2D_NY - 2u) - 0.001f);

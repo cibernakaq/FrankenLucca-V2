@@ -39,7 +39,7 @@ int main(void)
     }
 
     CHECK(fl_demo_engine_count(a) == 78u, "78 engines exposed");
-    CHECK(fl_demo_preset_count() == 1604u, "1604 presets exposed");
+    CHECK(fl_demo_preset_count() == 1641u, "1641 presets exposed");
     CHECK(strlen(fl_demo_engine_name(a, 16u)) > 0u, "TZFM-LPG name non-empty");
     CHECK(strlen(fl_demo_engine_name(a, 55u)) > 0u, "CHORD-MEM name non-empty");
     CHECK(strlen(fl_demo_engine_family(48u)) > 0u, "TERRAIN-2D family non-empty");
@@ -93,6 +93,16 @@ int main(void)
     CHECK(sqrt(e_b / (120.0 * 512.0)) > 1e-4, "instance B RMS > 1e-4");
     CHECK(isfinite(fl_demo_get_momentary_lufs(a)), "LUFS finite");
     CHECK(isfinite(fl_demo_get_true_peak_db(a)), "TP finite");
+
+    /* v2.2.0: Live Gen WASM bridge */
+    CHECK(fl_demo_live_gen_apply(a, 2u, 0.35f, 1) == 1, "live_gen apply ok");
+    CHECK(fl_demo_live_gen_text_seed(a, "neon horizon pulse", 1, 0xCAFEu) >= 0, "live_gen text_seed ok");
+    {
+        char uri[1024];
+        int n = fl_demo_live_gen_export_uri(a, uri, sizeof(uri));
+        CHECK(n > 10 && strncmp(uri, "flmix://", 8u) == 0, "live_gen export flmix:// ok");
+        CHECK(fl_demo_live_gen_import_uri(b, uri) == 0, "live_gen import flmix:// ok");
+    }
 
     fl_demo_seq_set_playing(a, 0);
     fl_demo_seq_set_playing(b, 0);

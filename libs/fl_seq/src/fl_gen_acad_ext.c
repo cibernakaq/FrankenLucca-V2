@@ -137,7 +137,7 @@ void fl_pcfg_expand(uint8_t sym, uint8_t depth, uint8_t sec_dom_pct, uint32_t *r
 /* --- HMM Viterbi Harmonic Decoder (Raphael & Stoddard 2004) --- */
 #define FL_HMM_STATES 12u
 
-static void hmm_viterbi_decode(const uint8_t pc_hist[16][12], uint32_t nbars, uint8_t out_path[16])
+static void hmm_viterbi_decode(uint8_t pc_hist[16][12], uint32_t nbars, uint8_t out_path[16])
 {
     static const uint16_t k_chord_mask[FL_HMM_STATES] = {
         0x0891u, 0x0A24u, 0x0890u, 0x0221u, 0x0884u, 0x0211u,

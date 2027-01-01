@@ -197,23 +197,31 @@ void fl_ui_render_seq(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     int playing = (seq != NULL) && fl_seq_is_playing(seq);
     int fill_on = (seq != NULL) && fl_seq_get_fill(seq);
     uint32_t s, a;
-    if (ui->seq_subview != 0u) {
+    if (ui->seq_subview == 1u) {
         fl_ui_render_arranger(ui, core, seq, c, l);
+        return;
+    }
+    if (ui->seq_subview == 2u) {
+        fl_ui_render_livegen(ui, core, seq, c, l);
         return;
     }
     (void)core;
 
-    fl_ui_emit_rect(l, 12.0f, 140.0f, 52.0f, 36.0f, 5.0f, c->accent);
-    fl_ui_emit_text(l, 38.0f, 152.0f, 10.0f, FL_UI_ALIGN_CENTER, c->bg, "PAT");
-    fl_ui_add_hit(ui, 12.0f, 140.0f, 52.0f, 36.0f, FL_HIT_SEQ_SUBVIEW, 0u, 0u);
+    fl_ui_emit_rect(l, 12.0f, 140.0f, 44.0f, 36.0f, 5.0f, c->accent);
+    fl_ui_emit_text(l, 34.0f, 152.0f, 9.5f, FL_UI_ALIGN_CENTER, c->bg, "PAT");
+    fl_ui_add_hit(ui, 12.0f, 140.0f, 44.0f, 36.0f, FL_HIT_SEQ_SUBVIEW, 0u, 0u);
 
-    fl_ui_emit_rect(l, 68.0f, 140.0f, 56.0f, 36.0f, 5.0f, c->card);
-    fl_ui_emit_text(l, 96.0f, 152.0f, 10.0f, FL_UI_ALIGN_CENTER, c->text, "WORK");
-    fl_ui_add_hit(ui, 68.0f, 140.0f, 56.0f, 36.0f, FL_HIT_SEQ_SUBVIEW, 1u, 0u);
+    fl_ui_emit_rect(l, 59.0f, 140.0f, 48.0f, 36.0f, 5.0f, c->card);
+    fl_ui_emit_text(l, 83.0f, 152.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text, "WORK");
+    fl_ui_add_hit(ui, 59.0f, 140.0f, 48.0f, 36.0f, FL_HIT_SEQ_SUBVIEW, 1u, 0u);
 
-    fl_ui_emit_rect(l, 130.0f, 140.0f, 82.0f, 36.0f, 6.0f, playing ? c->warn : c->accent);
-    fl_ui_emit_text(l, 171.0f, 152.0f, 11.0f, FL_UI_ALIGN_CENTER, c->bg, playing ? "STOP" : "PLAY");
-    fl_ui_add_hit(ui, 130.0f, 140.0f, 82.0f, 36.0f, FL_HIT_SEQ_PLAY, 0u, 0u);
+    fl_ui_emit_rect(l, 110.0f, 140.0f, 44.0f, 36.0f, 5.0f, c->card);
+    fl_ui_emit_text(l, 132.0f, 152.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text, "LIVE");
+    fl_ui_add_hit(ui, 110.0f, 140.0f, 44.0f, 36.0f, FL_HIT_SEQ_SUBVIEW, 2u, 0u);
+
+    fl_ui_emit_rect(l, 158.0f, 140.0f, 56.0f, 36.0f, 6.0f, playing ? c->warn : c->accent);
+    fl_ui_emit_text(l, 186.0f, 152.0f, 10.5f, FL_UI_ALIGN_CENTER, c->bg, playing ? "STOP" : "PLAY");
+    fl_ui_add_hit(ui, 158.0f, 140.0f, 56.0f, 36.0f, FL_HIT_SEQ_PLAY, 0u, 0u);
 
     for (a = 0u; a < 5u; ++a) {
         float ax = 220.0f + (float)a * 102.0f;

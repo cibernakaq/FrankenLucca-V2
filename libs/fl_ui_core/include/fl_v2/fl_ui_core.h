@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_live_gen.h"
 #include "fl_v2/fl_macro_arranger.h"
 #include "fl_v2/fl_seq.h"
 
@@ -160,6 +161,9 @@ void fl_ui_encoder(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
 
 /* Optional non-owning pointer to Macro Arranger for PG 6 WORK/FORM sub-view. */
 void fl_ui_attach_arranger(fl_ui_t *ui, fl_macro_arranger_t *arr);
+
+/* Optional non-owning pointer to Live Generative engine for PG 6 LIVE sub-view. */
+void fl_ui_attach_live_gen(fl_ui_t *ui, fl_live_gen_t *lg);
 
 /* Optional clean-room software RGBA8888 fallback rasterizer (zero malloc). */
 void fl_ui_rasterize_rgba8888(const fl_ui_cmd_list_t *list, uint8_t *rgba_out,

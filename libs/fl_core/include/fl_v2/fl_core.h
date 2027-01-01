@@ -289,6 +289,27 @@ void fl_core_set_slope_gen(fl_core_t *core, uint32_t track_idx, uint32_t mode,
 int  fl_core_set_smat_slew(fl_core_t *core, uint32_t track_idx, uint32_t slot,
                            float rise_ms, float fall_ms);
 
+/* 16-step Motion Lanes (1-2) & 64-point FL-AUTO automation lane API. */
+/** Set a bipolar step value (`-1..+1`) on Motion Lane `0..1`, step `0..15`. [Control thread] */
+void  fl_core_set_motion_step(fl_core_t *core, uint32_t track_idx, uint32_t lane_idx,
+                              uint32_t step_idx, float val_bipolar);
+/** Read a bipolar step value (`-1..+1`) from Motion Lane `0..1`, step `0..15`. [Thread-safe] */
+float fl_core_get_motion_step(const fl_core_t *core, uint32_t track_idx, uint32_t lane_idx,
+                              uint32_t step_idx);
+/** Configure Motion Lane `0..1` enable, length (`1..16`), beat division, and smoothing (`0..0.96`). [Control thread] */
+void  fl_core_set_motion_config(fl_core_t *core, uint32_t track_idx, uint32_t lane_idx,
+                                int enabled, uint32_t length, float div_beats, float smooth);
+/** Configure FL-AUTO 64-point automation lane enable, target parameter ID, and loop rate in bars. [Control thread] */
+void  fl_core_set_auto_lane_config(fl_core_t *core, uint32_t track_idx, int enabled,
+                                   uint32_t target_param_id, float rate_bars);
+/** Set a normalized point (`0..1`) on FL-AUTO lane (`pt_idx` in `0..63`). [Control thread] */
+void  fl_core_set_auto_lane_point(fl_core_t *core, uint32_t track_idx, uint32_t pt_idx,
+                                  float val_01);
+/** Read a normalized point (`0..1`) from FL-AUTO lane (`pt_idx` in `0..63`). [Thread-safe] */
+float fl_core_get_auto_lane_point(const fl_core_t *core, uint32_t track_idx, uint32_t pt_idx);
+/** Reset all 64 FL-AUTO points to `0.5` and rewind phase. [Control thread] */
+void  fl_core_clear_auto_lane(fl_core_t *core, uint32_t track_idx);
+
 /* Control-thread live asset & UserDSP WASM loaders (INT-2; zero RT malloc). */
 /** Parse and install an in-memory SoundFont 2 bank for ROMPLER-SF. [Control thread] */
 int      fl_core_load_sf2_bank(fl_core_t *core, const uint8_t *data, size_t len);
@@ -334,6 +355,10 @@ void fl_core_track_capture_baseline(fl_core_t *core, uint32_t track_idx);
 int  fl_core_track_reset(fl_core_t *core, uint32_t track_idx);
 /** Revert the most recent track `RST`. [Control thread] */
 int  fl_core_track_reset_undo(fl_core_t *core, uint32_t track_idx);
+/** Associate active factory preset ID with `track_idx`. [Control/UI] */
+void     fl_core_set_track_preset_id(fl_core_t *core, uint32_t track_idx, uint32_t preset_id);
+/** Read active factory preset ID associated with `track_idx`. [Thread-safe] */
+uint32_t fl_core_get_track_preset_id(const fl_core_t *core, uint32_t track_idx);
 
 /** Capture current macro/filter state into 4-corner Waypoints slot `0..3`. [Control thread] */
 void fl_core_waypnts_capture(fl_core_t *core, uint32_t track_idx, uint32_t corner_idx);

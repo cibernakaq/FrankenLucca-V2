@@ -56,7 +56,7 @@
         </div>
         <div class="metrics">
           <div class="metric"><strong id="statEngines">78</strong><span>Orthogonal Engines</span></div>
-          <div class="metric"><strong id="statPresets">1,604</strong><span>Audited Presets</span></div>
+          <div class="metric"><strong id="statPresets">1,641</strong><span>Audited Presets</span></div>
           <div class="metric"><strong>59 + 16</strong><span>Studio &amp; Punch-In FX</span></div>
           <div class="metric"><strong>0% GPL</strong><span>Verified SPDX Audit</span></div>
         </div>
@@ -64,10 +64,10 @@
 
       <div class="stage-card">
         <div class="stage-screen">
-          <img id="heroImg" src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.1.0 WS faceplate running live on OPD2514 tablet">
+          <img id="heroImg" src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.2.0 WS faceplate running live on OPD2514 tablet">
         </div>
         <div class="stage-cap">
-          <span id="stageCaption">Studio Pro WS (v2.1.0, OPD2514) — Clean ≡ CONTROLS | WS | DECK topbar, Dark STELLAR_FREAK + Light DAYLIGHT 960×600 Core LCD &amp; active QNN Hexagon HTP NPU.</span>
+          <span id="stageCaption">Studio Pro WS (v2.2.0, OPD2514) — Clean ≡ CONTROLS | WS | DECK topbar, Dark STELLAR_FREAK + Light DAYLIGHT 960×600 Core LCD &amp; active QNN Hexagon HTP NPU.</span>
           <button id="stageZoom" class="btn sm" type="button">Expand</button>
         </div>
         <div class="stage-tabs" id="stageTabs">
@@ -138,12 +138,12 @@
       </div>
     </section>
 
-    <!-- 3. Interactive 78-Engine & 1,604-Preset Explorer -->
+    <!-- 3. Interactive 78-Engine & 1,641-Preset Explorer -->
     <section id="explorer" class="band">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>Interactive 78-Engine &amp; 1,604-Preset Explorer</h2>
+            <h2>Interactive 78-Engine &amp; 1,641-Preset Explorer</h2>
             <p>Generated straight from <code>fl_engine_registry.c</code>, <code>fl_engine_meta.c</code> &amp; <code>engine_guide_data.py</code>. Click any engine card to inspect its summary, key features, best instruments, honest limitations, 8 macros, presets, or trigger a quick WebAudio preview.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -195,19 +195,19 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>Visual Tour &amp; Live v2.1.0 Captures</h2>
-            <p>Real screenshots captured directly from <strong>FrankenLucca Studio Pro v2.1.0</strong> on physical tablet <code>OPD2514</code> and rendered from <code>libs/fl_ui_core</code> (<code>960×600</code> 16:10). Click any screenshot to zoom full-size.</p>
+            <h2>Visual Tour &amp; Live v2.2.0 Captures</h2>
+            <p>Real screenshots captured directly from <strong>FrankenLucca Studio Pro v2.2.0</strong> on physical tablet <code>OPD2514</code> and rendered from <code>libs/fl_ui_core</code> (<code>960×600</code> 16:10). Click any screenshot to zoom full-size.</p>
           </div>
         </div>
         <div class="card" style="margin-bottom:16px;padding:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
             <div>
               <span class="tag emerald">Live Hardware Capture · OPD2514</span>
-              <strong style="margin-left:8px">FrankenLucca Studio Pro v2.1.0 (<code>WS</code> Faceplate)</strong>
+              <strong style="margin-left:8px">FrankenLucca Studio Pro v2.2.0 (<code>WS</code> Faceplate)</strong>
             </div>
-            <span class="mut">≡ CONTROLS | WS | DECK · QNN Hexagon HTP NPU · 78 Engines · 1,604 Presets · 59+16 FX · 27 Themes</span>
+            <span class="mut">≡ CONTROLS | WS | DECK · QNN Hexagon HTP NPU · 78 Engines · 1,641 Presets · 59+16 FX · 27 Themes</span>
           </div>
-          <img src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.1.0 running live on OPD2514 tablet with Hexagon HTP NPU active" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);display:block">
+          <img src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.2.0 running live on OPD2514 tablet with Hexagon HTP NPU active" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);display:block">
         </div>
         <div id="galleryFilters" class="filter-bar">
           <button class="fpill active" data-gcat="all" type="button">All (9)</button>
@@ -250,8 +250,8 @@
                 <td><strong>Engines, Presets &amp; Kits</strong></td>
                 <td>~73 engines (some overlap)</td>
                 <td>Remote browser via SysEx</td>
-                <td><strong>78 orthogonal engines · 1,604 presets · 16 FLM2 kits · 19 CC0 .sf2</strong></td>
-                <td>Shared 78 / 1,604 / 16 via typed JNI + TLV</td>
+                <td><strong>78 orthogonal engines · 1,641 presets · 16 FLM2 kits · 19 CC0 .sf2</strong></td>
+                <td>Shared 78 / 1,641 / 16 via typed JNI + TLV</td>
               </tr>
               <tr>
                 <td><strong>Workstation DSP &amp; FX</strong></td>
@@ -357,7 +357,7 @@ cmake --build build-rpi5 --target fl_sbc_host -j
           <div>
             <span class="tag amber">Zero-Install Audition</span>
             <h3 style="margin-top:6px;font-size:1.25rem">Test FrankenLucca V2 Live in Your Browser</h3>
-            <p class="mut" style="margin:2px 0 0">Real compiled Emscripten WebAssembly + AudioWorklet demo architecture covering all <strong>78 engines</strong>, <strong>1,604 presets</strong>, <strong>59 studio FX + 16 Punch-In FX</strong>, 72 Pattern Phrases, 16 FLM2 kits, live generative engine, and the <code>16:10</code> <code>fl_ui_core</code> screen.</p>
+            <p class="mut" style="margin:2px 0 0">Real compiled Emscripten WebAssembly + AudioWorklet demo architecture covering all <strong>78 engines</strong>, <strong>1,641 presets</strong>, <strong>59 studio FX + 16 Punch-In FX</strong>, 72 Pattern Phrases, 16 FLM2 kits, live generative engine (<code>flmix://</code>), and the <code>16:10</code> <code>fl_ui_core</code> screen.</p>
           </div>
           <a href="demo/index.html" class="btn primary">Open /demo/ Workstation →</a>
         </div>

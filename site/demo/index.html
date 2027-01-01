@@ -43,7 +43,7 @@
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <h2 style="margin:0;font-size:18px">FrankenLucca V2 <span style="color:var(--accent)">WASM Workstation</span></h2>
-          <span class="badge" id="badgeStats">Apache-2.0 · 78 Engines · 1,604 Presets · 59 FX</span>
+          <span class="badge" id="badgeStats">Apache-2.0 · 78 Engines · 1,641 Presets · 59 FX</span>
         </div>
         <div id="status" class="mut">Initializing real C11 WebAssembly Core Display &amp; Engine…</div>
       </div>
@@ -88,6 +88,26 @@
         <option value="4">24-TET</option><option value="5">31-TET</option>
         <option value="6">Bohlen-Pierce</option>
       </select></label>
+    </div>
+
+    <div class="card row" id="liveGenBar">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="badge">LIVE GEN</span>
+        <select id="selLgScene" title="Live Scene">
+          <option value="0">S1</option><option value="1">S2</option><option value="2">S3</option><option value="3">S4</option>
+          <option value="4">S5</option><option value="5">S6</option><option value="6">S7</option><option value="7">S8</option>
+        </select>
+        <label class="mut">Drift <input id="rngLgDrift" type="range" min="0" max="1" step="0.01" value="0.2" style="width:76px"></label>
+        <button id="btnLgLock">Lock: OFF</button>
+        <button id="btnLgApply" class="primary">Apply Scene</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <input id="inpLgText" type="text" maxlength="128" placeholder="Text seed phrase…" style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;width:155px">
+        <button id="btnLgCutup">Cut-Up</button>
+        <button id="btnLgSeed">Text Seed</button>
+        <button id="btnLgExport">Copy flmix://</button>
+        <button id="btnLgImport">Load flmix://</button>
+      </div>
     </div>
 
     <div class="macros" id="macroGrid"></div>
@@ -308,6 +328,62 @@
       send({ type: "gen", track: 0, algo, seed, length: 16, scale: 2 });
     };
     document.getElementById("selTuning").onchange = (e) => send({ type: "tuning", preset: parseInt(e.target.value, 10), refA4: 440 });
+    let lgLock = false, lgCutup = false;
+    document.getElementById("btnLgLock").onclick = (e) => {
+      lgLock = !lgLock;
+      e.target.textContent = lgLock ? "Lock: ON" : "Lock: OFF";
+      e.target.classList.toggle("active", lgLock);
+    };
+    document.getElementById("btnLgCutup").onclick = (e) => {
+      lgCutup = !lgCutup;
+      e.target.classList.toggle("active", lgCutup);
+    };
+    document.getElementById("btnLgApply").onclick = () => {
+      const scene = parseInt(document.getElementById("selLgScene").value, 10);
+      const drift = parseFloat(document.getElementById("rngLgDrift").value);
+      if (uiMod) { uiMod._fl_demo_live_gen_apply(uiCtx, scene, drift, lgLock ? 1 : 0); renderLcd(); }
+      send({ type: "liveGenApply", scene, drift, lock: lgLock });
+      status.textContent = `Live Gen S${scene + 1} applied (drift ${Math.round(drift * 100)}%, lock ${lgLock ? "ON" : "OFF"}).`;
+    };
+    document.getElementById("btnLgSeed").onclick = () => {
+      const text = (document.getElementById("inpLgText").value || "ambient neon mist").trim();
+      const seed = (Math.random() * 0xFFFFFF) | 0;
+      if (uiMod) {
+        const len = uiMod.lengthBytesUTF8(text) + 1;
+        const p = uiMod._malloc(len);
+        uiMod.stringToUTF8(text, p, len);
+        const steps = uiMod._fl_demo_live_gen_text_seed(uiCtx, p, lgCutup ? 1 : 0, seed);
+        uiMod._free(p);
+        renderLcd();
+        status.textContent = `Text Seed "${text}" wrote ${steps} steps (${lgCutup ? "cut-up" : "linear"}).`;
+      }
+      send({ type: "liveGenText", text, cutup: lgCutup, seed });
+    };
+    document.getElementById("btnLgExport").onclick = async () => {
+      if (!uiMod) return;
+      const p = uiMod._malloc(1024);
+      const n = uiMod._fl_demo_live_gen_export_uri(uiCtx, p, 1024);
+      const uri = n > 0 ? uiMod.UTF8ToString(p) : "";
+      uiMod._free(p);
+      if (uri) {
+        try { await navigator.clipboard.writeText(uri); } catch (_) {}
+        document.getElementById("inpLgText").value = uri;
+        status.textContent = `Exported ${uri.length} chars flmix:// URI.`;
+      }
+    };
+    document.getElementById("btnLgImport").onclick = () => {
+      if (!uiMod) return;
+      const uri = (document.getElementById("inpLgText").value || "").trim();
+      if (!uri.startsWith("flmix://")) { status.textContent = "Paste a flmix:// URI into the text field first."; return; }
+      const len = uiMod.lengthBytesUTF8(uri) + 1;
+      const p = uiMod._malloc(len);
+      uiMod.stringToUTF8(uri, p, len);
+      const ok = uiMod._fl_demo_live_gen_import_uri(uiCtx, p);
+      uiMod._free(p);
+      renderLcd();
+      send({ type: "liveGenImportUri", uri });
+      status.textContent = ok === 0 ? "Loaded flmix:// seed URI." : `flmix:// rejected (err ${ok}).`;
+    };
 
     initMacroUi();
     initKeyboard();

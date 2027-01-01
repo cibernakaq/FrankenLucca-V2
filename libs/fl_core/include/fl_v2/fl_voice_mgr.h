@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "fl_v2/fl_auto_lane.h"
 #include "fl_v2/fl_engine.h"
 #include "fl_v2/fl_env.h"
 #include "fl_v2/fl_lfo.h"
@@ -91,6 +92,7 @@ typedef struct fl_track_cfg {
     uint8_t  mseg_bpm_sync;
     float    mseg_div_beats;
     fl_motion_lane_t motion[2];
+    fl_auto_lane_t   auto_lane;
     float    lfo3_rate_hz;
     uint8_t  lfo3_shape;
     uint8_t  rsv_m[3];

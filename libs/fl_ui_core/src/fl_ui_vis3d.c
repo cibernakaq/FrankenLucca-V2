@@ -24,7 +24,8 @@ void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_
                            float x, float y, float w, float h)
 {
     const uint32_t k_bars = 40u;
-    float raw[40];
+    const uint32_t k_half = 20u;
+    float bands_l[20], bands_r[20], target[40];
     float cx = x + w * 0.50f;
     float cy = y + h * 0.62f;
     float rx_out = w * 0.35f;
@@ -35,14 +36,33 @@ void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_
     float base_h = h * 0.095f; /* Uniform crisp flat donut height in silence */
     uint32_t i;
 
-    /* Compute real 40-band log-frequency FFT spectrum (exact 0.0f when silent) */
-    fl_ui_fft256_log_bands(scope_l, scope_r, n_samples, raw, k_bars);
+    /* Real L/R 20-band log-frequency FFT mapped onto acoustic horseshoe:
+     *   Front center (+PI/2) = lowest bass (attenuated unless very energetic)
+     *   Left/Right arcs      = rising mids (L on left, R on right)
+     *   Back center  (-PI/2) = highest treble (perceptually boosted) */
+    fl_ui_fft256_log_bands_mono(scope_l, n_samples, bands_l, k_half);
+    fl_ui_fft256_log_bands_mono(scope_r != NULL ? scope_r : scope_l, n_samples, bands_r, k_half);
+
+    for (i = 0u; i < k_bars; ++i) {
+        float ang = (float)i * (6.2831853f / (float)k_bars);
+        /* dist_back: 0.0 at front center (+PI/2), 1.0 at back center (-PI/2) */
+        float sa = sinf(ang);
+        float ca = cosf(ang);
+        float dist_back = (1.0f - sa) * 0.5f;
+        uint32_t b = (uint32_t)fl_ui_clampf(dist_back * (float)(k_half - 1u) + 0.5f, 0.0f, (float)(k_half - 1u));
+        float raw = (ca <= 0.0f) ? bands_l[b] : bands_r[b];
+        float u = (float)b / (float)(k_half - 1u);
+        /* Perceptual knee: bass stays modest in front unless energy is high; treble lifts back center. */
+        float bass_shaped = powf(fl_ui_clampf(raw, 0.0f, 1.0f), 1.55f) * 0.56f;
+        float treb_shaped = fl_ui_clampf(raw * (0.85f + 0.45f * u), 0.0f, 1.0f);
+        target[i] = bass_shaped * (1.0f - u) + treb_shaped * u;
+    }
+
     if (ui != NULL) {
         for (i = 0u; i < k_bars; ++i) {
-            float target = raw[i];
             float cur = ui->ring_env[i];
-            float next = (target > cur)
-                ? (cur + (target - cur) * 0.68f)
+            float next = (target[i] > cur)
+                ? (cur + (target[i] - cur) * 0.68f)
                 : (cur * 0.80f);
             ui->ring_env[i] = (next < 0.004f) ? 0.0f : fl_ui_clampf(next, 0.0f, 1.0f);
         }
@@ -58,7 +78,7 @@ void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_
         float ang = (float)idx * (6.2831853f / (float)k_bars);
         float ca = cosf(ang);
         float sa = sinf(ang);
-        float amp = (ui != NULL) ? ui->ring_env[idx] : raw[idx];
+        float amp = (ui != NULL) ? ui->ring_env[idx] : target[idx];
         float bar_h = base_h + amp * max_h;
         float x0, y0, x1, y1, xt0, yt0;
         float grad = 0.5f + 0.5f * sa;

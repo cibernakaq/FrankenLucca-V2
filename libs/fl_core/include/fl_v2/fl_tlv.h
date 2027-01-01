@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "fl_v2/fl_auto_lane.h"
 #include "fl_v2/fl_env.h"
 #include "fl_v2/fl_params.h"
 #include "fl_v2/fl_smat.h"
@@ -28,6 +29,8 @@ extern "C" {
 #define FL_TLV_TAG_ARP_CFG      0x0006u
 #define FL_TLV_TAG_SLOPE_CFG    0x0007u
 #define FL_TLV_TAG_SMAT_SLEW    0x0008u
+#define FL_TLV_TAG_MOTION_LANE  0x0010u
+#define FL_TLV_TAG_AUTO_LANE    0x0011u
 
 typedef enum fl_tlv_status {
     FL_TLV_OK                      = 0,
@@ -67,6 +70,17 @@ typedef struct fl_tlv_snapshot {
     float          slope_curve;
     float          slope_smooth;
     float          slope_shift;
+    uint8_t        has_motion;
+    uint8_t        motion_enabled[2];
+    uint8_t        motion_length[2];
+    float          motion_div_beats[2];
+    float          motion_smooth[2];
+    float          motion_steps[2][16];
+    uint8_t        has_auto_lane;
+    uint8_t        auto_enabled;
+    uint8_t        auto_target_param_id;
+    float          auto_rate_bars;
+    float          auto_points[FL_AUTO_LANE_POINTS];
 } fl_tlv_snapshot_t;
 
 /** Schema-validated serializer/parser `fl_tlv_crc32`. [Control thread] */

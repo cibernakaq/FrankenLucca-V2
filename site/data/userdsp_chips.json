@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "chip_count": 25,
+  "plugdata_patch_count": 4,
+  "chips": [
+    {
+      "id": "bamboo_wind_faust",
+      "name": "Bamboo Wind Faust",
+      "abi": "Faust DSP",
+      "wasm_file": "bamboo_wind_faust.wasm",
+      "size_bytes": 13368,
+      "has_manifest": true,
+      "params": 0
+    },
+    {
+      "id": "bubbling_brook_faust",
+      "name": "Bubbling Brook Faust",
+      "abi": "Faust DSP",
+      "wasm_file": "bubbling_brook_faust.wasm",
+      "size_bytes": 15563,
+      "has_manifest": true,
+      "params": 0
+    },
+    {
+      "id": "bubbling_stream",
+      "name": "Bubbling Stream",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "bubbling_stream.wasm",
+      "size_bytes": 4111,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "chalkboard_nails",
+      "name": "Chalkboard Nails",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "chalkboard_nails.wasm",
+      "size_bytes": 3768,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "child_giggle",
+      "name": "Child Giggle",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "child_giggle.wasm",
+      "size_bytes": 4214,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "creaking_door",
+      "name": "Creaking Door",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "creaking_door.wasm",
+      "size_bytes": 3820,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "creaking_door_faust",
+      "name": "Creaking Door Faust",
+      "abi": "Faust DSP",
+      "wasm_file": "creaking_door_faust.wasm",
+      "size_bytes": 15025,
+      "has_manifest": true,
+      "params": 0
+    },
+    {
+      "id": "demo_sine",
+      "name": "Demo Sine",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "demo_sine.wasm",
+      "size_bytes": 746,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "dog_whimper",
+      "name": "Dog Whimper",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "dog_whimper.wasm",
+      "size_bytes": 3703,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "exhausted_panting",
+      "name": "Exhausted Panting",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "exhausted_panting.wasm",
+      "size_bytes": 3886,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "glass_chimes_faust",
+      "name": "Glass Chimes Faust",
+      "abi": "Faust DSP",
+      "wasm_file": "glass_chimes_faust.wasm",
+      "size_bytes": 12219,
+      "has_manifest": true,
+      "params": 0
+    },
+    {
+      "id": "glass_shatter_shards",
+      "name": "Glass Shatter Shards",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "glass_shatter_shards.wasm",
+      "size_bytes": 4654,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "leaf_wind_aero",
+      "name": "Leaf Wind Aero",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "leaf_wind_aero.wasm",
+      "size_bytes": 3983,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "pd_fm_bell_hvcc",
+      "name": "PD FM Bell",
+      "abi": "Heavy / PlugData (hvcc)",
+      "wasm_file": "pd_fm_bell_hvcc.wasm",
+      "size_bytes": 2359,
+      "has_manifest": true,
+      "params": 4
+    },
+    {
+      "id": "pd_karplus_pluck_hvcc",
+      "name": "PD Karplus Pluck",
+      "abi": "Heavy / PlugData (hvcc)",
+      "wasm_file": "pd_karplus_pluck_hvcc.wasm",
+      "size_bytes": 3300,
+      "has_manifest": true,
+      "params": 4
+    },
+    {
+      "id": "pd_sub_acid_hvcc",
+      "name": "PD Sub Acid",
+      "abi": "Heavy / PlugData (hvcc)",
+      "wasm_file": "pd_sub_acid_hvcc.wasm",
+      "size_bytes": 1819,
+      "has_manifest": true,
+      "params": 4
+    },
+    {
+      "id": "pd_wind_chime_hvcc",
+      "name": "PD Wind Chime",
+      "abi": "Heavy / PlugData (hvcc)",
+      "wasm_file": "pd_wind_chime_hvcc.wasm",
+      "size_bytes": 2916,
+      "has_manifest": true,
+      "params": 4
+    },
+    {
+      "id": "rain_tin_roof_faust",
+      "name": "Rain Tin Roof Faust",
+      "abi": "Faust DSP",
+      "wasm_file": "rain_tin_roof_faust.wasm",
+      "size_bytes": 13563,
+      "has_manifest": true,
+      "params": 0
+    },
+    {
+      "id": "rooster_crow",
+      "name": "Rooster Crow",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "rooster_crow.wasm",
+      "size_bytes": 4036,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "rooster_crow_faust",
+      "name": "Rooster Crow Faust",
+      "abi": "Faust DSP",
+      "wasm_file": "rooster_crow_faust.wasm",
+      "size_bytes": 12260,
+      "has_manifest": true,
+      "params": 0
+    },
+    {
+      "id": "thunder_lightning",
+      "name": "Thunder Lightning",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "thunder_lightning.wasm",
+      "size_bytes": 4570,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "thunder_storm_faust",
+      "name": "Thunder Storm Faust",
+      "abi": "Faust DSP",
+      "wasm_file": "thunder_storm_faust.wasm",
+      "size_bytes": 15300,
+      "has_manifest": true,
+      "params": 0
+    },
+    {
+      "id": "tin_roof_rain",
+      "name": "Tin Roof Rain",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "tin_roof_rain.wasm",
+      "size_bytes": 5206,
+      "has_manifest": false,
+      "params": 0
+    },
+    {
+      "id": "wood_knock_faust",
+      "name": "Wood Knock Faust",
+      "abi": "Faust DSP",
+      "wasm_file": "wood_knock_faust.wasm",
+      "size_bytes": 13369,
+      "has_manifest": true,
+      "params": 0
+    },
+    {
+      "id": "wood_knock_modal",
+      "name": "Wood Knock Modal",
+      "abi": "C11 fl_dsp",
+      "wasm_file": "wood_knock_modal.wasm",
+      "size_bytes": 4259,
+      "has_manifest": false,
+      "params": 0
+    }
+  ],
+  "plugdata_patches": [
+    {
+      "id": "pd_fm_bell_hvcc",
+      "pd_file": "pd_fm_bell_hvcc.pd",
+      "c_file": "pd_fm_bell_hvcc.c",
+      "size_bytes": 292
+    },
+    {
+      "id": "pd_karplus_pluck_hvcc",
+      "pd_file": "pd_karplus_pluck_hvcc.pd",
+      "c_file": "pd_karplus_pluck_hvcc.c",
+      "size_bytes": 272
+    },
+    {
+      "id": "pd_sub_acid_hvcc",
+      "pd_file": "pd_sub_acid_hvcc.pd",
+      "c_file": "pd_sub_acid_hvcc.c",
+      "size_bytes": 297
+    },
+    {
+      "id": "pd_wind_chime_hvcc",
+      "pd_file": "pd_wind_chime_hvcc.pd",
+      "c_file": "pd_wind_chime_hvcc.c",
+      "size_bytes": 294
+    }
+  ]
+}

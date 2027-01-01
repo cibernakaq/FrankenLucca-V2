@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.21)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(FrankenLuccaV2 VERSION 2.0.0 LANGUAGES C CXX)
+project(FrankenLuccaV2 VERSION 2.2.0 LANGUAGES C CXX)
 
 if(MSVC AND NOT DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL" CACHE STRING "MSVC runtime library")
@@ -44,11 +44,21 @@ add_library(fl_v2_warnings INTERFACE)
 if(MSVC)
     target_compile_options(fl_v2_warnings INTERFACE /W4 /WX)
     target_compile_definitions(fl_v2_warnings INTERFACE _CRT_SECURE_NO_WARNINGS)
-    check_c_compiler_flag("/experimental:c11atomics" FL_MSVC_HAS_C11_ATOMICS)
-    if(FL_MSVC_HAS_C11_ATOMICS)
+    if(MSVC_VERSION GREATER_EQUAL 1936)
         target_compile_options(fl_v2_warnings INTERFACE
+            $<$<COMPILE_LANGUAGE:C>:/std:c11>
             $<$<COMPILE_LANGUAGE:C>:/experimental:c11atomics>
         )
+    else()
+        set(CMAKE_REQUIRED_FLAGS "/std:c11")
+        check_c_compiler_flag("/experimental:c11atomics" FL_MSVC_HAS_C11_ATOMICS)
+        unset(CMAKE_REQUIRED_FLAGS)
+        if(FL_MSVC_HAS_C11_ATOMICS)
+            target_compile_options(fl_v2_warnings INTERFACE
+                $<$<COMPILE_LANGUAGE:C>:/std:c11>
+                $<$<COMPILE_LANGUAGE:C>:/experimental:c11atomics>
+            )
+        endif()
     endif()
 else()
     target_compile_options(fl_v2_warnings INTERFACE -Wall -Wextra -Wpedantic -Werror)

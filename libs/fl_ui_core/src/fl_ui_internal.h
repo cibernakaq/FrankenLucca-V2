@@ -54,7 +54,15 @@ typedef enum fl_ui_hit_kind {
     FL_HIT_ARR_TO1024  = 27,
     FL_HIT_ARR_SEC     = 28,
     FL_HIT_SYS_NAVTABS = 29,
-    FL_HIT_SUBPAGE     = 30
+    FL_HIT_SUBPAGE     = 30,
+    FL_HIT_ARP_CTL     = 31,
+    FL_HIT_ARP_MODE    = 32,
+    FL_HIT_ARP_CHORD   = 33,
+    FL_HIT_LG_SCENE    = 34,
+    FL_HIT_LG_CTL      = 35,
+    FL_HIT_SEND_STEP   = 36,
+    FL_HIT_LFO_STEP    = 37,
+    FL_HIT_MSEG_PT     = 38
 } fl_ui_hit_kind_t;
 
 typedef struct fl_ui_hit {
@@ -89,6 +97,9 @@ struct fl_ui {
     float            lufs_hist[48];
     float            gr_hist[48];
     fl_macro_arranger_t *arr;
+    fl_live_gen_t    *lg;
+    char             lg_seed_text[48];
+    uint32_t         lg_seed_rng;
     uint32_t         prst_scroll;
     uint32_t         active_preset_id;
     uint16_t         active_drag_kind;
@@ -124,6 +135,8 @@ float fl_ui_zdf_mag_approx(float freq_hz, float cutoff_hz, float reso_01, int mo
 /* Clean-room FFT 256-pt Hann analyzer & scope helpers (fl_ui_fft.c) */
 void     fl_ui_fft256_log_bands(const float *sl, const float *sr, uint32_t n,
                                 float *out_bands, uint32_t n_bands);
+void     fl_ui_fft256_log_bands_mono(const float *sig, uint32_t n,
+                                     float *out_bands, uint32_t n_bands);
 uint32_t fl_ui_find_zero_crossing(const float *buf, uint32_t n);
 float    fl_ui_stereo_correlation(const float *sl, const float *sr, uint32_t n);
 
@@ -152,6 +165,15 @@ void fl_ui_render_seq(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                       const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 void fl_ui_render_arranger(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                            const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_arp(fl_ui_t *ui, const fl_core_t *core,
+                      const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_arp_handle_hit(fl_core_t *core, const fl_ui_hit_t *h);
+int  fl_ui_arp_handle_encoder(fl_core_t *core, uint32_t enc_idx, int32_t detents, int fine);
+void fl_ui_render_livegen(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_livegen_handle_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h);
+int  fl_ui_livegen_handle_encoder(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                                  uint32_t enc_idx, int32_t detents, int fine);
 void fl_ui_render_presets(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,

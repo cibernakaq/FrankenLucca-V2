@@ -104,6 +104,12 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
             payload_bytes += (4u + 12u); /* SMAT_SLEW */
         }
     }
+    if (snap->has_motion) {
+        payload_bytes += 2u * (4u + 76u); /* MOTION_LANE x2: 4B hdr + 2*4B f32 + 16*4B f32 */
+    }
+    if (snap->has_auto_lane) {
+        payload_bytes += (4u + 8u + (size_t)FL_AUTO_LANE_POINTS * 4u); /* AUTO_LANE */
+    }
     total_bytes = FL_TLV_HEADER_BYTES + payload_bytes;
 
     if (buf == NULL || capacity < total_bytes) {
@@ -217,6 +223,40 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
         fl_put_f32_le(buf + off + 8u, sl->slew_rise_ms);
         fl_put_f32_le(buf + off + 12u, sl->slew_fall_ms);
         off += 16u;
+    }
+
+    if (snap->has_motion) {
+        uint32_t ml, s;
+        for (ml = 0u; ml < 2u; ++ml) {
+            fl_put_le16(buf + off, FL_TLV_TAG_MOTION_LANE);
+            fl_put_le16(buf + off + 2u, 76u);
+            buf[off + 4u] = (uint8_t)ml;
+            buf[off + 5u] = snap->motion_enabled[ml] ? 1u : 0u;
+            buf[off + 6u] = (snap->motion_length[ml] >= 1u && snap->motion_length[ml] <= 16u)
+                ? snap->motion_length[ml] : 16u;
+            buf[off + 7u] = 0u;
+            fl_put_f32_le(buf + off + 8u, snap->motion_div_beats[ml]);
+            fl_put_f32_le(buf + off + 12u, snap->motion_smooth[ml]);
+            for (s = 0u; s < 16u; ++s) {
+                fl_put_f32_le(buf + off + 16u + s * 4u, snap->motion_steps[ml][s]);
+            }
+            off += 80u;
+        }
+    }
+
+    if (snap->has_auto_lane) {
+        uint32_t p;
+        const uint16_t al_len = (uint16_t)(8u + FL_AUTO_LANE_POINTS * 4u);
+        fl_put_le16(buf + off, FL_TLV_TAG_AUTO_LANE);
+        fl_put_le16(buf + off + 2u, al_len);
+        buf[off + 4u] = snap->auto_enabled ? 1u : 0u;
+        buf[off + 5u] = snap->auto_target_param_id;
+        fl_put_le16(buf + off + 6u, 0u);
+        fl_put_f32_le(buf + off + 8u, snap->auto_rate_bars);
+        for (p = 0u; p < FL_AUTO_LANE_POINTS; ++p) {
+            fl_put_f32_le(buf + off + 12u + p * 4u, snap->auto_points[p]);
+        }
+        off += (size_t)(4u + al_len);
     }
 
     crc = fl_tlv_crc32(buf + FL_TLV_HEADER_BYTES, payload_bytes);
@@ -487,6 +527,59 @@ fl_tlv_status_t fl_tlv_decode_snapshot(const uint8_t *buf, size_t len, fl_tlv_sn
             if (!isfinite(rise) || !isfinite(fall)) { return FL_TLV_ERR_NON_FINITE; }
             if (slot >= FL_SMAT_MAX_SLOTS || rise < 0.0f || fall < 0.0f) { return FL_TLV_ERR_OUT_OF_RANGE; }
             (void)fl_smat_set_slot_slew(&tmp.smat, slot, rise, fall);
+            break;
+        }
+        case FL_TLV_TAG_MOTION_LANE: {
+            uint8_t ml, en, len_s;
+            float div_b, sm;
+            uint32_t s;
+            if (rec_len != 76u) { return FL_TLV_ERR_BAD_RECORD_LEN; }
+            ml = rec[0];
+            en = rec[1];
+            len_s = rec[2];
+            if (ml >= 2u || len_s < 1u || len_s > 16u) { return FL_TLV_ERR_OUT_OF_RANGE; }
+            div_b = fl_get_f32_le(rec + 4u);
+            sm = fl_get_f32_le(rec + 8u);
+            if (!isfinite(div_b) || !isfinite(sm)) { return FL_TLV_ERR_NON_FINITE; }
+            if (div_b < 0.0625f || div_b > 8.0f || sm < 0.0f || sm > 0.96f) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            for (s = 0u; s < 16u; ++s) {
+                float sv = fl_get_f32_le(rec + 12u + s * 4u);
+                if (!isfinite(sv)) { return FL_TLV_ERR_NON_FINITE; }
+                if (sv < -1.0f || sv > 1.0f) { return FL_TLV_ERR_OUT_OF_RANGE; }
+                tmp.motion_steps[ml][s] = sv;
+            }
+            tmp.motion_enabled[ml] = en ? 1u : 0u;
+            tmp.motion_length[ml] = len_s;
+            tmp.motion_div_beats[ml] = div_b;
+            tmp.motion_smooth[ml] = sm;
+            tmp.has_motion = 1u;
+            break;
+        }
+        case FL_TLV_TAG_AUTO_LANE: {
+            uint8_t en, pid;
+            float rb;
+            uint32_t p;
+            if (rec_len != (uint16_t)(8u + FL_AUTO_LANE_POINTS * 4u)) {
+                return FL_TLV_ERR_BAD_RECORD_LEN;
+            }
+            en = rec[0];
+            pid = rec[1];
+            if (pid >= (uint8_t)FL_PARAM_COUNT) { return FL_TLV_ERR_INVALID_ENUM; }
+            rb = fl_get_f32_le(rec + 4u);
+            if (!isfinite(rb)) { return FL_TLV_ERR_NON_FINITE; }
+            if (rb < 0.25f || rb > 16.0f) { return FL_TLV_ERR_OUT_OF_RANGE; }
+            for (p = 0u; p < FL_AUTO_LANE_POINTS; ++p) {
+                float pv = fl_get_f32_le(rec + 8u + p * 4u);
+                if (!isfinite(pv)) { return FL_TLV_ERR_NON_FINITE; }
+                if (pv < 0.0f || pv > 1.0f) { return FL_TLV_ERR_OUT_OF_RANGE; }
+                tmp.auto_points[p] = pv;
+            }
+            tmp.auto_enabled = en ? 1u : 0u;
+            tmp.auto_target_param_id = pid;
+            tmp.auto_rate_bars = rb;
+            tmp.has_auto_lane = 1u;
             break;
         }
         default:

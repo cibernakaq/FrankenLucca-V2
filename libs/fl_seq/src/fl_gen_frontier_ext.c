@@ -95,7 +95,7 @@ static void me_populate(fl_me_cell_t archive[FL_ME_BINS][FL_ME_BINS], uint32_t i
     }
 }
 
-static const fl_me_cell_t *me_pick_nearest(const fl_me_cell_t archive[FL_ME_BINS][FL_ME_BINS],
+static const fl_me_cell_t *me_pick_nearest(fl_me_cell_t archive[FL_ME_BINS][FL_ME_BINS],
                                            uint32_t bx, uint32_t by)
 {
     const fl_me_cell_t *pick = &archive[bx % FL_ME_BINS][by % FL_ME_BINS];

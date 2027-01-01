@@ -72,6 +72,14 @@ FL_DEMO_EXPORT void           fl_demo_process_interleaved(fl_demo_ctx_t *ctx,
 FL_DEMO_EXPORT float          fl_demo_get_momentary_lufs(const fl_demo_ctx_t *ctx);
 FL_DEMO_EXPORT float          fl_demo_get_true_peak_db(const fl_demo_ctx_t *ctx);
 
+FL_DEMO_EXPORT int            fl_demo_live_gen_apply(fl_demo_ctx_t *ctx, uint32_t scene_idx,
+                                                     float drift01, int seed_lock);
+FL_DEMO_EXPORT int            fl_demo_live_gen_text_seed(fl_demo_ctx_t *ctx, const char *text,
+                                                         int cutup, uint32_t seed);
+FL_DEMO_EXPORT int            fl_demo_live_gen_export_uri(fl_demo_ctx_t *ctx, char *out_uri,
+                                                          uint32_t capacity);
+FL_DEMO_EXPORT int            fl_demo_live_gen_import_uri(fl_demo_ctx_t *ctx, const char *uri);
+
 #ifdef __cplusplus
 }
 #endif

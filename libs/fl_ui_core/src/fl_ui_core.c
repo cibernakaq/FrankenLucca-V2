@@ -176,6 +176,11 @@ void fl_ui_attach_arranger(fl_ui_t *ui, fl_macro_arranger_t *arr)
     if (ui != NULL) { ui->arr = arr; }
 }
 
+void fl_ui_attach_live_gen(fl_ui_t *ui, fl_live_gen_t *lg)
+{
+    if (ui != NULL) { ui->lg = lg; }
+}
+
 void fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode)
 {
     if (ui != NULL && (int)mode >= 0 && mode < FL_UI_VIS_COUNT) { ui->vis_mode = mode; }
@@ -459,10 +464,13 @@ static void fl_ui_draw_footer_bar(fl_ui_t *ui, const fl_core_t *core,
     float emax = (float)(fl_core_engine_count(core) > 0u ? fl_core_engine_count(core) - 1u : 56u);
     uint32_t eid = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f, emax);
     const char *ename = fl_core_engine_name(core, eid);
-    const fl_preset_t *pr = fl_preset_get(ui->active_preset_id);
+    const uint32_t active_pid = fl_core_get_track_preset_id(core, at);
+    const fl_preset_t *pr = fl_preset_get(active_pid);
     const char *pname = (pr && pr->name) ? pr->name : "INIT";
-    char buf[72];
+    char buf[88];
     uint32_t p;
+
+    ui->active_preset_id = active_pid;
 
     fl_ui_emit_rect(l, 0.0f, 554.0f, (float)FL_UI_WIDTH, 46.0f, 0.0f, c->panel);
     fl_ui_emit_line(l, 0.0f, 554.0f, (float)FL_UI_WIDTH, 554.0f, 1.5f, c->border);
@@ -547,6 +555,10 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
         }
         return 0;
     }
+    /* Strict Core-First touch discipline: discrete buttons fire ONLY on TOUCH_DOWN. */
+    if (kind != FL_UI_TOUCH_DOWN) {
+        return 0;
+    }
 
     for (i = 0u; i < ui->hit_count; ++i) {
         const fl_ui_hit_t *h = &ui->hits[i];
@@ -561,6 +573,7 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             return 1;
         case FL_HIT_VIS_CYCLE:
             ui->vis_mode = (fl_ui_vis_mode_t)(((uint32_t)ui->vis_mode + 1u) % FL_UI_VIS_COUNT);
+            ui->active_drag_kind = FL_HIT_VIS_CYCLE; /* Swallow subsequent MOVE until UP */
             return 1;
         case FL_HIT_BODE_XY: {
             float nx = fl_ui_clampf((x - h->x) / h->w, 0.0f, 1.0f);
@@ -658,8 +671,20 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             fl_ui_set_subpage(ui, h->arg0);
             return 1;
         case FL_HIT_SEQ_SUBVIEW:
-            ui->seq_subview = (uint8_t)(h->arg0 ? 1u : 0u);
+            ui->seq_subview = (uint8_t)(h->arg0 % 3u);
             return 1;
+        case FL_HIT_ARP_CTL:
+        case FL_HIT_ARP_MODE:
+        case FL_HIT_ARP_CHORD:
+            return fl_ui_arp_handle_hit(core, h);
+        case FL_HIT_LG_SCENE:
+        case FL_HIT_LG_CTL:
+            return fl_ui_livegen_handle_hit(ui, core, seq, h);
+        case FL_HIT_SEND_STEP: {
+            float lvl = fl_ui_clampf((x - h->x) / h->w, 0.0f, 1.0f);
+            fl_core_set_track_send(core, fl_core_get_active_track(core), h->arg0, lvl);
+            return 1;
+        }
         case FL_HIT_ARR_FORM:
             ui->arr_form_idx = (uint8_t)(h->arg0 % 7u);
             if (ui->arr != NULL) {
@@ -703,6 +728,13 @@ void fl_ui_encoder(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
 {
     float fine = fine_mode ? 0.2f : 1.0f;
     if (ui == NULL || core == NULL || detents == 0) { return; }
+    if (enc_idx < 8u && ui->active_page == FL_UI_PAGE_SEQ) {
+        if (ui->subpage[FL_UI_PAGE_SEQ] == 1u) {
+            if (fl_ui_arp_handle_encoder(core, enc_idx, detents, fine_mode)) { return; }
+        } else if (ui->subpage[FL_UI_PAGE_SEQ] == 0u && ui->seq_subview == 2u) {
+            if (fl_ui_livegen_handle_encoder(ui, core, seq, enc_idx, detents, fine_mode)) { return; }
+        }
+    }
     if (enc_idx < 8u) {
         fl_param_id_t pid = fl_ui_knob_param(ui, enc_idx);
         float n = fl_param_to_normalized(pid, fl_core_get_param(core, pid));

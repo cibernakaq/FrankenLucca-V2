@@ -30,8 +30,15 @@ typedef struct fl_perf_state {
     uint8_t              split_note;
     uint8_t              has_baseline[FL_MAX_TRACKS];
     uint8_t              has_rst_undo[FL_MAX_TRACKS];
+    uint32_t             active_preset_id[FL_MAX_TRACKS];
+    uint32_t             baseline_preset_id[FL_MAX_TRACKS];
+    uint32_t             rst_undo_preset_id[FL_MAX_TRACKS];
     float                baseline[FL_MAX_TRACKS][FL_PARAM_COUNT];
     float                rst_undo[FL_MAX_TRACKS][FL_PARAM_COUNT];
+    fl_smat_t            baseline_smat[FL_MAX_TRACKS];
+    fl_smat_t            rst_undo_smat[FL_MAX_TRACKS];
+    float                baseline_send[FL_MAX_TRACKS][FL_SEND_BUS_COUNT];
+    float                rst_undo_send[FL_MAX_TRACKS][FL_SEND_BUS_COUNT];
     fl_waypnt_corner_t   corners[FL_MAX_TRACKS][FL_WAYPNT_CORNERS];
     float                wp_x;
     float                wp_y;

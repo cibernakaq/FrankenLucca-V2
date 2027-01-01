@@ -58,3 +58,8 @@
 - `libs/fl_engines/src/fl_engine_stretch_resyn.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): `#77 STRETCH-RESYN` (harmonic+residual SMS time-stretch/freeze/formant-shift resynthesizer).
 - `libs/fl_presets/src/fl_presets_bank_t.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): 100 original calibrated factory presets (`1504..1603`, 20 per engine `#73..#77`; total `1,604`).
 - `tests/test_fuzz_formats.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): 1,600 deterministic malformed `.syx`/`.sf2`/`.sfz`/`.mid`/`.wasm` fuzz tests.
+
+## v2.2.0 — Legal MIT Factory Preset Adaptation (`hugelton/Felucca-Engines`) & Core-First Cohesion
+- `libs/fl_presets/src/fl_presets_bank_u.c` — `Apache-2.0` (`ADAPTED_FROM_MIT`, `hugelton/Felucca-Engines` MIT License, Copyright (c) 2026 Leo Kuroshita `@kurogedelic`, Hügelton Instruments): 37 curated presets adapted from `ANALOG` (12), `LOFI` (5), `NOISE` (4), `PHASE` (6), `TRIO` (5), and `WHEEL` (5) to V2 orthogonal engines (`VA PRO #01`, `PROPHET-R4 #62`, `DRAWBAR-R #31`, `BYTEBEAT #38`, `NOISE-PRO #43`, `PHASE-DIST #45`, `CHORD-MEM #55`, `SID-8580 #75`). The 6 engine implementations themselves are intentionally excluded as superseded by our 78 orthogonal engines. Total factory bank: `1,604 → 1,641`.
+- `libs/fl_core/{include/fl_v2/fl_auto_lane.h,src/fl_auto_lane.c}` + `tests/test_motion_auto_tlv.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): 64-pt BPM-synced `FL-AUTO` lane, native Motion Lanes 1–2 API, backward-compatible TLV tags `0x0010`/`0x0011`.
+- `libs/fl_ui_core/src/{fl_ui_page_arp.c,fl_ui_page_livegen.c}` — `Apache-2.0` (`CLEAN_ROOM_V2`): Core-First interactive `ARP 30` and `LIVE GEN` subpages.

@@ -170,6 +170,72 @@ int fl_core_set_smat_slew(fl_core_t *core, uint32_t track_idx, uint32_t slot,
     return fl_smat_set_slot_slew(&core->voice_mgr.tracks[track_idx].smat, slot, rise_ms, fall_ms);
 }
 
+/* ------------------------------------ Motion Lanes 1-2 & FL-AUTO Lane -- */
+void fl_core_set_motion_step(fl_core_t *core, uint32_t track_idx, uint32_t lane_idx,
+                             uint32_t step_idx, float val_bipolar)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || lane_idx >= 2u || step_idx >= FL_MOTION_STEPS) {
+        return;
+    }
+    core->voice_mgr.tracks[track_idx].motion[lane_idx].steps[step_idx] =
+        ext_clampf(val_bipolar, -1.0f, 1.0f);
+}
+
+float fl_core_get_motion_step(const fl_core_t *core, uint32_t track_idx, uint32_t lane_idx,
+                              uint32_t step_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || lane_idx >= 2u || step_idx >= FL_MOTION_STEPS) {
+        return 0.0f;
+    }
+    return core->voice_mgr.tracks[track_idx].motion[lane_idx].steps[step_idx];
+}
+
+void fl_core_set_motion_config(fl_core_t *core, uint32_t track_idx, uint32_t lane_idx,
+                               int enabled, uint32_t length, float div_beats, float smooth)
+{
+    fl_motion_lane_t *ln;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || lane_idx >= 2u) { return; }
+    ln = &core->voice_mgr.tracks[track_idx].motion[lane_idx];
+    ln->enabled = enabled ? 1u : 0u;
+    if (length < 1u) { length = 1u; }
+    if (length > FL_MOTION_STEPS) { length = FL_MOTION_STEPS; }
+    ln->length = (uint8_t)length;
+    ln->div_beats = ext_clampf(div_beats, 0.0625f, 8.0f);
+    ln->smooth = ext_clampf(smooth, 0.0f, 0.96f);
+}
+
+void fl_core_set_auto_lane_config(fl_core_t *core, uint32_t track_idx, int enabled,
+                                  uint32_t target_param_id, float rate_bars)
+{
+    fl_auto_lane_t *al;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    al = &core->voice_mgr.tracks[track_idx].auto_lane;
+    al->enabled = enabled ? 1u : 0u;
+    if (target_param_id < (uint32_t)FL_PARAM_COUNT) {
+        al->target_param_id = (uint8_t)target_param_id;
+    }
+    al->rate_bars = ext_clampf(rate_bars, 0.25f, 16.0f);
+}
+
+void fl_core_set_auto_lane_point(fl_core_t *core, uint32_t track_idx, uint32_t pt_idx,
+                                 float val_01)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || pt_idx >= FL_AUTO_LANE_POINTS) { return; }
+    core->voice_mgr.tracks[track_idx].auto_lane.points[pt_idx] = ext_clampf(val_01, 0.0f, 1.0f);
+}
+
+float fl_core_get_auto_lane_point(const fl_core_t *core, uint32_t track_idx, uint32_t pt_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || pt_idx >= FL_AUTO_LANE_POINTS) { return 0.5f; }
+    return core->voice_mgr.tracks[track_idx].auto_lane.points[pt_idx];
+}
+
+void fl_core_clear_auto_lane(fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    fl_auto_lane_clear(&core->voice_mgr.tracks[track_idx].auto_lane);
+}
+
 /* ------------------------------------------- Live Asset & WASM Loaders -- */
 int fl_core_load_sf2_bank(fl_core_t *core, const uint8_t *data, size_t len)
 {

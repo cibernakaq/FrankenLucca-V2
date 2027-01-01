@@ -75,35 +75,75 @@ uint8_t fl_core_parts_get_split_note(const fl_core_t *core)
 }
 
 /* ------------------------------------------------- RST 1-Tap + Undo API -- */
+void fl_core_set_track_preset_id(fl_core_t *core, uint32_t track_idx, uint32_t preset_id)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    core->perf.active_preset_id[track_idx] = preset_id;
+}
+
+uint32_t fl_core_get_track_preset_id(const fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0u; }
+    return core->perf.active_preset_id[track_idx];
+}
+
 void fl_core_track_capture_baseline(fl_core_t *core, uint32_t track_idx)
 {
-    uint32_t p;
+    uint32_t p, sb;
     if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
     for (p = 0u; p < (uint32_t)FL_PARAM_COUNT; ++p) {
         core->perf.baseline[track_idx][p] = fl_core_get_track_param(core, track_idx, (fl_param_id_t)p);
     }
+    core->perf.baseline_smat[track_idx] = core->trk_shadow[track_idx].smat;
+    for (sb = 0u; sb < FL_SEND_BUS_COUNT; ++sb) {
+        core->perf.baseline_send[track_idx][sb] = fl_core_get_track_send(core, track_idx, sb);
+    }
+    core->perf.baseline_preset_id[track_idx] = core->perf.active_preset_id[track_idx];
     core->perf.has_baseline[track_idx] = 1u;
 }
 
 int fl_core_track_reset(fl_core_t *core, uint32_t track_idx)
 {
-    uint32_t p;
+    uint32_t p, sb, s;
     if (core == NULL || track_idx >= FL_MAX_TRACKS || !core->perf.has_baseline[track_idx]) { return 0; }
     for (p = 0u; p < (uint32_t)FL_PARAM_COUNT; ++p) {
         core->perf.rst_undo[track_idx][p] = fl_core_get_track_param(core, track_idx, (fl_param_id_t)p);
         fl_core_set_track_param(core, track_idx, (fl_param_id_t)p, core->perf.baseline[track_idx][p]);
     }
+    core->perf.rst_undo_smat[track_idx] = core->trk_shadow[track_idx].smat;
+    for (s = 0u; s < FL_SMAT_MAX_SLOTS; ++s) {
+        const fl_smat_slot_t *sl = &core->perf.baseline_smat[track_idx].slots[s];
+        (void)fl_core_set_smat_slot_ex(core, track_idx, s, (fl_mod_src_t)sl->src,
+            (fl_mod_dst_t)sl->dst, (fl_mod_src_t)sl->via_src, sl->amount,
+            (fl_mod_curve_t)sl->curve, (fl_mod_polarity_t)sl->polarity, sl->bypass);
+    }
+    for (sb = 0u; sb < FL_SEND_BUS_COUNT; ++sb) {
+        core->perf.rst_undo_send[track_idx][sb] = fl_core_get_track_send(core, track_idx, sb);
+        fl_core_set_track_send(core, track_idx, sb, core->perf.baseline_send[track_idx][sb]);
+    }
+    core->perf.rst_undo_preset_id[track_idx] = core->perf.active_preset_id[track_idx];
+    core->perf.active_preset_id[track_idx] = core->perf.baseline_preset_id[track_idx];
     core->perf.has_rst_undo[track_idx] = 1u;
     return 1;
 }
 
 int fl_core_track_reset_undo(fl_core_t *core, uint32_t track_idx)
 {
-    uint32_t p;
+    uint32_t p, sb, s;
     if (core == NULL || track_idx >= FL_MAX_TRACKS || !core->perf.has_rst_undo[track_idx]) { return 0; }
     for (p = 0u; p < (uint32_t)FL_PARAM_COUNT; ++p) {
         fl_core_set_track_param(core, track_idx, (fl_param_id_t)p, core->perf.rst_undo[track_idx][p]);
     }
+    for (s = 0u; s < FL_SMAT_MAX_SLOTS; ++s) {
+        const fl_smat_slot_t *sl = &core->perf.rst_undo_smat[track_idx].slots[s];
+        (void)fl_core_set_smat_slot_ex(core, track_idx, s, (fl_mod_src_t)sl->src,
+            (fl_mod_dst_t)sl->dst, (fl_mod_src_t)sl->via_src, sl->amount,
+            (fl_mod_curve_t)sl->curve, (fl_mod_polarity_t)sl->polarity, sl->bypass);
+    }
+    for (sb = 0u; sb < FL_SEND_BUS_COUNT; ++sb) {
+        fl_core_set_track_send(core, track_idx, sb, core->perf.rst_undo_send[track_idx][sb]);
+    }
+    core->perf.active_preset_id[track_idx] = core->perf.rst_undo_preset_id[track_idx];
     core->perf.has_rst_undo[track_idx] = 0u;
     return 1;
 }

@@ -31,6 +31,7 @@
 | `Mutable Instruments` (`stmlib`, `braids`, `plaits`, `rings`, `warps`, `elements`, `clouds`) | Emilie Gillet (`third_party/mi`, upstream pure MIT DSP subdirs only) | `MIT` | Wave W5 (`MI-BRAIDS`, `MI-RINGS`, `MI-WARPS`) |
 | `Versilian Studios VCSL & VSCO-2-CE` (CC0 WAV + 19 SF2/SFZ banks) | Sam Gossner (`assets/samples-cc0/`, `assets/soundpacks/sf2_cc0/`) | `CC0-1.0` | Wave W6 (`libs/fl_audio_io` SF2/SFZ + `ROMPLER-SF`) |
 | `Inter Tight` typeface | Rasmus Andersson / Google Fonts (`assets/fonts/InterTight[wght].ttf`) | `OFL-1.1` | Wave W6 (shared HiDPI UI font asset) |
+| `Felucca-Engines` factory preset bank (37 patches adapted) | Leo Kuroshita (`@kurogedelic`), Hügelton Instruments (`hugelton/Felucca-Engines`, `src/eng_*.c` preset tables only; engines excluded as superseded) | `MIT` | v2.2.0 (`libs/fl_presets/src/fl_presets_bank_u.c`) |
 
 ## Planned Bucket A Dependencies (Pending — Not Yet Vendored)
 
@@ -38,8 +39,33 @@
 |---|---|---|---|
 | `libMTSClient` | `ODDSound/MTS-ESP` (dynamic runtime shim in `libs/fl_hal/src/fl_mts_esp.c`) | `0BSD` | Active shim / Fase 3 |
 | Dexed `msfa` (`FM6` core) | Clean-room C11 `FM6-DX` implemented in `libs/fl_engines/src/fl_engine_fm6_dx.c` | `Apache-2.0` | Done (Wave W5) |
-| `Felucca-Engines` | Hügelton Instruments (Leo Kuroshita) | `MIT` | Optional |
+| `Felucca-Engines` (presets only) | Hügelton Instruments (Leo Kuroshita) — 37 MIT presets adapted to V2 engines; 6 engines excluded as superseded | `MIT` | Done (v2.2.0) |
 | `Saadet` (`P5` core) & `keytouch` | Clean-room C11 `PROPHET-R4` implemented in `libs/fl_engines/src/fl_engine_prophet_r4.c` (zero V1 GPL) | `Apache-2.0` | Done (Wave W5) |
 
 ## Excluded Legacy V1 Code (Bucket C — Never Port)
 No code from `Felucca` core/LCD (`GPL-3.0-only`), `RemoteFM1` Android GPL base, `Surge XT`/`sst-filters`, `Tessera`, `Caravel`, `Stallion`, `Quantum GammaWave`, `Guru-600`, `DUELL`, `Skiff`, `FuMi-1`, or `KARMA/LXR-02` may be copied or translated into this repository.
+
+## MIT License Notice — `hugelton/Felucca-Engines` (Preset Adaptations Only)
+```
+MIT License
+
+Copyright (c) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

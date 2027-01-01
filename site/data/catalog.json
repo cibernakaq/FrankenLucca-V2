@@ -1,7 +1,7 @@
 {
   "engineCount": 78,
   "paramCount": 67,
-  "presetCount": 1604,
+  "presetCount": 1641,
   "categories": [
     "Bass",
     "Lead",
@@ -18307,6 +18307,339 @@
       "category": "FX/Texture",
       "fxType": 24,
       "name": "STR Infinite Dreamscape"
+    },
+    {
+      "id": 1604,
+      "engineId": 1,
+      "engineName": "VA PRO",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "HG Analog Saw Lead"
+    },
+    {
+      "id": 1605,
+      "engineId": 1,
+      "engineName": "VA PRO",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "HG Analog Soft Pad"
+    },
+    {
+      "id": 1606,
+      "engineId": 1,
+      "engineName": "VA PRO",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "HG Analog Sqr Bass"
+    },
+    {
+      "id": 1607,
+      "engineId": 1,
+      "engineName": "VA PRO",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "HG Analog PWM Strings"
+    },
+    {
+      "id": 1608,
+      "engineId": 1,
+      "engineName": "VA PRO",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "HG Analog Acid Line"
+    },
+    {
+      "id": 1609,
+      "engineId": 1,
+      "engineName": "VA PRO",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 9,
+      "name": "HG Analog Sine Keys"
+    },
+    {
+      "id": 1610,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 15,
+      "name": "HG P5 Rave Anthem"
+    },
+    {
+      "id": 1611,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "HG P5 Deep Sub Bass"
+    },
+    {
+      "id": 1612,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 22,
+      "name": "HG P5 Crisp Pluck"
+    },
+    {
+      "id": 1613,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "HG P5 Vintage Brass"
+    },
+    {
+      "id": 1614,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "HG P5 Breath Wind"
+    },
+    {
+      "id": 1615,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "HG P5 Lush Strings"
+    },
+    {
+      "id": 1616,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "HG Lofi Pulse Lead"
+    },
+    {
+      "id": 1617,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "HG Lofi Wave Bass"
+    },
+    {
+      "id": 1618,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "HG Lofi Arp 8Bit"
+    },
+    {
+      "id": 1619,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 16,
+      "name": "HG Lofi Wave Lead"
+    },
+    {
+      "id": 1620,
+      "engineId": 38,
+      "engineName": "BYTEBEAT",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 15,
+      "name": "HG Lofi Step Lead"
+    },
+    {
+      "id": 1621,
+      "engineId": 43,
+      "engineName": "NOISE-PRO",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 8,
+      "name": "HG Noise Wind Swell"
+    },
+    {
+      "id": 1622,
+      "engineId": 43,
+      "engineName": "NOISE-PRO",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "HG Noise Rain Dust"
+    },
+    {
+      "id": 1623,
+      "engineId": 43,
+      "engineName": "NOISE-PRO",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 15,
+      "name": "HG Noise Arcade LFSR"
+    },
+    {
+      "id": 1624,
+      "engineId": 43,
+      "engineName": "NOISE-PRO",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 16,
+      "name": "HG Noise Metal Ring"
+    },
+    {
+      "id": 1625,
+      "engineId": 45,
+      "engineName": "PHASE-DIST",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 9,
+      "name": "HG Phase CZ Brass"
+    },
+    {
+      "id": 1626,
+      "engineId": 45,
+      "engineName": "PHASE-DIST",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "HG Phase CZ Organ"
+    },
+    {
+      "id": 1627,
+      "engineId": 45,
+      "engineName": "PHASE-DIST",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "HG Phase CZ Strings"
+    },
+    {
+      "id": 1628,
+      "engineId": 45,
+      "engineName": "PHASE-DIST",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "HG Phase CZ Reso"
+    },
+    {
+      "id": 1629,
+      "engineId": 45,
+      "engineName": "PHASE-DIST",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 24,
+      "name": "HG Phase CZ Glass Bell"
+    },
+    {
+      "id": 1630,
+      "engineId": 45,
+      "engineName": "PHASE-DIST",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "HG Phase CZ Wire Lead"
+    },
+    {
+      "id": 1631,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "HG Trio Fat Bass"
+    },
+    {
+      "id": 1632,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "HG Trio Arp Lead"
+    },
+    {
+      "id": 1633,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 15,
+      "name": "HG Trio Sync Lead"
+    },
+    {
+      "id": 1634,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 22,
+      "name": "HG Trio Ring Bell"
+    },
+    {
+      "id": 1635,
+      "engineId": 55,
+      "engineName": "CHORD-MEM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "HG Trio Chip Choir"
+    },
+    {
+      "id": 1636,
+      "engineId": 31,
+      "engineName": "DRAWBAR-R",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "HG Wheel Full Organ"
+    },
+    {
+      "id": 1637,
+      "engineId": 31,
+      "engineName": "DRAWBAR-R",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 9,
+      "name": "HG Wheel Jazz Perc"
+    },
+    {
+      "id": 1638,
+      "engineId": 31,
+      "engineName": "DRAWBAR-R",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 11,
+      "name": "HG Wheel Gospel Leslie"
+    },
+    {
+      "id": 1639,
+      "engineId": 31,
+      "engineName": "DRAWBAR-R",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 24,
+      "name": "HG Wheel Soft Flute"
+    },
+    {
+      "id": 1640,
+      "engineId": 31,
+      "engineName": "DRAWBAR-R",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "HG Wheel Rock Drive"
     }
   ]
 }

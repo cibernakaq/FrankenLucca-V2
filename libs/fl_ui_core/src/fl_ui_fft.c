@@ -144,6 +144,12 @@ void fl_ui_fft256_log_bands(const float *sl, const float *sr, uint32_t n,
     }
 }
 
+void fl_ui_fft256_log_bands_mono(const float *sig, uint32_t n,
+                                 float *out_bands, uint32_t n_bands)
+{
+    fl_ui_fft256_log_bands(sig, sig, n, out_bands, n_bands);
+}
+
 uint32_t fl_ui_find_zero_crossing(const float *buf, uint32_t n)
 {
     uint32_t limit, i;

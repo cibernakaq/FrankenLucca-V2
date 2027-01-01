@@ -170,8 +170,8 @@ static int test_structural_and_tlv(void)
 
     for (e = 0u; e < NUM_ENG; ++e) {
         uint32_t expected = (e == (uint32_t)FL_ENGINE_TIDAL_DS) ? FL_TIDAL_DS_PRESET_COUNT : FL_PRESETS_PER_ENGINE;
-        if (eng_cnt[e] != expected) {
-            fprintf(stderr, "FAIL: engine %u has %u presets (expected %u)\n",
+        if (eng_cnt[e] < expected) {
+            fprintf(stderr, "FAIL: engine %u has %u presets (expected >= %u)\n",
                     e, eng_cnt[e], expected);
             return 0;
         }

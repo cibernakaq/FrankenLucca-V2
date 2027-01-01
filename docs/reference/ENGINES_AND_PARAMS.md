@@ -4,14 +4,14 @@
 
 - **Registered Engines:** `78`
 - **Typed Core Parameters (`fl_param_id_t`):** `67`
-- **Factory Presets (`.rodata`):** `1604`
+- **Factory Presets (`.rodata`):** `1641`
 
 ## Synthesis Engines
 
 | ID | Slug | Display Name | Family | Presets | Architecture |
 |---:|---|---|---|---:|---|
 | 0 | `fl.polyblep.smoke` | **PolyBLEP Smoke** | VA & Acid | 20 | Band-limited PolyBLEP VA reference oscillator (Saw/Pulse/Tri). |
-| 1 | `fl.vapro` | **VA PRO** | VA & Acid | 20 | Classic dual-oscillator virtual analog synthesizer with zero-delay feedback feel. |
+| 1 | `fl.vapro` | **VA PRO** | VA & Acid | 26 | Classic dual-oscillator virtual analog synthesizer with zero-delay feedback feel. |
 | 2 | `fl.collide_nl` | **COLLIDE-NL** | Physical | 20 | Nonlinear coupled-oscillator percussion and metallic resonator. |
 | 3 | `fl.seeds` | **SEEDS** | Granular & Chaos | 20 | Organic physical seed-grain and resonant excitation engine. |
 | 4 | `fl.hyper8` | **HYPER8** | FM & Wavefold | 20 | 8-operator configurable DAG FM/PM synthesizer. |
@@ -41,21 +41,21 @@
 | 28 | `morpho_rd` | **MORPHO-RD** | Granular & Chaos | 20 | 1D Gray-Scott reaction-diffusion PDE ring scanned at audio rate. |
 | 29 | `subharm` | **SUBHARM** | VA & Acid | 20 | Mixtur-Trautonium 4-voice integer subharmonic divider bank. |
 | 30 | `drum_syn` | **DRUM-SYN** | Drums & Organ | 20 | 6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact). |
-| 31 | `drawbar_r` | **DRAWBAR-R** | Drums & Organ | 20 | 9-drawbar tonewheel organ with key-click, percussion & Doppler rotary. |
+| 31 | `drawbar_r` | **DRAWBAR-R** | Drums & Organ | 25 | 9-drawbar tonewheel organ with key-click, percussion & Doppler rotary. |
 | 32 | `lyric_vox` | **LYRIC-VOX** | Vocal & Bio | 20 | 3-formant diphthong vocal tract with LF glottal pulse & consonant onset. |
 | 33 | `lpc_bend` | **LPC-BEND** | Vocal & Bio | 20 | Schur-Cohn stable 4-stage all-pole lattice LPC circuit-bender. |
 | 34 | `phase_voc` | **PHASE-VOC** | Spectral & OT | 20 | Phase-coherent 12-bin spectral vocoder oscillator with stretch & smear. |
 | 35 | `spectra_sms` | **SPECTRA-SMS** | Spectral & OT | 20 | Deterministic sinusoidal tracks + filtered stochastic residual (SMS). |
 | 36 | `wasserstein` | **WASSERSTEIN** | Spectral & OT | 20 | 1D Optimal Transport (W2 barycenter) geodesic spectral morph. |
 | 37 | `acid_303` | **ACID-303** | VA & Acid | 20 | PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder. |
-| 38 | `bytebeat` | **BYTEBEAT** | Granular & Chaos | 20 | Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP). |
+| 38 | `bytebeat` | **BYTEBEAT** | Granular & Chaos | 22 | Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP). |
 | 39 | `wguide_k` | **WGUIDE-K** | Physical | 20 | Extended Karplus-Strong fractional dual-string sympathetic waveguide. |
 | 40 | `glisson` | **GLISSON** | Granular & Chaos | 20 | Microsound granular cloud with per-grain exponential pitch glissando. |
 | 41 | `iter_mod` | **ITER-MOD** | Granular & Chaos | 20 | Anti-aliased discrete nonlinear maps (Arnold circle, sine, logistic, Henon). |
 | 42 | `textura` | **TEXTURA** | Granular & Chaos | 20 | Sparse velvet-noise statistical texture driving 6 passive modal bands. |
-| 43 | `noise_pro` | **NOISE-PRO** | Granular & Chaos | 20 | Continuous 1/f^a colored noise with passive pitch-comb & LFSR blend. |
+| 43 | `noise_pro` | **NOISE-PRO** | Granular & Chaos | 24 | Continuous 1/f^a colored noise with passive pitch-comb & LFSR blend. |
 | 44 | `frodhes` | **FRODHES** | Physical | 20 | Electro-mechanical tine electric piano with asymmetric pickup bark. |
-| 45 | `phase_dist` | **PHASE-DIST** | FM & Wavefold | 20 | Piecewise-linear & windowed resonant phase distortion synthesizer. |
+| 45 | `phase_dist` | **PHASE-DIST** | FM & Wavefold | 26 | Piecewise-linear & windowed resonant phase distortion synthesizer. |
 | 46 | `vosim_fof` | **VOSIM-FOF** | Vocal & Bio | 20 | Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer. |
 | 47 | `wavefold_w` | **WAVEFOLD-W** | FM & Wavefold | 20 | ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub. |
 | 48 | `terrain2d` | **TERRAIN-2D** | Spectral & OT | 20 | 2D analytical wave-terrain synthesizer with 2x oversampling & DC blocker. |
@@ -65,14 +65,14 @@
 | 52 | `membrane_dr` | **MEMBRANE-DR** | Physical | 20 | 10-mode Bessel circular acoustic membrane drum with tension pitch bloom & snare. |
 | 53 | `symp_sitar` | **SYMP-SITAR** | Physical | 20 | Fractional-delay waveguide string with curved jawari bridge & 4 sympathetic drones. |
 | 54 | `fbm_drone` | **FBM-DRONE** | Granular & Chaos | 20 | Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands. |
-| 55 | `chord_mem` | **CHORD-MEM** | VA & Acid | 20 | 4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter). |
+| 55 | `chord_mem` | **CHORD-MEM** | VA & Acid | 25 | 4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter). |
 | 56 | `tidal_ds` | **TIDAL-DS** | Dual-Scene Hybrid | 64 | Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN). |
 | 57 | `add64` | **ADDITIVE-64** | Spectral & OT | 20 | 64-partial SIMD harmonic/inharmonic additive synth (shape, tilt, odd/even, stretch, comb, warp, decay). |
 | 58 | `bs_mono` | **BS-MONO** | VA & Acid | 20 | Dual PolyBLEP/BLAMP DCO bass/acid synth with sub, DCO2-to-filter FM, OTA/303 ZDF ladder & wobble LFO. |
 | 59 | `grimm` | **GRIMM** | Granular & Chaos | 20 | Dark ambient & dungeon synth with ghost-choir formants, vinyl dust, tape wow & 4-line Hadamard FDN. |
 | 60 | `grnsm` | **GRNSM** | Granular & Chaos | 20 | Polyphonic granular/WSOLA engine over 8 procedural corpora with 6 overlapping Hann grains & ZDF SVF. |
 | 61 | `fm6_dx` | **FM6-DX** | FM & Wavefold | 20 | Clean-room 6-operator 32-algorithm FM synth with DX7 128/155/4104-byte .syx voice parser. |
-| 62 | `prophet_r4` | **PROPHET-R4** | VA & Acid | 20 | Clean-room dual-VCO polyphonic VA with hard sync, Poly-Mod, Curtis 4-pole ZDF ladder & vintage slop. |
+| 62 | `prophet_r4` | **PROPHET-R4** | VA & Acid | 26 | Clean-room dual-VCO polyphonic VA with hard sync, Poly-Mod, Curtis 4-pole ZDF ladder & vintage slop. |
 | 63 | `mi_braids` | **MI-BRAIDS** | Macro & Modular | 20 | Vendored MIT Mutable Instruments Braids macro oscillator (24 digital/analog shapes, DC-blocked). |
 | 64 | `mi_rings` | **MI-RINGS** | Physical | 20 | Vendored MIT Mutable Instruments Rings modal, sympathetic string & FM resonator voice. |
 | 65 | `mi_warps` | **MI-WARPS** | FM & Wavefold | 20 | Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold/ring/XOR/cmp). |
@@ -85,7 +85,7 @@
 | 72 | `user_dsp` | **USER-DSP WASM** | Macro & Modular | 20 | Sandboxed fuel-metered WebAssembly (wasm3) user DSP oscillator host with fallback clean FM carrier. |
 | 73 | `voxsing` | **VOXSING-G2P** | Vocal & Bio | 20 | Clean-room singing vocal synthesizer with LF glottal pulse, 5-band Klatt formants, G2P syllables & choir spread. |
 | 74 | `x0x_kit` | **X0X-KIT** | Drums & Organ | 20 | 12-piece note-mapped analog/FM drum kit (BD to TM) with choked hi-hats and soft-limited drum bus. |
-| 75 | `sid8580` | **SID-8580** | VA & Acid | 20 | 3-voice hybrid chiptune engine with 23-bit LFSR noise, ring/sync cross-mod, chip arp & 8580 ZDF filter. |
+| 75 | `sid8580` | **SID-8580** | VA & Acid | 23 | 3-voice hybrid chiptune engine with 23-bit LFSR noise, ring/sync cross-mod, chip arp & 8580 ZDF filter. |
 | 76 | `string_bbd` | **STRING-BBD** | Sample & Acoustic | 20 | Divide-down string & VP-330 choir machine feeding a classic 3-phase 120-degree BBD ensemble chorus. |
 | 77 | `stretch_resyn` | **STRETCH-RESYN** | Spectral & OT | 20 | Spectral time-stretch & residual SMS resynthesizer with independent position, speed, pitch & instant freeze. |
 
@@ -165,11 +165,11 @@
 
 | Category | Count |
 |---|---:|
-| Bass | 172 |
-| Lead | 174 |
-| Pad | 191 |
-| Keys | 241 |
-| Pluck | 165 |
-| Percussion | 174 |
+| Bass | 178 |
+| Lead | 181 |
+| Pad | 196 |
+| Keys | 250 |
+| Pluck | 170 |
+| Percussion | 176 |
 | Vocal/Organic | 158 |
-| FX/Texture | 329 |
+| FX/Texture | 332 |

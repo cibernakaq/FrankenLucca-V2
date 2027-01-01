@@ -251,9 +251,10 @@ int fl_gen_run_chord_cond_ensemble(fl_seq_t *seq, const fl_gen_config_t *cfg)
 
         for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
             fl_seq_step_t st;
+            uint32_t n = (uint32_t)voicing[t & 3u] + (t >= 4u ? 12u : 0u);
             fl_gen_step_clear(&st);
             st.active = 1u;
-            st.note = voicing[t];
+            st.note = (uint8_t)(n > 127u ? 127u : n);
             st.velocity = fl_gen_clamp_u8((int32_t)(82u + (t == 0u ? 18u : (t == 3u ? 12u : 0u))),
                                           1u, 127u);
             st.gate_pct = 86u;

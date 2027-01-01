@@ -5,7 +5,7 @@
 Complete reference sheet covering **Sumilla (Summary)**, **Características (Key Features)**, **Mejores Usos e Instrumentos (Best For)**, **8 Macros (`M1–M8`)**, and **Limitaciones (Limitations & Pairing Tips)** for every clean-room `Apache-2.0` synthesis engine.
 
 - **Engines:** `78` orthogonal clean-room synthesis engines (`#00..#77`)
-- **Audited Presets:** `1604` factory `.rodata` presets
+- **Audited Presets:** `1641` factory `.rodata` presets
 - **Verification:** ITU-R BS.1770-4 Dual-Regime loudness, 20-dim MFCC diversity, SFDR/no-click QA, `-Werror` / `/W4 /WX`, `0%` GPL.
 
 ## Quick-Selector Matrix
@@ -110,7 +110,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #01 — VA PRO (`fl.vapro`)
 
 - **Sumilla / Summary:** Classic dual-oscillator virtual analog synthesizer with sub/noise mixer, integrated filter tracking, and stereo width.
-- **Presets:** `20` audited factory presets
+- **Presets:** `26` audited factory presets
 - **Best Instruments & Uses:** **Punchy analog basses**, **Warm brass stabs**, **Synthwave leads**, **Lush polyphonic pads**, **Plucked arpeggios**
 - **Macros:** `M1 Shape` · `M2 Osc2` · `M3 Sub/Ns` · `M4 Cutoff` · `M5 Reso` · `M6 KeyTrk` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -166,7 +166,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #55 — CHORD-MEM (`chord_mem`)
 
 - **Sumilla / Summary:** 4-note chord memory workstation engine with 12 musical voicings, inversions, PolyBLEP oscs, and TPT filter.
-- **Presets:** `20` audited factory presets
+- **Presets:** `25` audited factory presets
 - **Best Instruments & Uses:** **House/techno chord stabs**, **One-finger lush pads**, **Neo-soul keys**, **Future-garage chops**, **Rapid sketching**
 - **Macros:** `M1 Voicing` · `M2 Invers` · `M3 Wave` · `M4 Cutoff` · `M5 Reso` · `M6 EnvMod` · `M7 Detune` · `M8 Width`
 - **Key Features:**
@@ -194,7 +194,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #62 — PROPHET-R4 (`prophet_r4`)
 
 - **Sumilla / Summary:** Clean-room dual-VCO polyphonic VA inspired by classic 5-voice analog flagships with hard sync, Poly-Mod & Curtis ladder.
-- **Presets:** `20` audited factory presets
+- **Presets:** `26` audited factory presets
 - **Best Instruments & Uses:** **Classic analog brass pads**, **Warm polyphonic keys**, **Expressive sync leads**, **Vintage funk bass**, **Analog string washes**
 - **Macros:** `M1 Shape` · `M2 Detune` · `M3 Sync` · `M4 PolyMod` · `M5 Cutoff` · `M6 Reso` · `M7 Noise` · `M8 Vintage`
 - **Key Features:**
@@ -208,7 +208,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #75 — SID-8580 (`sid8580`)
 
 - **Sumilla / Summary:** 3-voice hybrid chiptune engine modeling 6581/8580 architecture with 23-bit LFSR noise, ring/sync, and chip arp.
-- **Presets:** `20` audited factory presets
+- **Presets:** `23` audited factory presets
 - **Best Instruments & Uses:** **C64/retro chiptune leads**, **Fast video-game chord arps**, **Acidic 8580 basses**, **Sci-fi laser FX**, **Synthwave nostalgia pads**
 - **Macros:** `M1 Wave` · `M2 PW` · `M3 SyncRing` · `M4 ArpTbl` · `M5 Filter` · `M6 Reso` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -550,7 +550,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #38 — BYTEBEAT (`bytebeat`)
 
 - **Sumilla / Summary:** Anti-aliased pitch-tracked bitwise bytebeat synthesizer (4× boxcar oversampling + ZDF lowpass).
-- **Presets:** `20` audited factory presets
+- **Presets:** `22` audited factory presets
 - **Best Instruments & Uses:** **Chiptune/8-bit bass**, **Glitch/hyperpop leads**, **Industrial noise riffs**, **Retro arcade SFX**, **Experimental sequences**
 - **Macros:** `M1 Formula` · `M2 ShiftA` · `M3 ShiftB` · `M4 Octave` · `M5 Cutoff` · `M6 Reso` · `M7 Anchor` · `M8 Offset`
 - **Key Features:**
@@ -606,7 +606,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #43 — NOISE-PRO (`noise_pro`)
 
 - **Sumilla / Summary:** Continuous 1/f^α colored noise synthesizer with passive pitch-comb resonator and LFSR crush.
-- **Presets:** `20` audited factory presets
+- **Presets:** `24` audited factory presets
 - **Best Instruments & Uses:** **Snare/hi-hat layers**, **Ocean/wind/surf beds**, **Risers & white-noise sweeps**, **Lo-fi radio hiss**, **Breathy synth woodwinds**
 - **Macros:** `M1 Color` · `M2 CombFb` · `M3 BP1` · `M4 BP2` · `M5 LFSR` · `M6 Crush` · `M7 FormMix` · `M8 Width`
 - **Key Features:**
@@ -735,7 +735,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #45 — PHASE-DIST (`phase_dist`)
 
 - **Sumilla / Summary:** Piecewise-linear and windowed-resonant phase distortion synthesizer evoking classic 80s digital icons.
-- **Presets:** `20` audited factory presets
+- **Presets:** `26` audited factory presets
 - **Best Instruments & Uses:** **80s synth-pop basses**, **Digital brass & keys**, **Crisp glassy plucks**, **Synthwave stabs**, **Retro video-game leads**
 - **Macros:** `M1 Shape` · `M2 DCW` · `M3 EnvAmt` · `M4 Decay` · `M5 Detune` · `M6 LineB` · `M7 Ring` · `M8 Width`
 - **Key Features:**
@@ -1066,7 +1066,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #31 — DRAWBAR-R (`drawbar_r`)
 
 - **Sumilla / Summary:** 9-drawbar tonewheel organ featuring key-click, harmonic percussion, tube drive, and Doppler rotary speaker.
-- **Presets:** `20` audited factory presets
+- **Presets:** `25` audited factory presets
 - **Best Instruments & Uses:** **Gospel & soul organs**, **Classic rock B3 riffs**, **Jazz combo comps**, **Warm ballad beds**, **Deep house organ bass**
 - **Macros:** `M1 16'` · `M2 5 1/3'` · `M3 8'` · `M4 4'` · `M5 Click` · `M6 Perc` · `M7 Drive` · `M8 Leslie`
 - **Key Features:**

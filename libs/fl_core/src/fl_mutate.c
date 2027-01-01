@@ -302,6 +302,23 @@ size_t fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t capacity)
     snap.slope_curve = core->voice_mgr.tracks[t].slope_curve;
     snap.slope_smooth = core->voice_mgr.tracks[t].slope_smooth;
     snap.slope_shift = core->voice_mgr.tracks[t].slope_shift;
+    snap.has_motion = 1u;
+    for (i = 0u; i < 2u; ++i) {
+        uint32_t s;
+        const fl_motion_lane_t *ln = &core->voice_mgr.tracks[t].motion[i];
+        snap.motion_enabled[i] = ln->enabled;
+        snap.motion_length[i] = (ln->length >= 1u && ln->length <= 16u) ? ln->length : 16u;
+        snap.motion_div_beats[i] = (ln->div_beats >= 0.0625f && ln->div_beats <= 8.0f) ? ln->div_beats : 0.25f;
+        snap.motion_smooth[i] = (ln->smooth >= 0.0f && ln->smooth <= 0.96f) ? ln->smooth : 0.25f;
+        for (s = 0u; s < 16u; ++s) { snap.motion_steps[i][s] = ln->steps[s]; }
+    }
+    snap.has_auto_lane = 1u;
+    snap.auto_enabled = core->voice_mgr.tracks[t].auto_lane.enabled;
+    snap.auto_target_param_id = core->voice_mgr.tracks[t].auto_lane.target_param_id;
+    snap.auto_rate_bars = core->voice_mgr.tracks[t].auto_lane.rate_bars;
+    for (i = 0u; i < FL_AUTO_LANE_POINTS; ++i) {
+        snap.auto_points[i] = core->voice_mgr.tracks[t].auto_lane.points[i];
+    }
     return fl_tlv_encode_snapshot(&snap, buf, capacity);
 }
 
@@ -348,6 +365,24 @@ fl_tlv_status_t fl_core_load_state(fl_core_t *core, const uint8_t *buf, size_t l
     if (snap.mseg_node_count > 0u) {
         core->shadow_mseg_count = snap.mseg_node_count;
         for (i = 0u; i < snap.mseg_node_count && i < FL_MSEG_MAX_NODES; ++i) { core->shadow_mseg[i] = snap.mseg_nodes[i]; }
+    }
+    if (snap.has_motion) {
+        for (i = 0u; i < 2u; ++i) {
+            uint32_t s;
+            fl_core_set_motion_config(core, t, i, (int)snap.motion_enabled[i],
+                                      (uint32_t)snap.motion_length[i],
+                                      snap.motion_div_beats[i], snap.motion_smooth[i]);
+            for (s = 0u; s < 16u; ++s) {
+                fl_core_set_motion_step(core, t, i, s, snap.motion_steps[i][s]);
+            }
+        }
+    }
+    if (snap.has_auto_lane) {
+        fl_core_set_auto_lane_config(core, t, (int)snap.auto_enabled,
+                                     (uint32_t)snap.auto_target_param_id, snap.auto_rate_bars);
+        for (i = 0u; i < FL_AUTO_LANE_POINTS; ++i) {
+            fl_core_set_auto_lane_point(core, t, i, snap.auto_points[i]);
+        }
     }
     return FL_TLV_OK;
 }

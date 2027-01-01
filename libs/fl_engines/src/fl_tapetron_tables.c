@@ -123,7 +123,7 @@ void fl_tt_strip_env_init(fl_tt_strip_env_t *e, const fl_tt_strip_spec_t *sp,
 
 void fl_tt_strip_reg_load(fl_tt_strip_reg_t *sr, const fl_tt_strip_spec_t *sp,
                           const fl_tt_strip_coef_t *sc, const fl_tt_strip_env_t *ev,
-                          const float ph[3], const float svf[3][2], const float nsvf[2],
+                          const float ph[3], float svf[3][2], const float nsvf[2],
                           float note_t, float inv_fs)
 {
     FL_ALIGN16 float a1[4], a2[4], a3[4], fg[4], s1[4], s2[4];
