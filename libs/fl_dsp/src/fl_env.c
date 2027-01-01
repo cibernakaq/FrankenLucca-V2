@@ -286,6 +286,40 @@ void fl_env_mseg_set_count(fl_env_mseg_t *mseg, uint32_t count)
     }
 }
 
+void fl_env_mseg_set_bpm_sync(fl_env_mseg_t *mseg, double bpm, double beats_per_cycle)
+{
+    double safe_bpm;
+    double safe_beats;
+    double target_total_s;
+    double cur_total_s = 0.0;
+    double scale;
+    uint32_t i;
+
+    if (mseg == NULL || mseg->node_count == 0u) {
+        return;
+    }
+    safe_bpm = (isfinite(bpm) && bpm >= 20.0 && bpm <= 300.0) ? bpm : 120.0;
+    safe_beats = (isfinite(beats_per_cycle) && beats_per_cycle >= 0.0625 && beats_per_cycle <= 64.0)
+                 ? beats_per_cycle : 1.0;
+    target_total_s = safe_beats * (60.0 / safe_bpm);
+
+    for (i = 0u; i < mseg->node_count; ++i) {
+        cur_total_s += (double)fl_env_clampf(mseg->nodes[i].time_s, 0.001f, 30.0f);
+    }
+    if (cur_total_s <= 1.0e-6) {
+        float each = fl_env_clampf((float)(target_total_s / (double)mseg->node_count), 0.001f, 30.0f);
+        for (i = 0u; i < mseg->node_count; ++i) {
+            mseg->nodes[i].time_s = each;
+        }
+        return;
+    }
+    scale = target_total_s / cur_total_s;
+    for (i = 0u; i < mseg->node_count; ++i) {
+        double scaled = (double)mseg->nodes[i].time_s * scale;
+        mseg->nodes[i].time_s = fl_env_clampf((float)scaled, 0.001f, 30.0f);
+    }
+}
+
 void fl_env_mseg_gate_on(fl_env_mseg_t *mseg)
 {
     if (mseg == NULL) {

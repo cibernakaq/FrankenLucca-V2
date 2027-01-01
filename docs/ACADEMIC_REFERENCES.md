@@ -1004,3 +1004,22 @@ This document records the peer-reviewed literature, governing equations, discret
 - **`QUANTUM` (Engine 23, `fl_engine_quantum.c`):** Added optional **64-pt Split-Step Fourier** radix-2 FFT/IFFT wavepacket propagation mode (`m0 > 0.88`, preserving existing 4 wells for `m0 <= 0.88`; Feit, Fleck & Steiger, *J. Comput. Phys.* 47, 1982).
 - **`PORT-HAM` (Engine 27, `fl_engine_portham.c`):** Added **6 selectable Port-Hamiltonian ODE potentials** (Duffing default for `m6 <= 0.35`, Van der Pol–Duffing, Pendulum, Morse, Double-Well, and Toda lattice) integrated with symplectic Störmer–Verlet.
 - **`SEQ 1024` 8-Track & `FLS2` v3:** Expanded `FL_SEQ_MAX_TRACKS` from `4 → 8` with backward-compatible `FLS2` v1/v2/v3 loading, 64-bit non-isochronous `Aksak`, `FL-PAT v2` parser, and 5 priority `GEN LAB` engines (`ORACL`, `WITEK`, `XRONO`, `SERIS`, `MORPH` 1D OT).
+
+---
+
+## 73. Wave W3: Quad-Phase Slope Generator, Asymmetric SMAT Slew & Clean-Room Arpeggiator
+
+### Primary Citations
+1. U. Zölzer, *DAFX: Digital Audio Effects*, 2nd ed., Wiley, 2011 (Ch. 2 & 4: asymmetric first-order RC attack/release smoothing / slew limiting).
+2. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, Native Instruments, 2018 (exact $f_s$-invariant exponential RC coefficient $\alpha = 1 - e^{-\Delta t / \tau}$).
+3. E. Bjorklund, *The Theory of Rep-Rate Pattern Generation in the SNS Timing System*, SNS-NOTE-CNTRL-99, Los Alamos National Laboratory, 2003 (Euclidean $(k, n)$ rhythm distribution).
+4. A. Friberg and A. Sundström, "Swing ratios and ensemble timing in jazz performance," *Music Perception*, vol. 19, no. 3, pp. 333–349, Spring 2002 (tempo-dependent swing compression).
+5. J. O. Smith III, *Physical Audio Signal Processing*, W3K Publishing, 2010 (quadrature phase offsets and piecewise shaped ramp functions).
+
+### Governing Equations & Stability Guards
+- **Quad-phase Slope Generator (`libs/fl_dsp/src/fl_slope_gen.c`):** Clean-room $f_s$-invariant C11 function generator supporting `AD_ONESHOT`, `AR_SUSTAIN`, and `LOOPING_LFO`. For normalized phase $u_k = \mathrm{frac}(\phi + k \cdot (0.05 + 0.25 s_{\text{shift}}))$ ($k \in \{0..3\}$) and rise breakpoint $r = \mathrm{clamp}(0.02 + 0.96\,s_{\text{shape}}, 0.02, 0.98)$:
+  - Rise ($u_k < r$): $y_k = (u_k / r)^{\gamma}$, Fall ($u_k \ge r$): $y_k = ((1 - u_k) / (1 - r))^{\gamma}$, where $\gamma = 2^{-2 s_{\text{slope}}} \in [0.25, 4.0]$ morphs continuously from logarithmic to linear to exponential contours.
+  - Optional corner-rounding low-pass smoother $\alpha_s = 1 - e^{-1 / (f_s \tau_s)}$ keeps outputs strictly finite and bounded inside $[0, 1]$.
+- **Asymmetric per-slot SMAT slew (`fl_smat_eval_rt`):** Each modulation slot applies independent rise/fall RC time constants ($\tau_{\uparrow}, \tau_{\downarrow}$) via $\alpha = 1 - e^{-\Delta t / \tau}$, returning bit-identical values to `fl_smat_eval()` when both time constants are `0`.
+- **Clean-room Arpeggiator (`libs/fl_seq/src/fl_arp.c`):** 8 deterministic modes (`UP`, `DOWN`, `UP_DOWN`, `DOWN_UP`, `RANDOM`, `AS_PLAYED`, `CHORD`, `EUCLID`), octaves `[1..4]`, latch, BPM sync (`[0..9]` subdivisions), gate `[5..100%]`, swing `[0..0.45]`, ratchet `[1..4]`, and Bjorklund Euclidean mask $(k, n)$ with `xorshift32` PRNG and `FLA3` v1 CRC-32 TLV serialization. Zero globals, zero RT allocation.
+

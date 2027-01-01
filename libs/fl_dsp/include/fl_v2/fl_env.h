@@ -58,7 +58,7 @@ float fl_env_dadsr_next(fl_env_dadsr_t *env);
 int   fl_env_dadsr_is_active(const fl_env_dadsr_t *env);
 
 /* ------------------------------------------- Multi-Segment Envelope (MSEG) --- */
-#define FL_MSEG_MAX_NODES 8u
+#define FL_MSEG_MAX_NODES 16u
 
 typedef enum fl_mseg_flags {
     FL_MSEG_FLAG_NONE       = 0u,
@@ -89,6 +89,7 @@ typedef struct fl_env_mseg {
 void  fl_env_mseg_init(fl_env_mseg_t *mseg, double sample_rate);
 void  fl_env_mseg_set_node(fl_env_mseg_t *mseg, uint32_t idx, const fl_mseg_node_t *node);
 void  fl_env_mseg_set_count(fl_env_mseg_t *mseg, uint32_t count);
+void  fl_env_mseg_set_bpm_sync(fl_env_mseg_t *mseg, double bpm, double beats_per_cycle);
 void  fl_env_mseg_gate_on(fl_env_mseg_t *mseg);
 void  fl_env_mseg_gate_off(fl_env_mseg_t *mseg);
 float fl_env_mseg_next(fl_env_mseg_t *mseg);

@@ -196,7 +196,7 @@ endif()
 add_executable(test_fuzz_parsers
     test_fuzz_parsers.c
 )
-target_link_libraries(test_fuzz_parsers PRIVATE fl::core fl::seq fl_v2_warnings)
+target_link_libraries(test_fuzz_parsers PRIVATE fl::core fl::seq fl::audio_io fl_v2_warnings)
 if(NOT MSVC)
     target_link_libraries(test_fuzz_parsers PRIVATE m)
 endif()
@@ -265,6 +265,25 @@ if(NOT MSVC)
     target_link_libraries(test_macro_arranger PRIVATE m)
 endif()
 add_test(NAME test_macro_arranger COMMAND test_macro_arranger)
+
+# Wave W2 + W3: Multi-format audio I/O + MSEG16/LFO/SlopeGen/SMAT slew/ARP 8-mode.
+add_executable(test_audio_io_decoders
+    test_audio_io_decoders.c
+)
+target_link_libraries(test_audio_io_decoders PRIVATE fl::audio_io fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_audio_io_decoders PRIVATE m)
+endif()
+add_test(NAME test_audio_io_decoders COMMAND test_audio_io_decoders)
+
+add_executable(test_mod_arp_w3
+    test_mod_arp_w3.c
+)
+target_link_libraries(test_mod_arp_w3 PRIVATE fl::seq fl::core fl::dsp fl::hal fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_mod_arp_w3 PRIVATE m)
+endif()
+add_test(NAME test_mod_arp_w3 COMMAND test_mod_arp_w3)
 
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance

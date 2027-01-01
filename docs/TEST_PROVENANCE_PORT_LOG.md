@@ -28,3 +28,5 @@
 | `QA-3` | `tools/calibrate_preset_loudness.py` | `tools/calibrate_preset_loudness.py` | ITU-R BS.1770-4 loudness trim calculator & audit wrapper | 2026-12-31 |
 | `M5` | `tests/` clean-room harness | `tests/test_seq_live_polymetric.c` | All 9 ported seq kernels, 25 GEN LAB algos, live modes & FLS2 v4 round-trip | 2026-12-31 |
 | `M5` | `tests/` clean-room harness | `tests/test_macro_arranger.c` | Macro Arranger WORK/FORM 7 forms, blueprint, RT, 1024-step, SMF & FLA2 TLV | 2026-12-31 |
+| `W2` | `CLEAN_ROOM_V2` | `tests/test_audio_io_decoders.c` | WAV/MP3/FLAC/OGG detect, PCM16 encode/decode round-trip, corrupt guards | 2027-01-01 |
+| `W3` | `CLEAN_ROOM_V2` | `tests/test_mod_arp_w3.c` | MSEG16+BPM sync, LFO adv, SlopeGen quad, SMAT asymmetric slew, ARP 8-mode+FLA3 | 2027-01-01 |

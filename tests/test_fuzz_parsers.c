@@ -2,6 +2,8 @@
 /* Deterministic parser fuzz suite (TLV, FLS2, SMF .mid, FL-PAT v2, WAV, WASM fuel).
  * Pass -DFL_LIBFUZZER to compile LLVMFuzzerTestOneInput entrypoint directly. */
 
+#include "fl_v2/fl_arp.h"
+#include "fl_v2/fl_audio_io.h"
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_gen_editor.h"
 #include "fl_v2/fl_gen_lab.h"
@@ -26,11 +28,12 @@ static uint32_t fz_rng(uint32_t *s)
 }
 
 static void fz_run_one(fl_seq_t *seq, fl_midi_player_t *mp, fl_macro_arranger_t *arr,
-                       const uint8_t *data, size_t len)
+                       fl_arp_t *arp, const uint8_t *data, size_t len)
 {
     fl_tlv_snapshot_t snap;
     fl_flpat_tok_t ftoks[16];
     fl_form_token_t forms[FL_FORM_MAX_TOKENS];
+    fl_audio_buffer_t abuf;
     uint8_t smask[32], err_col = 0u, form_id = 0u;
     uint32_t hits = 0u;
     char pat[128];
@@ -42,17 +45,25 @@ static void fz_run_one(fl_seq_t *seq, fl_midi_player_t *mp, fl_macro_arranger_t 
     /* 2. Sequencer FLS2 v1/v2/v3/v4 TLV decoder */
     (void)fl_seq_load_tlv(seq, data, len);
 
-    /* 3. Macro Arranger FLA2 TLV decoder */
+    /* 3. Macro Arranger FLA2 & Arpeggiator FLA3 TLV decoders */
     if (arr != NULL) {
         (void)fl_macro_arranger_load_tlv(arr, data, len);
     }
+    if (arp != NULL) {
+        (void)fl_arp_load_tlv(arp, data, len);
+    }
 
-    /* 4. Standard MIDI File (.mid) Type 0/1 parser */
+    /* 4. Multi-format audio decoder (WAV/MP3/FLAC/OGG) */
+    if (fl_audio_decode_memory(data, len, &abuf) == FL_AUDIO_IO_OK) {
+        fl_audio_buffer_free(&abuf);
+    }
+
+    /* 5. Standard MIDI File (.mid) Type 0/1 parser */
     if (mp != NULL) {
         (void)fl_midi_player_load_smf(mp, data, len);
     }
 
-    /* 5. FL-PAT v2, Xenakis Sieve & FORM blueprint parsers */
+    /* 6. FL-PAT v2, Xenakis Sieve & FORM blueprint parsers */
     memcpy(pat, data, pl);
     pat[pl] = '\0';
     (void)fl_gen_parse_fl_pat_v2(pat, seq, 0u, 60u, FL_GEN_SCALE_MINOR_NATURAL);
@@ -67,8 +78,10 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     fl_seq_t *seq = fl_seq_create(48000.0, 0xF002u);
     fl_midi_player_t *mp = fl_midi_player_create(48000.0);
     fl_macro_arranger_t *arr = fl_macro_arranger_create(48000.0, 0xF003u);
+    fl_arp_t arp;
+    fl_arp_init(&arp, 48000.0, 0xF004u);
     if (seq != NULL) {
-        fz_run_one(seq, mp, arr, data, size);
+        fz_run_one(seq, mp, arr, &arp, data, size);
     }
     fl_macro_arranger_destroy(arr);
     fl_midi_player_destroy(mp);
@@ -83,9 +96,11 @@ int main(void)
     fl_seq_t *seq = fl_seq_create(48000.0, 0xF002u);
     fl_midi_player_t *mp = fl_midi_player_create(48000.0);
     fl_macro_arranger_t *arr = fl_macro_arranger_create(48000.0, 0xF003u);
+    fl_arp_t arp;
     uint8_t buf[512];
     uint32_t seed = 0xC0FFEE42u;
     uint32_t it;
+    fl_arp_init(&arp, 48000.0, 0xF004u);
 
     if (core == NULL || seq == NULL || mp == NULL || arr == NULL) {
         fprintf(stderr, "FAIL: fuzz suite alloc failed\n");
@@ -113,8 +128,13 @@ int main(void)
             memcpy(buf, "X.r|", 4u);
         } else if ((it & 7u) == 4u && len >= 4u) {
             memcpy(buf, "FLA2", 4u);
+        } else if ((it & 7u) == 5u && len >= 4u) {
+            memcpy(buf, "FLA3", 4u);
+        } else if ((it & 7u) == 6u && len >= 12u) {
+            memcpy(buf, "RIFF", 4u);
+            memcpy(buf + 8u, "WAVE", 4u);
         }
-        fz_run_one(seq, mp, arr, buf, len);
+        fz_run_one(seq, mp, arr, &arp, buf, len);
     }
 
     /* Verify core remains completely healthy after 2,000 adversarial inputs. */
@@ -135,7 +155,7 @@ int main(void)
     fl_midi_player_destroy(mp);
     fl_seq_destroy(seq);
     fl_core_destroy(core);
-    printf("PASS: test_fuzz_parsers (2000 adversarial iterations + FLA2 + Sieve/FORM + NPU seqlock)\n");
+    printf("PASS: test_fuzz_parsers (2000 adversarial iterations + FLA2/FLA3 + AudioIO + Sieve/FORM + NPU seqlock)\n");
     return 0;
 }
 #endif

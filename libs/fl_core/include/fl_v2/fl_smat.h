@@ -44,6 +44,9 @@ typedef enum fl_mod_src {
     FL_MOD_SRC_MOD_WHEEL    = 11,
     FL_MOD_SRC_FLAVOUR      = 12,
     FL_MOD_SRC_RANDOM       = 13,
+    FL_MOD_SRC_SLOPE_GEN    = 14,
+    FL_MOD_SRC_NPU_X        = 15,
+    FL_MOD_SRC_NPU_Y        = 16,
     FL_MOD_SRC_COUNT
 } fl_mod_src_t;
 
@@ -63,6 +66,12 @@ typedef enum fl_mod_dst {
     FL_MOD_DST_MACRO_3         = 12,
     FL_MOD_DST_ENGINE_MORPH    = 13,
     FL_MOD_DST_FX_MIX          = 14,
+    FL_MOD_DST_MACRO_4         = 15,
+    FL_MOD_DST_MACRO_5         = 16,
+    FL_MOD_DST_MACRO_6         = 17,
+    FL_MOD_DST_MACRO_7         = 18,
+    FL_MOD_DST_SEND1           = 19,
+    FL_MOD_DST_SEND2           = 20,
     FL_MOD_DST_COUNT
 } fl_mod_dst_t;
 
@@ -76,6 +85,9 @@ typedef struct fl_smat_slot {
     uint8_t bypass;
     uint8_t rsv;
     float   amount;
+    float   slew_rise_ms;
+    float   slew_fall_ms;
+    float   slew_state;
 } fl_smat_slot_t;
 
 typedef struct fl_smat {
@@ -91,9 +103,15 @@ int  fl_smat_set_slot_ex(fl_smat_t *smat, uint32_t slot,
                          fl_mod_src_t via_src, float amount,
                          fl_mod_curve_t curve, fl_mod_polarity_t polarity,
                          uint8_t bypass);
+int  fl_smat_set_slot_slew(fl_smat_t *smat, uint32_t slot,
+                           float rise_ms, float fall_ms);
 void fl_smat_eval(const fl_smat_t *smat,
                   const float srcs[FL_MOD_SRC_COUNT],
                   float dsts[FL_MOD_DST_COUNT]);
+void fl_smat_eval_rt(fl_smat_t *smat,
+                     const float srcs[FL_MOD_SRC_COUNT],
+                     float dsts[FL_MOD_DST_COUNT],
+                     double dt_sec);
 
 #ifdef __cplusplus
 }

@@ -109,6 +109,7 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         }
 
         flavour = trk->params[FL_PARAM_VOICE_FLAVOUR];
+        memset(srcs, 0, sizeof(srcs));
         srcs[FL_MOD_SRC_NONE] = 0.0f;
         srcs[FL_MOD_SRC_ENV_AMP] = amp_env[chunk - 1u];
         srcs[FL_MOD_SRC_ENV_MOD] = env_mod_val;

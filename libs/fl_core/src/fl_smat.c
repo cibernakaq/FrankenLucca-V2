@@ -110,6 +110,20 @@ int fl_smat_set_slot(fl_smat_t *smat, uint32_t slot,
                                FL_MOD_CURVE_LIN, FL_MOD_POL_BI, 0u);
 }
 
+int fl_smat_set_slot_slew(fl_smat_t *smat, uint32_t slot,
+                          float rise_ms, float fall_ms)
+{
+    if (smat == NULL || slot >= FL_SMAT_MAX_SLOTS) {
+        return 0;
+    }
+    if (!isfinite(rise_ms) || !isfinite(fall_ms)) {
+        return 0;
+    }
+    smat->slots[slot].slew_rise_ms = fl_smat_clampf(rise_ms, 0.0f, 5000.0f);
+    smat->slots[slot].slew_fall_ms = fl_smat_clampf(fall_ms, 0.0f, 5000.0f);
+    return 1;
+}
+
 void fl_smat_eval(const fl_smat_t *smat,
                   const float srcs[FL_MOD_SRC_COUNT],
                   float dsts[FL_MOD_DST_COUNT])
@@ -147,5 +161,68 @@ void fl_smat_eval(const fl_smat_t *smat,
         if (isfinite(contrib)) {
             dsts[sl->dst] += contrib;
         }
+    }
+}
+
+void fl_smat_eval_rt(fl_smat_t *smat,
+                     const float srcs[FL_MOD_SRC_COUNT],
+                     float dsts[FL_MOD_DST_COUNT],
+                     double dt_sec)
+{
+    uint32_t i;
+    int valid_dt;
+    if (dsts == NULL) {
+        return;
+    }
+    for (i = 0u; i < (uint32_t)FL_MOD_DST_COUNT; ++i) {
+        dsts[i] = 0.0f;
+    }
+    if (smat == NULL || srcs == NULL) {
+        return;
+    }
+    valid_dt = (isfinite(dt_sec) && dt_sec > 0.0) ? 1 : 0;
+
+    for (i = 0u; i < FL_SMAT_MAX_SLOTS; ++i) {
+        fl_smat_slot_t *sl = &smat->slots[i];
+        float s_val;
+        float via_val;
+        float target;
+        float out_val;
+        if (!sl->enabled || sl->bypass) {
+            continue;
+        }
+        if (sl->src >= (uint8_t)FL_MOD_SRC_COUNT || sl->dst >= (uint8_t)FL_MOD_DST_COUNT) {
+            continue;
+        }
+        s_val = fl_smat_apply_polarity(srcs[sl->src], sl->polarity);
+        s_val = fl_smat_apply_curve(s_val, sl->curve);
+        if (sl->via_src != (uint8_t)FL_MOD_SRC_NONE && sl->via_src < (uint8_t)FL_MOD_SRC_COUNT) {
+            via_val = srcs[sl->via_src];
+        } else {
+            via_val = 1.0f;
+        }
+        target = s_val * via_val * sl->amount;
+        if (!isfinite(target)) {
+            target = 0.0f;
+        }
+
+        if (valid_dt && (sl->slew_rise_ms > 0.0f || sl->slew_fall_ms > 0.0f)) {
+            float tc_ms = (target >= sl->slew_state) ? sl->slew_rise_ms : sl->slew_fall_ms;
+            if (tc_ms <= 0.01f) {
+                sl->slew_state = target;
+            } else {
+                double tc_s = (double)tc_ms * 0.001;
+                float alpha = (float)(1.0 - exp(-dt_sec / tc_s));
+                if (!isfinite(alpha) || alpha > 1.0f) { alpha = 1.0f; }
+                if (alpha < 0.0f) { alpha = 0.0f; }
+                sl->slew_state += alpha * (target - sl->slew_state);
+                if (!isfinite(sl->slew_state)) { sl->slew_state = target; }
+            }
+            out_val = sl->slew_state;
+        } else {
+            sl->slew_state = target;
+            out_val = target;
+        }
+        dsts[sl->dst] += out_val;
     }
 }

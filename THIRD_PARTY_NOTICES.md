@@ -22,20 +22,22 @@
 | `VST3 SDK` | `steinbergmedia/vst3sdk` (`v3.8.0_build_66`, fetched on demand when `FL_V2_BUILD_VST3=ON`) | `MIT` | Fase 0 (Sprint 0.2B) |
 | `libebur128` | `jiixyj/libebur128` (`third_party/libebur128`) | `MIT` | Fase 0 (Sprint 0.2B) |
 | `wasm3` | `wasm3/wasm3` (`0.5.0`, `third_party/wasm3`, minimal patch: fuel metering & `maxMemoryPages`, zero WASI) | `MIT` | Fase 1 (Sprint 1.5) |
+| `audio_decoders` (`dr_wav`, `dr_mp3`, `dr_flac`, `stb_vorbis`) | `mackron/dr_libs` & `nothings/stb` (`third_party/audio_decoders`, `NO_STDIO`) | `MIT-0` / `PD` | Wave W2 (`libs/fl_audio_io`) |
+| `signalsmith-dsp` | `Signalsmith-Audio/dsp` (`third_party/signalsmith-dsp`) | `MIT` | Wave W2 (ready for W4 FX) |
+| `signalsmith-linear` | `Signalsmith-Audio/linear` (`third_party/signalsmith-linear`) | `MIT` | Wave W2 (ready for W4 FX) |
+| `signalsmith-stretch` | `Signalsmith-Audio/stretch` (`third_party/signalsmith-stretch`) | `MIT` | Wave W2 (ready for W4 FX) |
+| `chowdsp_wdf` | `Chowdhury-DSP/chowdsp_wdf` (`third_party/chowdsp_wdf`) | `BSD-3-Clause` | Wave W2 (ready for W4 FX) |
+| `RTNeural` | `jatinchowdhury18/RTNeural` + `nlohmann/json` (`third_party/RTNeural`, headers only) | `BSD-3-Clause` / `MIT` | Wave W2 (ready for W4 FX) |
 
-## Planned Bucket A Dependencies (Fases 1–3 — Not Yet Vendored)
+## Planned Bucket A Dependencies (Pending — Not Yet Vendored)
 
 | Component | Upstream / Origin | License | Target Phase |
 |---|---|---|---|
-| `RTNeural` | `jatinchowdhury18/RTNeural` | `BSD-3-Clause` | Fase 1 |
-| `signalsmith-dsp` / `linear` / `stretch` | `Signalsmith-Audio` | `MIT` | Fase 1 |
-| `chowdsp_wdf` | `Chowdhury-DSP/chowdsp_wdf` | `BSD-3-Clause` | Fase 1 |
-| `libebur128` | `jiixyj/libebur128` | `MIT` | Fase 0 / Fase 1 |
-| `libMTSClient` | `ODDSound/MTS-ESP` | `0BSD` | Fase 3 |
-| Mutable Instruments (`eurorack` / `stmlib`) | Emilie Gillet | `MIT` | Fase 1 |
-| Dexed `msfa` (`FM6` core) | Google Inc. / Pascal Gauthier | `Apache-2.0` | Fase 1 |
-| `Felucca-Engines` | Hügelton Instruments (Leo Kuroshita) | `MIT` | Fase 1 |
-| `Saadet` (`P5` core) & `keytouch` | Kerem Kilic / Charles Vestal | `MPL-2.0` | Fase 1 |
+| `libMTSClient` | `ODDSound/MTS-ESP` (dynamic runtime shim in `libs/fl_hal/src/fl_mts_esp.c`) | `0BSD` | Active shim / Fase 3 |
+| Mutable Instruments (`eurorack` / `stmlib`) | Emilie Gillet | `MIT` | Wave W4 / W5 |
+| Dexed `msfa` (`FM6` core) | Google Inc. / Pascal Gauthier | `Apache-2.0` | Wave W5 |
+| `Felucca-Engines` | Hügelton Instruments (Leo Kuroshita) | `MIT` | Wave W5 |
+| `Saadet` (`P5` core) & `keytouch` | Kerem Kilic / Charles Vestal | `MPL-2.0` | Wave W5 |
 
 ## Excluded Legacy V1 Code (Bucket C — Never Port)
 No code from `Felucca` core/LCD (`GPL-3.0-only`), `RemoteFM1` Android GPL base, `Surge XT`/`sst-filters`, `Tessera`, `Caravel`, `Stallion`, `Quantum GammaWave`, `Guru-600`, `DUELL`, `Skiff`, `FuMi-1`, or `KARMA/LXR-02` may be copied or translated into this repository.

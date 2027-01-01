@@ -35,19 +35,44 @@ void fl_lfo_init(fl_lfo_t *lfo, double sample_rate, uint32_t seed)
     lfo->sample_rate = (isfinite(sample_rate) && sample_rate > 0.0) ? sample_rate : 48000.0;
     lfo->phase = 0.0;
     lfo->phase_inc = 2.0 / lfo->sample_rate;
+    lfo->elapsed_s = 0.0;
     lfo->shape = FL_LFO_SINE;
     lfo->rng_state = (seed != 0u) ? seed : FL_LFO_DEFAULT_SEED;
     lfo->sh_value = fl_rand_bipolar(&lfo->rng_state);
+    lfo->sh_smooth = lfo->sh_value;
+    lfo->delay_ms = 0.0f;
+    lfo->fade_ms = 0.0f;
+    lfo->phase_offset = 0.0f;
+    lfo->sh_slew_ms = 0.0f;
     lfo->unipolar = 0u;
+    lfo->one_shot = 0u;
+    lfo->done = 0u;
+    lfo->rsv = 0u;
+}
+
+static float fl_lfo_clampf(float x, float lo, float hi)
+{
+    if (!isfinite(x)) { return lo; }
+    if (x < lo) { return lo; }
+    if (x > hi) { return hi; }
+    return x;
 }
 
 void fl_lfo_reset(fl_lfo_t *lfo)
 {
+    double ph;
     if (lfo == NULL) {
         return;
     }
-    lfo->phase = 0.0;
+    ph = (double)fl_lfo_clampf(lfo->phase_offset, 0.0f, 1.0f);
+    if (ph >= 1.0) {
+        ph -= floor(ph);
+    }
+    lfo->phase = ph;
+    lfo->elapsed_s = 0.0;
+    lfo->done = 0u;
     lfo->sh_value = fl_rand_bipolar(&lfo->rng_state);
+    lfo->sh_smooth = lfo->sh_value;
 }
 
 void fl_lfo_set_rate(fl_lfo_t *lfo, double rate_hz)
@@ -95,13 +120,36 @@ void fl_lfo_set_unipolar(fl_lfo_t *lfo, uint8_t unipolar)
     lfo->unipolar = (unipolar != 0u) ? 1u : 0u;
 }
 
+void fl_lfo_set_advanced(fl_lfo_t *lfo, float delay_ms, float fade_ms,
+                         float phase_offset, uint8_t one_shot, float sh_slew_ms)
+{
+    if (lfo == NULL) {
+        return;
+    }
+    lfo->delay_ms = fl_lfo_clampf(delay_ms, 0.0f, 10000.0f);
+    lfo->fade_ms = fl_lfo_clampf(fade_ms, 0.0f, 10000.0f);
+    lfo->phase_offset = fl_lfo_clampf(phase_offset, 0.0f, 1.0f);
+    lfo->one_shot = (one_shot != 0u) ? 1u : 0u;
+    lfo->sh_slew_ms = fl_lfo_clampf(sh_slew_ms, 0.0f, 2000.0f);
+}
+
 float fl_lfo_next(fl_lfo_t *lfo)
 {
     double t;
     double next_t;
+    double delay_s;
     float y;
 
     if (lfo == NULL) {
+        return 0.0f;
+    }
+    if (lfo->one_shot && lfo->done) {
+        return 0.0f;
+    }
+
+    delay_s = (double)lfo->delay_ms * 0.001;
+    if (delay_s > 0.0 && lfo->elapsed_s < delay_s) {
+        lfo->elapsed_s += 1.0 / lfo->sample_rate;
         return 0.0f;
     }
 
@@ -127,7 +175,15 @@ float fl_lfo_next(fl_lfo_t *lfo)
         y = (t < 0.5) ? 1.0f : -1.0f;
         break;
     case FL_LFO_SH:
-        y = lfo->sh_value;
+        if (lfo->sh_slew_ms > 0.0f) {
+            float alpha = (float)(1.0 - exp(-1.0 / (lfo->sample_rate * (double)lfo->sh_slew_ms * 0.001)));
+            if (!isfinite(alpha) || alpha > 1.0f) { alpha = 1.0f; }
+            if (alpha < 0.0f) { alpha = 0.0f; }
+            lfo->sh_smooth += alpha * (lfo->sh_value - lfo->sh_smooth);
+            y = lfo->sh_smooth;
+        } else {
+            y = lfo->sh_value;
+        }
         break;
     case FL_LFO_SWARM: {
         double a = sin(t * FL_LFO_TAU);
@@ -147,12 +203,28 @@ float fl_lfo_next(fl_lfo_t *lfo)
         break;
     }
 
+    if (lfo->fade_ms > 0.0f) {
+        double fade_s = (double)lfo->fade_ms * 0.001;
+        double fade_t = (lfo->elapsed_s - delay_s) / fade_s;
+        if (fade_t < 0.0) { fade_t = 0.0; }
+        if (fade_t > 1.0) { fade_t = 1.0; }
+        y *= (float)fade_t;
+    }
+
+    lfo->elapsed_s += 1.0 / lfo->sample_rate;
     next_t = t + lfo->phase_inc;
     if (next_t >= 1.0) {
-        next_t -= floor(next_t);
-        lfo->sh_value = fl_rand_bipolar(&lfo->rng_state);
+        if (lfo->one_shot) {
+            lfo->phase = 0.0;
+            lfo->done = 1u;
+        } else {
+            next_t -= floor(next_t);
+            lfo->phase = next_t;
+            lfo->sh_value = fl_rand_bipolar(&lfo->rng_state);
+        }
+    } else {
+        lfo->phase = next_t;
     }
-    lfo->phase = next_t;
 
     if (!isfinite(y)) {
         y = 0.0f;

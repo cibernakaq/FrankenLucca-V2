@@ -26,10 +26,19 @@ typedef struct fl_lfo {
     double         phase;
     double         phase_inc;
     double         sample_rate;
+    double         elapsed_s;
     fl_lfo_shape_t shape;
     uint32_t       rng_state;
     float          sh_value;
+    float          sh_smooth;
+    float          delay_ms;
+    float          fade_ms;
+    float          phase_offset;
+    float          sh_slew_ms;
     uint8_t        unipolar;
+    uint8_t        one_shot;
+    uint8_t        done;
+    uint8_t        rsv;
 } fl_lfo_t;
 
 void  fl_lfo_init(fl_lfo_t *lfo, double sample_rate, uint32_t seed);
@@ -38,6 +47,8 @@ void  fl_lfo_set_rate(fl_lfo_t *lfo, double rate_hz);
 void  fl_lfo_set_bpm_sync(fl_lfo_t *lfo, double bpm, double div_beats);
 void  fl_lfo_set_shape(fl_lfo_t *lfo, fl_lfo_shape_t shape);
 void  fl_lfo_set_unipolar(fl_lfo_t *lfo, uint8_t unipolar);
+void  fl_lfo_set_advanced(fl_lfo_t *lfo, float delay_ms, float fade_ms,
+                          float phase_offset, uint8_t one_shot, float sh_slew_ms);
 float fl_lfo_next(fl_lfo_t *lfo);
 
 #ifdef __cplusplus
