@@ -202,6 +202,24 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_fuzz_parsers COMMAND test_fuzz_parsers)
 
+# Wave P1 QA-2 ported solo-authored exhaustive batteries (0 hostsim.c / 0 core.h).
+foreach(qa2_test
+    test_env_lfo_mod_exhaustive
+    test_seq_master_battery_qa
+    test_midi_file_smf
+    test_fx_all_v2_exhaustive
+    test_stress_chirps_noclick
+    test_multicore_mc_posix
+    test_speech_engine_qa
+)
+    add_executable(${qa2_test} ${qa2_test}.c)
+    target_link_libraries(${qa2_test} PRIVATE fl::core fl::dsp fl::engines fl::fx fl::seq fl_v2_warnings)
+    if(NOT MSVC)
+        target_link_libraries(${qa2_test} PRIVATE m)
+    endif()
+    add_test(NAME ${qa2_test} COMMAND ${qa2_test})
+endforeach()
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

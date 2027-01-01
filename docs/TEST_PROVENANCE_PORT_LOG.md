@@ -13,3 +13,12 @@
 | `QA-1` | `tools/audit_audio_clarity.py` | `tools/audit_audio_clarity.py` | Validates JSON clarity report (DC/peak/RMS/SFDR) across all `56` engines | 2026-12-31 |
 | `QA-1` | `tools/diff_engine_audio_qa.py` | `tools/diff_engine_audio_qa.py` | Baseline vs candidate regression diff (RMS `-3 dB`, SFDR `-4 dB`, DC/clip flags) | 2026-12-31 |
 | `QA-1` | `tools/run_qa.py` | `tools/run_qa.py` | Unified Core V2 QA orchestrator (`audit_zero_gpl` + `ctest` + `clarity` audit) | 2026-12-31 |
+| `QA-2` | `tests/test_env_lfo_mod_exhaustive.c` | `tests/test_env_lfo_mod_exhaustive.c` | DAHDSR Hold+curves, 8 LFO shapes+BPM sync, SMAT 40 curves/polarity/bypass | 2026-12-31 |
+| `QA-2` | `tests/test_seq_all3_groups_exhaustive.c` + `test_seq_master_battery_qa.c` | `tests/test_seq_master_battery_qa.c` | 8T, 15 GEN LAB algos, 17 trig conds, FLS2 v3 round-trip | 2026-12-31 |
+| `QA-2` | `tests/test_midi_file_smf.c` | `tests/test_midi_file_smf.c` | SMF Type 0/1 export, load, loop, tempo scale, seek, RT dispatch | 2026-12-31 |
+| `QA-2` | `tests/test_fx_all50_exhaustive.c` | `tests/test_fx_all_v2_exhaustive.c` | All 13 V2 FX types at extreme bounds + reset isolation | 2026-12-31 |
+| `QA-2` | `tests/test_stress_chirps.c` + `test_p5_noclick_release.c` | `tests/test_stress_chirps_noclick.c` | 57-engine chirp/sweep finite & release de-click | 2026-12-31 |
+| `QA-2` | `tests/test_multicore_voice_safety.c` + `test_mc_posix_tsan.c` | `tests/test_multicore_mc_posix.c` | 4-instance concurrent isolation & NPU seqlock safety | 2026-12-31 |
+| `QA-2` | `tests/test_speech_engine_qa.c` | `tests/test_speech_engine_qa.c` | VOX PRO, LYRIC-VOX (6-formant+Sundberg), LPC-BEND, VOSIM-FOF | 2026-12-31 |
+| `QA-2` | `tools/audit_provenance.py` | `tools/audit_provenance.py` | SPDX header provenance verifier across Core V2 | 2026-12-31 |
+| `QA-2` | `tools/audit_static_invariants.py` | `tools/audit_static_invariants.py` | Clean-room modularity (`#include *.c` & TU LOC) audit | 2026-12-31 |
