@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Isolated pure MIT Mutable Instruments DSP vendor library (zero GPL, zero warning leakage).
-set(FL_MI_DIR ${CMAKE_SOURCE_DIR}/third_party/mi)
+set(FL_MI_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/mi)
 
 add_library(fl_mi_vendor STATIC
     ${FL_MI_DIR}/stmlib/dsp/units.cc

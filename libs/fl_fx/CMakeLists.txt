@@ -7,9 +7,9 @@ add_library(fl_fx_vendor_bridges STATIC
 )
 target_include_directories(fl_fx_vendor_bridges PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_SOURCE_DIR}/libs/fl_simd/include
-    ${CMAKE_SOURCE_DIR}/third_party/chowdsp_wdf/single_include
-    ${CMAKE_SOURCE_DIR}/third_party/signalsmith-dsp/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../libs/fl_simd/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/chowdsp_wdf/single_include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/signalsmith-dsp/include
 )
 if(MSVC)
     target_compile_options(fl_fx_vendor_bridges PRIVATE /w)

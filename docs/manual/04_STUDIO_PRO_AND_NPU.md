@@ -1,6 +1,6 @@
 # 04 — Studio Pro (`WS` + `DECK`) & Active On-Device NPU
 
-**FrankenLucca Studio Pro** (`org.frankenlucca.studiopro`, **`2.0.0-beta8`**) is the commercial Android tablet cockpit driving the exact same `Apache-2.0` `FrankenLucca V2` core over a hardened typed JNI boundary—zero DSP logic in Kotlin, zero legacy `800×600` framebuffer, and zero `ED_CRV` SysEx bridge.
+**FrankenLucca Studio Pro** (`org.frankenlucca.studiopro`, **`2.0.0-beta12`**) is the commercial Android tablet cockpit driving the exact same `Apache-2.0` `FrankenLucca V2` core over a hardened typed JNI boundary—zero DSP logic in Kotlin, zero legacy `800×600` framebuffer, and zero `ED_CRV` SysEx bridge.
 
 ![FrankenLucca Studio Pro WS Faceplate on OPD2514](assets/studio_pro_ws.png)
 
@@ -26,7 +26,7 @@ On tablets (`>= 720 dp` wide), the **Perform** tab presents a single non-clippin
 ## 3. Active On-Device NPU Acceleration
 
 A single lifecycle-aware `LiteRtRuntimeManager` (`onTrimMemory()` safe) accelerates continuous timbre latent inference on supported silicon:
-- **Qualcomm QNN Hexagon HTP NPU** (`SM8850P` / `OPD2514` — compiles in **~185 ms**, status badge: **`HEXAGON HTP NPU ACTIVE`**).
+- **Qualcomm QNN Hexagon HTP NPU** (`SM8850P` / `OPD2514` — compiles in **~223 ms**, **~3.18 ms p50** inference, status badge: **`HEXAGON HTP NPU ACTIVE`**).
 - **MediaTek NeuroPilot APU** on supported Dimensity tablets.
 - **Graceful Degradation:** Devices without a compatible NPU run seamlessly on GPU/CPU with an explicit **`NPU UNAVAILABLE — GPU/CPU MODE`** badge.
 

@@ -6,10 +6,16 @@
 
 #if defined(_MSC_VER)
 #pragma warning(push, 0)
+#elif defined(__clang__) || defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wpedantic"
 #endif
 #include "warps/dsp/modulator.h"
 #if defined(_MSC_VER)
 #pragma warning(pop)
+#elif defined(__clang__) || defined(__GNUC__)
+#pragma GCC diagnostic pop
 #endif
 
 #include <algorithm>

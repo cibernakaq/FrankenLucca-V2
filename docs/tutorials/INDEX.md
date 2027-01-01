@@ -12,6 +12,7 @@ Step-by-step hands-on guides progressing from 🌱 **Simple** first notes to �
 | 03 | [`SEQ 1024`, `micro_ticks` & `GEN LAB`](03_SEQ_1024_AND_GEN_LAB.md) | 🎛️ Moderate | Polymeter, 17 Trig Conds, tempo-scaled swing & SMF `.mid` |
 | 04 | [`CLAP`/`VST3` & RPi 5 SBC Host](04_DAW_AND_SBC_RPI5.md) | 🚀 Complex | Multi-instance DAW routing, 12 encoders & `DRM/KMS+GLES3` |
 | 05 | [Sandboxed `UserDspWasm`](05_USER_DSP_WASM.md) | 🚀 Complex | Custom C→WASM voices with fuel metering & memory caps |
+| 06 | [`ROMPLER-SF`, SF2/SFZ & 31 FX Sends](06_ROMPLER_SF2_AND_31_FX_SENDS.md) | 🎛️ Moderate | CC0 SoundFonts, 24-band Vocoder, WDF/NN-Preamp & 3 global sends |
 
 ## Recipe Cookbook
 

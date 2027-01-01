@@ -34,3 +34,6 @@
 - `assets/samples-cc0/` & `assets/soundpacks/sf2_cc0/` — `CC0-1.0` (Versilian Studios VCSL & VSCO-2-CE, Sam Gossner; verified via `ATTRIBUTION.txt`).
 - `assets/fonts/InterTight[wght].ttf` & `OFL.txt` — `OFL-1.1`.
 - `libs/fl_presets/src/fl_presets_bank_r.c` — 20 original `ROMPLER-SF` presets (`1404..1423`; total `1,424`).
+
+## Wave W7 — Law #3 Native X11 GUI Backend
+- `libs/fl_hal/src/fl_gui_x11.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): zero-global multi-instance X11 `XCreateSimpleWindow` + `XPutImage` BGRA/RGBA blit + pointer/wheel bridge to `fl_hal_gui_callbacks_t` (selected automatically via `find_package(X11 QUIET)` in `libs/fl_hal/CMakeLists.txt`).

@@ -19,7 +19,7 @@
       "id": "design",
       "title": "Design Guidelines",
       "exists": true,
-      "lines": 34
+      "lines": 39
     },
     {
       "id": "engine-spec",
@@ -31,7 +31,7 @@
       "id": "academic",
       "title": "Academic References",
       "exists": true,
-      "lines": 1006
+      "lines": 1085
     },
     {
       "id": "env-lfo-fx",

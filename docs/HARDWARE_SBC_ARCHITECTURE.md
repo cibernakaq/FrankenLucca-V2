@@ -12,8 +12,8 @@ flowchart TB
     end
 
     subgraph CORE["FrankenLucca V2 Open-Core (Apache-2.0)"]
-        ENG["fl_core_t* (8-Track T1..T8 · 56 Orthogonal Engines · Dual ZDF · INS 1..3)\n+ Lock-Free Scope Ring (256 Stereo Samples) · BS.1770-4 Limiter"]
-        META["fl_engine_meta.c (.rodata)\n56×8 Macro Names · 7 Families · 8×3 FX Names"]
+        ENG["fl_core_t* (8-Track T1..T8 · 69 Orthogonal Engines · Dual ZDF · INS 1..3 + 3 Sends)\n+ Lock-Free Scope Ring (256 Stereo Samples) · BS.1770-4 Limiter"]
+        META["fl_engine_meta.c (.rodata)\n69×8 Macro Names · 9 Families · 31×3 FX Names"]
         UICORE["libs/fl_ui_core (16:10 960×600 HiDPI Vector Display List)\nOptional RGBA8888 Fallback · Direct Touch & Encoder Binding"]
         SEQ["fl_seq_t* (1024-Step × 8T + G3:GEN LAB + Tuning)"]
         PANEL["fl_hw_panel_t\n12 Physical Encoders (8 E1..E8 + 4 Live Quad Q1..Q4) · SHIFT Fine · 8 Soft Pages · A/B TLV"]
@@ -53,7 +53,7 @@ Designed around the **7"+ `16:10` IPS touchscreen** + **Push 3 / Waldorf Iridium
   1. `OSC_MACROS` — Engine-specific `M1..M8` labels straight from `fl_engine_macro_name()`.
   2. `ZDF_FILTER` — Enable, Mode (`0..8`), Log Cutoff, Resonance, Drive, SEM Morph, Engine Step, Master Gain.
   3. `ENV_MOD` — Delay, Attack, Decay, Sustain, Release, Portamento, LFO1 Rate, LFO2 Rate.
-  4. `FX_RACK` — FX Type (`0..7`), Mix, named `P0/P1/P2` from `fl_fx_param_name()`, Detune, Waveform, Pulse Width.
+  4. `FX_RACK` — FX Type (`0..30`), Mix, named `P0/P1/P2` from `fl_fx_param_name()`, Detune, Waveform, Pulse Width.
   5. `SEQUENCER` — Play/Stop, BPM, Swing, Track (`T1..T8`), Length, Clock Mul, Clock Div, Mute.
   6. `GEN_LAB` — Algorithm (`0..9`), Root Note, Scale, Density, Seed Step, Trigger, Ensemble, Edit Op.
   7. `PRESETS` — Preset Index, Category, Engine Select, Save Slot A, Save Slot B, Flip A/B, Panic, Master.
@@ -73,15 +73,16 @@ Bypass X11/Wayland/desktop compositors entirely using **DRM/KMS** + **Mesa `v3d`
 
 ## 5. Cross-Compile & Verification
 
+Using the checked-in `CMakePresets.json` (`linux-arm64-sbc` preset for Raspberry Pi 5 / Cortex-A76 NEON):
+
 ```bash
-cmake -B build-rpi5 \
-  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/rpi5-aarch64.cmake \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DFL_V2_SBC_ALSA=ON
-cmake --build build-rpi5 --target fl_sbc_host -j
-./build-rpi5/apps/sbc_host/fl_sbc_host --self-test
-./build-rpi5/apps/sbc_host/fl_sbc_host --hw-panel-test
+cmake --preset linux-arm64-sbc
+cmake --build --preset linux-arm64-sbc --target fl_sbc_host -j
+./build/linux-arm64-sbc/apps/sbc_host/fl_sbc_host --self-test
+./build/linux-arm64-sbc/apps/sbc_host/fl_sbc_host --hw-panel-test
 ```
+
+*(Or manually with `-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/rpi5-aarch64.cmake -DFL_V2_SBC_ALSA=ON`. On hosts without `aarch64-linux-gnu-gcc`, run the native desktop `fl_sbc_host --self-test` CTest target.)*
 
 ## 6. Clean Separation from `FrankenLucca Studio Pro`
 

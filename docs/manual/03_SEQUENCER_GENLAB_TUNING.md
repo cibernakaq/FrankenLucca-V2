@@ -1,6 +1,6 @@
 # 03 — Sequencer, G3:GEN LAB, SMF `.mid` & Tuning
 
-`libs/fl_seq` combines a **1024-step polymetric sequencer**, **17 conditional triggers**, **10 generative algorithms (`G3:GEN LAB`)**, a **linear Standard MIDI File (`.mid`) player/exporter**, and **Scala `.scl` / `MTS-ESP` microtuning**—all zero-allocation on the audio thread.
+`libs/fl_seq` combines a **1024-step polymetric sequencer**, **17 conditional triggers**, an **8-mode Euclidean Arpeggiator (`FLA3`)**, the **Macro Arranger (`WORK/FORM`, `FLA2`)**, **25 generative algorithms (`G3:GEN LAB` + 9 solo-authored kernels)**, a **linear Standard MIDI File (`.mid`) player/exporter**, and **Scala `.scl` / `MTS-ESP` microtuning**—all zero-allocation on the audio thread.
 
 ## 1. 1024-Step Polymetric Sequencer (`FLS2` TLV v2)
 
@@ -39,6 +39,11 @@ Generate instant musical patterns per track or as a harmonized 4-track ensemble 
 
 - **`FLM2` Bundles:** Package an entire core sound (`FLV2` TLV) plus its sequencer pattern (`FLS2` v2 TLV) and CRC-32 checksum into one instant kit. **16 curated factory Meta-Presets** ship ready to play (including `Terrain Pulse Kit`, `Supersaw Anthem Seq`, `Sitar Jawari Raga`, and `ChordMem Deep House`).
 - **Microtuning:** Switch instantly across 7 built-in temperaments (`12-TET`, `Just 5-Limit`, `Pythagorean`, `19-TET`, `24-TET`, `31-TET`, `Bohlen-Pierce`), import custom **Scala `.scl`** scales, or slave to **`MTS-ESP`** (`0BSD`).
+
+## 6. Clean-Room Macro Arranger (`WORK/FORM`) & 8-Mode Arpeggiator
+
+- **`fl_macro_arranger` (`FLA2` TLV):** Compose multi-section song forms (`ABA`, `Verse-Chorus`, `Rondo`, `Prog Build`) with per-section bars, time signature (`Aksak`/odd meters), tempo ramps, tension curves, auto-fills, and direct export to `1024`-step `fl_seq_t` or Type 1 SMF `.mid`.
+- **`fl_arp` (`FLA3` TLV):** 8 arpeggiator modes (`UP`, `DOWN`, `UP/DOWN`, `RANDOM`, `CHORD`, `CONVERGE`, `DIVERGE`, `ORDER`) with Bjorklund Euclidean masks, ratchets (`1..4`), latch, and Friberg swing.
 
 ## Try This Right Now
 

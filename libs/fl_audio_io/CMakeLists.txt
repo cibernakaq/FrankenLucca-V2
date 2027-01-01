@@ -2,12 +2,12 @@
 # Isolated vendored decoder translation units (no fl_v2_warnings leakage).
 add_library(fl_audio_decoders_vendor STATIC
     src/fl_audio_decoders_impl.c
-    ${CMAKE_SOURCE_DIR}/third_party/audio_decoders/stb_vorbis.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/audio_decoders/stb_vorbis.c
 )
 target_include_directories(fl_audio_decoders_vendor PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_SOURCE_DIR}/third_party/audio_decoders
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/audio_decoders
 )
 target_compile_definitions(fl_audio_decoders_vendor PRIVATE
     STB_VORBIS_NO_STDIO
