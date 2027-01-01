@@ -287,13 +287,13 @@ static void fl_ui_draw_top_bar(fl_ui_t *ui, const fl_core_t *core, const fl_seq_
     }
 
     /* Compact Right Telemetry: BPM, Voices, LUFS, TP */
-    (void)snprintf(buf, sizeof(buf), "%.0fBPM  %u/32v  %s", (double)bpm,
+    (void)snprintf(buf, sizeof(buf), "%.0fBPM %u/32v %s", (double)bpm,
                    fl_core_active_voices(core),
                    fl_core_compare_is_b(core, at) ? "B" : "A");
-    fl_ui_emit_text(l, 788.0f, 12.0f, 10.0f, FL_UI_ALIGN_RIGHT, c->text, buf);
-    (void)snprintf(buf, sizeof(buf), "%.1f LUFS  TP %.1f",
+    fl_ui_emit_text(l, 742.0f, 12.0f, 9.5f, FL_UI_ALIGN_RIGHT, c->text, buf);
+    (void)snprintf(buf, sizeof(buf), "%.1f LUFS TP %.1f",
                    (double)loud.momentary_lufs, (double)loud.true_peak_db);
-    fl_ui_emit_text(l, 948.0f, 12.0f, 10.0f, FL_UI_ALIGN_RIGHT,
+    fl_ui_emit_text(l, 948.0f, 12.0f, 9.5f, FL_UI_ALIGN_RIGHT,
                     fx.limiter_gr_db < -0.5f ? c->danger : c->accent2, buf);
 }
 
@@ -331,9 +331,9 @@ static void fl_ui_draw_param_strip(fl_ui_t *ui, const fl_core_t *core,
 
         fl_ui_emit_rect(l, x, y, 228.0f, 41.0f, 5.0f, c->card);
         fl_ui_emit_outline(l, x, y, 228.0f, 41.0f, 5.0f, 1.0f, c->border);
-        fl_ui_emit_text(l, x + 10.0f, y + 5.0f, 8.5f, FL_UI_ALIGN_LEFT, c->text_dim, lbl);
+        fl_ui_emit_text(l, x + 10.0f, y + 4.0f, 8.5f, FL_UI_ALIGN_LEFT, c->text_dim, lbl);
         fl_ui_format_param_val(pid, val, norm, vbuf, sizeof(vbuf));
-        fl_ui_emit_text(l, x + 10.0f, y + 17.0f, 11.5f, FL_UI_ALIGN_LEFT, col, vbuf);
+        fl_ui_emit_text(l, x + 10.0f, y + 16.0f, 11.0f, FL_UI_ALIGN_LEFT, col, vbuf);
         if (fabsf(mod_off) > 0.01f) {
             fl_ui_emit_circle(l, x + 216.0f, y + 11.0f, 3.5f, c->accent2);
         }
