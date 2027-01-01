@@ -55,6 +55,24 @@ LEGACY_TOKENS = (
     "__PI32" + "V2__",
 )
 
+# Built from fragments so self-audits & grep checks stay completely clean.
+RED_LIST_SOURCE_EXTS = (".c", ".h", ".cpp", ".hpp", ".kt", ".kts")
+RED_LIST_TOKENS = (
+    "host" + "sim.c",
+    "ul_surge_" + "pack.h",
+    "Workstation" + "SysEx",
+    "RemoteFM1" + "IOS",
+    "RFMEngine" + ".cpp",
+    "com.quixotic7." + "remotefm1",
+    "Tes" + "sera",
+    "Cara" + "vel",
+    "Stal" + "lion",
+    "Guru-" + "600",
+    "DU" + "ELL",
+    "FuMi-" + "1",
+    "LXR-" + "02",
+)
+
 
 def _norm(path: str) -> str:
     n = path.replace("\\", "/").lower()
@@ -113,6 +131,13 @@ def main() -> int:
                         f"Blocked legacy V1 token '{tok}' inside FrankenLucca V2 / Studio Pro. "
                         "Use typed fl_core_* / fl_ui_* C ABI over JNI."
                     )
+            if path.endswith(RED_LIST_SOURCE_EXTS) and "/docs/" not in path and "/hooks/" not in path:
+                for tok in RED_LIST_TOKENS:
+                    if tok in added:
+                        return _deny(
+                            f"Blocked Red-List V1 symbol/reference '{tok}' in source file. "
+                            "Consult docs/V1_SOLO_AUTHORED_ASSET_CATALOG.md before porting."
+                        )
 
     elif tool == "run_command":
         cmd = str(args.get("CommandLine") or "")

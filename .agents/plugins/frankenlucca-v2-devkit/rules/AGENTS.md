@@ -10,6 +10,7 @@ These rules govern the clean-room Open-Core ecosystem:
 3. **Plan Completeness & End-to-End Wiring Gate:** Verify every new DSP engine, parameter, or FX end-to-end across `fl_params` → `fl_tlv` → `fl_engine_registry` / `fl_engine_meta` → `fl_presets` → `fl_ui_core` → Kotlin `FlParamId` / `ViewModel` / `DECK` → tests → catalog.
 4. **Academic Mathematical Verification Rule:** Verify governing equations, stability/CFL bounds, `FS` invariance, and published critiques against peer-reviewed literature before coding DSP changes. Record citations and deviations in `docs/ACADEMIC_REFERENCES.md`.
 5. **Ask-User Docs Gate & Visual Parity:** Ask before rewriting user-facing manuals unless requested; verify UI changes with real tablet captures against V1 flagship ergonomics (`0` scroll, `>= 10–12 sp`, zero label clipping).
+6. **Mandatory V1 Catalog Consultation Rule:** Before coding new modules, consult `FrankenLucca V2/docs/V1_SOLO_AUTHORED_ASSET_CATALOG.md` and its 4 companion inventories (`UI_CORE_REUSE_NOTES.md`, `UI_REUSE_INVENTORY.md`, both `TEST_REUSE_INVENTORY.md`). Port only `100% ORIGINAL_SOLO_AUTHORED` assets with `SPDX-License-Identifier` + `FL-Provenance`, log in `docs/*_PROVENANCE_PORT_LOG.md`, and NEVER touch any Red-List file or the 10 upstream docs.
 
 ## Included Specialists & Skills
 - **Subagents:** `dsp-neon-architect`, `audio-qa-verifier`, `sbc-portability-auditor`, `studio-pro-compose-designer`.
