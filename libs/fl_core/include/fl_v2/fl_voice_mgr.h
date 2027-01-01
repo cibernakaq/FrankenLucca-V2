@@ -13,6 +13,7 @@
 #include "fl_v2/fl_env.h"
 #include "fl_v2/fl_lfo.h"
 #include "fl_v2/fl_params.h"
+#include "fl_v2/fl_slope_gen.h"
 #include "fl_v2/fl_smat.h"
 #include "fl_v2/fl_tuning.h"
 
@@ -26,9 +27,10 @@ extern "C" {
 #define FL_MPE_CHANNELS   16u
 #define FL_VOICE_SUBBLOCK 64u
 
-#define FL_PART_NORMAL 0u
-#define FL_PART_LAYER  1u
-#define FL_PART_SPLIT  2u
+#define FL_PART_NORMAL      0u
+#define FL_PART_LAYER       1u
+#define FL_PART_SPLIT       2u
+#define FL_PART_ROUND_ROBIN 3u
 
 typedef enum fl_voice_state {
     FL_VOICE_IDLE      = 0,
@@ -60,6 +62,21 @@ typedef struct fl_track_cfg {
     float    params[FL_PARAM_COUNT];
     fl_smat_t smat;
     float    last_mod_dsts[FL_MOD_DST_COUNT];
+    /* Extended modulation parameters (INT-2) */
+    uint8_t  lfo_sync[2];
+    float    lfo_delay_ms[2];
+    float    lfo_fade_ms[2];
+    float    lfo_phase_off[2];
+    float    lfo_sh_slew_ms[2];
+    uint8_t  lfo_one_shot[2];
+    uint8_t  slope_mode;
+    float    slope_rate_hz;
+    float    slope_shape;
+    float    slope_curve;
+    float    slope_smooth;
+    float    slope_shift;
+    uint8_t  mseg_bpm_sync;
+    float    mseg_div_beats;
 } fl_track_cfg_t;
 
 typedef struct fl_voice {
@@ -68,6 +85,7 @@ typedef struct fl_voice {
     fl_env_mseg_t    mseg;
     fl_lfo_t         lfo1;
     fl_lfo_t         lfo2;
+    fl_slope_gen_t   slope_gen;
     float            velocity;
     float            bend_semitones;
     float            pressure;
@@ -126,6 +144,9 @@ typedef struct fl_voice_mgr {
     const float              *ext_in_l;
     const float              *ext_in_r;
     uint32_t                  ext_in_offset;
+    float                     npu_x;
+    float                     npu_y;
+    uint32_t                  rr_cursor;
 } fl_voice_mgr_t;
 
 int      fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,

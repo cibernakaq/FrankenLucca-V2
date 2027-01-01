@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 add_library(fl_ui_core STATIC
     src/fl_ui_core.c
+    src/fl_ui_palettes.c
+    src/fl_ui_fft.c
     src/fl_ui_pages_main.c
     src/fl_ui_pages_deep.c
+    src/fl_ui_pages_ext.c
     src/fl_ui_page_arranger.c
     src/fl_ui_vis3d.c
     src/fl_ui_raster.c

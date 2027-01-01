@@ -283,6 +283,25 @@ size_t fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t capacity)
     snap.smat = core->trk_shadow[t].smat;
     snap.mseg_node_count = core->shadow_mseg_count;
     for (i = 0u; i < snap.mseg_node_count && i < FL_MSEG_MAX_NODES; ++i) { snap.mseg_nodes[i] = core->shadow_mseg[i]; }
+    snap.has_ext = 1u;
+    for (i = 0u; i < FL_SEND_BUS_COUNT; ++i) { snap.send_lvl[i] = fl_core_get_track_send(core, t, i); }
+    snap.arp_enabled = core->arp_shadow[t].enabled;
+    snap.arp_mode = core->arp_shadow[t].mode;
+    snap.arp_octaves = core->arp_shadow[t].octaves;
+    snap.arp_latch = core->arp_shadow[t].latch;
+    snap.arp_div_idx = core->arp_shadow[t].div_idx;
+    snap.arp_ratchet = core->arp_shadow[t].ratchet;
+    snap.arp_euclid_k = core->arp_shadow[t].euclid_k;
+    snap.arp_euclid_n = core->arp_shadow[t].euclid_n;
+    snap.arp_bpm = core->arp_shadow[t].bpm;
+    snap.arp_gate_pct = core->arp_shadow[t].gate_pct;
+    snap.arp_swing = core->arp_shadow[t].swing;
+    snap.slope_mode = core->voice_mgr.tracks[t].slope_mode;
+    snap.slope_rate_hz = core->voice_mgr.tracks[t].slope_rate_hz;
+    snap.slope_shape = core->voice_mgr.tracks[t].slope_shape;
+    snap.slope_curve = core->voice_mgr.tracks[t].slope_curve;
+    snap.slope_smooth = core->voice_mgr.tracks[t].slope_smooth;
+    snap.slope_shift = core->voice_mgr.tracks[t].slope_shift;
     return fl_tlv_encode_snapshot(&snap, buf, capacity);
 }
 
@@ -301,6 +320,30 @@ fl_tlv_status_t fl_core_load_state(fl_core_t *core, const uint8_t *buf, size_t l
         (void)fl_core_set_smat_slot_ex(core, t, i, (fl_mod_src_t)sl->src, (fl_mod_dst_t)sl->dst,
                                        (fl_mod_src_t)sl->via_src, sl->amount,
                                        (fl_mod_curve_t)sl->curve, (fl_mod_polarity_t)sl->polarity, (int)sl->bypass);
+        if (sl->slew_rise_ms > 0.0f || sl->slew_fall_ms > 0.0f) {
+            (void)fl_core_set_smat_slew(core, t, i, sl->slew_rise_ms, sl->slew_fall_ms);
+        }
+    }
+    if (snap.has_ext) {
+        fl_arp_config_t ac;
+        for (i = 0u; i < FL_SEND_BUS_COUNT; ++i) {
+            fl_core_set_track_send(core, t, i, snap.send_lvl[i]);
+        }
+        ac.enabled = snap.arp_enabled;
+        ac.mode = snap.arp_mode;
+        ac.octaves = snap.arp_octaves;
+        ac.latch = snap.arp_latch;
+        ac.div_idx = snap.arp_div_idx;
+        ac.ratchet = snap.arp_ratchet;
+        ac.euclid_k = snap.arp_euclid_k;
+        ac.euclid_n = snap.arp_euclid_n;
+        ac.bpm = snap.arp_bpm;
+        ac.gate_pct = snap.arp_gate_pct;
+        ac.swing = snap.arp_swing;
+        fl_core_set_arp_config(core, t, &ac);
+        fl_core_set_slope_gen(core, t, snap.slope_mode, snap.slope_rate_hz,
+                              snap.slope_shape, snap.slope_curve,
+                              snap.slope_smooth, snap.slope_shift);
     }
     if (snap.mseg_node_count > 0u) {
         core->shadow_mseg_count = snap.mseg_node_count;

@@ -93,6 +93,17 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
         mseg_cnt = FL_MSEG_MAX_NODES;
     }
     payload_bytes += (size_t)mseg_cnt * (4u + 16u);
+    if (snap->has_ext) {
+        payload_bytes += (4u + 12u); /* SEND_CFG */
+        payload_bytes += (4u + 20u); /* ARP_CFG */
+        payload_bytes += (4u + 24u); /* SLOPE_CFG */
+    }
+    for (i = 0u; i < FL_SMAT_MAX_SLOTS; ++i) {
+        const fl_smat_slot_t *sl = &snap->smat.slots[i];
+        if (sl->enabled && (sl->slew_rise_ms > 0.0f || sl->slew_fall_ms > 0.0f)) {
+            payload_bytes += (4u + 12u); /* SMAT_SLEW */
+        }
+    }
     total_bytes = FL_TLV_HEADER_BYTES + payload_bytes;
 
     if (buf == NULL || capacity < total_bytes) {
@@ -155,6 +166,57 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
         fl_put_f32_le(buf + off + 12u, n->level);
         fl_put_f32_le(buf + off + 16u, n->curve);
         off += 20u;
+    }
+
+    if (snap->has_ext) {
+        fl_put_le16(buf + off, FL_TLV_TAG_SEND_CFG);
+        fl_put_le16(buf + off + 2u, 12u);
+        fl_put_f32_le(buf + off + 4u, snap->send_lvl[0]);
+        fl_put_f32_le(buf + off + 8u, snap->send_lvl[1]);
+        fl_put_f32_le(buf + off + 12u, snap->send_lvl[2]);
+        off += 16u;
+
+        fl_put_le16(buf + off, FL_TLV_TAG_ARP_CFG);
+        fl_put_le16(buf + off + 2u, 20u);
+        buf[off + 4u] = snap->arp_enabled;
+        buf[off + 5u] = snap->arp_mode;
+        buf[off + 6u] = snap->arp_octaves;
+        buf[off + 7u] = snap->arp_latch;
+        buf[off + 8u] = snap->arp_div_idx;
+        buf[off + 9u] = snap->arp_ratchet;
+        buf[off + 10u] = snap->arp_euclid_k;
+        buf[off + 11u] = snap->arp_euclid_n;
+        fl_put_f32_le(buf + off + 12u, snap->arp_bpm);
+        fl_put_f32_le(buf + off + 16u, snap->arp_gate_pct);
+        fl_put_f32_le(buf + off + 20u, snap->arp_swing);
+        off += 24u;
+
+        fl_put_le16(buf + off, FL_TLV_TAG_SLOPE_CFG);
+        fl_put_le16(buf + off + 2u, 24u);
+        buf[off + 4u] = snap->slope_mode;
+        buf[off + 5u] = 0u;
+        fl_put_le16(buf + off + 6u, 0u);
+        fl_put_f32_le(buf + off + 8u, snap->slope_rate_hz);
+        fl_put_f32_le(buf + off + 12u, snap->slope_shape);
+        fl_put_f32_le(buf + off + 16u, snap->slope_curve);
+        fl_put_f32_le(buf + off + 20u, snap->slope_smooth);
+        fl_put_f32_le(buf + off + 24u, snap->slope_shift);
+        off += 28u;
+    }
+
+    for (i = 0u; i < FL_SMAT_MAX_SLOTS; ++i) {
+        const fl_smat_slot_t *sl = &snap->smat.slots[i];
+        if (!sl->enabled || (sl->slew_rise_ms <= 0.0f && sl->slew_fall_ms <= 0.0f)) {
+            continue;
+        }
+        fl_put_le16(buf + off, FL_TLV_TAG_SMAT_SLEW);
+        fl_put_le16(buf + off + 2u, 12u);
+        buf[off + 4u] = (uint8_t)i;
+        buf[off + 5u] = 0u;
+        fl_put_le16(buf + off + 6u, 0u);
+        fl_put_f32_le(buf + off + 8u, sl->slew_rise_ms);
+        fl_put_f32_le(buf + off + 12u, sl->slew_fall_ms);
+        off += 16u;
     }
 
     crc = fl_tlv_crc32(buf + FL_TLV_HEADER_BYTES, payload_bytes);
@@ -357,6 +419,74 @@ fl_tlv_status_t fl_tlv_decode_snapshot(const uint8_t *buf, size_t len, fl_tlv_sn
             if ((uint32_t)idx + 1u > tmp.mseg_node_count) {
                 tmp.mseg_node_count = (uint32_t)idx + 1u;
             }
+            break;
+        }
+        case FL_TLV_TAG_SEND_CFG: {
+            uint32_t sb;
+            if (rec_len != 12u) { return FL_TLV_ERR_BAD_RECORD_LEN; }
+            for (sb = 0u; sb < 3u; ++sb) {
+                float sv = fl_get_f32_le(rec + sb * 4u);
+                if (!isfinite(sv)) { return FL_TLV_ERR_NON_FINITE; }
+                if (sv < 0.0f || sv > 1.0f) { return FL_TLV_ERR_OUT_OF_RANGE; }
+                tmp.send_lvl[sb] = sv;
+            }
+            tmp.has_ext = 1u;
+            break;
+        }
+        case FL_TLV_TAG_ARP_CFG: {
+            float bpm, gate, swg;
+            if (rec_len != 20u) { return FL_TLV_ERR_BAD_RECORD_LEN; }
+            bpm = fl_get_f32_le(rec + 8u);
+            gate = fl_get_f32_le(rec + 12u);
+            swg = fl_get_f32_le(rec + 16u);
+            if (!isfinite(bpm) || !isfinite(gate) || !isfinite(swg)) { return FL_TLV_ERR_NON_FINITE; }
+            if (bpm < 20.0f || bpm > 300.0f || gate < 1.0f || gate > 100.0f || swg < 0.0f || swg > 0.5f) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            tmp.arp_enabled = rec[0] ? 1u : 0u;
+            tmp.arp_mode = rec[1];
+            tmp.arp_octaves = rec[2];
+            tmp.arp_latch = rec[3] ? 1u : 0u;
+            tmp.arp_div_idx = rec[4];
+            tmp.arp_ratchet = rec[5];
+            tmp.arp_euclid_k = rec[6];
+            tmp.arp_euclid_n = rec[7];
+            tmp.arp_bpm = bpm;
+            tmp.arp_gate_pct = gate;
+            tmp.arp_swing = swg;
+            tmp.has_ext = 1u;
+            break;
+        }
+        case FL_TLV_TAG_SLOPE_CFG: {
+            float rt, sh, cr, sm, sf;
+            if (rec_len != 24u) { return FL_TLV_ERR_BAD_RECORD_LEN; }
+            rt = fl_get_f32_le(rec + 4u);
+            sh = fl_get_f32_le(rec + 8u);
+            cr = fl_get_f32_le(rec + 12u);
+            sm = fl_get_f32_le(rec + 16u);
+            sf = fl_get_f32_le(rec + 20u);
+            if (!isfinite(rt) || !isfinite(sh) || !isfinite(cr) || !isfinite(sm) || !isfinite(sf)) {
+                return FL_TLV_ERR_NON_FINITE;
+            }
+            tmp.slope_mode = rec[0];
+            tmp.slope_rate_hz = rt;
+            tmp.slope_shape = sh;
+            tmp.slope_curve = cr;
+            tmp.slope_smooth = sm;
+            tmp.slope_shift = sf;
+            tmp.has_ext = 1u;
+            break;
+        }
+        case FL_TLV_TAG_SMAT_SLEW: {
+            uint8_t slot;
+            float rise, fall;
+            if (rec_len != 12u) { return FL_TLV_ERR_BAD_RECORD_LEN; }
+            slot = rec[0];
+            rise = fl_get_f32_le(rec + 4u);
+            fall = fl_get_f32_le(rec + 8u);
+            if (!isfinite(rise) || !isfinite(fall)) { return FL_TLV_ERR_NON_FINITE; }
+            if (slot >= FL_SMAT_MAX_SLOTS || rise < 0.0f || fall < 0.0f) { return FL_TLV_ERR_OUT_OF_RANGE; }
+            (void)fl_smat_set_slot_slew(&tmp.smat, slot, rise, fall);
             break;
         }
         default:

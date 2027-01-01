@@ -97,13 +97,15 @@ static int test_touch_interactions(void)
         fprintf(stderr, "FAIL: tap T2 on HOME\n"); ok = 0; goto done;
     }
 
-    /* Tap visualizer (left well) -> cycle mode RADIAL -> SPECTRUM */
+    /* Tap visualizer (left well) -> cycle mode RADIAL -> WATERFALL */
     if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 220.0f, 300.0f) ||
-        fl_ui_get_vis_mode(ui) != FL_UI_VIS_SPECTRUM) {
+        fl_ui_get_vis_mode(ui) != FL_UI_VIS_WATERFALL) {
         fprintf(stderr, "FAIL: tap visualizer cycle\n"); ok = 0; goto done;
     }
 
-    /* Tap FLT tab (index 2) */
+    /* Enable optional top nav tabs before testing tab tap, then tap FLT tab (index 2) */
+    fl_ui_set_show_nav_tabs(ui, 1);
+    fl_ui_build_frame(ui, core, seq, list);
     if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 54.0f + 2.0f * 62.0f + 20.0f, 15.0f) ||
         fl_ui_get_page(ui) != FL_UI_PAGE_FLT) {
         fprintf(stderr, "FAIL: tap FLT tab\n"); ok = 0; goto done;
@@ -163,12 +165,20 @@ static int test_touch_interactions(void)
         }
     }
 
-    /* SYS tab: pick DAYLIGHT palette (index 3) */
+    /* SYS tab: pick DAYLIGHT palette (index 10 -> row 1, col 3 in 3x7 grid) */
     fl_ui_set_page(ui, FL_UI_PAGE_SYS);
     fl_ui_build_frame(ui, core, seq, list);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 12.0f + 3.0f * 189.0f + 50.0f, 178.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 12.0f + 3.0f * 135.0f + 50.0f, 156.0f + 34.0f + 14.0f);
     if (fl_ui_get_palette(ui) != FL_UI_PAL_DAYLIGHT) {
         fprintf(stderr, "FAIL: SYS palette tap\n"); ok = 0; goto done;
+    }
+    /* SYS tab: default nav tabs OFF, tap toggle to turn ON */
+    if (fl_ui_get_show_nav_tabs(ui) != 1) {
+        fprintf(stderr, "FAIL: show_nav_tabs state before toggle\n"); ok = 0; goto done;
+    }
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 400.0f, 344.0f);
+    if (fl_ui_get_show_nav_tabs(ui) != 0) {
+        fprintf(stderr, "FAIL: SYS nav tabs toggle tap\n"); ok = 0; goto done;
     }
 done:
     free(list); fl_ui_destroy(ui); fl_seq_destroy(seq); fl_core_destroy(core);
@@ -259,6 +269,6 @@ int main(void)
     if (!test_touch_interactions())     { return 1; }
     if (!test_encoders_and_isolation()) { return 1; }
     if (!test_rgba_rasterizer())        { return 1; }
-    printf("test_ui_core: PASS (9 pages x 5 palettes, touch, 12 enc, isolation, RGBA8888)\n");
+    printf("test_ui_core: PASS (9 pages x 21 palettes, nav tabs, touch, 12 enc, isolation, RGBA8888)\n");
     return 0;
 }

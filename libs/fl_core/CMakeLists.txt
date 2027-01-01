@@ -8,6 +8,9 @@ add_library(fl_core STATIC
     src/fl_voice_render.c
     src/fl_track_dsp.c
     src/fl_send_bus.c
+    src/fl_arp.c
+    src/fl_core_ext.c
+    src/fl_perf_layer.c
     src/fl_mutate.c
     src/fl_tlv.c
     src/fl_core.c
@@ -21,7 +24,7 @@ target_include_directories(fl_core PUBLIC
 
 target_link_libraries(fl_core
     PUBLIC fl::hal fl::simd fl::dsp fl::fx
-    PRIVATE fl_v2_warnings
+    PRIVATE fl::audio_io fl::wasm fl_v2_warnings
 )
 
 if(NOT MSVC)

@@ -57,7 +57,7 @@ static int test_roundtrip_and_forward_compat(void)
     fl_core_t *src = fl_core_create(&cfg);
     fl_core_t *dst = fl_core_create(&cfg);
     uint8_t buf[4096];
-    uint8_t ext[1056];
+    uint8_t ext[4096];
     size_t need;
     size_t written;
     fl_tlv_status_t st;
@@ -142,7 +142,7 @@ static int test_error_rejections_and_fuzz(void)
     fl_core_config_t cfg = fl_core_default_config(48000.0, 256u);
     fl_core_t *core = fl_core_create(&cfg);
     uint8_t base[4096];
-    uint8_t work[1024];
+    uint8_t work[4096];
     size_t base_len;
     fl_tlv_snapshot_t snap;
     uint32_t rng = 0x13579BDFu;
@@ -154,7 +154,7 @@ static int test_error_rejections_and_fuzz(void)
 
     fl_core_set_param(core, FL_PARAM_MASTER_GAIN, 0.33f);
     base_len = fl_core_save_state(core, base, sizeof(base));
-    if (base_len == 0u || base_len > 900u) {
+    if (base_len == 0u || base_len > 2048u) {
         fl_core_destroy(core);
         return 0;
     }

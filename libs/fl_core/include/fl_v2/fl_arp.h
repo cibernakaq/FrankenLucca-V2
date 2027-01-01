@@ -10,11 +10,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "fl_v2/fl_core.h"
-
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+typedef struct fl_core fl_core_t;
 
 #define FL_ARP_MAX_HELD    16u
 #define FL_ARP_MAX_ACTIVE  16u

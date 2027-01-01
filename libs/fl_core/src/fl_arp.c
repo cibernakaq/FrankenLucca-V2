@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* FL-Provenance: CLEAN_ROOM_V2 */
 #include "fl_v2/fl_arp.h"
+#include "fl_v2/fl_core.h"
 #include "fl_v2/fl_tlv.h"
+#include "fl_v2/fl_voice_mgr.h"
 
 #include <math.h>
 #include <stddef.h>
@@ -239,17 +241,35 @@ void fl_arp_clear_notes(fl_arp_t *arp, fl_core_t *core, uint32_t track)
     fl_arp_reset(arp);
 }
 
-static void fl_arp_emit_note(fl_arp_t *arp, fl_core_t *core, uint8_t ch,
+static void fl_arp_send_on(fl_core_t *core, fl_voice_mgr_t *vm, uint8_t ch, uint8_t note, uint8_t vel)
+{
+    if (vm != NULL) {
+        fl_voice_mgr_note_on_track(vm, (uint32_t)(ch & 0x07u), ch, note, (float)vel / 127.0f);
+    } else if (core != NULL) {
+        fl_core_note_on_ch(core, ch, note, vel);
+    }
+}
+
+static void fl_arp_send_off(fl_core_t *core, fl_voice_mgr_t *vm, uint8_t ch, uint8_t note)
+{
+    if (vm != NULL) {
+        fl_voice_mgr_note_off(vm, ch, note);
+    } else if (core != NULL) {
+        fl_core_note_off_ch(core, ch, note, 0u);
+    }
+}
+
+static void fl_arp_emit_note(fl_arp_t *arp, fl_core_t *core, fl_voice_mgr_t *vm, uint8_t ch,
                              uint8_t note, uint8_t vel, uint32_t gate_samples)
 {
     uint32_t i;
     uint32_t free_idx = FL_ARP_MAX_ACTIVE;
-    if (core == NULL) { return; }
+    if (core == NULL && vm == NULL) { return; }
     if (gate_samples == 0u) { gate_samples = 1u; }
 
     for (i = 0u; i < FL_ARP_MAX_ACTIVE; ++i) {
         if (arp->active[i].active && arp->active[i].note == note && arp->active[i].channel == ch) {
-            fl_core_note_off_ch(core, ch, note, 0u);
+            fl_arp_send_off(core, vm, ch, note);
             free_idx = i;
             break;
         }
@@ -259,14 +279,14 @@ static void fl_arp_emit_note(fl_arp_t *arp, fl_core_t *core, uint8_t ch,
     }
     if (free_idx == FL_ARP_MAX_ACTIVE) {
         free_idx = 0u;
-        fl_core_note_off_ch(core, arp->active[0].channel, arp->active[0].note, 0u);
+        fl_arp_send_off(core, vm, arp->active[0].channel, arp->active[0].note);
     }
 
     arp->active[free_idx].active = 1u;
     arp->active[free_idx].channel = ch;
     arp->active[free_idx].note = note;
     arp->active[free_idx].rem_samples = gate_samples;
-    fl_core_note_on_ch(core, ch, note, vel);
+    fl_arp_send_on(core, vm, ch, note, vel);
     arp->triggers_fired++;
 }
 
@@ -314,7 +334,7 @@ static uint32_t fl_arp_step_samples(const fl_arp_t *arp, uint32_t step_idx)
     return (uint32_t)samp;
 }
 
-static void fl_arp_trigger_step(fl_arp_t *arp, fl_core_t *core, uint8_t ch, uint32_t sub_dur)
+static void fl_arp_trigger_step(fl_arp_t *arp, fl_core_t *core, fl_voice_mgr_t *vm, uint8_t ch, uint32_t sub_dur)
 {
     uint8_t notes[FL_ARP_MAX_HELD];
     uint8_t vels[FL_ARP_MAX_HELD];
@@ -348,7 +368,7 @@ static void fl_arp_trigger_step(fl_arp_t *arp, fl_core_t *core, uint8_t ch, uint
             for (i = 0u; i < arp->held_count; ++i) {
                 uint32_t midi = (uint32_t)notes[i] + oct * 12u;
                 if (midi <= 127u) {
-                    fl_arp_emit_note(arp, core, ch, (uint8_t)midi, vels[i], gate_samp);
+                    fl_arp_emit_note(arp, core, vm, ch, (uint8_t)midi, vels[i], gate_samp);
                 }
             }
         }
@@ -404,12 +424,12 @@ static void fl_arp_trigger_step(fl_arp_t *arp, fl_core_t *core, uint8_t ch, uint
     {
         uint32_t midi = (uint32_t)notes[pick] + oct * 12u;
         if (midi > 127u) { midi = 127u; }
-        fl_arp_emit_note(arp, core, ch, (uint8_t)midi, vels[pick], gate_samp);
+        fl_arp_emit_note(arp, core, vm, ch, (uint8_t)midi, vels[pick], gate_samp);
     }
 }
 
-void fl_arp_process_block(fl_arp_t *arp, fl_core_t *core,
-                          uint32_t track, uint32_t frames)
+static void fl_arp_process_block_impl(fl_arp_t *arp, fl_core_t *core, fl_voice_mgr_t *vm,
+                                      uint32_t track, uint32_t frames)
 {
     uint32_t rem = frames;
     uint8_t ch = (uint8_t)(track & 0x0Fu);
@@ -422,9 +442,7 @@ void fl_arp_process_block(fl_arp_t *arp, fl_core_t *core,
         for (i = 0u; i < FL_ARP_MAX_ACTIVE; ++i) {
             if (arp->active[i].active) {
                 if (arp->active[i].rem_samples <= frames) {
-                    if (core != NULL) {
-                        fl_core_note_off_ch(core, arp->active[i].channel, arp->active[i].note, 0u);
-                    }
+                    fl_arp_send_off(core, vm, arp->active[i].channel, arp->active[i].note);
                     arp->active[i].active = 0u;
                     arp->active[i].rem_samples = 0u;
                 } else {
@@ -442,7 +460,7 @@ void fl_arp_process_block(fl_arp_t *arp, fl_core_t *core,
             uint32_t rat = (uint32_t)arp->cfg.ratchet;
             uint32_t sub_dur = step_dur / rat;
             if (sub_dur < 1u) { sub_dur = 1u; }
-            fl_arp_trigger_step(arp, core, ch, sub_dur);
+            fl_arp_trigger_step(arp, core, vm, ch, sub_dur);
             arp->sub_idx++;
             if (arp->sub_idx >= rat) {
                 arp->sub_idx = 0u;
@@ -455,9 +473,7 @@ void fl_arp_process_block(fl_arp_t *arp, fl_core_t *core,
         for (i = 0u; i < FL_ARP_MAX_ACTIVE; ++i) {
             if (arp->active[i].active) {
                 if (arp->active[i].rem_samples <= adv) {
-                    if (core != NULL) {
-                        fl_core_note_off_ch(core, arp->active[i].channel, arp->active[i].note, 0u);
-                    }
+                    fl_arp_send_off(core, vm, arp->active[i].channel, arp->active[i].note);
                     arp->active[i].active = 0u;
                     arp->active[i].rem_samples = 0u;
                 } else {
@@ -468,6 +484,16 @@ void fl_arp_process_block(fl_arp_t *arp, fl_core_t *core,
         arp->samples_to_next -= adv;
         rem -= adv;
     }
+}
+
+void fl_arp_process_block(fl_arp_t *arp, fl_core_t *core, uint32_t track, uint32_t frames)
+{
+    fl_arp_process_block_impl(arp, core, NULL, track, frames);
+}
+
+void fl_arp_process_block_rt(fl_arp_t *arp, fl_voice_mgr_t *vm, uint32_t track, uint32_t frames)
+{
+    fl_arp_process_block_impl(arp, NULL, vm, track, frames);
 }
 
 size_t fl_arp_save_tlv(const fl_arp_t *arp, uint8_t *buf, size_t cap)

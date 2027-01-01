@@ -12,12 +12,14 @@
 
 static const char *const k_src_names[FL_MOD_SRC_COUNT] = {
     "OFF", "ENV_A", "ENV_M", "MSEG", "LFO1", "LFO2", "VEL",
-    "PRESS", "SLIDE", "PITCH", "KEY", "MW", "FLAV", "RND"
+    "PRESS", "SLIDE", "PITCH", "KEY", "MW", "FLAV", "RND",
+    "SLOPE", "NPU_X", "NPU_Y"
 };
 
 static const char *const k_dst_names[FL_MOD_DST_COUNT] = {
     "OFF", "PITCH", "DETUNE", "PW", "AMP", "PAN", "LFO1R",
-    "CUTOFF", "RESO", "M1", "M2", "M3", "M4", "MORPH", "FXMIX"
+    "CUTOFF", "RESO", "M1", "M2", "M3", "M4", "MORPH", "FXMIX",
+    "M5", "M6", "M7", "M8", "SEND1", "SEND2"
 };
 
 static const char *const k_trig_names[17] = {
@@ -40,6 +42,23 @@ void fl_ui_render_mod(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
         (void)snprintf(buf, sizeof(buf), "S%u-%u", p * 8u + 1u, p * 8u + 8u);
         fl_ui_emit_text(l, px + 46.0f, 149.0f, 11.0f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, buf);
         fl_ui_add_hit(ui, px, 140.0f, 92.0f, 28.0f, FL_HIT_MOD_PAGE, (uint16_t)p, 0u);
+    }
+    /* Dual-LFO + NPU XY mini-orbit badge */
+    {
+        float mods[FL_MOD_DST_COUNT];
+        float ox = 796.0f, oy = 140.0f, ow = 152.0f, oh = 28.0f;
+        float lx = fl_ui_clampf(fl_core_get_param(core, FL_PARAM_LFO1_RATE_HZ) / 20.0f, 0.0f, 1.0f);
+        float ly = fl_ui_clampf(fl_core_get_param(core, FL_PARAM_LFO2_RATE_HZ) / 20.0f, 0.0f, 1.0f);
+        float lfo_x, lfo_y;
+        fl_core_get_mod_telemetry(core, at, mods);
+        lfo_x = ox + 12.0f + fl_ui_clampf(0.5f + mods[FL_MOD_DST_MACRO_0] * 0.5f, 0.0f, 1.0f) * 20.0f;
+        lfo_y = oy + 6.0f + fl_ui_clampf(0.5f - mods[FL_MOD_DST_FILTER_CUTOFF] * 0.5f, 0.0f, 1.0f) * 16.0f;
+        fl_ui_emit_rect(l, ox, oy, ow, oh, 5.0f, c->card);
+        fl_ui_emit_outline(l, ox, oy, ow, oh, 5.0f, 1.0f, c->border);
+        fl_ui_emit_circle(l, ox + 22.0f, oy + 14.0f, 9.0f, c->grid);
+        fl_ui_emit_circle(l, lfo_x, lfo_y, 3.0f, c->accent2);
+        (void)snprintf(buf, sizeof(buf), "L1:%.1f L2:%.1fHz", (double)(lx * 20.0f), (double)(ly * 20.0f));
+        fl_ui_emit_text(l, ox + 38.0f, oy + 9.0f, 9.5f, FL_UI_ALIGN_LEFT, c->accent2, buf);
     }
 
     for (r = 0u; r < 8u; ++r) {
@@ -133,17 +152,39 @@ void fl_ui_render_fx(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     }
     fl_ui_emit_poly(l, px, py, 48u, 2.5f, c->accent2);
 
-    /* #61 DYNEQ 8-Band Hanging GR Meters */
+    /* #61 DYNEQ 8-Band Hanging GR Meters + Rolling BS.1770-4 LUFS/GR History */
     fl_ui_emit_rect(l, 486.0f, 202.0f, 462.0f, 346.0f, 8.0f, c->card);
     fl_ui_emit_outline(l, 486.0f, 202.0f, 462.0f, 346.0f, 8.0f, 1.0f, c->border);
     (void)snprintf(buf, sizeof(buf), "#61 DYNEQ 8-BAND GR  |  LIM %.1f dB", (double)fx.limiter_gr_db);
     fl_ui_emit_text(l, 502.0f, 216.0f, 11.0f, FL_UI_ALIGN_LEFT, c->accent, buf);
     for (i = 0u; i < FL_DYNEQ_BANDS; ++i) {
         float bx = 508.0f + (float)i * 53.0f;
-        float gr_norm = fl_ui_clampf(fabsf(fx.dyneq_gr_db[i]) / 18.0f, 0.05f, 1.0f);
-        fl_ui_emit_rect(l, bx, 250.0f, 40.0f, 260.0f, 4.0f, c->grid);
-        fl_ui_emit_rect(l, bx, 250.0f, 40.0f, 260.0f * gr_norm, 4.0f,
+        float gr_norm = fl_ui_clampf(fabsf(fx.dyneq_gr_db[i]) / 18.0f, 0.02f, 1.0f);
+        fl_ui_emit_rect(l, bx, 244.0f, 40.0f, 182.0f, 4.0f, c->grid);
+        fl_ui_emit_rect(l, bx, 244.0f, 40.0f, 182.0f * gr_norm, 4.0f,
                         (fx.dyneq_gr_db[i] < -1.0f) ? c->warn : c->accent2);
+    }
+    {
+        fl_loudness_telemetry_t ld;
+        uint32_t h;
+        fl_core_get_loudness_telemetry(core, &ld);
+        ui->lufs_hist[ui->hist_head % 48u] = fl_ui_clampf((ld.momentary_lufs + 48.0f) / 48.0f, 0.0f, 1.0f);
+        ui->gr_hist[ui->hist_head % 48u] = fl_ui_clampf(fabsf(fx.limiter_gr_db) / 18.0f, 0.0f, 1.0f);
+        ui->hist_head = (uint8_t)((ui->hist_head + 1u) % 48u);
+        fl_ui_emit_rect(l, 502.0f, 438.0f, 430.0f, 96.0f, 5.0f, c->bg);
+        fl_ui_emit_outline(l, 502.0f, 438.0f, 430.0f, 96.0f, 5.0f, 1.0f, c->grid);
+        fl_ui_emit_text(l, 512.0f, 444.0f, 9.0f, FL_UI_ALIGN_LEFT, c->accent2, "BS.1770-4 LUFS / GR HISTORY");
+        for (h = 0u; h < 48u; ++h) {
+            uint32_t idx = (ui->hist_head + h) % 48u;
+            px[h] = 510.0f + ((float)h / 47.0f) * 414.0f;
+            py[h] = 526.0f - ui->lufs_hist[idx] * 64.0f;
+        }
+        fl_ui_emit_poly(l, px, py, 48u, 2.0f, c->accent2);
+        for (h = 0u; h < 48u; ++h) {
+            uint32_t idx = (ui->hist_head + h) % 48u;
+            py[h] = 462.0f + ui->gr_hist[idx] * 60.0f;
+        }
+        fl_ui_emit_poly(l, px, py, 48u, 1.6f, c->danger);
     }
 }
 
@@ -230,19 +271,20 @@ void fl_ui_render_seq(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
 void fl_ui_render_presets(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
-    static const char *const k_fams[7] = {
-        "VA/Analog", "FM/Phase", "Wavetable", "Physical", "Vocal", "Granular", "Spectral"
+    static const char *const k_fams[9] = {
+        "VA/Analog", "FM/Phase", "Wavetable", "Physical", "Vocal",
+        "Granular", "Spectral", "Noise/Perc", "Hybrid/SF"
     };
     uint32_t i, row = 0u, shown = 0u;
     uint32_t at = fl_core_get_active_track(core);
     (void)seq;
 
-    for (i = 0u; i < 7u; ++i) {
-        float y = 142.0f + (float)i * 57.0f;
+    for (i = 0u; i < 9u; ++i) {
+        float y = 142.0f + (float)i * 44.0f;
         int act = (ui->prst_family == i);
-        fl_ui_emit_rect(l, 12.0f, y, 224.0f, 49.0f, 6.0f, act ? c->accent : c->card);
-        fl_ui_emit_text(l, 28.0f, y + 18.0f, 12.0f, FL_UI_ALIGN_LEFT, act ? c->bg : c->text, k_fams[i]);
-        fl_ui_add_hit(ui, 12.0f, y, 224.0f, 49.0f, FL_HIT_PRST_FAMILY, (uint16_t)i, 0u);
+        fl_ui_emit_rect(l, 12.0f, y, 224.0f, 38.0f, 6.0f, act ? c->accent : c->card);
+        fl_ui_emit_text(l, 28.0f, y + 13.0f, 11.0f, FL_UI_ALIGN_LEFT, act ? c->bg : c->text, k_fams[i]);
+        fl_ui_add_hit(ui, 12.0f, y, 224.0f, 38.0f, FL_HIT_PRST_FAMILY, (uint16_t)i, 0u);
     }
 
     fl_ui_emit_rect(l, 250.0f, 142.0f, 198.0f, 54.0f, 7.0f, c->accent);
@@ -256,25 +298,37 @@ void fl_ui_render_presets(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
 
     for (i = 0u; i < fl_preset_count() && shown < 9u; ++i) {
         const fl_preset_t *pr = fl_preset_get(i);
+        const char *fam;
+        uint32_t fam_idx = 0u;
         if (pr == NULL) { continue; }
-        if ((i % 7u) != ui->prst_family && ui->prst_family < 7u) { continue; }
-        float y = 142.0f + (float)row * 44.0f;
-        int act = (i == ui->active_preset_id);
-        fl_ui_emit_rect(l, 464.0f, y, 484.0f, 38.0f, 6.0f, act ? c->accent : c->card);
-        fl_ui_emit_outline(l, 464.0f, y, 484.0f, 38.0f, 6.0f, 1.0f, c->border);
-        fl_ui_emit_text(l, 480.0f, y + 13.0f, 12.0f, FL_UI_ALIGN_LEFT,
-                        act ? c->bg : c->text, pr->name ? pr->name : "Init");
-        fl_ui_add_hit(ui, 464.0f, y, 484.0f, 38.0f, FL_HIT_PRST_ITEM, (uint16_t)i, 0u);
-        row++; shown++;
+        fam = fl_engine_family_name(pr->engine_id);
+        if (fam != NULL) {
+            if (fam[0] == 'F') { fam_idx = 1u; }
+            else if (fam[0] == 'W') { fam_idx = 2u; }
+            else if (fam[0] == 'P') { fam_idx = 3u; }
+            else if (fam[0] == 'V') { fam_idx = 4u; }
+            else if (fam[0] == 'G') { fam_idx = 5u; }
+            else if (fam[0] == 'S') { fam_idx = 6u; }
+            else if (fam[0] == 'N' || fam[0] == 'D') { fam_idx = 7u; }
+            else if (fam[0] == 'H' || fam[0] == 'R') { fam_idx = 8u; }
+        }
+        if (fam_idx != ui->prst_family && ui->prst_family < 9u) { continue; }
+        {
+            float y = 142.0f + (float)row * 44.0f;
+            int act = (i == ui->active_preset_id);
+            fl_ui_emit_rect(l, 464.0f, y, 484.0f, 38.0f, 6.0f, act ? c->accent : c->card);
+            fl_ui_emit_outline(l, 464.0f, y, 484.0f, 38.0f, 6.0f, 1.0f, c->border);
+            fl_ui_emit_text(l, 480.0f, y + 13.0f, 12.0f, FL_UI_ALIGN_LEFT,
+                            act ? c->bg : c->text, pr->name ? pr->name : "Init");
+            fl_ui_add_hit(ui, 464.0f, y, 484.0f, 38.0f, FL_HIT_PRST_ITEM, (uint16_t)i, 0u);
+            row++; shown++;
+        }
     }
 }
 
 void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                       const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
-    static const char *const k_pnames[FL_UI_PAL_COUNT] = {
-        "FREAK", "LEVIA", "TITAN", "DAYLIGHT", "HICONTRAST"
-    };
     static const char *const k_tnames[7] = {
         "12-TET", "JUST 5", "PYTH", "WERCK", "MEAN", "19-TET", "31-TET"
     };
@@ -284,41 +338,53 @@ void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     (void)seq;
 
     fl_core_get_loudness_telemetry(core, &loud);
-    fl_ui_emit_text(l, 16.0f, 142.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent, "CORE DISPLAY PALETTE");
+    fl_ui_emit_text(l, 16.0f, 140.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent, "CORE DISPLAY PALETTE (21 THEMES)");
     for (i = 0u; i < (uint32_t)FL_UI_PAL_COUNT; ++i) {
-        float px = 12.0f + (float)i * 189.0f;
+        uint32_t row = i / 7u;
+        uint32_t col = i % 7u;
+        float px = 12.0f + (float)col * 135.0f;
+        float py = 156.0f + (float)row * 34.0f;
         int act = ((uint32_t)ui->palette == i);
-        fl_ui_emit_rect(l, px, 160.0f, 180.0f, 40.0f, 6.0f, act ? c->accent : c->card);
-        fl_ui_emit_outline(l, px, 160.0f, 180.0f, 40.0f, 6.0f, 1.0f, c->border);
-        fl_ui_emit_text(l, px + 90.0f, 174.0f, 11.0f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, k_pnames[i]);
-        fl_ui_add_hit(ui, px, 160.0f, 180.0f, 40.0f, FL_HIT_SYS_PAL, (uint16_t)i, 0u);
+        fl_ui_emit_rect(l, px, py, 128.0f, 29.0f, 5.0f, act ? c->accent : c->card);
+        fl_ui_emit_outline(l, px, py, 128.0f, 29.0f, 5.0f, 1.0f, act ? c->accent : c->border);
+        fl_ui_emit_text(l, px + 64.0f, py + 9.0f, 9.5f, FL_UI_ALIGN_CENTER,
+                        act ? c->bg : c->text, fl_ui_palette_name((fl_ui_palette_t)i));
+        fl_ui_add_hit(ui, px, py, 128.0f, 29.0f, FL_HIT_SYS_PAL, (uint16_t)i, 0u);
     }
 
-    fl_ui_emit_text(l, 16.0f, 214.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent2, "MICROTUNING PRESET");
+    fl_ui_emit_text(l, 16.0f, 264.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent2, "MICROTUNING PRESET");
     for (i = 0u; i < 7u; ++i) {
         float tx = 12.0f + (float)i * 135.0f;
         int act = (ui->tuning_preset == i);
-        fl_ui_emit_rect(l, tx, 232.0f, 127.0f, 40.0f, 6.0f, act ? c->accent2 : c->card);
-        fl_ui_emit_text(l, tx + 63.5f, 246.0f, 11.0f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, k_tnames[i]);
-        fl_ui_add_hit(ui, tx, 232.0f, 127.0f, 40.0f, FL_HIT_SYS_TUNING, (uint16_t)i, 0u);
+        fl_ui_emit_rect(l, tx, 280.0f, 128.0f, 34.0f, 5.0f, act ? c->accent2 : c->card);
+        fl_ui_emit_text(l, tx + 64.0f, 292.0f, 10.0f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, k_tnames[i]);
+        fl_ui_add_hit(ui, tx, 280.0f, 128.0f, 34.0f, FL_HIT_SYS_TUNING, (uint16_t)i, 0u);
     }
 
-    fl_ui_emit_rect(l, 12.0f, 286.0f, 260.0f, 42.0f, 6.0f, ui->route_follow ? c->accent : c->card);
-    fl_ui_emit_text(l, 142.0f, 300.0f, 11.0f, FL_UI_ALIGN_CENTER,
+    fl_ui_emit_rect(l, 12.0f, 326.0f, 260.0f, 38.0f, 6.0f, ui->route_follow ? c->accent : c->card);
+    fl_ui_emit_outline(l, 12.0f, 326.0f, 260.0f, 38.0f, 6.0f, 1.0f, c->border);
+    fl_ui_emit_text(l, 142.0f, 340.0f, 10.5f, FL_UI_ALIGN_CENTER,
                     ui->route_follow ? c->bg : c->text,
                     ui->route_follow ? "ROUTE FOLLOW: ON" : "ROUTE FOLLOW: OFF");
-    fl_ui_add_hit(ui, 12.0f, 286.0f, 260.0f, 42.0f, FL_HIT_SYS_FOLLOW, 0u, 0u);
+    fl_ui_add_hit(ui, 12.0f, 326.0f, 260.0f, 38.0f, FL_HIT_SYS_FOLLOW, 0u, 0u);
 
-    fl_ui_emit_rect(l, 12.0f, 344.0f, 936.0f, 202.0f, 8.0f, c->card);
-    fl_ui_emit_outline(l, 12.0f, 344.0f, 936.0f, 202.0f, 8.0f, 1.0f, c->border);
+    fl_ui_emit_rect(l, 284.0f, 326.0f, 260.0f, 38.0f, 6.0f, ui->show_nav_tabs ? c->accent2 : c->card);
+    fl_ui_emit_outline(l, 284.0f, 326.0f, 260.0f, 38.0f, 6.0f, 1.0f, c->border);
+    fl_ui_emit_text(l, 414.0f, 340.0f, 10.5f, FL_UI_ALIGN_CENTER,
+                    ui->show_nav_tabs ? c->bg : c->text,
+                    ui->show_nav_tabs ? "TOP NAV TABS: ON" : "TOP NAV TABS: OFF");
+    fl_ui_add_hit(ui, 284.0f, 326.0f, 260.0f, 38.0f, FL_HIT_SYS_NAVTABS, 0u, 0u);
+
+    fl_ui_emit_rect(l, 12.0f, 378.0f, 936.0f, 168.0f, 8.0f, c->card);
+    fl_ui_emit_outline(l, 12.0f, 378.0f, 936.0f, 168.0f, 8.0f, 1.0f, c->border);
     (void)snprintf(buf, sizeof(buf), "Core: %s   |   Engines: %u   |   Presets: %u",
                    fl_core_version_string(), fl_core_engine_count(core), fl_preset_count());
-    fl_ui_emit_text(l, 32.0f, 376.0f, 13.0f, FL_UI_ALIGN_LEFT, c->text, buf);
+    fl_ui_emit_text(l, 32.0f, 404.0f, 13.0f, FL_UI_ALIGN_LEFT, c->text, buf);
     (void)snprintf(buf, sizeof(buf), "Voices: %u / 32   |   Dropped Events: %llu",
                    fl_core_active_voices(core), (unsigned long long)fl_core_get_dropped_events(core));
-    fl_ui_emit_text(l, 32.0f, 420.0f, 13.0f, FL_UI_ALIGN_LEFT, c->text_dim, buf);
+    fl_ui_emit_text(l, 32.0f, 444.0f, 13.0f, FL_UI_ALIGN_LEFT, c->text_dim, buf);
     (void)snprintf(buf, sizeof(buf), "BS.1770-4 M: %.1f LUFS   S: %.1f LUFS   I: %.1f LUFS   TP: %.1f dBTP",
                    (double)loud.momentary_lufs, (double)loud.short_term_lufs,
                    (double)loud.integrated_lufs, (double)loud.true_peak_db);
-    fl_ui_emit_text(l, 32.0f, 464.0f, 13.0f, FL_UI_ALIGN_LEFT, c->accent2, buf);
+    fl_ui_emit_text(l, 32.0f, 484.0f, 13.0f, FL_UI_ALIGN_LEFT, c->accent2, buf);
 }

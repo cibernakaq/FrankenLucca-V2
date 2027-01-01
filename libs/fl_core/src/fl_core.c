@@ -32,21 +32,35 @@ static void fl_core_drain_events(fl_core_t *core)
         case FL_RT_EVENT_NOTE_ON: {
             uint8_t ch = (uint8_t)((ev.id >> 8u) & 0x0Fu);
             uint8_t note = (uint8_t)(ev.id & 0x7Fu);
-            if (((ev.id >> 16u) & 1u) != 0u) {
-                fl_voice_mgr_note_on_track(&core->voice_mgr, (ev.id >> 17u) & 0x07u, ch, note, ev.value);
+            uint32_t trk = (((ev.id >> 16u) & 1u) != 0u) ? ((ev.id >> 17u) & 0x07u)
+                                                         : core->voice_mgr.active_track;
+            if (trk < FL_MAX_TRACKS && core->arp[trk].cfg.enabled != 0u) {
+                fl_arp_note_on(&core->arp[trk], note, (uint8_t)(ev.value * 127.0f + 0.5f));
+            } else if (((ev.id >> 16u) & 1u) != 0u) {
+                fl_voice_mgr_note_on_track(&core->voice_mgr, trk, ch, note, ev.value);
             } else {
                 fl_voice_mgr_note_on(&core->voice_mgr, ch, note, ev.value);
             }
             break;
         }
-        case FL_RT_EVENT_NOTE_OFF:
-            fl_voice_mgr_note_off(&core->voice_mgr,
-                                  (uint8_t)((ev.id >> 8u) & 0x0Fu),
-                                  (uint8_t)(ev.id & 0x7Fu));
+        case FL_RT_EVENT_NOTE_OFF: {
+            uint8_t ch = (uint8_t)((ev.id >> 8u) & 0x0Fu);
+            uint8_t note = (uint8_t)(ev.id & 0x7Fu);
+            uint32_t at = core->voice_mgr.active_track;
+            if (at < FL_MAX_TRACKS && core->arp[at].cfg.enabled != 0u) {
+                fl_arp_note_off(&core->arp[at], note);
+            }
+            fl_voice_mgr_note_off(&core->voice_mgr, ch, note);
             break;
-        case FL_RT_EVENT_ALL_NOTES_OFF:
+        }
+        case FL_RT_EVENT_ALL_NOTES_OFF: {
+            uint32_t ti;
+            for (ti = 0u; ti < FL_MAX_TRACKS; ++ti) {
+                fl_arp_reset(&core->arp[ti]);
+            }
             fl_voice_mgr_all_notes_off(&core->voice_mgr);
             break;
+        }
         case FL_RT_EVENT_MPE_PITCH:
             fl_voice_mgr_mpe_pitch(&core->voice_mgr, (uint8_t)(ev.id & 0x0Fu), ev.value);
             break;
@@ -168,6 +182,8 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
     fl_tp_limiter_init(&core->master_limiter, sr, -1.0f);
     fl_fx_rack_init(&core->fx_rack, sr);
     fl_send_bus_init(core, sr);
+    fl_core_ext_init(core, sr);
+    fl_perf_init(core);
     for (t = 0u; t < FL_MAX_TRACKS; ++t) { fl_track_dsp_init(&core->track_dsp[t], sr); }
 
     if (engine_list != NULL && engine_count > 0u) {
@@ -209,6 +225,7 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
 void fl_core_destroy(fl_core_t *core)
 {
     if (core == NULL) { return; }
+    fl_core_ext_destroy(core);
     fl_voice_mgr_destroy(&core->voice_mgr);
     free(core);
 }
@@ -579,7 +596,13 @@ void fl_core_process_with_input(fl_core_t *core,
             }
         }
     }
+    fl_core_ext_sync_pre_render(core);
     fl_core_drain_events(core);
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        if (core->arp[t].cfg.enabled != 0u) {
+            fl_arp_process_block_rt(&core->arp[t], &core->voice_mgr, t, frames);
+        }
+    }
 
     preset_fx_mode = (uint8_t)floorf(core->voice_mgr.tracks[0].params[FL_PARAM_PRESET_FX_MODE] + 0.5f);
     for (t = 0u; t < FL_MAX_TRACKS; ++t) {
@@ -650,6 +673,9 @@ void fl_core_process_with_input(fl_core_t *core,
     core->voice_mgr.ext_in_l = NULL;
     core->voice_mgr.ext_in_r = NULL;
     core->voice_mgr.ext_in_offset = 0u;
+
+    fl_core_ext_rt_tick(core, out_l, out_r, frames);
+    fl_perf_rt_process(core, out_l, out_r, frames);
 
     if (core->voice_mgr.tracks[0].params[FL_PARAM_MASTER_LIMITER] >= 0.5f) {
         fl_tp_limiter_process_stereo(&core->master_limiter, out_l, out_r, frames);

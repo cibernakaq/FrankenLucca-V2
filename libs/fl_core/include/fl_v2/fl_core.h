@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "fl_v2/fl_arp.h"
 #include "fl_v2/fl_engine.h"
 #include "fl_v2/fl_fx.h"
 #include "fl_v2/fl_hal.h"
@@ -206,6 +207,66 @@ void fl_core_process_with_input(fl_core_t *core,
 void fl_core_set_npu_latent(fl_core_t *core, float lx, float ly, float confidence);
 int  fl_core_get_npu_latent(const fl_core_t *core, float *out_lx, float *out_ly,
                             float *out_confidence);
+void fl_core_set_npu_xy(fl_core_t *core, float x_01, float y_01);
+
+/* Per-track real-time Arpeggiator API (INT-2). */
+void fl_core_set_arp_config(fl_core_t *core, uint32_t track_idx, const fl_arp_config_t *cfg);
+int  fl_core_get_arp_config(const fl_core_t *core, uint32_t track_idx, fl_arp_config_t *out_cfg);
+void fl_core_set_arp_enabled(fl_core_t *core, uint32_t track_idx, int enabled);
+void fl_core_set_arp_latch(fl_core_t *core, uint32_t track_idx, int latch);
+
+/* Extended modulation control API (INT-2: MSEG-16, LFO adv, SlopeGen, SMAT slew). */
+void fl_core_set_mseg_node(fl_core_t *core, uint32_t idx, const fl_mseg_node_t *node);
+void fl_core_set_mseg_bpm_sync(fl_core_t *core, uint32_t track_idx, int sync, float div_beats);
+void fl_core_set_lfo_advanced(fl_core_t *core, uint32_t track_idx, uint32_t lfo_idx,
+                              float delay_ms, float fade_ms, float phase_offset,
+                              int one_shot, float sh_slew_ms);
+void fl_core_set_slope_gen(fl_core_t *core, uint32_t track_idx, uint32_t mode,
+                           float rate_hz, float shape, float slope, float smooth, float shift);
+int  fl_core_set_smat_slew(fl_core_t *core, uint32_t track_idx, uint32_t slot,
+                           float rise_ms, float fall_ms);
+
+/* Control-thread live asset & UserDSP WASM loaders (INT-2; zero RT malloc). */
+int      fl_core_load_sf2_bank(fl_core_t *core, const uint8_t *data, size_t len);
+int      fl_core_load_rompler_wav(fl_core_t *core, const uint8_t *data, size_t len);
+uint32_t fl_core_get_rompler_zone_count(const fl_core_t *core);
+int      fl_core_load_conv_ir(fl_core_t *core, const float *ir_data,
+                              uint32_t frames, uint32_t channels, uint32_t sample_rate);
+int      fl_core_load_fm6_syx(fl_core_t *core, uint32_t track_idx,
+                              const uint8_t *syx, size_t len, uint32_t voice_idx);
+int      fl_core_load_user_wasm(fl_core_t *core, uint32_t track_idx,
+                                const uint8_t *wasm, size_t len);
+void     fl_core_unload_user_wasm(fl_core_t *core, uint32_t track_idx);
+int      fl_core_is_user_wasm_loaded(const fl_core_t *core, uint32_t track_idx);
+
+/* Performance Layer API (INT-5: PARTS, RST+Undo, WAYPNTS 4-corner, HOLD=FX 16). */
+typedef enum fl_parts_mode {
+    FL_PARTS_MONO        = 0,
+    FL_PARTS_LAYER       = 1,
+    FL_PARTS_SPLIT       = 2,
+    FL_PARTS_ROUND_ROBIN = 3,
+    FL_PARTS_COUNT       = 4
+} fl_parts_mode_t;
+
+#define FL_PUNCH_FX_COUNT 16u
+
+void            fl_core_parts_set_mode(fl_core_t *core, fl_parts_mode_t mode, uint8_t split_note);
+fl_parts_mode_t fl_core_parts_get_mode(const fl_core_t *core);
+uint8_t         fl_core_parts_get_split_note(const fl_core_t *core);
+
+void fl_core_track_capture_baseline(fl_core_t *core, uint32_t track_idx);
+int  fl_core_track_reset(fl_core_t *core, uint32_t track_idx);
+int  fl_core_track_reset_undo(fl_core_t *core, uint32_t track_idx);
+
+void fl_core_waypnts_capture(fl_core_t *core, uint32_t track_idx, uint32_t corner_idx);
+void fl_core_waypnts_set_xy(fl_core_t *core, uint32_t track_idx, float x_01, float y_01);
+void fl_core_waypnts_set_orbit(fl_core_t *core, uint32_t track_idx, float rate_hz, float depth_01);
+void fl_core_waypnts_get_xy(const fl_core_t *core, float *out_x, float *out_y);
+
+void     fl_core_punch_fx_press(fl_core_t *core, uint32_t slot);
+void     fl_core_punch_fx_release(fl_core_t *core, uint32_t slot);
+uint32_t fl_core_punch_fx_mask(const fl_core_t *core);
+const char *fl_core_punch_fx_name(uint32_t slot);
 
 #ifdef __cplusplus
 }

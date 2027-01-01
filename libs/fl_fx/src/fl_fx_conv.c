@@ -57,6 +57,29 @@ void fl_upols_conv_reset(fl_upols_conv_st_t *st)
     }
 }
 
+void fl_upols_conv_set_custom_ir(fl_upols_conv_st_t *st, const float *ir, uint32_t frames)
+{
+    float energy = 0.0f;
+    uint32_t k, n;
+    if (st == NULL || ir == NULL || frames == 0u) {
+        return;
+    }
+    n = (frames > FL_CONV_IR_TAPS) ? FL_CONV_IR_TAPS : frames;
+    for (k = 0u; k < FL_CONV_IR_TAPS; ++k) {
+        float v = (k < n && isfinite(ir[k])) ? ir[k] : 0.0f;
+        st->ir[k] = v;
+        energy += v * v;
+    }
+    if (energy > 1e-6f) {
+        float inv = 0.85f / sqrtf(energy);
+        for (k = 0u; k < FL_CONV_IR_TAPS; ++k) {
+            st->ir[k] *= inv;
+        }
+    }
+    st->custom_ir = 1u;
+    st->inited = 1u;
+}
+
 void fl_upols_conv_process_f32(fl_upols_conv_st_t *st, float *io_l, float *io_r,
                                uint32_t frames, float fs,
                                float ir01, float damp01, float width01, float wet_mix)
@@ -71,7 +94,7 @@ void fl_upols_conv_process_f32(fl_upols_conv_st_t *st, float *io_l, float *io_r,
     if (st == NULL || io_l == NULL || io_r == NULL || frames == 0u || w <= 0.0f) {
         return;
     }
-    if (!st->inited || st->ir_id != ir_id || fabsf(st->last_damp - dmp) > 0.04f) {
+    if (!st->custom_ir && (!st->inited || st->ir_id != ir_id || fabsf(st->last_damp - dmp) > 0.04f)) {
         conv_build_ir(st, ir_id, dmp);
     }
 

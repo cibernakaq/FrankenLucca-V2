@@ -11,10 +11,12 @@ static void fl_ui_draw_visualizer(fl_ui_t *ui, const fl_core_t *core,
                                   const fl_ui_colors_t *c, fl_ui_cmd_list_t *l,
                                   float x, float y, float w, float h)
 {
-    static const char *const k_vnames[FL_UI_VIS_COUNT] = { "SCOPE", "3D RING", "SPECTRUM", "BODE" };
-    float sl[128], sr[128];
+    static const char *const k_vnames[FL_UI_VIS_COUNT] = {
+        "3D RING", "WATERFALL", "SCOPE", "RTA 24B", "XY PHASE"
+    };
+    float sl[256], sr[256];
     float px[64], py[64];
-    uint32_t i;
+    uint32_t i, n;
 
     fl_ui_emit_rect(l, x, y, w, h, 8.0f, c->card);
     fl_ui_emit_outline(l, x, y, w, h, 8.0f, 1.0f, c->border);
@@ -22,50 +24,82 @@ static void fl_ui_draw_visualizer(fl_ui_t *ui, const fl_core_t *core,
     fl_ui_emit_text(l, x + w - 14.0f, y + 12.0f, 9.0f, FL_UI_ALIGN_RIGHT, c->text_dim, "TAP TO CYCLE");
     fl_ui_add_hit(ui, x, y, w, h, FL_HIT_VIS_CYCLE, 0u, 0u);
 
-    (void)fl_core_read_scope(core, sl, sr, 128u);
-    if (ui->vis_mode == FL_UI_VIS_SCOPE) {
+    n = fl_core_read_scope(core, sl, sr, 256u);
+    if (ui->vis_mode == FL_UI_VIS_RADIAL) {
+        fl_ui_draw_vis3d_ring(ui, l, c, sl, sr, n, x + 8.0f, y + 26.0f, w - 16.0f, h - 38.0f);
+    } else if (ui->vis_mode == FL_UI_VIS_WATERFALL) {
+        fl_ui_draw_vis3d_waterfall(ui, l, c, sl, sr, n, x + 10.0f, y + 26.0f, w - 20.0f, h - 36.0f);
+    } else if (ui->vis_mode == FL_UI_VIS_SCOPE) {
+        uint32_t trig = fl_ui_find_zero_crossing(sl, n);
+        uint32_t span = (n > trig + 1u) ? (n - trig) : 1u;
+        if (span > 128u) { span = 128u; }
         fl_ui_emit_line(l, x + 14.0f, y + h * 0.54f, x + w - 14.0f, y + h * 0.54f, 1.0f, c->grid);
         for (i = 0u; i < 64u; ++i) {
+            uint32_t si = trig + (i * (span - 1u)) / 63u;
+            if (si >= n) { si = (n > 0u) ? (n - 1u) : 0u; }
             px[i] = x + 14.0f + ((float)i / 63.0f) * (w - 28.0f);
-            py[i] = y + h * 0.54f - fl_ui_clampf(sl[i * 2u], -1.0f, 1.0f) * (h * 0.36f);
+            py[i] = y + h * 0.54f - fl_ui_clampf(sl[si], -1.0f, 1.0f) * (h * 0.36f);
         }
         fl_ui_emit_poly(l, px, py, 64u, 2.2f, c->accent);
         for (i = 0u; i < 64u; ++i) {
-            py[i] = y + h * 0.54f - fl_ui_clampf(sr[i * 2u], -1.0f, 1.0f) * (h * 0.36f);
+            uint32_t si = trig + (i * (span - 1u)) / 63u;
+            if (si >= n) { si = (n > 0u) ? (n - 1u) : 0u; }
+            py[i] = y + h * 0.54f - fl_ui_clampf(sr[si], -1.0f, 1.0f) * (h * 0.36f);
         }
         fl_ui_emit_poly(l, px, py, 64u, 1.6f, c->accent2);
-    } else if (ui->vis_mode == FL_UI_VIS_RADIAL) {
-        fl_ui_draw_vis3d_ring(l, c, sl, sr, 128u, x + 8.0f, y + 26.0f, w - 16.0f, h - 38.0f);
     } else if (ui->vis_mode == FL_UI_VIS_SPECTRUM) {
+        float bands[24];
         uint32_t b;
-        float bw = (w - 32.0f) / 16.0f;
-        for (b = 0u; b < 16u; ++b) {
-            float re = 0.0f, im = 0.0f, mag;
-            for (i = 0u; i < 64u; ++i) {
-                float ph = 6.2831853f * (float)(b + 1u) * (float)i / 64.0f;
-                float s = sl[i * 2u];
-                re += s * cosf(ph);
-                im -= s * sinf(ph);
+        float bw = (w - 32.0f) / 24.0f;
+        fl_ui_fft256_log_bands(sl, sr, n, bands, 24u);
+        for (b = 0u; b < 24u; ++b) {
+            float cur = ui->spec_env[b];
+            float nxt = (bands[b] > cur) ? (cur + (bands[b] - cur) * 0.72f) : (cur * 0.80f);
+            float pk = ui->spec_peak[b];
+            float bh;
+            if (nxt < 0.004f) { nxt = 0.0f; }
+            ui->spec_env[b] = nxt;
+            pk = (nxt >= pk) ? nxt : (pk - 0.015f);
+            if (pk < 0.004f) { pk = 0.0f; }
+            ui->spec_peak[b] = pk;
+            bh = nxt * (h - 72.0f);
+            if (bh > 1.0f) {
+                fl_ui_emit_rect(l, x + 16.0f + (float)b * bw + 1.5f,
+                                y + h - 26.0f - bh, bw - 3.0f, bh, 2.0f,
+                                (b < 14u) ? c->accent2 : c->accent);
             }
-            mag = fl_ui_clampf(sqrtf(re * re + im * im) / 12.0f, 0.06f, 1.0f);
-            fl_ui_emit_rect(l, x + 16.0f + (float)b * bw + 2.0f,
-                            y + h - 22.0f - mag * (h - 68.0f),
-                            bw - 4.0f, mag * (h - 68.0f), 2.5f,
-                            (b < 10u) ? c->accent2 : c->accent);
+            if (pk > 0.01f) {
+                float py_pk = y + h - 26.0f - pk * (h - 72.0f);
+                fl_ui_emit_line(l, x + 16.0f + (float)b * bw + 1.5f, py_pk,
+                                x + 16.0f + (float)(b + 1u) * bw - 1.5f, py_pk, 1.5f, c->text);
+            }
         }
+        fl_ui_emit_line(l, x + 16.0f, y + h - 26.0f, x + w - 16.0f, y + h - 26.0f, 1.0f, c->border);
     } else {
-        float cut = fl_core_get_param(core, FL_PARAM_FILTER_CUTOFF);
-        float res = fl_core_get_param(core, FL_PARAM_FILTER_RESO);
-        int mode = (int)fl_core_get_param(core, FL_PARAM_FILTER_MODE);
-        fl_ui_emit_line(l, x + 14.0f, y + h * 0.54f, x + w - 14.0f, y + h * 0.54f, 1.0f, c->grid);
-        for (i = 0u; i < 48u; ++i) {
-            float t = (float)i / 47.0f;
-            float f = 20.0f * powf(1000.0f, t);
-            float db = 20.0f * log10f(fl_ui_zdf_mag_approx(f, cut, res, mode));
-            px[i] = x + 14.0f + t * (w - 28.0f);
-            py[i] = y + h * 0.54f - fl_ui_clampf(db / 24.0f, -1.0f, 1.0f) * (h * 0.36f);
+        /* XY Lissajous Phase Scope + Stereo Correlation Meter */
+        float corr = fl_ui_stereo_correlation(sl, sr, n);
+        float mcx = x + w * 0.50f;
+        float mcy = y + h * 0.50f;
+        float rad = (w < h ? w : h) * 0.34f;
+        char cbuf[24];
+        fl_ui_emit_circle(l, mcx, mcy, rad, c->bg);
+        fl_ui_emit_outline(l, mcx - rad, mcy - rad, rad * 2.0f, rad * 2.0f, rad, 1.0f, c->grid);
+        fl_ui_emit_line(l, mcx - rad, mcy, mcx + rad, mcy, 1.0f, c->grid);
+        fl_ui_emit_line(l, mcx, mcy - rad, mcx, mcy + rad, 1.0f, c->grid);
+        for (i = 0u; i < 64u; ++i) {
+            uint32_t si = (n > 0u) ? ((i * (n - 1u)) / 63u) : 0u;
+            px[i] = mcx + fl_ui_clampf(sl[si], -1.0f, 1.0f) * rad;
+            py[i] = mcy - fl_ui_clampf(sr[si], -1.0f, 1.0f) * rad;
         }
-        fl_ui_emit_poly(l, px, py, 48u, 2.5f, c->accent);
+        fl_ui_emit_poly(l, px, py, 64u, 2.0f, c->accent2);
+        fl_ui_emit_rect(l, x + 36.0f, y + h - 24.0f, w - 72.0f, 8.0f, 3.0f, c->grid);
+        {
+            float cn = 0.5f * (corr + 1.0f);
+            fl_ui_emit_rect(l, x + 36.0f + (w - 72.0f) * cn - 4.0f, y + h - 26.0f, 8.0f, 12.0f, 2.0f,
+                            (corr < 0.0f) ? c->danger : c->accent);
+        }
+        (void)snprintf(cbuf, sizeof(cbuf), "CORR %+.2f", (double)corr);
+        fl_ui_emit_text(l, mcx, y + h - 38.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text_dim, cbuf);
     }
 }
 
@@ -188,15 +222,21 @@ void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
         fl_ui_emit_text(l, 460.0f, 518.0f, 9.5f, FL_UI_ALIGN_RIGHT, c->accent2, buf);
     }
 
-    /* Right top: 16-Band Harmonic Spectrum */
-    fl_ui_emit_rect(l, 486.0f, 138.0f, 462.0f, 214.0f, 8.0f, c->card);
-    fl_ui_emit_outline(l, 486.0f, 138.0f, 462.0f, 214.0f, 8.0f, 1.0f, c->border);
-    fl_ui_emit_text(l, 500.0f, 150.0f, 11.0f, FL_UI_ALIGN_LEFT, c->accent2, "HARMONIC SPECTRUM");
-    for (b = 0u; b < 16u; ++b) {
-        float m = fl_core_get_param(core, (fl_param_id_t)((uint32_t)FL_PARAM_MACRO_0 + (b & 7u)));
-        float bh = 18.0f + (m * (0.4f + 0.6f * (1.0f - (float)b / 16.0f))) * 138.0f;
-        fl_ui_emit_rect(l, 504.0f + (float)b * 26.8f, 336.0f - bh, 20.0f, bh, 2.5f,
-                        (b < 8u) ? c->accent2 : c->accent);
+    /* Right top: REAL 16-Band Log-FFT Harmonic Spectrum (0 in silence) */
+    {
+        float spec16[16];
+        fl_ui_fft256_log_bands(sl, sr, 128u, spec16, 16u);
+        fl_ui_emit_rect(l, 486.0f, 138.0f, 462.0f, 214.0f, 8.0f, c->card);
+        fl_ui_emit_outline(l, 486.0f, 138.0f, 462.0f, 214.0f, 8.0f, 1.0f, c->border);
+        fl_ui_emit_text(l, 500.0f, 150.0f, 11.0f, FL_UI_ALIGN_LEFT, c->accent2, "HARMONIC SPECTRUM (FFT 256)");
+        fl_ui_emit_line(l, 502.0f, 336.0f, 934.0f, 336.0f, 1.0f, c->border);
+        for (b = 0u; b < 16u; ++b) {
+            float bh = spec16[b] * 156.0f;
+            if (bh > 1.0f) {
+                fl_ui_emit_rect(l, 504.0f + (float)b * 26.8f, 336.0f - bh, 20.0f, bh, 2.5f,
+                                (b < 8u) ? c->accent2 : c->accent);
+            }
+        }
     }
 
     /* Right bottom: 2-Column Engine Macro Readout Table */
@@ -251,7 +291,7 @@ void fl_ui_render_flt(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
         fl_ui_add_hit(ui, rx, 140.0f, 152.0f, 32.0f, FL_HIT_FLT_ROUTE, (uint16_t)i, 0u);
     }
 
-    /* Left: Interactive Dual Bode Plot */
+    /* Left: Interactive Dual Bode Plot + Live FFT Shadow */
     fl_ui_emit_rect(l, 12.0f, 180.0f, 608.0f, 368.0f, 8.0f, c->card);
     fl_ui_emit_outline(l, 12.0f, 180.0f, 608.0f, 368.0f, 8.0f, 1.0f, c->border);
     for (i = 1u; i < 6u; ++i) {
@@ -259,6 +299,20 @@ void fl_ui_render_flt(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
         fl_ui_emit_line(l, gx, 180.0f, gx, 548.0f, 1.0f, c->grid);
     }
     fl_ui_emit_line(l, 12.0f, 364.0f, 620.0f, 364.0f, 1.0f, c->grid);
+    {
+        float sl[256], sr[256], bands[24];
+        uint32_t ns = fl_core_read_scope(core, sl, sr, 256u);
+        float bw = 592.0f / 24.0f;
+        uint32_t b;
+        fl_ui_fft256_log_bands(sl, sr, ns, bands, 24u);
+        for (b = 0u; b < 24u; ++b) {
+            float bh = bands[b] * 260.0f;
+            if (bh > 1.0f) {
+                fl_ui_emit_rect(l, 20.0f + (float)b * bw + 1.0f, 542.0f - bh,
+                                bw - 2.0f, bh, 2.0f, c->grid);
+            }
+        }
+    }
 
     for (i = 0u; i < 64u; ++i) {
         float t = (float)i / 63.0f;
@@ -357,6 +411,17 @@ void fl_ui_render_env(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     py[5] = 326.0f;
     fl_ui_emit_poly(l, px, py, 6u, 3.0f, c->accent);
     for (i = 0u; i < 6u; ++i) { fl_ui_emit_circle(l, px[i], py[i], 5.0f, c->accent2); }
+    {
+        uint32_t av = fl_core_active_voices(core);
+        if (av > 0u) {
+            float phase = (float)(ui->hist_head & 31u) / 31.0f;
+            float hx = px[3] + (px[4] - px[3]) * phase;
+            float hy = py[3];
+            fl_ui_emit_line(l, hx, 174.0f, hx, 332.0f, 1.4f, c->warn);
+            fl_ui_emit_circle(l, hx, hy, 6.0f, c->warn);
+            fl_ui_emit_circle(l, hx, hy, 2.5f, c->bg);
+        }
+    }
 
     /* Left bottom: LFO 1 & LFO 2 Waveforms with phase marker */
     fl_ui_emit_rect(l, 12.0f, 360.0f, 608.0f, 188.0f, 8.0f, c->card);

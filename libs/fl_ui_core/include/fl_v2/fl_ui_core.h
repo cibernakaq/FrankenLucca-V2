@@ -35,20 +35,37 @@ typedef enum fl_ui_page {
 } fl_ui_page_t;
 
 typedef enum fl_ui_palette {
-    FL_UI_PAL_FREAK      = 0,
-    FL_UI_PAL_LEVIA      = 1,
-    FL_UI_PAL_TITAN      = 2,
-    FL_UI_PAL_DAYLIGHT   = 3,
-    FL_UI_PAL_HICONTRAST = 4,
-    FL_UI_PAL_COUNT      = 5
+    FL_UI_PAL_FREAK         = 0,
+    FL_UI_PAL_LEVIA         = 1,
+    FL_UI_PAL_TITAN         = 2,
+    FL_UI_PAL_WALNUT        = 3,
+    FL_UI_PAL_PROPHET       = 4,
+    FL_UI_PAL_BUCHLA        = 5,
+    FL_UI_PAL_JUNO          = 6,
+    FL_UI_PAL_ELEKTRON      = 7,
+    FL_UI_PAL_AMBER_CRT     = 8,
+    FL_UI_PAL_HICONTRAST    = 9,
+    FL_UI_PAL_DAYLIGHT      = 10,
+    FL_UI_PAL_OP_FIELD      = 11,
+    FL_UI_PAL_PARCHMENT     = 12,
+    FL_UI_PAL_SILVER        = 13,
+    FL_UI_PAL_SOFT_SLATE    = 14,
+    FL_UI_PAL_WARM_GRAPHITE = 15,
+    FL_UI_PAL_NOCTURNE_ASH  = 16,
+    FL_UI_PAL_TANGERINE     = 17,
+    FL_UI_PAL_MINT_OLED     = 18,
+    FL_UI_PAL_LILAC_SYNTH   = 19,
+    FL_UI_PAL_CREAM_STUDIO  = 20,
+    FL_UI_PAL_COUNT         = 21
 } fl_ui_palette_t;
 
 typedef enum fl_ui_vis_mode {
-    FL_UI_VIS_SCOPE    = 0,
-    FL_UI_VIS_RADIAL   = 1,
-    FL_UI_VIS_SPECTRUM = 2,
-    FL_UI_VIS_BODE     = 3,
-    FL_UI_VIS_COUNT    = 4
+    FL_UI_VIS_RADIAL    = 0,
+    FL_UI_VIS_WATERFALL = 1,
+    FL_UI_VIS_SCOPE     = 2,
+    FL_UI_VIS_SPECTRUM  = 3,
+    FL_UI_VIS_XY        = 4,
+    FL_UI_VIS_COUNT     = 5
 } fl_ui_vis_mode_t;
 
 typedef enum fl_ui_touch_kind {
@@ -106,6 +123,16 @@ fl_ui_palette_t  fl_ui_get_palette(const fl_ui_t *ui);
 
 void             fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode);
 fl_ui_vis_mode_t fl_ui_get_vis_mode(const fl_ui_t *ui);
+
+void             fl_ui_set_show_nav_tabs(fl_ui_t *ui, int show);
+int              fl_ui_get_show_nav_tabs(const fl_ui_t *ui);
+
+void             fl_ui_set_subpage(fl_ui_t *ui, uint32_t sub);
+uint32_t         fl_ui_get_subpage(const fl_ui_t *ui);
+uint32_t         fl_ui_subpage_count(fl_ui_page_t page);
+void             fl_ui_step_page(fl_ui_t *ui, int32_t delta);
+
+const char      *fl_ui_palette_name(fl_ui_palette_t pal);
 
 void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                        fl_ui_cmd_list_t *out_list);

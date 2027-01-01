@@ -86,6 +86,17 @@ static void fl_vm_sync_voice_lfo(fl_voice_t *v, const float params[FL_PARAM_COUN
     fl_lfo_set_shape(&v->lfo2, (fl_lfo_shape_t)(int)params[FL_PARAM_LFO2_SHAPE]);
 }
 
+static void fl_vm_sync_voice_adv(fl_voice_t *v, const fl_track_cfg_t *trk)
+{
+    fl_lfo_set_advanced(&v->lfo1, trk->lfo_delay_ms[0], trk->lfo_fade_ms[0],
+                        trk->lfo_phase_off[0], trk->lfo_one_shot[0], trk->lfo_sh_slew_ms[0]);
+    fl_lfo_set_advanced(&v->lfo2, trk->lfo_delay_ms[1], trk->lfo_fade_ms[1],
+                        trk->lfo_phase_off[1], trk->lfo_one_shot[1], trk->lfo_sh_slew_ms[1]);
+    fl_slope_gen_set_mode(&v->slope_gen, (fl_slope_mode_t)trk->slope_mode);
+    fl_slope_gen_set_params(&v->slope_gen, trk->slope_rate_hz, trk->slope_shape,
+                            trk->slope_curve, trk->slope_smooth, trk->slope_shift);
+}
+
 static void fl_vm_sync_track_voices(fl_voice_mgr_t *mgr, uint32_t track_idx, int env_chg, int lfo_chg)
 {
     uint32_t i;
@@ -516,6 +527,15 @@ void fl_voice_mgr_note_on_track(fl_voice_mgr_t *mgr, uint32_t track_idx,
 
     fl_vm_sync_voice_env(v, trk->params);
     fl_vm_sync_voice_lfo(v, trk->params);
+    if (v->slope_gen.sample_rate <= 0.0) {
+        fl_slope_gen_init(&v->slope_gen, mgr->sample_rate);
+    }
+    if (trk->slope_rate_hz <= 0.0f) {
+        trk->slope_rate_hz = 2.0f;
+        trk->slope_shape = 0.5f;
+        trk->slope_mode = (uint8_t)FL_SLOPE_MODE_AD_ONESHOT;
+    }
+    fl_vm_sync_voice_adv(v, trk);
 
     memset(&rctx, 0, sizeof(rctx));
     rctx.freq_hz = fl_tuning_midi_to_hz(&mgr->tuning, v->current_midi);
@@ -560,6 +580,7 @@ void fl_voice_mgr_note_on_track(fl_voice_mgr_t *mgr, uint32_t track_idx,
     fl_env_dadsr_gate_on(&v->env_amp);
     fl_env_dadsr_gate_on(&v->env_mod);
     fl_env_mseg_gate_on(&v->mseg);
+    fl_slope_gen_gate_on(&v->slope_gen);
 }
 
 void fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, float velocity_01)
@@ -605,7 +626,24 @@ void fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, fl
             triggered++;
         }
     }
-    /* Single-track MPE mode: route all MIDI channels 0..15 to the sole enabled track. */
+    /* Single-track MPE mode or Round-Robin parts mode. */
+    if (triggered == 0u) {
+        uint32_t rr_tracks[FL_MAX_TRACKS];
+        uint32_t rr_n = 0u;
+        for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+            const fl_track_cfg_t *trk = &mgr->tracks[t];
+            if (trk->enabled && trk->part_mode == FL_PART_ROUND_ROBIN &&
+                n >= trk->key_lo && n <= trk->key_hi) {
+                rr_tracks[rr_n++] = t;
+            }
+        }
+        if (rr_n > 0u) {
+            uint32_t pick = rr_tracks[mgr->rr_cursor % rr_n];
+            mgr->rr_cursor = (mgr->rr_cursor + 1u) % rr_n;
+            fl_voice_mgr_note_on_track(mgr, pick, ch_idx, n, velocity_01);
+            triggered = 1u;
+        }
+    }
     if (triggered == 0u && enabled_count == 1u) {
         const fl_track_cfg_t *trk = &mgr->tracks[only_track];
         if (n >= trk->key_lo && n <= trk->key_hi) {
@@ -629,6 +667,7 @@ void fl_voice_mgr_note_off(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note)
             fl_env_dadsr_gate_off(&v->env_amp);
             fl_env_dadsr_gate_off(&v->env_mod);
             fl_env_mseg_gate_off(&v->mseg);
+            fl_slope_gen_gate_off(&v->slope_gen);
         }
     }
 }
@@ -646,6 +685,7 @@ void fl_voice_mgr_all_notes_off(fl_voice_mgr_t *mgr)
             fl_env_dadsr_gate_off(&v->env_amp);
             fl_env_dadsr_gate_off(&v->env_mod);
             fl_env_mseg_gate_off(&v->mseg);
+            fl_slope_gen_gate_off(&v->slope_gen);
         }
     }
 }

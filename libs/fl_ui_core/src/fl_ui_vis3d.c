@@ -1,9 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Clean-room isometric 3D radial ring & harmonic spectrum visualizer for fl_ui_core. */
+/* FL-Provenance: CLEAN_ROOM_V2 */
+/* Clean-room isometric 3D radial ring (flat donut in silence!) & 3D spectral waterfall
+ * driven by real 256-pt Hann FFT log-frequency bands (zero mutable globals). */
 
 #include "fl_ui_internal.h"
 
 #include <math.h>
+#include <string.h>
 
 static uint32_t fl_ui_lerp_color(uint32_t c0, uint32_t c1, float t)
 {
@@ -16,50 +19,51 @@ static uint32_t fl_ui_lerp_color(uint32_t c0, uint32_t c1, float t)
     return (r << 24) | (g << 16) | (b << 8) | 0xFFu;
 }
 
-void fl_ui_draw_vis3d_ring(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
                            const float *scope_l, const float *scope_r, uint32_t n_samples,
                            float x, float y, float w, float h)
 {
     const uint32_t k_bars = 40u;
+    float raw[40];
     float cx = x + w * 0.50f;
     float cy = y + h * 0.62f;
-    float rx_out = w * 0.34f;
-    float ry_out = h * 0.16f;
+    float rx_out = w * 0.35f;
+    float ry_out = h * 0.165f;
     float rx_in  = w * 0.25f;
-    float ry_in  = h * 0.11f;
-    float max_h  = h * 0.22f;
-    float base_h = h * 0.08f;
+    float ry_in  = h * 0.115f;
+    float max_h  = h * 0.34f;
+    float base_h = h * 0.095f; /* Uniform crisp flat donut height in silence */
     uint32_t i;
 
-    /* Subtle dark recessed base ellipses */
-    fl_ui_emit_circle(l, cx, cy + 4.0f, ry_out * 1.15f, c->grid);
-    fl_ui_emit_circle(l, cx, cy + 2.0f, ry_in * 1.05f, c->bg);
+    /* Compute real 40-band log-frequency FFT spectrum (exact 0.0f when silent) */
+    fl_ui_fft256_log_bands(scope_l, scope_r, n_samples, raw, k_bars);
+    if (ui != NULL) {
+        for (i = 0u; i < k_bars; ++i) {
+            float target = raw[i];
+            float cur = ui->ring_env[i];
+            float next = (target > cur)
+                ? (cur + (target - cur) * 0.68f)
+                : (cur * 0.80f);
+            ui->ring_env[i] = (next < 0.004f) ? 0.0f : fl_ui_clampf(next, 0.0f, 1.0f);
+        }
+    }
+
+    /* Subtle dark recessed base disc + center hole */
+    fl_ui_emit_circle(l, cx, cy + 4.0f, ry_out * 1.12f, c->grid);
+    fl_ui_emit_circle(l, cx, cy + 2.0f, ry_in * 1.02f, c->bg);
 
     /* Back-to-front isometric radial harmonic bars (sin < 0 back, sin >= 0 front) */
     for (i = 0u; i < k_bars; ++i) {
-        /* Order from back (-pi/2) outward toward front (+pi/2) */
         uint32_t idx = (i < k_bars / 2u) ? (k_bars / 2u + i) : (i - k_bars / 2u);
         float ang = (float)idx * (6.2831853f / (float)k_bars);
         float ca = cosf(ang);
         float sa = sinf(ang);
-        float env = 0.0f;
-        float bar_h;
+        float amp = (ui != NULL) ? ui->ring_env[idx] : raw[idx];
+        float bar_h = base_h + amp * max_h;
         float x0, y0, x1, y1, xt0, yt0;
         float grad = 0.5f + 0.5f * sa;
         uint32_t col = fl_ui_lerp_color(c->accent, c->accent2, grad);
-
-        if (scope_l != NULL && n_samples > 0u) {
-            uint32_t sidx = (idx * n_samples) / k_bars;
-            float sl = fabsf(scope_l[sidx]);
-            float sr = scope_r ? fabsf(scope_r[sidx]) : sl;
-            env = fl_ui_clampf(0.5f * (sl + sr) * 1.8f, 0.0f, 1.0f);
-        }
-        /* Subtle sculpted harmonic profile so ring looks luminous even when idle */
-        {
-            float idle = 0.35f + 0.22f * sinf(ang * 3.0f) + 0.14f * cosf(ang * 5.0f);
-            float amp = (env > 0.02f) ? (0.28f + 0.72f * env) : idle;
-            bar_h = base_h + amp * max_h;
-        }
+        uint32_t rim = fl_ui_lerp_color(col, 0xFFFFFFFFu, (amp > 0.02f) ? 0.42f : 0.24f);
 
         x0 = cx + ca * rx_in;
         y0 = cy + sa * ry_in;
@@ -68,10 +72,9 @@ void fl_ui_draw_vis3d_ring(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
         xt0 = x1;
         yt0 = y1 - bar_h;
 
-        /* Vertical wall pillar (solid glossy stroke) + luminous top rim */
-        fl_ui_emit_line(l, x1, y1, xt0, yt0, 8.0f, col);
-        fl_ui_emit_line(l, x0, y0 - bar_h, xt0, yt0, 3.8f,
-                        fl_ui_lerp_color(col, 0xFFFFFFFFu, 0.38f));
+        /* Uniform vertical wall + crisp top rim (perfect flat donut when amp == 0) */
+        fl_ui_emit_line(l, x1, y1, xt0, yt0, 8.2f, col);
+        fl_ui_emit_line(l, x0, y0 - bar_h, xt0, yt0, 3.8f, rim);
     }
 
     /* Outer guide baseline rim */
@@ -83,5 +86,45 @@ void fl_ui_draw_vis3d_ring(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
             py[i] = cy + sinf(ang) * ry_out;
         }
         fl_ui_emit_poly(l, px, py, k_bars + 1u, 1.2f, c->border);
+    }
+}
+
+void fl_ui_draw_vis3d_waterfall(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+                                const float *scope_l, const float *scope_r, uint32_t n_samples,
+                                float x, float y, float w, float h)
+{
+    const uint32_t k_bins = 24u;
+    const uint32_t k_rows = 12u;
+    float raw[24];
+    uint32_t r, b;
+
+    fl_ui_fft256_log_bands(scope_l, scope_r, n_samples, raw, k_bins);
+    if (ui != NULL) {
+        uint8_t head = (uint8_t)((ui->wf_head + 1u) % k_rows);
+        ui->wf_head = head;
+        for (b = 0u; b < k_bins; ++b) {
+            float v = raw[b];
+            ui->waterfall[head][b] = (v < 0.006f) ? 0.0f : v;
+        }
+    }
+
+    /* Draw back-to-front isometric spectral slices */
+    for (r = 0u; r < k_rows; ++r) {
+        float px[24], py[24];
+        float depth = (float)r / (float)(k_rows - 1u); /* 0 = back, 1 = front */
+        float row_y = y + h * (0.28f + 0.62f * depth);
+        float x_pad = w * (0.14f * (1.0f - depth) + 0.04f);
+        float span_w = w - 2.0f * x_pad;
+        float amp_h = h * (0.22f + 0.24f * depth);
+        uint32_t src_row = (ui != NULL) ? (((uint32_t)ui->wf_head + k_rows - (k_rows - 1u - r)) % k_rows) : 0u;
+        uint32_t col = fl_ui_lerp_color(c->accent2, c->accent, depth);
+
+        for (b = 0u; b < k_bins; ++b) {
+            float u = (float)b / (float)(k_bins - 1u);
+            float amp = (ui != NULL) ? ui->waterfall[src_row][b] : raw[b];
+            px[b] = x + x_pad + u * span_w;
+            py[b] = row_y - amp * amp_h;
+        }
+        fl_ui_emit_poly(l, px, py, k_bins, 1.4f + depth * 1.1f, col);
     }
 }

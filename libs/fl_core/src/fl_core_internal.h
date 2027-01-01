@@ -10,8 +10,51 @@
 #include "fl_v2/fl_simd.h"
 #include "fl_v2/fl_spsc.h"
 #include "fl_v2/fl_voice_mgr.h"
+#include "fl_v2/fl_wasm.h"
 
 #include <string.h>
+
+#define FL_WAYPNT_CORNERS 4u
+
+typedef struct fl_waypnt_corner {
+    float   macros[FL_ENGINE_MACRO_COUNT];
+    float   cutoff_hz;
+    float   reso;
+    float   fx_mix;
+    uint8_t valid;
+    uint8_t rsv[3];
+} fl_waypnt_corner_t;
+
+typedef struct fl_perf_state {
+    uint8_t              parts_mode;
+    uint8_t              split_note;
+    uint8_t              has_baseline[FL_MAX_TRACKS];
+    uint8_t              has_rst_undo[FL_MAX_TRACKS];
+    float                baseline[FL_MAX_TRACKS][FL_PARAM_COUNT];
+    float                rst_undo[FL_MAX_TRACKS][FL_PARAM_COUNT];
+    fl_waypnt_corner_t   corners[FL_MAX_TRACKS][FL_WAYPNT_CORNERS];
+    float                wp_x;
+    float                wp_y;
+    float                orbit_rate_hz;
+    float                orbit_depth;
+    double               orbit_phase;
+    FL_ATOMIC(uint32_t)  punch_mask;
+    float                punch_mix;
+    float                punch_phase;
+    float                stutter_buf[2][8192];
+    uint32_t             stutter_wp;
+    uint32_t             stutter_rp;
+    uint8_t              stutter_captured;
+    uint8_t              rsv[3];
+    float                punch_lp[2];
+    float                punch_hp[2];
+} fl_perf_state_t;
+
+typedef struct fl_user_wasm_slot {
+    fl_wasm_dsp_t       *dsp;
+    FL_ATOMIC(uint32_t)  active;
+    FL_ATOMIC(uint32_t)  in_use;
+} fl_user_wasm_slot_t;
 
 typedef struct fl_track_undo_slot {
     float     params[FL_PARAM_COUNT];
@@ -89,6 +132,20 @@ struct fl_core {
     FL_ATOMIC(uint32_t)   npu_lx;
     FL_ATOMIC(uint32_t)   npu_ly;
     FL_ATOMIC(uint32_t)   npu_conf;
+
+    /* INT-2: Per-track real-time Arpeggiators & live asset/WASM slots */
+    fl_arp_t              arp[FL_MAX_TRACKS];
+    fl_arp_config_t       arp_shadow[FL_MAX_TRACKS];
+    FL_ATOMIC(uint32_t)   arp_dirty[FL_MAX_TRACKS];
+    FL_ATOMIC(uint32_t)   rompler_zone_count;
+    void                 *rompler_bank_owned;
+    fl_user_wasm_slot_t   user_wasm[FL_MAX_TRACKS];
+    float                 custom_conv_ir[FL_CONV_IR_TAPS];
+    uint32_t              custom_conv_ir_len;
+    FL_ATOMIC(uint32_t)   custom_conv_ir_dirty;
+
+    /* INT-5: Performance layer (PARTS, RST+Undo, WAYPNTS, HOLD=FX 16) */
+    fl_perf_state_t       perf;
 };
 
 static inline uint32_t fl_f2u(float v) { uint32_t b = 0u; memcpy(&b, &v, sizeof(b)); return b; }
@@ -99,5 +156,14 @@ void fl_send_bus_process(fl_core_t *core,
                          float send_l[FL_SEND_BUS_COUNT][FL_VOICE_SUBBLOCK],
                          float send_r[FL_SEND_BUS_COUNT][FL_VOICE_SUBBLOCK],
                          float *out_l, float *out_r, uint32_t frames);
+
+void fl_core_ext_init(fl_core_t *core, double sample_rate);
+void fl_core_ext_destroy(fl_core_t *core);
+void fl_core_ext_sync_pre_render(fl_core_t *core);
+void fl_core_ext_rt_tick(fl_core_t *core, float *out_l, float *out_r, uint32_t frames);
+void fl_arp_process_block_rt(fl_arp_t *arp, fl_voice_mgr_t *vm, uint32_t track, uint32_t frames);
+
+void fl_perf_init(fl_core_t *core);
+void fl_perf_rt_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frames);
 
 #endif /* FL_V2_CORE_INTERNAL_H */

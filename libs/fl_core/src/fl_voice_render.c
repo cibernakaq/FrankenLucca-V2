@@ -79,6 +79,7 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         float srcs[FL_MOD_SRC_COUNT], dsts[FL_MOD_DST_COUNT];
         fl_engine_render_ctx_t rctx;
         float lfo1_val = 0.0f, lfo2_val = 0.0f, env_mod_val = 0.0f, mseg_val = 0.0f;
+        float slope4[FL_SLOPE_GEN_OUTS] = { 0.0f, 0.0f, 0.0f, 0.0f };
         float porta_ms, porta_coeff, flavour, pitch_midi, pan, theta, gain_l, gain_r, amp_mod, morph;
 
         if (v->state == FL_VOICE_IDLE) {
@@ -105,6 +106,7 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
             mseg_val = fl_env_mseg_next(&v->mseg);
             lfo1_val = fl_lfo_next(&v->lfo1);
             lfo2_val = fl_lfo_next(&v->lfo2);
+            fl_slope_gen_process(&v->slope_gen, slope4);
             v->current_midi += (v->target_midi - v->current_midi) * porta_coeff;
         }
 
@@ -124,7 +126,10 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         srcs[FL_MOD_SRC_MOD_WHEEL] = v->mod_wheel;
         srcs[FL_MOD_SRC_FLAVOUR] = v->flavour_seed * flavour;
         srcs[FL_MOD_SRC_RANDOM] = v->rand_seed;
-        fl_smat_eval(&trk->smat, srcs, dsts);
+        srcs[FL_MOD_SRC_SLOPE_GEN] = slope4[0];
+        srcs[FL_MOD_SRC_NPU_X] = mgr->npu_x;
+        srcs[FL_MOD_SRC_NPU_Y] = mgr->npu_y;
+        fl_smat_eval_rt(&trk->smat, srcs, dsts, (double)chunk / mgr->sample_rate);
         /* 1-pole TPT slew smoothing on SMAT 40 destinations (~2 ms zip-free control). */
         {
             float sm_a = (float)(1.0 - exp(-1.0 / (mgr->sample_rate * 0.002 / (double)chunk)));

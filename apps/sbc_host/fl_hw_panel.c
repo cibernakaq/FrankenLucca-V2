@@ -108,9 +108,16 @@ void fl_hw_panel_turn_encoder(fl_hw_panel_t *panel, fl_core_t *core, fl_seq_t *s
         case 2u: hwp_step_param(core, FL_PARAM_FX_P0, detents, 0.05f * fine); break;
         case 3u: hwp_step_param(core, FL_PARAM_FX_P1, detents, 0.05f * fine); break;
         case 4u: hwp_step_param(core, FL_PARAM_FX_P2, detents, 0.05f * fine); break;
-        case 5u: hwp_step_param(core, FL_PARAM_OSC_DETUNE_CENTS, detents, 5.0f * fine); break;
-        case 6u: hwp_step_param(core, FL_PARAM_OSC_WAVEFORM, detents > 0 ? 1 : -1, 1.0f); break;
-        default: hwp_step_param(core, FL_PARAM_OSC_PULSE_WIDTH, detents, 0.04f * fine); break;
+        case 5u:
+        case 6u:
+        case 7u: {
+            uint32_t bus = enc_idx - 5u;
+            uint32_t at = fl_core_get_active_track(core);
+            float sv = hwp_clamp(fl_core_get_track_send(core, at, bus) + (float)detents * 0.05f * fine, 0.0f, 1.0f);
+            fl_core_set_track_send(core, at, bus, sv);
+            break;
+        }
+        default: break;
         }
         break;
     case FL_HW_PAGE_SEQUENCER:
@@ -288,7 +295,8 @@ void fl_hw_panel_snapshot(const fl_hw_panel_t *panel, const fl_core_t *core,
     memset(out, 0, sizeof(*out));
     eid = (uint32_t)hwp_clamp(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f,
                               (float)(FL_ENGINE_REGISTRY_COUNT - 1u));
-    fx_id = (uint32_t)hwp_clamp(fl_core_get_param(core, FL_PARAM_FX_TYPE), 0.0f, 7.0f);
+    fx_id = (uint32_t)hwp_clamp(fl_core_get_param(core, FL_PARAM_FX_TYPE), 0.0f,
+                                (float)(FL_FX_TYPE_COUNT - 1u));
     pr = fl_preset_get(panel->active_preset_id);
     fl_core_get_loudness_telemetry(core, &tel);
 
@@ -356,7 +364,9 @@ void fl_hw_panel_snapshot(const fl_hw_panel_t *panel, const fl_core_t *core,
         hwp_fill_slot(&out->knobs[7], "Master", mg, tmp);
     } else if (panel->active_page == FL_HW_PAGE_FX_RACK) {
         float mix = fl_core_get_param(core, FL_PARAM_FX_MIX);
-        hwp_fill_slot(&out->knobs[0], "FX Type", (float)fx_id / 7.0f, k_fx_names[fx_id]);
+        uint32_t at = fl_core_get_active_track(core);
+        hwp_fill_slot(&out->knobs[0], "FX Type", (float)fx_id / (float)(FL_FX_TYPE_COUNT - 1u),
+                      (fx_id < 8u) ? k_fx_names[fx_id] : fl_fx_type_name((fl_fx_type_t)fx_id));
         (void)snprintf(tmp, sizeof(tmp), "%d%%", (int)(mix * 100.0f + 0.5f));
         hwp_fill_slot(&out->knobs[1], "Mix", mix, tmp);
         for (i = 0u; i < 3u; ++i) {
@@ -364,9 +374,13 @@ void fl_hw_panel_snapshot(const fl_hw_panel_t *panel, const fl_core_t *core,
             (void)snprintf(tmp, sizeof(tmp), "%d%%", (int)(pv * 100.0f + 0.5f));
             hwp_fill_slot(&out->knobs[2u + i], fl_fx_param_name(fx_id, i), pv, tmp);
         }
-        hwp_fill_slot(&out->knobs[5], "Detune", 0.5f, "cents");
-        hwp_fill_slot(&out->knobs[6], "Wave", fl_core_get_param(core, FL_PARAM_OSC_WAVEFORM) / 2.0f, "VA");
-        hwp_fill_slot(&out->knobs[7], "PW", fl_core_get_param(core, FL_PARAM_OSC_PULSE_WIDTH), "ratio");
+        for (i = 0u; i < 3u; ++i) {
+            float sv = fl_core_get_track_send(core, at, i);
+            char sl[8];
+            (void)snprintf(sl, sizeof(sl), "Send %u", i + 1u);
+            (void)snprintf(tmp, sizeof(tmp), "%d%%", (int)(sv * 100.0f + 0.5f));
+            hwp_fill_slot(&out->knobs[5u + i], sl, sv, tmp);
+        }
     } else {
         float bpm = (seq != NULL) ? fl_seq_get_bpm(seq) : 120.0f;
         for (i = 0u; i < FL_HW_ENCODER_COUNT; ++i) {

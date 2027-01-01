@@ -24,6 +24,10 @@ extern "C" {
 #define FL_TLV_TAG_SMAT_SLOT    0x0002u
 #define FL_TLV_TAG_MSEG_NODE    0x0003u
 #define FL_TLV_TAG_SMAT_SLOT_EX 0x0004u
+#define FL_TLV_TAG_SEND_CFG     0x0005u
+#define FL_TLV_TAG_ARP_CFG      0x0006u
+#define FL_TLV_TAG_SLOPE_CFG    0x0007u
+#define FL_TLV_TAG_SMAT_SLEW    0x0008u
 
 typedef enum fl_tlv_status {
     FL_TLV_OK                      = 0,
@@ -44,6 +48,25 @@ typedef struct fl_tlv_snapshot {
     fl_smat_t      smat;
     fl_mseg_node_t mseg_nodes[FL_MSEG_MAX_NODES];
     uint32_t       mseg_node_count;
+    uint8_t        has_ext;
+    uint8_t        arp_enabled;
+    uint8_t        arp_mode;
+    uint8_t        arp_octaves;
+    uint8_t        arp_latch;
+    uint8_t        arp_div_idx;
+    uint8_t        arp_ratchet;
+    uint8_t        arp_euclid_k;
+    uint8_t        arp_euclid_n;
+    float          arp_bpm;
+    float          arp_gate_pct;
+    float          arp_swing;
+    float          send_lvl[3];
+    uint8_t        slope_mode;
+    float          slope_rate_hz;
+    float          slope_shape;
+    float          slope_curve;
+    float          slope_smooth;
+    float          slope_shift;
 } fl_tlv_snapshot_t;
 
 uint32_t        fl_tlv_crc32(const uint8_t *data, size_t len);

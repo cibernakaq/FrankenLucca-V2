@@ -329,7 +329,8 @@ typedef struct fl_upols_conv_st {
     uint32_t ir_id;
     float    last_damp;
     uint8_t  inited;
-    uint8_t  rsv[3];
+    uint8_t  custom_ir;
+    uint8_t  rsv[2];
 } fl_upols_conv_st_t;
 
 /* ---------------------------------- Wave W4 Studio FX Suite (13..30) --- */
@@ -532,6 +533,7 @@ void fl_ott3b_process_f32(fl_ott3b_st_t *st, float *io_l, float *io_r,
                           float depth01, float time01, float tilt01, float wet_mix);
 
 void fl_upols_conv_reset(fl_upols_conv_st_t *st);
+void fl_upols_conv_set_custom_ir(fl_upols_conv_st_t *st, const float *ir, uint32_t frames);
 void fl_upols_conv_process_f32(fl_upols_conv_st_t *st, float *io_l, float *io_r,
                                uint32_t frames, float fs,
                                float ir01, float damp01, float width01, float wet_mix);

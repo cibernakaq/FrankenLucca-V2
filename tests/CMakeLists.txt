@@ -315,6 +315,16 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_rompler_sf2_sfz_w6 COMMAND test_rompler_sf2_sfz_w6)
 
+# Wave INT-2/3/5: End-to-end integration (ARP, SlopeGen/NPU, TLV ext, loaders, PerfLayer, 9x23 subpages).
+add_executable(test_end_to_end_integration_int2
+    test_end_to_end_integration_int2.c
+)
+target_link_libraries(test_end_to_end_integration_int2 PRIVATE fl::core fl::engines fl::presets fl::seq fl::ui_core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_end_to_end_integration_int2 PRIVATE m)
+endif()
+add_test(NAME test_end_to_end_integration_int2 COMMAND test_end_to_end_integration_int2)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

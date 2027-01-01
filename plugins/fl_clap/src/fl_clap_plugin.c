@@ -37,7 +37,7 @@ static const clap_plugin_descriptor_t k_fl_clap_desc = {
 static uint32_t fl_clap_audio_ports_count(const clap_plugin_t *plugin, bool is_input)
 {
     (void)plugin;
-    return is_input ? 0u : 1u;
+    return is_input ? 1u : 1u;
 }
 
 static bool fl_clap_audio_ports_get(const clap_plugin_t *plugin,
@@ -46,10 +46,19 @@ static bool fl_clap_audio_ports_get(const clap_plugin_t *plugin,
                                     clap_audio_port_info_t *info)
 {
     (void)plugin;
-    if (is_input || index != 0u || info == NULL) {
+    if (index != 0u || info == NULL) {
         return false;
     }
     memset(info, 0, sizeof(*info));
+    if (is_input) {
+        info->id = 1u;
+        (void)snprintf(info->name, sizeof(info->name), "%s", "Sidechain In");
+        info->flags = 0u;
+        info->channel_count = 2u;
+        info->port_type = CLAP_PORT_STEREO;
+        info->in_place_pair = CLAP_INVALID_ID;
+        return true;
+    }
     info->id = 0u;
     (void)snprintf(info->name, sizeof(info->name), "%s", "Main Out");
     info->flags = CLAP_AUDIO_PORT_IS_MAIN;
@@ -571,10 +580,19 @@ static clap_process_status fl_clap_process(const clap_plugin_t *plugin,
         process->audio_outputs[0].data32 != NULL &&
         process->audio_outputs[0].data32[0] != NULL &&
         process->audio_outputs[0].data32[1] != NULL) {
-        fl_core_process(inst->core,
-                        process->audio_outputs[0].data32[0],
-                        process->audio_outputs[0].data32[1],
-                        frames);
+        const float *in_l = NULL;
+        const float *in_r = NULL;
+        if (process->audio_inputs_count > 0u &&
+            process->audio_inputs != NULL &&
+            process->audio_inputs[0].channel_count >= 2u &&
+            process->audio_inputs[0].data32 != NULL) {
+            in_l = process->audio_inputs[0].data32[0];
+            in_r = process->audio_inputs[0].data32[1];
+        }
+        fl_core_process_with_input(inst->core, in_l, in_r,
+                                   process->audio_outputs[0].data32[0],
+                                   process->audio_outputs[0].data32[1],
+                                   frames);
     }
 
     return CLAP_PROCESS_CONTINUE;

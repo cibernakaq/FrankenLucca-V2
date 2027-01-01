@@ -11,35 +11,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const fl_ui_colors_t k_palettes[FL_UI_PAL_COUNT] = {
-    /* FREAK (Stellar Freak — Matte charcoal, signal orange, cyan LED) */
-    { 0x101216FFu, 0x171A20FFu, 0x1E222AFFu, 0x252A34FFu, 0x353C48FFu,
-      0xFF7028FFu, 0x2CE6FFFFu, 0xFFB636FFu, 0xFF4558FFu, 0xF2F5F9FFu, 0x909AA8FFu, 0x232833FFu },
-    /* LEVIA (Leviathan Teal — Deep slate, luminous turquoise, amber) */
-    { 0x0C1418FFu, 0x132026FFu, 0x1A2A31FFu, 0x22363FFFu, 0x314C58FFu,
-      0x24E8D8FFu, 0xFFB636FFu, 0xFFD060FFu, 0xFF5666FFu, 0xEAFBF9FFu, 0x7CA6ADFFu, 0x1F323AFFu },
-    /* TITAN (Titanium MK2 — Satin gunmetal, recessed slate wells, warm orange) */
-    { 0x22262DFFu, 0x2C313AFFu, 0x191D23FFu, 0x343A45FFu, 0x4E5664FFu,
-      0xFF7224FFu, 0xFFA82BFFu, 0xFFD166FFu, 0xFF4A5AFFu, 0xF4F6FAFFu, 0x9DA6B4FFu, 0x2B313BFFu },
-    /* DAYLIGHT (Crisp studio Light theme) */
-    { 0xEEF1F6FFu, 0xE2E7F0FFu, 0xFFFFFFFFu, 0xF4F6FAFFu, 0xC4CDDBFFu,
-      0xE05414FFu, 0x0088A8FFu, 0xC97A00FFu, 0xD62839FFu, 0x161B24FFu, 0x556275FFu, 0xD6DCE6FFu },
-    /* HICONTRAST (Stage accessibility) */
-    { 0x000000FFu, 0x0A0A0AFFu, 0x141414FFu, 0x1E1E1EFFu, 0xFFFFFFFFu,
-      0xFFFF00FFu, 0x00FFFFFFu, 0xFFA500FFu, 0xFF3333FFu, 0xFFFFFFFFu, 0xCCCCCCFFu, 0x333333FFu }
-};
-
 static const char *const k_tab_labels[FL_UI_PAGE_COUNT] = {
     "HOME", "EDIT", "FLT", "ENV", "MOD", "FX", "SEQ", "PRST", "SYS"
 };
-
-const fl_ui_colors_t *fl_ui_get_colors(fl_ui_palette_t pal)
-{
-    if ((int)pal < 0 || pal >= FL_UI_PAL_COUNT) {
-        return &k_palettes[FL_UI_PAL_FREAK];
-    }
-    return &k_palettes[pal];
-}
 
 float fl_ui_clampf(float v, float lo, float hi)
 {
@@ -206,7 +180,52 @@ void fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode)
 {
     if (ui != NULL && (int)mode >= 0 && mode < FL_UI_VIS_COUNT) { ui->vis_mode = mode; }
 }
-fl_ui_vis_mode_t fl_ui_get_vis_mode(const fl_ui_t *ui) { return ui ? ui->vis_mode : FL_UI_VIS_SCOPE; }
+fl_ui_vis_mode_t fl_ui_get_vis_mode(const fl_ui_t *ui) { return ui ? ui->vis_mode : FL_UI_VIS_RADIAL; }
+
+void fl_ui_set_show_nav_tabs(fl_ui_t *ui, int show)
+{
+    if (ui != NULL) { ui->show_nav_tabs = show ? 1u : 0u; }
+}
+int fl_ui_get_show_nav_tabs(const fl_ui_t *ui) { return ui ? (int)ui->show_nav_tabs : 0; }
+
+uint32_t fl_ui_subpage_count(fl_ui_page_t page)
+{
+    static const uint8_t k_cnt[FL_UI_PAGE_COUNT] = { 3u, 3u, 2u, 3u, 2u, 3u, 3u, 2u, 2u };
+    if ((int)page < 0 || page >= FL_UI_PAGE_COUNT) { return 1u; }
+    return k_cnt[page];
+}
+
+void fl_ui_set_subpage(fl_ui_t *ui, uint32_t sub)
+{
+    uint32_t cnt;
+    if (ui == NULL) { return; }
+    cnt = fl_ui_subpage_count(ui->active_page);
+    ui->subpage[ui->active_page] = (uint8_t)(sub % (cnt > 0u ? cnt : 1u));
+}
+
+uint32_t fl_ui_get_subpage(const fl_ui_t *ui)
+{
+    if (ui == NULL) { return 0u; }
+    return (uint32_t)ui->subpage[ui->active_page];
+}
+
+void fl_ui_step_page(fl_ui_t *ui, int32_t delta)
+{
+    uint32_t cnt;
+    int32_t next;
+    if (ui == NULL || delta == 0) { return; }
+    cnt = fl_ui_subpage_count(ui->active_page);
+    next = (int32_t)ui->subpage[ui->active_page] + delta;
+    if (next >= 0 && next < (int32_t)cnt) {
+        ui->subpage[ui->active_page] = (uint8_t)next;
+    } else if (delta > 0) {
+        ui->active_page = (fl_ui_page_t)(((uint32_t)ui->active_page + 1u) % (uint32_t)FL_UI_PAGE_COUNT);
+        ui->subpage[ui->active_page] = 0u;
+    } else {
+        ui->active_page = (fl_ui_page_t)(((uint32_t)ui->active_page + (uint32_t)FL_UI_PAGE_COUNT - 1u) % (uint32_t)FL_UI_PAGE_COUNT);
+        ui->subpage[ui->active_page] = (uint8_t)(fl_ui_subpage_count(ui->active_page) - 1u);
+    }
+}
 
 static fl_param_id_t fl_ui_knob_param(const fl_ui_t *ui, uint32_t idx)
 {
@@ -280,15 +299,63 @@ static void fl_ui_draw_top_bar(fl_ui_t *ui, const fl_core_t *core, const fl_seq_
     (void)snprintf(buf, sizeof(buf), "T%u", at + 1u);
     fl_ui_emit_text(l, 28.0f, 10.0f, 12.5f, FL_UI_ALIGN_CENTER, c->bg, buf);
 
-    /* 9 Clickable Workstation Tabs */
-    for (p = 0u; p < (uint32_t)FL_UI_PAGE_COUNT; ++p) {
-        float tx = 54.0f + (float)p * 62.0f;
-        int act = ((uint32_t)ui->active_page == p);
-        fl_ui_emit_rect(l, tx, 5.0f, 58.0f, 26.0f, 4.0f, act ? c->accent : c->card);
-        if (!act) { fl_ui_emit_outline(l, tx, 5.0f, 58.0f, 26.0f, 4.0f, 1.0f, c->border); }
-        fl_ui_emit_text(l, tx + 29.0f, 11.0f, 11.0f, FL_UI_ALIGN_CENTER,
-                        act ? c->bg : c->text, k_tab_labels[p]);
-        fl_ui_add_hit(ui, tx, 2.0f, 58.0f, 32.0f, FL_HIT_TAB, (uint16_t)p, 0u);
+    if (ui->show_nav_tabs != 0u) {
+        /* Optional 9 Clickable Workstation Tabs (OFF by default on Studio Pro & SBC) */
+        for (p = 0u; p < (uint32_t)FL_UI_PAGE_COUNT; ++p) {
+            float tx = 54.0f + (float)p * 62.0f;
+            int act = ((uint32_t)ui->active_page == p);
+            fl_ui_emit_rect(l, tx, 5.0f, 58.0f, 26.0f, 4.0f, act ? c->accent : c->card);
+            if (!act) { fl_ui_emit_outline(l, tx, 5.0f, 58.0f, 26.0f, 4.0f, 1.0f, c->border); }
+            fl_ui_emit_text(l, tx + 29.0f, 11.0f, 11.0f, FL_UI_ALIGN_CENTER,
+                            act ? c->bg : c->text, k_tab_labels[p]);
+            fl_ui_add_hit(ui, tx, 2.0f, 58.0f, 32.0f, FL_HIT_TAB, (uint16_t)p, 0u);
+        }
+    } else {
+        /* Rich default hardware telemetry header (zero redundant nav buttons) */
+        fl_track_telemetry_t tt;
+        fl_tuning_table_t tun;
+        int playing = (seq != NULL && fl_seq_is_playing(seq));
+        float swg = (seq != NULL) ? fl_seq_get_swing(seq) : 0.0f;
+        uint32_t sub = (uint32_t)ui->subpage[ui->active_page];
+        uint32_t sub_cnt = fl_ui_subpage_count(ui->active_page);
+        float vu_l, vu_r;
+
+        fl_core_get_track_telemetry(core, at, &tt);
+        fl_core_get_tuning_table(core, &tun);
+
+        /* Source & Transport Pill */
+        fl_ui_emit_rect(l, 52.0f, 6.0f, 92.0f, 24.0f, 4.0f, playing ? c->accent : c->card);
+        fl_ui_emit_text(l, 98.0f, 11.0f, 10.0f, FL_UI_ALIGN_CENTER,
+                        playing ? c->bg : c->text, playing ? "RUN SEQ" : "STEP SEQ");
+
+        /* Breadcrumb: GROUP · sub/total */
+        (void)snprintf(buf, sizeof(buf), "%s · %u/%u", k_tab_labels[ui->active_page], sub + 1u, sub_cnt);
+        fl_ui_emit_rect(l, 152.0f, 6.0f, 98.0f, 24.0f, 4.0f, c->card_alt);
+        fl_ui_emit_outline(l, 152.0f, 6.0f, 98.0f, 24.0f, 4.0f, 1.0f, c->border);
+        fl_ui_emit_text(l, 201.0f, 11.0f, 10.5f, FL_UI_ALIGN_CENTER, c->accent2, buf);
+
+        /* Tuning & Swing readout */
+        (void)snprintf(buf, sizeof(buf), "%.7s · SWG %d%%",
+                       tun.name[0] ? tun.name : "12-TET", (int)(swg * 100.0f + 0.5f));
+        fl_ui_emit_text(l, 262.0f, 11.0f, 10.5f, FL_UI_ALIGN_LEFT, c->text, buf);
+
+        /* Signal-Chain Active Badges */
+        {
+            int zdf_on = fl_core_get_param(core, FL_PARAM_FILTER_ENABLED) >= 0.5f;
+            int lim_on = fl_core_get_param(core, FL_PARAM_MASTER_LIMITER) >= 0.5f;
+            fl_ui_emit_rect(l, 424.0f, 7.0f, 38.0f, 22.0f, 4.0f, zdf_on ? c->accent2 : c->grid);
+            fl_ui_emit_text(l, 443.0f, 11.5f, 9.0f, FL_UI_ALIGN_CENTER, zdf_on ? c->bg : c->text_dim, "ZDF");
+            fl_ui_emit_rect(l, 466.0f, 7.0f, 38.0f, 22.0f, 4.0f, lim_on ? c->warn : c->grid);
+            fl_ui_emit_text(l, 485.0f, 11.5f, 9.0f, FL_UI_ALIGN_CENTER, lim_on ? c->bg : c->text_dim, "LIM");
+        }
+
+        /* Real Stereo Mini-VU Bar */
+        vu_l = fl_ui_clampf(tt.peak_l, 0.0f, 1.0f);
+        vu_r = fl_ui_clampf(tt.peak_r, 0.0f, 1.0f);
+        fl_ui_emit_rect(l, 514.0f, 9.0f, 78.0f, 7.0f, 2.0f, c->grid);
+        fl_ui_emit_rect(l, 514.0f, 9.0f, 78.0f * vu_l, 7.0f, 2.0f, c->accent);
+        fl_ui_emit_rect(l, 514.0f, 20.0f, 78.0f, 7.0f, 2.0f, c->grid);
+        fl_ui_emit_rect(l, 514.0f, 20.0f, 78.0f * vu_r, 7.0f, 2.0f, c->accent2);
     }
 
     /* Bold Right Telemetry: BPM, Voices, Slot A/B, LUFS, TP */
@@ -433,18 +500,21 @@ void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     fl_ui_emit_rect(out_list, 0.0f, 0.0f, (float)FL_UI_WIDTH, (float)FL_UI_HEIGHT, 0.0f, c->bg);
     fl_ui_draw_top_bar(ui, core, seq, c, out_list);
     fl_ui_draw_param_strip(ui, core, c, out_list);
+    fl_ui_draw_subpage_pills(ui, c, out_list);
 
-    switch (ui->active_page) {
-    case FL_UI_PAGE_HOME:    fl_ui_render_home(ui, core, seq, c, out_list); break;
-    case FL_UI_PAGE_EDIT:    fl_ui_render_edit(ui, core, seq, c, out_list); break;
-    case FL_UI_PAGE_FLT:     fl_ui_render_flt(ui, core, seq, c, out_list); break;
-    case FL_UI_PAGE_ENV:     fl_ui_render_env(ui, core, seq, c, out_list); break;
-    case FL_UI_PAGE_MOD:     fl_ui_render_mod(ui, core, seq, c, out_list); break;
-    case FL_UI_PAGE_FX:      fl_ui_render_fx(ui, core, seq, c, out_list); break;
-    case FL_UI_PAGE_SEQ:     fl_ui_render_seq(ui, core, seq, c, out_list); break;
-    case FL_UI_PAGE_PRESETS: fl_ui_render_presets(ui, core, seq, c, out_list); break;
-    case FL_UI_PAGE_SYS:     fl_ui_render_sys(ui, core, seq, c, out_list); break;
-    default:                 fl_ui_render_home(ui, core, seq, c, out_list); break;
+    if (!fl_ui_render_ext_subpage(ui, core, seq, c, out_list)) {
+        switch (ui->active_page) {
+        case FL_UI_PAGE_HOME:    fl_ui_render_home(ui, core, seq, c, out_list); break;
+        case FL_UI_PAGE_EDIT:    fl_ui_render_edit(ui, core, seq, c, out_list); break;
+        case FL_UI_PAGE_FLT:     fl_ui_render_flt(ui, core, seq, c, out_list); break;
+        case FL_UI_PAGE_ENV:     fl_ui_render_env(ui, core, seq, c, out_list); break;
+        case FL_UI_PAGE_MOD:     fl_ui_render_mod(ui, core, seq, c, out_list); break;
+        case FL_UI_PAGE_FX:      fl_ui_render_fx(ui, core, seq, c, out_list); break;
+        case FL_UI_PAGE_SEQ:     fl_ui_render_seq(ui, core, seq, c, out_list); break;
+        case FL_UI_PAGE_PRESETS: fl_ui_render_presets(ui, core, seq, c, out_list); break;
+        case FL_UI_PAGE_SYS:     fl_ui_render_sys(ui, core, seq, c, out_list); break;
+        default:                 fl_ui_render_home(ui, core, seq, c, out_list); break;
+        }
     }
 
     fl_ui_draw_footer_bar(ui, core, c, out_list);
@@ -557,7 +627,7 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             }
             return 1;
         case FL_HIT_PRST_FAMILY:
-            ui->prst_family = (uint8_t)(h->arg0 % 7u);
+            ui->prst_family = (uint8_t)(h->arg0 % 9u);
             ui->prst_scroll = 0u;
             return 1;
         case FL_HIT_PRST_ITEM:
@@ -580,6 +650,12 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
         case FL_HIT_SYS_FOLLOW:
             ui->route_follow = ui->route_follow ? 0u : 1u;
             fl_core_set_route_follow(core, ui->route_follow);
+            return 1;
+        case FL_HIT_SYS_NAVTABS:
+            ui->show_nav_tabs = ui->show_nav_tabs ? 0u : 1u;
+            return 1;
+        case FL_HIT_SUBPAGE:
+            fl_ui_set_subpage(ui, h->arg0);
             return 1;
         case FL_HIT_SEQ_SUBVIEW:
             ui->seq_subview = (uint8_t)(h->arg0 ? 1u : 0u);

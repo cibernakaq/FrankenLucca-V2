@@ -52,7 +52,9 @@ typedef enum fl_ui_hit_kind {
     FL_HIT_ARR_FORM    = 25,
     FL_HIT_ARR_PLAY    = 26,
     FL_HIT_ARR_TO1024  = 27,
-    FL_HIT_ARR_SEC     = 28
+    FL_HIT_ARR_SEC     = 28,
+    FL_HIT_SYS_NAVTABS = 29,
+    FL_HIT_SUBPAGE     = 30
 } fl_ui_hit_kind_t;
 
 typedef struct fl_ui_hit {
@@ -76,7 +78,16 @@ struct fl_ui {
     uint8_t          route_follow;
     uint8_t          seq_subview;     /* 0 = PAT, 1 = WORK/FORM */
     uint8_t          arr_form_idx;
-    uint8_t          rsv[3];
+    uint8_t          show_nav_tabs;   /* default 0 (OFF on hosts w/ hardware buttons) */
+    uint8_t          wf_head;
+    uint8_t          hist_head;
+    uint8_t          subpage[FL_UI_PAGE_COUNT];
+    float            ring_env[40];
+    float            spec_env[24];
+    float            spec_peak[24];
+    float            waterfall[12][24];
+    float            lufs_hist[48];
+    float            gr_hist[48];
     fl_macro_arranger_t *arr;
     uint32_t         prst_scroll;
     uint32_t         active_preset_id;
@@ -110,10 +121,19 @@ void fl_ui_emit_text(fl_ui_cmd_list_t *l, float x, float y, float font_px,
 
 float fl_ui_zdf_mag_approx(float freq_hz, float cutoff_hz, float reso_01, int mode);
 
-/* Clean-room isometric 3D radial ring visualizer (fl_ui_vis3d.c) */
-void fl_ui_draw_vis3d_ring(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+/* Clean-room FFT 256-pt Hann analyzer & scope helpers (fl_ui_fft.c) */
+void     fl_ui_fft256_log_bands(const float *sl, const float *sr, uint32_t n,
+                                float *out_bands, uint32_t n_bands);
+uint32_t fl_ui_find_zero_crossing(const float *buf, uint32_t n);
+float    fl_ui_stereo_correlation(const float *sl, const float *sr, uint32_t n);
+
+/* Clean-room isometric 3D radial ring & waterfall visualizers (fl_ui_vis3d.c) */
+void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
                            const float *scope_l, const float *scope_r, uint32_t n_samples,
                            float x, float y, float w, float h);
+void fl_ui_draw_vis3d_waterfall(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+                                const float *scope_l, const float *scope_r, uint32_t n_samples,
+                                float x, float y, float w, float h);
 
 /* Page renderers */
 void fl_ui_render_home(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
@@ -136,5 +156,8 @@ void fl_ui_render_presets(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                       const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_draw_subpage_pills(fl_ui_t *ui, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_render_ext_subpage(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                              const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 
 #endif /* FL_V2_UI_INTERNAL_H */

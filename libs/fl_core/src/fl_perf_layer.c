@@ -1,0 +1,277 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* FL-Provenance: CLEAN_ROOM_V2 */
+/* Wave INT-5 Performance Layer:
+ *  - PARTS play mode (MONO / LAYER / SPLIT / ROUND-ROBIN)
+ *  - RST 1-tap baseline track reset + Undo
+ *  - WAYPNTS 4-corner bilinear morph + Orbit LFO
+ *  - HOLD=FX 16 momentary Punch-In performance FX (zero RT malloc, zero globals). */
+
+#include "fl_core_internal.h"
+
+#include <math.h>
+#include <string.h>
+
+#define FL_PF_TAU 6.28318530717958647692f
+
+static const char *const k_punch_names[FL_PUNCH_FX_COUNT] = {
+    "STUT 1/8", "STUT 1/16", "TAPE STOP", "HP SWEEP",
+    "LP DIVE",  "FREEZE",    "BITCRUSH",  "COMB RING",
+    "REV GRN",  "OCT UP",    "SUB DROP",  "PAN TREM",
+    "DLY THRW", "CHOR WSH",  "DRIVE PSH", "VINYL BRK"
+};
+
+static float pf_clamp01(float v)
+{
+    if (!isfinite(v)) { return 0.0f; }
+    if (v < 0.0f) { return 0.0f; }
+    if (v > 1.0f) { return 1.0f; }
+    return v;
+}
+
+void fl_perf_init(fl_core_t *core)
+{
+    uint32_t t;
+    memset(&core->perf, 0, sizeof(core->perf));
+    core->perf.parts_mode = (uint8_t)FL_PARTS_LAYER;
+    core->perf.split_note = 60u;
+    core->perf.wp_x = 0.0f;
+    core->perf.wp_y = 0.0f;
+    FL_ATOMIC_INIT(&core->perf.punch_mask, 0u);
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        fl_core_track_capture_baseline(core, t);
+    }
+}
+
+/* ----------------------------------------------------------- PARTS Mode -- */
+void fl_core_parts_set_mode(fl_core_t *core, fl_parts_mode_t mode, uint8_t split_note)
+{
+    uint32_t t;
+    if (core == NULL) { return; }
+    core->perf.parts_mode = (uint8_t)((uint32_t)mode % (uint32_t)FL_PARTS_COUNT);
+    core->perf.split_note = (uint8_t)(split_note & 0x7Fu);
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        if (mode == FL_PARTS_MONO) {
+            fl_core_set_track_part(core, t, FL_PART_NORMAL, (uint8_t)t, 0u, 127u);
+        } else if (mode == FL_PARTS_LAYER) {
+            fl_core_set_track_part(core, t, FL_PART_LAYER, 0u, 0u, 127u);
+        } else if (mode == FL_PARTS_SPLIT) {
+            uint8_t lo = (t == 0u) ? 0u : core->perf.split_note;
+            uint8_t hi = (t == 0u) ? (uint8_t)(core->perf.split_note > 0u ? core->perf.split_note - 1u : 0u) : 127u;
+            fl_core_set_track_part(core, t, FL_PART_SPLIT, 0u, lo, hi);
+        } else {
+            fl_core_set_track_part(core, t, FL_PART_ROUND_ROBIN, 0u, 0u, 127u);
+        }
+    }
+}
+
+fl_parts_mode_t fl_core_parts_get_mode(const fl_core_t *core)
+{
+    return core ? (fl_parts_mode_t)core->perf.parts_mode : FL_PARTS_LAYER;
+}
+
+uint8_t fl_core_parts_get_split_note(const fl_core_t *core)
+{
+    return core ? core->perf.split_note : 60u;
+}
+
+/* ------------------------------------------------- RST 1-Tap + Undo API -- */
+void fl_core_track_capture_baseline(fl_core_t *core, uint32_t track_idx)
+{
+    uint32_t p;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    for (p = 0u; p < (uint32_t)FL_PARAM_COUNT; ++p) {
+        core->perf.baseline[track_idx][p] = fl_core_get_track_param(core, track_idx, (fl_param_id_t)p);
+    }
+    core->perf.has_baseline[track_idx] = 1u;
+}
+
+int fl_core_track_reset(fl_core_t *core, uint32_t track_idx)
+{
+    uint32_t p;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || !core->perf.has_baseline[track_idx]) { return 0; }
+    for (p = 0u; p < (uint32_t)FL_PARAM_COUNT; ++p) {
+        core->perf.rst_undo[track_idx][p] = fl_core_get_track_param(core, track_idx, (fl_param_id_t)p);
+        fl_core_set_track_param(core, track_idx, (fl_param_id_t)p, core->perf.baseline[track_idx][p]);
+    }
+    core->perf.has_rst_undo[track_idx] = 1u;
+    return 1;
+}
+
+int fl_core_track_reset_undo(fl_core_t *core, uint32_t track_idx)
+{
+    uint32_t p;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || !core->perf.has_rst_undo[track_idx]) { return 0; }
+    for (p = 0u; p < (uint32_t)FL_PARAM_COUNT; ++p) {
+        fl_core_set_track_param(core, track_idx, (fl_param_id_t)p, core->perf.rst_undo[track_idx][p]);
+    }
+    core->perf.has_rst_undo[track_idx] = 0u;
+    return 1;
+}
+
+/* ------------------------------------------- WAYPNTS 4-Corner Morph API -- */
+static void fl_perf_apply_waypnts(fl_core_t *core, uint32_t track_idx, float x, float y)
+{
+    const fl_waypnt_corner_t *c = core->perf.corners[track_idx];
+    float w00 = (1.0f - x) * (1.0f - y);
+    float w10 = x * (1.0f - y);
+    float w01 = (1.0f - x) * y;
+    float w11 = x * y;
+    uint32_t m;
+    if (!c[0].valid || !c[1].valid || !c[2].valid || !c[3].valid) { return; }
+    for (m = 0u; m < FL_ENGINE_MACRO_COUNT; ++m) {
+        float v = w00 * c[0].macros[m] + w10 * c[1].macros[m] + w01 * c[2].macros[m] + w11 * c[3].macros[m];
+        fl_core_set_track_param(core, track_idx, (fl_param_id_t)((uint32_t)FL_PARAM_MACRO_0 + m), v);
+    }
+    fl_core_set_track_param(core, track_idx, FL_PARAM_FILTER_CUTOFF,
+        w00 * c[0].cutoff_hz + w10 * c[1].cutoff_hz + w01 * c[2].cutoff_hz + w11 * c[3].cutoff_hz);
+    fl_core_set_track_param(core, track_idx, FL_PARAM_FILTER_RESO,
+        w00 * c[0].reso + w10 * c[1].reso + w01 * c[2].reso + w11 * c[3].reso);
+    fl_core_set_track_param(core, track_idx, FL_PARAM_FX_MIX,
+        w00 * c[0].fx_mix + w10 * c[1].fx_mix + w01 * c[2].fx_mix + w11 * c[3].fx_mix);
+}
+
+void fl_core_waypnts_capture(fl_core_t *core, uint32_t track_idx, uint32_t corner_idx)
+{
+    fl_waypnt_corner_t *dst;
+    uint32_t m;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || corner_idx >= FL_WAYPNT_CORNERS) { return; }
+    dst = &core->perf.corners[track_idx][corner_idx];
+    for (m = 0u; m < FL_ENGINE_MACRO_COUNT; ++m) {
+        dst->macros[m] = fl_core_get_track_param(core, track_idx, (fl_param_id_t)((uint32_t)FL_PARAM_MACRO_0 + m));
+    }
+    dst->cutoff_hz = fl_core_get_track_param(core, track_idx, FL_PARAM_FILTER_CUTOFF);
+    dst->reso = fl_core_get_track_param(core, track_idx, FL_PARAM_FILTER_RESO);
+    dst->fx_mix = fl_core_get_track_param(core, track_idx, FL_PARAM_FX_MIX);
+    dst->valid = 1u;
+}
+
+void fl_core_waypnts_set_xy(fl_core_t *core, uint32_t track_idx, float x_01, float y_01)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    core->perf.wp_x = pf_clamp01(x_01);
+    core->perf.wp_y = pf_clamp01(y_01);
+    fl_perf_apply_waypnts(core, track_idx, core->perf.wp_x, core->perf.wp_y);
+}
+
+void fl_core_waypnts_set_orbit(fl_core_t *core, uint32_t track_idx, float rate_hz, float depth_01)
+{
+    (void)track_idx;
+    if (core == NULL) { return; }
+    core->perf.orbit_rate_hz = isfinite(rate_hz) ? (rate_hz < 0.0f ? 0.0f : (rate_hz > 10.0f ? 10.0f : rate_hz)) : 0.0f;
+    core->perf.orbit_depth = pf_clamp01(depth_01);
+}
+
+void fl_core_waypnts_get_xy(const fl_core_t *core, float *out_x, float *out_y)
+{
+    if (core == NULL) { return; }
+    if (out_x != NULL) { *out_x = core->perf.wp_x; }
+    if (out_y != NULL) { *out_y = core->perf.wp_y; }
+}
+
+/* ------------------------------------------- HOLD=FX 16 Punch-In FX API -- */
+void fl_core_punch_fx_press(fl_core_t *core, uint32_t slot)
+{
+    uint32_t cur;
+    if (core == NULL || slot >= FL_PUNCH_FX_COUNT) { return; }
+    cur = FL_ATOMIC_LOAD(&core->perf.punch_mask, FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->perf.punch_mask, cur | (1u << slot), FL_MO_RELEASE);
+}
+
+void fl_core_punch_fx_release(fl_core_t *core, uint32_t slot)
+{
+    uint32_t cur;
+    if (core == NULL || slot >= FL_PUNCH_FX_COUNT) { return; }
+    cur = FL_ATOMIC_LOAD(&core->perf.punch_mask, FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->perf.punch_mask, cur & ~(1u << slot), FL_MO_RELEASE);
+}
+
+uint32_t fl_core_punch_fx_mask(const fl_core_t *core)
+{
+    if (core == NULL) { return 0u; }
+    return FL_ATOMIC_LOAD(&((fl_core_t *)core)->perf.punch_mask, FL_MO_ACQUIRE);
+}
+
+const char *fl_core_punch_fx_name(uint32_t slot)
+{
+    return (slot < FL_PUNCH_FX_COUNT) ? k_punch_names[slot] : "FX";
+}
+
+/* ----------------------------------------- RT Punch-In FX Audio Process -- */
+void fl_perf_rt_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frames)
+{
+    fl_perf_state_t *pf = &core->perf;
+    uint32_t mask = FL_ATOMIC_LOAD(&pf->punch_mask, FL_MO_ACQUIRE);
+    float target = (mask != 0u) ? 1.0f : 0.0f;
+    float fs = (float)core->sample_rate;
+    uint32_t i;
+
+    if (pf->orbit_depth > 0.001f && pf->orbit_rate_hz > 0.001f) {
+        pf->orbit_phase += ((double)pf->orbit_rate_hz * (double)frames) / core->sample_rate;
+        if (pf->orbit_phase >= 1.0) { pf->orbit_phase -= floor(pf->orbit_phase); }
+    }
+
+    if (mask == 0u && pf->punch_mix < 0.001f) {
+        pf->stutter_captured = 0u;
+        return;
+    }
+
+    for (i = 0u; i < frames; ++i) {
+        float l = out_l[i];
+        float r = out_r[i];
+        float wl = l, wr = r;
+        pf->punch_mix += (target - pf->punch_mix) * 0.015f;
+        pf->punch_phase += 1.0f / fs;
+        if (pf->punch_phase > 100.0f) { pf->punch_phase -= 100.0f; }
+
+        pf->stutter_buf[0][pf->stutter_wp] = l;
+        pf->stutter_buf[1][pf->stutter_wp] = r;
+        pf->stutter_wp = (pf->stutter_wp + 1u) & 8191u;
+
+        if ((mask & (1u << 0)) || (mask & (1u << 1))) {
+            uint32_t loop_len = (mask & (1u << 1)) ? 2048u : 4096u;
+            uint32_t rp = (pf->stutter_wp + 8192u - (pf->stutter_rp % loop_len) - 1u) & 8191u;
+            wl = pf->stutter_buf[0][rp];
+            wr = pf->stutter_buf[1][rp];
+            pf->stutter_rp = (pf->stutter_rp + 1u) % loop_len;
+        }
+        if (mask & (1u << 2)) { /* Tape stop drop */
+            float g = pf_clamp01(1.0f - pf->punch_mix * 0.92f);
+            wl *= g; wr *= g;
+        }
+        if (mask & (1u << 3)) { /* HP sweep */
+            pf->punch_hp[0] += 0.25f * (wl - pf->punch_hp[0]);
+            pf->punch_hp[1] += 0.25f * (wr - pf->punch_hp[1]);
+            wl -= pf->punch_hp[0]; wr -= pf->punch_hp[1];
+        }
+        if (mask & (1u << 4)) { /* LP dive */
+            pf->punch_lp[0] += 0.06f * (wl - pf->punch_lp[0]);
+            pf->punch_lp[1] += 0.06f * (wr - pf->punch_lp[1]);
+            wl = pf->punch_lp[0]; wr = pf->punch_lp[1];
+        }
+        if (mask & (1u << 6)) { /* Bitcrush */
+            wl = floorf(wl * 6.0f + 0.5f) / 6.0f;
+            wr = floorf(wr * 6.0f + 0.5f) / 6.0f;
+        }
+        if (mask & (1u << 7)) { /* Comb ring */
+            float rm = sinf(FL_PF_TAU * 220.0f * pf->punch_phase);
+            wl *= rm; wr *= rm;
+        }
+        if (mask & (1u << 11)) { /* Pan trem */
+            float p = 0.5f + 0.5f * sinf(FL_PF_TAU * 8.0f * pf->punch_phase);
+            wl *= p; wr *= (1.0f - p);
+        }
+        if (mask & (1u << 14)) { /* Drive push */
+            wl = tanhf(wl * 3.5f);
+            wr = tanhf(wr * 3.5f);
+        }
+        if (mask & (1u << 5) || mask & (1u << 8) || mask & (1u << 9) || mask & (1u << 10) ||
+            mask & (1u << 12) || mask & (1u << 13) || mask & (1u << 15)) {
+            uint32_t dly = (mask & (1u << 12)) ? 4096u : ((mask & (1u << 13)) ? 640u : 1536u);
+            uint32_t rp = (pf->stutter_wp + 8192u - dly) & 8191u;
+            wl = 0.55f * wl + 0.55f * pf->stutter_buf[0][rp];
+            wr = 0.55f * wr + 0.55f * pf->stutter_buf[1][rp];
+        }
+        out_l[i] = l + pf->punch_mix * (wl - l);
+        out_r[i] = r + pf->punch_mix * (wr - r);
+    }
+}
