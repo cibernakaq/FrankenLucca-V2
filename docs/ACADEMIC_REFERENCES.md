@@ -1067,3 +1067,19 @@ This document records the peer-reviewed literature, governing equations, discret
 
 
 
+
+---
+
+## 76. SoundFont 2.01/2.04 Container, SFZ Mapping & Hermite Cubic Resampling (`libs/fl_audio_io/src/fl_sf2_sfz.c`, `libs/fl_engines/src/fl_engine_rompler_sf.c`)
+
+### Primary Citations
+1. E-mu Systems / Creative Technology, *SoundFont Technical Specification 2.01 / 2.04*, 1998–2005 (RIFF/`sfbk` hierarchy: `INFO`/`INAM`, `sdta`/`smpl` 16-bit PCM, `pdta`/`shdr`, `ibag`, `igen`).
+2. O. Niemitalo, "Polynomial Interpolators for High-Quality Resampling of Oversampled Audio," *Musical Signal Processing Notes*, 2001 (4-point, 3rd-order Hermite / Catmull-Rom polynomial evaluation).
+
+### Governing Equations & Correspondence
+- **4-point Hermite cubic interpolation** on normalized fractional sample index $i_1 + \mu$, $\mu \in [0, 1)$:
+  $$c_0 = y_1,\quad c_1 = \tfrac{1}{2}(y_2 - y_0),\quad c_2 = y_0 - \tfrac{5}{2}y_1 + 2y_2 - \tfrac{1}{2}y_3,\quad c_3 = \tfrac{1}{2}(y_3 - y_0) + \tfrac{3}{2}(y_1 - y_2)$$
+  $$y(i_1 + \mu) = ((c_3 \mu + c_2)\mu + c_1)\mu + c_0$$
+  Implemented with Horner's rule across 256-sample power-of-two tables (`3` band-limited octave zones: 24, 14, and 7 harmonics) for alias-free playback and `FS` invariance across `8 kHz`–`384 kHz`.
+- **Bounds & Security Guards (`fl_sf2_load_memory`, `fl_sfz_parse_text`):** All RIFF chunk sizes, padded odd-byte lengths, `shdr` offsets, and `ibag`/`igen` index slices are strictly checked against input buffer length, capped at `128` zones and `16M` total frames, zero mutable globals, zero memory leaks on error.
+- **Post-Saturation DC Blocker:** `45 Hz` 1-pole high-pass placed strictly *after* `tanh()` to cancel asymmetric harmonic DC offset across all 8 instrument zones.

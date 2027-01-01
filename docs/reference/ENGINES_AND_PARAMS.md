@@ -2,9 +2,9 @@
 
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
-- **Registered Engines:** `68`
+- **Registered Engines:** `69`
 - **Typed Core Parameters (`fl_param_id_t`):** `67`
-- **Factory Presets (`.rodata`):** `1404`
+- **Factory Presets (`.rodata`):** `1424`
 
 ## Synthesis Engines
 
@@ -78,6 +78,7 @@
 | 65 | `mi_warps` | **MI-WARPS** | FM & Wavefold | 20 | Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold/ring/XOR/cmp). |
 | 66 | `mi_plaits` | **MI-PLAITS** | Macro & Modular | 20 | Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc). |
 | 67 | `mi_elements` | **MI-ELEMENTS** | Physical | 20 | Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank. |
+| 68 | `rompler_sf` | **ROMPLER-SF** | Sample & Acoustic | 20 | Clean-room 8-instrument multi-zone Hermite rompler with CC0/SF2/SFZ control-thread loader via fl_audio_io. |
 
 ## Typed Parameter Bus (`fl_param_id_t`)
 
@@ -99,7 +100,7 @@
 | 13 | `FL_PARAM_LFO2_RATE_HZ` | `0x0022` | LFO2 Rate | `0.01..40` | `0.5` | Hz |
 | 14 | `FL_PARAM_LFO2_SHAPE` | `0x0023` | LFO2 Shape | `0..5` | `1` | enum |
 | 15 | `FL_PARAM_MPE_PITCH_RANGE` | `0x0030` | MPE Pitch Range | `1..48` | `48` | semi |
-| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..67` | `0` | enum |
+| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..68` | `0` | enum |
 | 17 | `FL_PARAM_MACRO_0` | `0x0041` | Macro 1 | `0..1` | `0.5` | norm |
 | 18 | `FL_PARAM_MACRO_1` | `0x0042` | Macro 2 | `0..1` | `0.5` | norm |
 | 19 | `FL_PARAM_MACRO_2` | `0x0043` | Macro 3 | `0..1` | `0.5` | norm |
@@ -119,7 +120,7 @@
 | 33 | `FL_PARAM_FILTER_RESO` | `0x0063` | ZDF Resonance | `0..1` | `0.15` | norm |
 | 34 | `FL_PARAM_FILTER_DRIVE` | `0x0064` | ZDF Drive | `1..4` | `1` | x |
 | 35 | `FL_PARAM_FILTER_MORPH` | `0x0065` | ZDF Morph | `0..1` | `0` | norm |
-| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..67` | `0` | enum |
+| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..68` | `0` | enum |
 | 37 | `FL_PARAM_ENGINE_MORPH` | `0x0071` | Engine Morph | `0..1` | `0` | norm |
 | 38 | `FL_PARAM_FILTER2_ENABLED` | `0x0072` | ZDF2 Active | `0..1` | `0` | bool |
 | 39 | `FL_PARAM_FILTER2_MODE` | `0x0073` | ZDF2 Mode | `0..8` | `4` | enum |
@@ -155,11 +156,11 @@
 
 | Category | Count |
 |---|---:|
-| Bass | 155 |
-| Lead | 154 |
-| Pad | 155 |
-| Keys | 215 |
-| Pluck | 142 |
+| Bass | 156 |
+| Lead | 156 |
+| Pad | 158 |
+| Keys | 222 |
+| Pluck | 146 |
 | Percussion | 138 |
-| Vocal/Organic | 139 |
-| FX/Texture | 306 |
+| Vocal/Organic | 141 |
+| FX/Texture | 307 |

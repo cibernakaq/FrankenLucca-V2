@@ -29,6 +29,8 @@
 | `chowdsp_wdf` | `Chowdhury-DSP/chowdsp_wdf` (`third_party/chowdsp_wdf`) | `BSD-3-Clause` | Wave W2 (ready for W4 FX) |
 | `RTNeural` | `jatinchowdhury18/RTNeural` + `nlohmann/json` (`third_party/RTNeural`, headers only) | `BSD-3-Clause` / `MIT` | Wave W2 / W4 (`NN-PREAMP`) |
 | `Mutable Instruments` (`stmlib`, `braids`, `plaits`, `rings`, `warps`, `elements`, `clouds`) | Emilie Gillet (`third_party/mi`, upstream pure MIT DSP subdirs only) | `MIT` | Wave W5 (`MI-BRAIDS`, `MI-RINGS`, `MI-WARPS`) |
+| `Versilian Studios VCSL & VSCO-2-CE` (CC0 WAV + 19 SF2/SFZ banks) | Sam Gossner (`assets/samples-cc0/`, `assets/soundpacks/sf2_cc0/`) | `CC0-1.0` | Wave W6 (`libs/fl_audio_io` SF2/SFZ + `ROMPLER-SF`) |
+| `Inter Tight` typeface | Rasmus Andersson / Google Fonts (`assets/fonts/InterTight[wght].ttf`) | `OFL-1.1` | Wave W6 (shared HiDPI UI font asset) |
 
 ## Planned Bucket A Dependencies (Pending — Not Yet Vendored)
 

@@ -32,3 +32,7 @@
 | `W3` | `CLEAN_ROOM_V2` | `tests/test_mod_arp_w3.c` | MSEG16+BPM sync, LFO adv, SlopeGen quad, SMAT asymmetric slew, ARP 8-mode+FLA3 | 2027-01-01 |
 | `W4` | `CLEAN_ROOM_V2` | `tests/test_fx_sends_vocoder_w4.c` | 31 FX types, 24B Vocoder ext mod, WDF/NN/Stretch bridges, 3 Send buses + SMAT SEND1 | 2027-01-01 |
 | `W5` | `CLEAN_ROOM_V2` | `tests/test_engines_w5_expansion.c` | 11 new engines (57..67) RMS/peak/DC/multi-instance + DX7 128/155/4104B .syx parser | 2027-01-01 |
+
+## Wave W6 — `ROMPLER-SF`, CC0 WAV, SF2/SFZ & Fuzz QA
+- `tests/test_rompler_sf2_sfz_w6.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): real CC0 WAV decode, `GrandPiano.sf2` load, `GrandPiano.sfz` parse, 8-zone `ROMPLER-SF` RMS/DC/peak audit, `69` engines / `1,424` presets check.
+- `tests/test_fuzz_parsers.c` — extended with `fl_sf2_load_memory()` (`RIFF/sfbk`) & `fl_sfz_parse_text()` adversarial fuzzing.

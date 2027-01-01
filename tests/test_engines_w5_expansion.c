@@ -36,7 +36,7 @@ static int test_w5_engines_health(void)
     if (!check(c_a != NULL && c_b != NULL, "core create")) {
         fl_core_destroy(c_a); fl_core_destroy(c_b); return 0;
     }
-    if (!check(fl_core_engine_count(c_a) == 68u, "68 engines registered")) {
+    if (!check(fl_core_engine_count(c_a) >= 68u, "at least 68 engines registered")) {
         fl_core_destroy(c_a); fl_core_destroy(c_b); return 0;
     }
 

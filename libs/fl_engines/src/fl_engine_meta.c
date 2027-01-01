@@ -71,7 +71,8 @@ static const char *const k_engine_families[FL_ENGINE_REGISTRY_COUNT] = {
     "Physical",        /* 64 MI-RINGS    */
     "FM & Wavefold",   /* 65 MI-WARPS    */
     "Macro & Modular", /* 66 MI-PLAITS   */
-    "Physical"         /* 67 MI-ELEMENTS */
+    "Physical",        /* 67 MI-ELEMENTS */
+    "Sample & Acoustic"/* 68 ROMPLER-SF  */
 };
 
 static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
@@ -142,7 +143,8 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "Model3",  "Struct",  "Bright",  "Damp",    "Pos",     "Sustain", "Body",    "Width"   }, /* 64 MI-RINGS */
     { "Algo",    "Timbre",  "Ratio",   "Carrier", "Drive1",  "Drive2",  "Bias",    "Width"   }, /* 65 MI-WARPS */
     { "Model16", "Harm",    "Timbre",  "Morph",   "Damp",    "Color",   "Drive",   "Width"   }, /* 66 MI-PLAITS */
-    { "Blow",    "Bow",     "Strike",  "Geom",    "Bright",  "Damp",    "Space",   "Width"   }  /* 67 MI-ELEMENTS */
+    { "Blow",    "Bow",     "Strike",  "Geom",    "Bright",  "Damp",    "Space",   "Width"   }, /* 67 MI-ELEMENTS */
+    { "Inst",    "Tone",    "Attack",  "Ens",     "Shift",   "Body",    "Width",   "Warmth"  }  /* 68 ROMPLER-SF */
 };
 
 static const char *const k_fx_param_names[31][3] = {

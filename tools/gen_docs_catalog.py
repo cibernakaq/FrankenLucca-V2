@@ -78,6 +78,7 @@ ENGINE_NOTES = {
     "mi_warps": "Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold/ring/XOR/cmp).",
     "mi_plaits": "Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc).",
     "mi_elements": "Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank.",
+    "rompler_sf": "Clean-room 8-instrument multi-zone Hermite rompler with CC0/SF2/SFZ control-thread loader via fl_audio_io.",
 }
 
 CATEGORIES = [

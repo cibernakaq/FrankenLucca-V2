@@ -23,6 +23,7 @@ endif()
 
 add_library(fl_audio_io STATIC
     src/fl_audio_io.c
+    src/fl_sf2_sfz.c
 )
 add_library(fl::audio_io ALIAS fl_audio_io)
 

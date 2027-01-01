@@ -73,7 +73,8 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_mi_rings,
     &fl_vtable_mi_warps,
     &fl_vtable_mi_plaits,
-    &fl_vtable_mi_elements
+    &fl_vtable_mi_elements,
+    &fl_vtable_rompler_sf
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

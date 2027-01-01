@@ -1,8 +1,8 @@
 # 02 — Synthesis, 8-Track Workstation & Master ZDF
 
-**FrankenLucca V2** delivers **68 orthogonal clean-room synthesis engines** and **1,404 audited factory presets** inside an **8-track multitimbral (`T1..T8`)** engine with `0%` idle DSP overhead. Every engine publishes its exact family and 8 macro labels from `.rodata` (`fl_engine_meta.c`).
+**FrankenLucca V2** delivers **69 orthogonal clean-room synthesis engines** and **1,424 audited factory presets** inside an **8-track multitimbral (`T1..T8`)** engine with `0%` idle DSP overhead. Every engine publishes its exact family and 8 macro labels from `.rodata` (`fl_engine_meta.c`).
 
-## 1. The 68 Engines by Family
+## 1. The 69 Engines by Family
 
 | Family | Count | Engines |
 |---|---:|---|

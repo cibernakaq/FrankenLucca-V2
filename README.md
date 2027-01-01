@@ -9,9 +9,9 @@
 
 | Area | Current State |
 |---|---|
-| **Synthesis Engines** | **`68` orthogonal clean-room engines**, incl. Dual-Scene 12-osc hybrid **`TIDAL-DS` (#56)**, `ADDITIVE-64`, `BS-MONO`, `GRIMM`, `GRNSM`, `FM6-DX`, `PROPHET-R4`, `MI-BRAIDS/RINGS/WARPS/PLAITS/ELEMENTS`, `VA PRO`, `HYPER8`, `VITALIS`, `ADDITIVE-512`, `MODULAR-X`, `VOX PRO`, `MOSAIC`, `RAVE-AI` (latent-style DSP), `PIANO-PM`, `PLATE-2D`, `WIND-BOW` |
+| **Synthesis Engines** | **`69` orthogonal clean-room engines**, incl. Dual-Scene 12-osc hybrid **`TIDAL-DS` (#56)**, `ADDITIVE-64`, `BS-MONO`, `GRIMM`, `GRNSM`, `FM6-DX`, `PROPHET-R4`, `MI-BRAIDS/RINGS/WARPS/PLAITS/ELEMENTS`, `ROMPLER-SF` (#68 w/ CC0 SF2/SFZ), `VA PRO`, `HYPER8`, `VITALIS`, `ADDITIVE-512`, `MODULAR-X`, `VOX PRO`, `MOSAIC`, `RAVE-AI` (latent-style DSP), `PIANO-PM`, `PLATE-2D`, `WIND-BOW` |
 | **Parameter Bus** | **`67` typed parameters** (`fl_param_id_t`) with bounds-checked little-endian TLV serialization (`FLS2`/`FLM2` + CRC-32) |
-| **Factory Presets** | **`1,404` audited presets** (`.rodata`, incl. 64 original `TIDAL-DS` presets `1120..1183` + 220 W5 presets `1184..1403`) + **`16` `FLM2` Meta-Preset Kits** |
+| **Factory Presets** | **`1,424` audited presets** (`.rodata`, incl. 64 original `TIDAL-DS` presets `1120..1183` + 220 W5 presets `1184..1403` + 20 `ROMPLER-SF` `1404..1423`) + **`16` `FLM2` Meta-Preset Kits** |
 | **Workstation Engine** | **`8` tracks** (`0%` idle DSP), Seamless Sound Switching (`SSS`), Engine Cross-Morph (`A+B`), Voice `FLAVOUR`, `SMAT 40`, Smart `MUTATE` + 4 Undo, Compare `A/B` |
 | **Filters & FX** | **Dual ZDF** (`SERIES`/`PARALLEL`/`FLT1`/`SPLIT`), **31 stereo FX types** (`BYPASS` + 30 active incl. 24B `VOCODER`, `WDF CLIP`, `NN-PREAMP`, `STRETCH`, `AIR-VERB`), **3 Global Send/Return buses**, **ITU-R BS.1770-4 `4×` FIR True-Peak Limiter** |
 | **Sequencer & Tuning** | **`SEQ 1024`** polymetric engine with **17 Trig Conditions**, sample-accurate `micro_ticks`, Friberg–Sundström (2002) tempo-dependent swing, **SMF Type 0/1 `.mid`** player/exporter, **Scala `.scl`**, optional **MTS-ESP** client |
@@ -42,10 +42,10 @@ python tools/run_qa.py --build-dir build
 - `libs/fl_simd/` — Portable ARM64 NEON / x86 SSE2 / scalar SIMD primitives.
 - `libs/fl_core/` — Instance context, typed parameter bus, TLV, voice manager, `SMAT 40`, `MUTATE`, tuning.
 - `libs/fl_dsp/` — Envelopes, LFOs, PolyBLEP, standalone Zavalishin ZDF filter suite.
-- `libs/fl_engines/` — All `68` modular synthesis engines + registry & metadata.
+- `libs/fl_engines/` — All `69` modular synthesis engines + registry & metadata.
 - `libs/fl_fx/` — Stereo FX rack, Ambisonics/VBAP, EBU R128 `4×` TP meter & limiter.
 - `libs/fl_seq/` — `SEQ 1024` polymetric engine, `FLS2` TLV, SMF `.mid` player/exporter.
-- `libs/fl_presets/` — `1,404` `.rodata` factory presets + `16` `FLM2` meta-kits.
+- `libs/fl_presets/` — `1,424` `.rodata` factory presets + `16` `FLM2` meta-kits.
 - `libs/fl_ui_core/` — Zero-malloc `960×600` vector Core Display (`16:10`).
 - `plugins/fl_clap/` — Multi-instance `CLAP 1.2.9` plugin (`CLAP_EXT_GUI`) & VST3 wrapper.
 - `apps/sbc_host/` — Standalone WAV renderer, 12-encoder hardware panel & `DRM/KMS + GLES3` host.

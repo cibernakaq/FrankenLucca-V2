@@ -4,6 +4,7 @@
 
 #include "fl_v2/fl_arp.h"
 #include "fl_v2/fl_audio_io.h"
+#include "fl_v2/fl_sf2_sfz.h"
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_gen_editor.h"
 #include "fl_v2/fl_gen_lab.h"
@@ -53,9 +54,18 @@ static void fz_run_one(fl_seq_t *seq, fl_midi_player_t *mp, fl_macro_arranger_t 
         (void)fl_arp_load_tlv(arp, data, len);
     }
 
-    /* 4. Multi-format audio decoder (WAV/MP3/FLAC/OGG) */
+    /* 4. Multi-format audio decoder (WAV/MP3/FLAC/OGG) & SF2/SFZ parsers */
     if (fl_audio_decode_memory(data, len, &abuf) == FL_AUDIO_IO_OK) {
         fl_audio_buffer_free(&abuf);
+    }
+    {
+        fl_sample_bank_t sbank;
+        fl_sfz_region_t regs[8];
+        uint32_t rcount = 0u;
+        if (fl_sf2_load_memory(data, len, &sbank) == FL_SF_OK) {
+            fl_sample_bank_free(&sbank);
+        }
+        (void)fl_sfz_parse_text((const char *)data, len, regs, 8u, &rcount);
     }
 
     /* 5. Standard MIDI File (.mid) Type 0/1 parser */
@@ -132,7 +142,7 @@ int main(void)
             memcpy(buf, "FLA3", 4u);
         } else if ((it & 7u) == 6u && len >= 12u) {
             memcpy(buf, "RIFF", 4u);
-            memcpy(buf + 8u, "WAVE", 4u);
+            memcpy(buf + 8u, (it & 8u) ? "sfbk" : "WAVE", 4u);
         }
         fz_run_one(seq, mp, arr, &arp, buf, len);
     }

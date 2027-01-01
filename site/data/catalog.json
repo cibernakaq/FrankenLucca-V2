@@ -1,7 +1,7 @@
 {
-  "engineCount": 68,
+  "engineCount": 69,
   "paramCount": 67,
-  "presetCount": 1404,
+  "presetCount": 1424,
   "categories": [
     "Bass",
     "Lead",
@@ -1449,6 +1449,23 @@
         "Width"
       ],
       "description": "Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank."
+    },
+    {
+      "id": 68,
+      "slug": "rompler_sf",
+      "name": "ROMPLER-SF",
+      "family": "Sample & Acoustic",
+      "macros": [
+        "Inst",
+        "Tone",
+        "Attack",
+        "Ens",
+        "Shift",
+        "Body",
+        "Width",
+        "Warmth"
+      ],
+      "description": "Clean-room 8-instrument multi-zone Hermite rompler with CC0/SF2/SFZ control-thread loader via fl_audio_io."
     }
   ],
   "params": [
@@ -1619,7 +1636,7 @@
       "name": "Engine",
       "unit": "enum",
       "min": 0.0,
-      "max": 67.0,
+      "max": 68.0,
       "default": 0.0
     },
     {
@@ -1819,7 +1836,7 @@
       "name": "Engine B",
       "unit": "enum",
       "min": 0.0,
-      "max": 67.0,
+      "max": 68.0,
       "default": 0.0
     },
     {
@@ -14759,6 +14776,186 @@
       "category": "Keys",
       "fxType": 6,
       "name": "MEL Bright Modal Harp"
+    },
+    {
+      "id": 1404,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "RSF Concert Grand Hall"
+    },
+    {
+      "id": 1405,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "RSF Felt Upright Home"
+    },
+    {
+      "id": 1406,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 9,
+      "name": "RSF Bright Stage Grand"
+    },
+    {
+      "id": 1407,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "RSF Chamber Strings"
+    },
+    {
+      "id": 1408,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "RSF Velvet Arco Ens"
+    },
+    {
+      "id": 1409,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "RSF Symphonic Swell"
+    },
+    {
+      "id": 1410,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "RSF Concert Flute Air"
+    },
+    {
+      "id": 1411,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 10,
+      "name": "RSF Soft Alto Flute"
+    },
+    {
+      "id": 1412,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 8,
+      "name": "RSF Tenor Sax Warm"
+    },
+    {
+      "id": 1413,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "RSF Smokey Reed Lead"
+    },
+    {
+      "id": 1414,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 22,
+      "name": "RSF Vibraphone Soft"
+    },
+    {
+      "id": 1415,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "RSF Crystal MotorVibe"
+    },
+    {
+      "id": 1416,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 25,
+      "name": "RSF Cathedral Organ"
+    },
+    {
+      "id": 1417,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 18,
+      "name": "RSF Chapel Diapason"
+    },
+    {
+      "id": 1418,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "RSF Concert Harp Silk"
+    },
+    {
+      "id": 1419,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "RSF Celestial Pluck"
+    },
+    {
+      "id": 1420,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "RSF Pizzicato Tight"
+    },
+    {
+      "id": 1421,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 9,
+      "name": "RSF Chamber Pizz Wide"
+    },
+    {
+      "id": 1422,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 14,
+      "name": "RSF Double Bass Pizz"
+    },
+    {
+      "id": 1423,
+      "engineId": 68,
+      "engineName": "ROMPLER-SF",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 29,
+      "name": "RSF Shimmering Memory"
     }
   ]
 }

@@ -26,3 +26,11 @@
 | `W5` | `firmware/src/fl_orig/kernels/{additive64,bs2,grimm,grnsm}_kernel.h` | `libs/fl_engines/src/fl_engine_{add64,bs2,grimm,grnsm}.c` | 4 solo-authored kernels relicensed to `Apache-2.0` (engines `57..60`), zero globals/heap | 2027-01-01 |
 | `W5` | `unleashed/mi/{stmlib,braids,plaits,rings,warps,elements,clouds}` (`MIT`) | `third_party/mi/*` + `fl_engine_mi_{braids,rings,warps}.cpp` + clean-room `fl_engine_mi_{plaits,elements}.c` | Pure MIT upstream MI modules (0 GPL hits) + engines `63..67` | 2027-01-01 |
 | `W5` | `CLEAN_ROOM_V2` | `libs/fl_engines/src/fl_engine_{fm6_dx,prophet_r4}.c` + `fl_presets_bank_{p,q,r}.c` | Clean-room `FM6-DX` (32 algs + `.syx`), `PROPHET-R4` (zero GPL `p5_dsp.c`), `+220` presets (`1184->1404`) | 2027-01-01 |
+
+## Wave W6 — Clean-Room SF2/SFZ, CC0 Sample Pack & `ROMPLER-SF` (#68)
+- `libs/fl_audio_io/include/fl_v2/fl_sf2_sfz.h` — `Apache-2.0` (`CLEAN_ROOM_V2`): bounds-checked RIFF/`sfbk` SF2 & SFZ metadata API.
+- `libs/fl_audio_io/src/fl_sf2_sfz.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): zero-global SF2 `shdr`/`smpl`/`ibag`/`igen` + SFZ `<global>`/`<group>`/`<region>` parser.
+- `libs/fl_engines/src/fl_engine_rompler_sf.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): Engine #68 `ROMPLER-SF` (8 built-in multi-zone instruments, Hermite cubic interpolation, body resonator, post-`tanh` 45 Hz DC blocker).
+- `assets/samples-cc0/` & `assets/soundpacks/sf2_cc0/` — `CC0-1.0` (Versilian Studios VCSL & VSCO-2-CE, Sam Gossner; verified via `ATTRIBUTION.txt`).
+- `assets/fonts/InterTight[wght].ttf` & `OFL.txt` — `OFL-1.1`.
+- `libs/fl_presets/src/fl_presets_bank_r.c` — 20 original `ROMPLER-SF` presets (`1404..1423`; total `1,424`).
