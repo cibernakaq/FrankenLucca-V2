@@ -30,3 +30,4 @@
 | `M5` | `tests/` clean-room harness | `tests/test_macro_arranger.c` | Macro Arranger WORK/FORM 7 forms, blueprint, RT, 1024-step, SMF & FLA2 TLV | 2026-12-31 |
 | `W2` | `CLEAN_ROOM_V2` | `tests/test_audio_io_decoders.c` | WAV/MP3/FLAC/OGG detect, PCM16 encode/decode round-trip, corrupt guards | 2027-01-01 |
 | `W3` | `CLEAN_ROOM_V2` | `tests/test_mod_arp_w3.c` | MSEG16+BPM sync, LFO adv, SlopeGen quad, SMAT asymmetric slew, ARP 8-mode+FLA3 | 2027-01-01 |
+| `W4` | `CLEAN_ROOM_V2` | `tests/test_fx_sends_vocoder_w4.c` | 31 FX types, 24B Vocoder ext mod, WDF/NN/Stretch bridges, 3 Send buses + SMAT SEND1 | 2027-01-01 |

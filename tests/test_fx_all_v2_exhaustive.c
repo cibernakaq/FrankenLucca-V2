@@ -42,6 +42,6 @@ int main(void)
         fl_fx_insert_reset(ins);
     }
     free(ins);
-    printf("PASS: test_fx_all_v2_exhaustive (13 FX types at extreme bounds + reset)\n");
+    printf("PASS: test_fx_all_v2_exhaustive (31 FX types at extreme bounds + reset)\n");
     return 0;
 }

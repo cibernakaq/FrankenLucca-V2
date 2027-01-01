@@ -68,7 +68,25 @@ static int test_all_fx_modules(void)
         { 0.15f, 0.45f, 0.65f }, /*  9 BBD MOD */
         { 0.45f, 0.55f, 0.60f }, /* 10 TAPE DLY */
         { 0.65f, 0.40f, 0.55f }, /* 11 OTT3B */
-        { 0.25f, 0.40f, 0.60f }  /* 12 UPOLS CNV */
+        { 0.25f, 0.40f, 0.60f }, /* 12 UPOLS CNV */
+        { 0.72f, 0.35f, 0.68f }, /* 13 EQ 4-BAND */
+        { 0.65f, 0.55f, 0.40f }, /* 14 BUS COMP */
+        { 0.55f, 0.45f, 0.60f }, /* 15 BITCRUSH */
+        { 0.35f, 0.75f, 0.65f }, /* 16 RING/HILB */
+        { 0.80f, 0.30f, 0.70f }, /* 17 TRANSIENT */
+        { 0.60f, 0.75f, 0.50f }, /* 18 ROTARY */
+        { 0.85f, 0.60f, 0.45f }, /* 19 M-S WIDTH */
+        { 0.45f, 0.80f, 0.60f }, /* 20 PHASER 8P */
+        { 0.40f, 0.75f, 0.65f }, /* 21 TZ-FLANGE */
+        { 0.45f, 0.70f, 0.65f }, /* 22 DIM CHORUS */
+        { 0.35f, 0.60f, 0.55f }, /* 23 PING-PONG */
+        { 0.65f, 0.55f, 0.50f }, /* 24 SHIMMER */
+        { 0.70f, 0.60f, 0.55f }, /* 25 AIR-VERB */
+        { 0.55f, 0.45f, 0.65f }, /* 26 VOCODER 24 */
+        { 0.75f, 0.55f, 0.60f }, /* 27 WDF CLIP */
+        { 0.25f, 0.70f, 0.55f }, /* 28 NN-PREAMP */
+        { 0.75f, 0.50f, 0.45f }, /* 29 STRETCH */
+        { 0.55f, 0.60f, 0.55f }  /* 30 GRAN CLOUD */
     };
     const uint32_t total = SR; /* 1 s */
     float *dry_l = (float *)malloc(total * sizeof(float));
@@ -309,6 +327,6 @@ int main(void)
     if (!test_all_fx_modules()) { return 1; }
     if (!test_ebur128_parity()) { return 1; }
     if (!test_core_multi_instance_and_tlv()) { return 1; }
-    printf("PASS: test_fx_rack (bypass, 7 stereo FX, VBAP, EBU R128 4x TP parity, core+TLV)\n");
+    printf("PASS: test_fx_rack (bypass, 30 stereo FX, VBAP, EBU R128 4x TP parity, core+TLV)\n");
     return 0;
 }

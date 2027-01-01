@@ -60,6 +60,15 @@ struct fl_core {
     fl_tp_limiter_t       master_limiter;
     fl_fx_rack_t          fx_rack;
 
+    FL_ATOMIC(uint32_t)   track_send[FL_MAX_TRACKS][FL_SEND_BUS_COUNT];
+    FL_ATOMIC(uint32_t)   send_bus_type[FL_SEND_BUS_COUNT];
+    FL_ATOMIC(uint32_t)   send_bus_gain[FL_SEND_BUS_COUNT];
+    FL_ATOMIC(uint32_t)   send_bus_p0[FL_SEND_BUS_COUNT];
+    FL_ATOMIC(uint32_t)   send_bus_p1[FL_SEND_BUS_COUNT];
+    FL_ATOMIC(uint32_t)   send_bus_p2[FL_SEND_BUS_COUNT];
+    fl_fx_insert_t        send_fx[FL_SEND_BUS_COUNT];
+    uint32_t              send_tail_rem[FL_SEND_BUS_COUNT];
+
     FL_ATOMIC(uint32_t)   tel_m_lufs;
     FL_ATOMIC(uint32_t)   tel_s_lufs;
     FL_ATOMIC(uint32_t)   tel_i_lufs;
@@ -84,5 +93,11 @@ struct fl_core {
 
 static inline uint32_t fl_f2u(float v) { uint32_t b = 0u; memcpy(&b, &v, sizeof(b)); return b; }
 static inline float    fl_u2f(uint32_t b) { float v = 0.0f; memcpy(&v, &b, sizeof(v)); return v; }
+
+void fl_send_bus_init(fl_core_t *core, double sample_rate);
+void fl_send_bus_process(fl_core_t *core,
+                         float send_l[FL_SEND_BUS_COUNT][FL_VOICE_SUBBLOCK],
+                         float send_r[FL_SEND_BUS_COUNT][FL_VOICE_SUBBLOCK],
+                         float *out_l, float *out_r, uint32_t frames);
 
 #endif /* FL_V2_CORE_INTERNAL_H */

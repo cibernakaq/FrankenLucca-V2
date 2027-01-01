@@ -18,7 +18,16 @@ extern "C" {
 #endif
 
 #define FL_CORE_MAX_TRACKS 8u
+#define FL_SEND_BUS_COUNT  3u
 #define FL_MUTATE_UNDO_MAX 4u
+
+typedef struct fl_send_bus_cfg {
+    uint32_t fx_type;      /* fl_fx_type_t (0..FL_FX_TYPE_COUNT-1) */
+    float    return_gain;  /* [0..1.5] */
+    float    p0;           /* [0..1] */
+    float    p1;           /* [0..1] */
+    float    p2;           /* [0..1] */
+} fl_send_bus_cfg_t;
 
 /* Smart Mutate 8-group mask & guardrail flags. */
 #define FL_MUT_OSC   (1u << 0)
@@ -99,6 +108,16 @@ void     fl_core_set_track_param(fl_core_t *core, uint32_t track_idx,
                                  fl_param_id_t id, float value);
 float    fl_core_get_track_param(const fl_core_t *core, uint32_t track_idx,
                                  fl_param_id_t id);
+
+/* 3 global stereo Send/Return FX buses (lock-free atomics into RT audio thread). */
+void     fl_core_set_track_send(fl_core_t *core, uint32_t track_idx,
+                                uint32_t bus_idx, float level_01);
+float    fl_core_get_track_send(const fl_core_t *core, uint32_t track_idx,
+                                uint32_t bus_idx);
+void     fl_core_set_send_bus(fl_core_t *core, uint32_t bus_idx,
+                              const fl_send_bus_cfg_t *cfg);
+void     fl_core_get_send_bus(const fl_core_t *core, uint32_t bus_idx,
+                              fl_send_bus_cfg_t *out_cfg);
 
 void     fl_core_note_on(fl_core_t *core, uint8_t note, uint8_t velocity);
 void     fl_core_note_off(fl_core_t *core, uint8_t note);

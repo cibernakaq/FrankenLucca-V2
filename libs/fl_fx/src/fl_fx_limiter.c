@@ -50,124 +50,26 @@ void fl_fx_insert_reset(fl_fx_insert_t *ins)
     memset(&ins->studio, 0, sizeof(ins->studio));
 }
 
+extern void fl_fx_dispatch_common(double sample_rate, uint32_t *active_type,
+                                  fl_dispr_st_t dispr[2], fl_dyneq_st_t dyneq[2],
+                                  fl_tube_rack_t *tube, fl_fem_trk_cfg_t *fem,
+                                  fl_spfrz_st_t spfrz[2], fl_htune_state_t *htune,
+                                  fl_magls_state_t *ambi, fl_fx_studio_mem_t *studio,
+                                  fl_fx_type_t type, float mix01,
+                                  float p0, float p1, float p2,
+                                  float *io_l, float *io_r, uint32_t frames);
+
 void fl_fx_insert_process_stereo(fl_fx_insert_t *ins, fl_fx_type_t type,
                                  float mix01, float p0, float p1, float p2,
                                  float *io_l, float *io_r, uint32_t frames)
 {
-    float fs, w, q0, q1, q2;
-    uint32_t i;
-
-    if (ins == NULL || io_l == NULL || io_r == NULL || frames == 0u) {
+    if (ins == NULL) {
         return;
     }
-    w = flm_clampf(isfinite(mix01) ? mix01 : 0.0f, 0.0f, 1.0f);
-    if (type == FL_FX_BYPASS || (int)type < 0 || type >= FL_FX_TYPE_COUNT || w <= 0.0f) {
-        ins->active_type = (uint32_t)FL_FX_BYPASS;
-        return;
-    }
-
-    fs = (float)ins->sample_rate;
-    q0 = flm_clampf(isfinite(p0) ? p0 : 0.5f, 0.0f, 1.0f);
-    q1 = flm_clampf(isfinite(p1) ? p1 : 0.5f, 0.0f, 1.0f);
-    q2 = flm_clampf(isfinite(p2) ? p2 : 0.5f, 0.0f, 1.0f);
-    if (ins->active_type != (uint32_t)type && (uint32_t)type >= (uint32_t)FL_FX_FDN8_REVERB) {
-        memset(&ins->studio, 0, sizeof(ins->studio));
-    }
-    ins->active_type = (uint32_t)type;
-
-    switch (type) {
-    case FL_FX_DISPR: {
-        int32_t a = (int32_t)(q0 * 127.0f + 0.5f);
-        int32_t b = (int32_t)(q1 * 127.0f + 0.5f);
-        int32_t c = (int32_t)(q2 * 127.0f + 0.5f);
-        fl_dispr_process_f32(&ins->dispr[0], io_l, frames, fs, a, b, c, w);
-        fl_dispr_process_f32(&ins->dispr[1], io_r, frames, fs, a, b, c, w);
-        break;
-    }
-    case FL_FX_DYNEQ: {
-        int32_t a = (int32_t)(q0 * 127.0f + 0.5f);
-        int32_t b = (int32_t)(q1 * 127.0f + 0.5f);
-        int32_t c = (int32_t)(q2 * 127.0f + 0.5f);
-        fl_dyneq_process_f32(&ins->dyneq[0], io_l, frames, fs, a, b, c, w);
-        fl_dyneq_process_f32(&ins->dyneq[1], io_r, frames, fs, a, b, c, w);
-        break;
-    }
-    case FL_FX_TUBE_RACK: {
-        uint8_t model = (uint8_t)(1u + (uint32_t)(q0 * 4.99f));
-        if (model >= FL_TUBE_N) { model = FL_TUBE_CASCODE; }
-        ins->tube.model = model;
-        ins->tube.adaa2 = (uint8_t)((model != FL_TUBE_6L6_GRID) ? 1u : 0u);
-        ins->tube.drive = (uint8_t)(q1 * 127.0f + 0.5f);
-        ins->tube.bias  = (uint8_t)(q2 * 127.0f + 0.5f);
-        ins->tube.sag   = 40u;
-        ins->tube.mix   = (uint8_t)(w * 127.0f + 0.5f);
-        fl_tube_rack_process_f32(&ins->tube, 0u, io_l, frames, 0.0f);
-        fl_tube_rack_process_f32(&ins->tube, 1u, io_r, frames, 0.0f);
-        break;
-    }
-    case FL_FX_FEM_3D: {
-        uint8_t cav = (uint8_t)(q0 * (float)FL_FEM_CAVITIES);
-        uint8_t sc = (uint8_t)(q1 * 127.0f + 0.5f);
-        uint8_t dm = (uint8_t)(q2 * 127.0f + 0.5f);
-        if (cav >= FL_FEM_CAVITIES) { cav = FL_FEM_CAVITIES - 1u; }
-        if (ins->fem.cav_id != cav || ins->fem.scale_q7 != sc || ins->fem.damp_q7 != dm) {
-            ins->fem.cav_id = cav;
-            ins->fem.scale_q7 = sc;
-            ins->fem.damp_q7 = dm;
-            ins->fem.dirty = 1u;
-        }
-        ins->fem.enabled = 1u;
-        ins->fem.mix = (uint8_t)(w * 127.0f + 0.5f);
-        fl_fem_cavity_track_f32(&ins->fem, 0u, io_l, frames, fs, 0.0f);
-        fl_fem_cavity_track_f32(&ins->fem, 1u, io_r, frames, fs, 0.0f);
-        break;
-    }
-    case FL_FX_SPFRZ: {
-        int32_t a = (int32_t)(q0 * 127.0f + 0.5f);
-        int32_t b = (int32_t)(q1 * 127.0f + 0.5f);
-        int32_t c = (int32_t)(q2 * 127.0f + 0.5f);
-        fl_spfrz_process_f32(&ins->spfrz[0], io_l, frames, fs, a, b, c, w);
-        fl_spfrz_process_f32(&ins->spfrz[1], io_r, frames, fs, a, b, c, w);
-        break;
-    }
-    case FL_FX_HTUNE: {
-        int scale_idx = (int)(q2 * 22.99f);
-        uint16_t mask = fl_htune_scale_mask(scale_idx);
-        fl_htune_process_f32(&ins->htune, io_l, io_r, frames, fs, q0, q1, w, 0, mask);
-        break;
-    }
-    case FL_FX_AMBI_VBAP:
-        fl_ambi_vbap_process_f32(&ins->ambi, io_l, io_r, frames, fs, q0, q1, q2, w);
-        break;
-    case FL_FX_FDN8_REVERB:
-        fl_fdn8_process_f32(&ins->studio.fdn8, io_l, io_r, frames, fs, q0, q1, q2, w);
-        break;
-    case FL_FX_BBD_MOD:
-        fl_bbd_mod_process_f32(&ins->studio.bbd, io_l, io_r, frames, fs, q0, q1, q2, w);
-        break;
-    case FL_FX_TAPE_DELAY:
-        fl_tape_delay_process_f32(&ins->studio.tdly, io_l, io_r, frames, fs, q0, q1, q2, w);
-        break;
-    case FL_FX_OTT3B:
-        fl_ott3b_process_f32(&ins->studio.ott, io_l, io_r, frames, fs, q0, q1, q2, w);
-        break;
-    case FL_FX_UPOLS_CONV:
-        fl_upols_conv_process_f32(&ins->studio.conv, io_l, io_r, frames, fs, q0, q1, q2, w);
-        break;
-    case FL_FX_BYPASS:
-    default:
-        break;
-    }
-
-    for (i = 0u; i < frames; ++i) {
-        if (!isfinite(io_l[i])) { io_l[i] = 0.0f; }
-        else if (io_l[i] > 2.0f) { io_l[i] = 2.0f; }
-        else if (io_l[i] < -2.0f) { io_l[i] = -2.0f; }
-
-        if (!isfinite(io_r[i])) { io_r[i] = 0.0f; }
-        else if (io_r[i] > 2.0f) { io_r[i] = 2.0f; }
-        else if (io_r[i] < -2.0f) { io_r[i] = -2.0f; }
-    }
+    fl_fx_dispatch_common(ins->sample_rate, &ins->active_type,
+                          ins->dispr, ins->dyneq, &ins->tube, &ins->fem,
+                          ins->spfrz, &ins->htune, &ins->ambi, &ins->studio,
+                          type, mix01, p0, p1, p2, io_l, io_r, frames);
 }
 
 static float fl_lim_tp4x_sample(fl_tp4x_t *tp, int ch, float x)

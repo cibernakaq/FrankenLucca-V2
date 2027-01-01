@@ -1023,3 +1023,29 @@ This document records the peer-reviewed literature, governing equations, discret
 - **Asymmetric per-slot SMAT slew (`fl_smat_eval_rt`):** Each modulation slot applies independent rise/fall RC time constants ($\tau_{\uparrow}, \tau_{\downarrow}$) via $\alpha = 1 - e^{-\Delta t / \tau}$, returning bit-identical values to `fl_smat_eval()` when both time constants are `0`.
 - **Clean-room Arpeggiator (`libs/fl_seq/src/fl_arp.c`):** 8 deterministic modes (`UP`, `DOWN`, `UP_DOWN`, `DOWN_UP`, `RANDOM`, `AS_PLAYED`, `CHORD`, `EUCLID`), octaves `[1..4]`, latch, BPM sync (`[0..9]` subdivisions), gate `[5..100%]`, swing `[0..0.45]`, ratchet `[1..4]`, and Bjorklund Euclidean mask $(k, n)$ with `xorshift32` PRNG and `FLA3` v1 CRC-32 TLV serialization. Zero globals, zero RT allocation.
 
+---
+
+## 74. Wave W4: Expanded 30-FX Studio Suite, 24-Band Vocoder & 3 Global Send/Return Buses
+
+### Primary Citations
+1. R. Bristow-Johnson, "Cookbook Formulae for Audio EQ Biquad Filter Coefficients," 1994/2005; U. Zölzer, *DAFX: Digital Audio Effects*, 2nd ed., Wiley, 2011 (4-band parametric EQ & soft-knee dynamics).
+2. D. Giannoulis, M. Massberg, and J. D. Reiss, "Digital Dynamic Range Compressor Design — A Tutorial and Analysis," *J. Audio Eng. Soc.*, vol. 60, no. 6, pp. 399–408, June 2012 (stereo-linked VCA log-domain compressor with sidechain HPF).
+3. D. K. Weaver, "A Third Method of Generation and Detection of Single-Sideband Signals," *Proc. IRE*, vol. 44, no. 12, pp. 1703–1705, Dec. 1956 (6-pole IIR allpass quadrature Hilbert transform for SSB frequency shifting).
+4. J.-M. Jot and A. Chaigne, "Digital Delay Networks for Designing Artificial Reverberators," *Proc. 90th AES Convention*, Paris, 1991; M. A. Gerzon, "Synthetic Stereo Reverberation," *Studio Sound*, vol. 13, 1971 (orthogonal $4\times 4$ Householder feedback matrix $H = I - \frac{2}{N}\mathbf{1}\mathbf{1}^T$).
+5. H. Dudley, "Remaking Speech," *J. Acoust. Soc. Am.*, vol. 11, no. 2, pp. 169–177, 1939; J. L. Flanagan, *Speech Analysis Synthesis and Perception*, 2nd ed., Springer, 1972 (24-band ZDF TPT channel vocoder).
+6. K. J. Werner, V. Nangia, A. Bernardini, J. O. Smith III, and A. Sarti, "An Improved and Generalized Diode Clipper Model for Wave Digital Filters," *Proc. DAFx-15*, Trondheim, 2015; J. Chowdhury, `chowdsp_wdf` (`BSD-3-Clause`).
+7. A. Wright, E.-P. Damskägg, L. Juvela, and V. Välimäki, "Real-Time Guitar Amplifier Emulation with Deep Learning," *Applied Sciences*, vol. 10, no. 3, p. 766, 2020 (recurrent GRU+MLP black-box preamp topology, `1→8→1`).
+8. C. Roads, *Microsound*, MIT Press, 2001 (dual-tap Hann-windowed granular pitch shifting & orthogonal stereo diffusion via `signalsmith-dsp`, `MIT`).
+
+### Governing Equations & Stability Guards
+- **4-Band RBJ EQ (`FL_FX_EQ4B`):** Low-shelf ($100\,\text{Hz}$), two peaking mid bands ($600\,\text{Hz}$, $2.8\,\text{kHz}$), high-shelf ($8\,\text{kHz}$); gain clamped to $[-12, +12]\,\text{dB}$ with finite-state guards and `b0..a2` refreshed only on parameter delta.
+- **Stereo VCA Bus Compressor (`FL_FX_BUS_COMP`):** 80 Hz one-pole sidechain HPF, stereo-linked peak detector in dB, smooth quadratic soft knee ($W = 6\,\text{dB}$), attack/release RC coefficients derived from $f_s$, bounded makeup gain.
+- **6-Pole Hilbert SSB (`FL_FX_RING_HILB`):** Parallel 3-section allpass pair ($\pi/2$ phase difference across $[80\,\text{Hz}, 0.42 f_s]$) forming analytic signal $(I, Q)$ mixed with quadrature oscillator $(\cos\omega_s t, \sin\omega_s t)$.
+- **Clean-Room 4×4 Householder Diffuse Reverb (`FL_FX_HOUSEHOLDER`):** Four cascaded stages of four mutually prime delay lines mixed by orthogonal $H_4 = I - \frac{1}{2}\mathbf{1}\mathbf{1}^T$ (strictly unit-norm preserving) with per-line one-pole LP damping.
+- **24-Band ZDF Channel Vocoder (`FL_FX_VOCODER`):** Log-spaced TPT SVF bandpass pairs ($100..7500\,\text{Hz}$, clamped $< 0.44 f_s$); modulator band envelopes (external `mod_mono` or internal vowel-formant pulse/noise proxy when `mod_mono == NULL`) multiply carrier bands with controllable band shift, release decay, brightness tilt, and `tanh` safety limiting.
+- **WDF Diode Clipper (`FL_FX_WDF_DIODE`):** `chowdsp::wdft` parallel RC + antiparallel `DiodePairT` wave digital filter solving the implicit Shockley nonlinearity without iterative algebraic loops; caller-owned `double` capacitor state keeps multi-instance RT execution zero-heap.
+- **Neural GRU Preamp (`FL_FX_NN_PREAMP`):** Pure C11 + `fl_simd.h` 4-wide SIMD `1→8→1` gated GRU + `tanh` MLP morphing between baked Tube (triode asymmetric) and Tape (magnetic hysteresis) weights; zero globals, zero heap, denormal flush to `0.0f` below `1e-18f`.
+- **Granular Pitch Shifter (`FL_FX_PITCH_STR`):** Caller-owned 4096-sample circular buffer with dual Hann-windowed fractional read taps (`-12..+12` semitones) feeding `signalsmith::mix::Hadamard<float, 2>` orthogonal stereo diffusion.
+- **3 Global Send/Return Buses (`libs/fl_core/src/fl_send_bus.c`):** Each track carries atomic send levels `[0..1]` for 3 buses (defaults: `FDN8 REV`, `PING-PONG`, `SHIMMER`). Buses accumulate active non-muted track taps (+ `SMAT` `SEND1`/`SEND2`), silence-gate automatically after tail cooldown (`0%` CPU when all sends are `0`), and sum scaled returns ahead of the master BS.1770-4 limiter.
+
+

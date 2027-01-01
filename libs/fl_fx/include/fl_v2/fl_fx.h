@@ -26,6 +26,24 @@ typedef enum fl_fx_type {
     FL_FX_TAPE_DELAY  = 10,
     FL_FX_OTT3B       = 11,
     FL_FX_UPOLS_CONV  = 12,
+    FL_FX_EQ4B        = 13,
+    FL_FX_BUS_COMP    = 14,
+    FL_FX_BITCRUSH    = 15,
+    FL_FX_RING_HILB   = 16,
+    FL_FX_TRANSIENT   = 17,
+    FL_FX_ROTARY      = 18,
+    FL_FX_MS_WIDTH    = 19,
+    FL_FX_PHASER_ST   = 20,
+    FL_FX_FLANGER_TZ  = 21,
+    FL_FX_CHORUS_DIM  = 22,
+    FL_FX_PINGPONG    = 23,
+    FL_FX_SHIMMER     = 24,
+    FL_FX_HOUSEHOLDER = 25,
+    FL_FX_VOCODER     = 26,
+    FL_FX_WDF_DIODE   = 27,
+    FL_FX_NN_PREAMP   = 28,
+    FL_FX_PITCH_STR   = 29,
+    FL_FX_GRAN_CLOUD  = 30,
     FL_FX_TYPE_COUNT
 } fl_fx_type_t;
 
@@ -314,12 +332,183 @@ typedef struct fl_upols_conv_st {
     uint8_t  rsv[3];
 } fl_upols_conv_st_t;
 
+/* ---------------------------------- Wave W4 Studio FX Suite (13..30) --- */
+#define FL_VOC_BANDS       24u
+#define FL_PP_MAX_SAMP     16384u
+#define FL_ROT_MAX_SAMP    512u
+#define FL_HAAS_MAX_SAMP   256u
+#define FL_FLG_MAX_SAMP    1024u
+#define FL_CHD_MAX_SAMP    2048u
+#define FL_SHIM_MAX_DLY    1536u
+#define FL_SHIM_PT_BUF     1024u
+#define FL_HH_STAGES       4u
+#define FL_HH_LINES        4u
+#define FL_HH_MAX_DLY      512u
+#define FL_PSTR_BUF        4096u
+#define FL_GCLOUD_BUF      8192u
+#define FL_GCLOUD_GRAINS   8u
+
+typedef struct fl_eq4b_bq {
+    float b0, b1, b2, a1, a2;
+    float z1[2], z2[2];
+} fl_eq4b_bq_t;
+
+typedef struct fl_eq4b_st {
+    fl_eq4b_bq_t b[4];
+    float        last_p0, last_p1, last_p2, last_fs;
+    uint8_t      inited;
+    uint8_t      rsv[3];
+} fl_eq4b_st_t;
+
+typedef struct fl_bus_comp_st {
+    float sc_lp_l, sc_lp_r;
+    float env_db;
+} fl_bus_comp_st_t;
+
+typedef struct fl_bitcrush_st {
+    float hold_l, hold_r;
+    float phase;
+    float prev_x_l, prev_x_r;
+} fl_bitcrush_st_t;
+
+typedef struct fl_ring_hilb_st {
+    float ap_i_z1[3], ap_i_z2[3];
+    float ap_q_z1[3], ap_q_z2[3];
+    float ap_ir_z1[3], ap_ir_z2[3];
+    float ap_qr_z1[3], ap_qr_z2[3];
+    float osc_ph;
+} fl_ring_hilb_st_t;
+
+typedef struct fl_transient_st {
+    float fast_l, slow_l;
+    float fast_r, slow_r;
+} fl_transient_st_t;
+
+typedef struct fl_rotary_st {
+    float    horn_buf[2][FL_ROT_MAX_SAMP];
+    float    lp_l, lp_r;
+    uint32_t wp;
+    float    horn_ph;
+    float    drum_ph;
+} fl_rotary_st_t;
+
+typedef struct fl_ms_width_st {
+    float    haas[FL_HAAS_MAX_SAMP];
+    float    lp_l, lp_r;
+    uint32_t wp;
+} fl_ms_width_st_t;
+
+typedef struct fl_phaser_st {
+    float z[2][8];
+    float fb_l, fb_r;
+    float lfo_ph;
+} fl_phaser_st_t;
+
+typedef struct fl_flanger_tz_st {
+    float    buf[2][FL_FLG_MAX_SAMP];
+    float    fb_l, fb_r;
+    uint32_t wp;
+    float    lfo_ph;
+} fl_flanger_tz_st_t;
+
+typedef struct fl_chorus_dim_st {
+    float    buf[2][FL_CHD_MAX_SAMP];
+    uint32_t wp;
+    float    lfo_ph;
+} fl_chorus_dim_st_t;
+
+typedef struct fl_pingpong_st {
+    int16_t  buf[2][FL_PP_MAX_SAMP];
+    float    lp_l, lp_r;
+    float    hp_l, hp_r;
+    uint32_t wp;
+} fl_pingpong_st_t;
+
+typedef struct fl_shimmer_st {
+    float    buf[4][FL_SHIM_MAX_DLY];
+    float    lp[4];
+    uint32_t wp[4];
+    float    pt_buf[2][FL_SHIM_PT_BUF];
+    uint32_t pt_wp;
+    float    pt_ph;
+} fl_shimmer_st_t;
+
+typedef struct fl_householder_st {
+    int16_t  buf[2][FL_HH_STAGES][FL_HH_LINES][FL_HH_MAX_DLY];
+    float    lp[2][FL_HH_LINES];
+    uint32_t wp[FL_HH_STAGES][FL_HH_LINES];
+} fl_householder_st_t;
+
+typedef struct fl_vocoder_st {
+    float   mod_s1[FL_VOC_BANDS], mod_s2[FL_VOC_BANDS];
+    float   car_s1[2][FL_VOC_BANDS], car_s2[2][FL_VOC_BANDS];
+    float   env[FL_VOC_BANDS];
+    float   in_env;
+    float   proxy_ph;
+    float   dc_l, dc_r;
+    uint32_t rng;
+    uint8_t inited;
+    uint8_t rsv[3];
+} fl_vocoder_st_t;
+
+typedef struct fl_wdf_diode_st {
+    double cap_z[2];
+    float  lp[2];
+} fl_wdf_diode_st_t;
+
+typedef struct fl_nn_preamp_st {
+    float h[2][8];
+    float lp[2];
+} fl_nn_preamp_st_t;
+
+typedef struct fl_pitch_str_st {
+    float    buf[2][FL_PSTR_BUF];
+    uint32_t wp;
+    float    ph;
+} fl_pitch_str_st_t;
+
+typedef struct fl_gc_grain {
+    float    pos;
+    float    rate;
+    float    phase;
+    float    inc;
+    float    pan;
+    uint8_t  active;
+    uint8_t  rsv[3];
+} fl_gc_grain_t;
+
+typedef struct fl_gran_cloud_st {
+    int16_t       buf[2][FL_GCLOUD_BUF];
+    fl_gc_grain_t grains[FL_GCLOUD_GRAINS];
+    uint32_t      wp;
+    uint32_t      rng;
+    float         spawn_acc;
+} fl_gran_cloud_st_t;
+
 typedef union fl_fx_studio_mem {
-    fl_fdn8_st_t       fdn8;
-    fl_bbd_mod_st_t    bbd;
-    fl_tape_delay_st_t tdly;
-    fl_ott3b_st_t      ott;
-    fl_upols_conv_st_t conv;
+    fl_fdn8_st_t        fdn8;
+    fl_bbd_mod_st_t     bbd;
+    fl_tape_delay_st_t  tdly;
+    fl_ott3b_st_t       ott;
+    fl_upols_conv_st_t  conv;
+    fl_eq4b_st_t        eq4b;
+    fl_bus_comp_st_t    bcomp;
+    fl_bitcrush_st_t    crush;
+    fl_ring_hilb_st_t   rhilb;
+    fl_transient_st_t   trans;
+    fl_rotary_st_t      rot;
+    fl_ms_width_st_t    msw;
+    fl_phaser_st_t      phaser;
+    fl_flanger_tz_st_t  flng;
+    fl_chorus_dim_st_t  cdim;
+    fl_pingpong_st_t    ppong;
+    fl_shimmer_st_t     shim;
+    fl_householder_st_t hhold;
+    fl_vocoder_st_t     voc;
+    fl_wdf_diode_st_t   wdf;
+    fl_nn_preamp_st_t   nnp;
+    fl_pitch_str_st_t   pstr;
+    fl_gran_cloud_st_t  gcld;
 } fl_fx_studio_mem_t;
 
 void fl_fdn8_reset(fl_fdn8_st_t *st);
@@ -346,6 +535,65 @@ void fl_upols_conv_reset(fl_upols_conv_st_t *st);
 void fl_upols_conv_process_f32(fl_upols_conv_st_t *st, float *io_l, float *io_r,
                                uint32_t frames, float fs,
                                float ir01, float damp01, float width01, float wet_mix);
+
+/* Wave W4 Studio FX declarations (13..30). */
+void fl_eq4b_process_f32(fl_eq4b_st_t *st, float *io_l, float *io_r,
+                         uint32_t frames, float fs,
+                         float p0, float p1, float p2, float wet_mix);
+void fl_bus_comp_process_f32(fl_bus_comp_st_t *st, float *io_l, float *io_r,
+                             uint32_t frames, float fs,
+                             float p0, float p1, float p2, float wet_mix);
+void fl_transient_process_f32(fl_transient_st_t *st, float *io_l, float *io_r,
+                              uint32_t frames, float fs,
+                              float p0, float p1, float p2, float wet_mix);
+void fl_ms_width_process_f32(fl_ms_width_st_t *st, float *io_l, float *io_r,
+                             uint32_t frames, float fs,
+                             float p0, float p1, float p2, float wet_mix);
+
+void fl_bitcrush_process_f32(fl_bitcrush_st_t *st, float *io_l, float *io_r,
+                             uint32_t frames, float fs,
+                             float p0, float p1, float p2, float wet_mix);
+void fl_ring_hilb_process_f32(fl_ring_hilb_st_t *st, float *io_l, float *io_r,
+                              uint32_t frames, float fs,
+                              float p0, float p1, float p2, float wet_mix);
+void fl_rotary_process_f32(fl_rotary_st_t *st, float *io_l, float *io_r,
+                           uint32_t frames, float fs,
+                           float p0, float p1, float p2, float wet_mix);
+void fl_phaser_st_process_f32(fl_phaser_st_t *st, float *io_l, float *io_r,
+                              uint32_t frames, float fs,
+                              float p0, float p1, float p2, float wet_mix);
+void fl_flanger_tz_process_f32(fl_flanger_tz_st_t *st, float *io_l, float *io_r,
+                               uint32_t frames, float fs,
+                               float p0, float p1, float p2, float wet_mix);
+void fl_chorus_dim_process_f32(fl_chorus_dim_st_t *st, float *io_l, float *io_r,
+                               uint32_t frames, float fs,
+                               float p0, float p1, float p2, float wet_mix);
+void fl_pingpong_process_f32(fl_pingpong_st_t *st, float *io_l, float *io_r,
+                             uint32_t frames, float fs,
+                             float p0, float p1, float p2, float wet_mix);
+
+void fl_shimmer_process_f32(fl_shimmer_st_t *st, float *io_l, float *io_r,
+                            uint32_t frames, float fs,
+                            float p0, float p1, float p2, float wet_mix);
+void fl_householder_process_f32(fl_householder_st_t *st, float *io_l, float *io_r,
+                                uint32_t frames, float fs,
+                                float p0, float p1, float p2, float wet_mix);
+void fl_gran_cloud_process_f32(fl_gran_cloud_st_t *st, float *io_l, float *io_r,
+                               uint32_t frames, float fs,
+                               float p0, float p1, float p2, float wet_mix);
+
+void fl_vocoder_process_ext_f32(fl_vocoder_st_t *st, float *car_l, float *car_r,
+                                const float *mod_mono, uint32_t frames, float fs,
+                                float shift01, float rel01, float bright01, float wet_mix);
+void fl_wdf_diode_process_f32(fl_wdf_diode_st_t *st, float *io_l, float *io_r,
+                              uint32_t frames, float fs,
+                              float drive01, float tone01, float asym01, float wet_mix);
+void fl_nn_preamp_process_f32(fl_nn_preamp_st_t *st, float *io_l, float *io_r,
+                              uint32_t frames, float fs,
+                              float model01, float drive01, float bias01, float wet_mix);
+void fl_pitch_str_process_f32(fl_pitch_str_st_t *st, float *io_l, float *io_r,
+                              uint32_t frames, float fs,
+                              float pitch01, float grain01, float diff01, float wet_mix);
 
 /* -------------------------------------------------- Unified Rack --- */
 typedef struct fl_fx_insert {

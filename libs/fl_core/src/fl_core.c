@@ -167,6 +167,7 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
 
     fl_tp_limiter_init(&core->master_limiter, sr, -1.0f);
     fl_fx_rack_init(&core->fx_rack, sr);
+    fl_send_bus_init(core, sr);
     for (t = 0u; t < FL_MAX_TRACKS; ++t) { fl_track_dsp_init(&core->track_dsp[t], sr); }
 
     if (engine_list != NULL && engine_count > 0u) {
@@ -590,6 +591,8 @@ void fl_core_process_with_input(fl_core_t *core,
         uint32_t chunk = frames - pos;
         float buf_l[FL_MAX_TRACKS][FL_VOICE_SUBBLOCK];
         float buf_r[FL_MAX_TRACKS][FL_VOICE_SUBBLOCK];
+        float send_l[FL_SEND_BUS_COUNT][FL_VOICE_SUBBLOCK];
+        float send_r[FL_SEND_BUS_COUNT][FL_VOICE_SUBBLOCK];
         float *ptrs_l[FL_MAX_TRACKS], *ptrs_r[FL_MAX_TRACKS];
         uint8_t active[FL_MAX_TRACKS];
         uint32_t voices[FL_MAX_TRACKS];
@@ -601,10 +604,14 @@ void fl_core_process_with_input(fl_core_t *core,
 
         memset(out_l + pos, 0, chunk * sizeof(float));
         memset(out_r + pos, 0, chunk * sizeof(float));
+        memset(send_l, 0, sizeof(send_l));
+        memset(send_r, 0, sizeof(send_r));
 
         for (t = 0u; t < FL_MAX_TRACKS; ++t) {
             const fl_track_cfg_t *tc = &core->voice_mgr.tracks[t];
             float gl, gr, pl = 0.0f, pr = 0.0f;
+            float s_lvl[FL_SEND_BUS_COUNT];
+            uint32_t sb;
             if (!active[t]) { continue; }
             if (voices[t] > trk_voices_tot[t]) { trk_voices_tot[t] = voices[t]; }
             fl_track_dsp_process(&core->track_dsp[t], tc->params, tc->last_mod_dsts,
@@ -612,6 +619,14 @@ void fl_core_process_with_input(fl_core_t *core,
             if (tc->muted || (any_solo && !tc->solo)) { continue; }
             gl = tc->volume * ((tc->pan <= 0.0f) ? 1.0f : cosf(tc->pan * 1.57079632679f));
             gr = tc->volume * ((tc->pan >= 0.0f) ? 1.0f : cosf(-tc->pan * 1.57079632679f));
+            for (sb = 0u; sb < FL_SEND_BUS_COUNT; ++sb) {
+                float sv = fl_u2f(FL_ATOMIC_LOAD(&core->track_send[t][sb], FL_MO_ACQUIRE));
+                if (sb == 0u) { sv += tc->last_mod_dsts[FL_MOD_DST_SEND1] * 0.5f; }
+                else if (sb == 1u) { sv += tc->last_mod_dsts[FL_MOD_DST_SEND2] * 0.5f; }
+                if (!isfinite(sv) || sv < 0.0f) { sv = 0.0f; }
+                else if (sv > 1.0f) { sv = 1.0f; }
+                s_lvl[sb] = sv;
+            }
             for (i = 0u; i < chunk; ++i) {
                 float sl = buf_l[t][i] * gl;
                 float sr = buf_r[t][i] * gr;
@@ -619,10 +634,17 @@ void fl_core_process_with_input(fl_core_t *core,
                 if (fabsf(sr) > pr) { pr = fabsf(sr); }
                 out_l[pos + i] += sl;
                 out_r[pos + i] += sr;
+                for (sb = 0u; sb < FL_SEND_BUS_COUNT; ++sb) {
+                    if (s_lvl[sb] > 1e-4f) {
+                        send_l[sb][i] += sl * s_lvl[sb];
+                        send_r[sb][i] += sr * s_lvl[sb];
+                    }
+                }
             }
             if (pl > trk_peak_l[t]) { trk_peak_l[t] = pl; }
             if (pr > trk_peak_r[t]) { trk_peak_r[t] = pr; }
         }
+        fl_send_bus_process(core, send_l, send_r, out_l + pos, out_r + pos, chunk);
         pos += chunk;
     }
     core->voice_mgr.ext_in_l = NULL;

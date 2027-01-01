@@ -123,20 +123,38 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "SceneMix","OscShape","WT/Mod",  "Unison",  "Cutoff",  "Reso",    "Drive/WS","Width"   }  /* 56 TIDAL-DS */
 };
 
-static const char *const k_fx_param_names[13][3] = {
-    { "Gain",    "Tone",    "Spread"  }, /*  0 BYPASS    */
-    { "Freq",    "Pinch",   "Stages"  }, /*  1 DISPR     */
-    { "Depth",   "Freq",    "Sharp"   }, /*  2 DYNEQ     */
-    { "Model",   "Drive",   "Bias"    }, /*  3 TUBE RACK */
-    { "Size",    "Damp",    "Bright"  }, /*  4 FEM 3D    */
-    { "Freeze",  "Blur",    "Tilt"    }, /*  5 SPFRZ     */
-    { "Speed",   "Depth",   "Formant" }, /*  6 HTUNE     */
-    { "Azimuth", "Elev",    "Spread"  }, /*  7 AMBI-VBAP */
-    { "Size",    "Damp",    "Mod"     }, /*  8 FDN8 REV  */
-    { "Mode",    "Rate",    "Depth"   }, /*  9 BBD MOD   */
-    { "Time",    "Fdbk",    "Tone"    }, /* 10 TAPE DLY  */
-    { "Depth",   "Time",    "Tilt"    }, /* 11 OTT3B     */
-    { "IR",      "Damp",    "Width"   }  /* 12 UPOLS CNV */
+static const char *const k_fx_param_names[31][3] = {
+    { "Gain",    "Tone",    "Spread"  }, /*  0 BYPASS     */
+    { "Freq",    "Pinch",   "Stages"  }, /*  1 DISPR      */
+    { "Depth",   "Freq",    "Sharp"   }, /*  2 DYNEQ      */
+    { "Model",   "Drive",   "Bias"    }, /*  3 TUBE RACK  */
+    { "Size",    "Damp",    "Bright"  }, /*  4 FEM 3D     */
+    { "Freeze",  "Blur",    "Tilt"    }, /*  5 SPFRZ      */
+    { "Speed",   "Depth",   "Formant" }, /*  6 HTUNE      */
+    { "Azimuth", "Elev",    "Spread"  }, /*  7 AMBI-VBAP  */
+    { "Size",    "Damp",    "Mod"     }, /*  8 FDN8 REV   */
+    { "Mode",    "Rate",    "Depth"   }, /*  9 BBD MOD    */
+    { "Time",    "Fdbk",    "Tone"    }, /* 10 TAPE DLY   */
+    { "Depth",   "Time",    "Tilt"    }, /* 11 OTT3B      */
+    { "IR",      "Damp",    "Width"   }, /* 12 UPOLS CNV  */
+    { "Tilt",    "Mid",     "Pres"    }, /* 13 EQ 4-BAND  */
+    { "Thresh",  "Ratio",   "Release" }, /* 14 BUS COMP   */
+    { "Bits",    "Downsmp", "Drive"   }, /* 15 BITCRUSH   */
+    { "Freq",    "SSB Mix", "Spread"  }, /* 16 RING/HILB  */
+    { "Attack",  "Sustain", "Sens"    }, /* 17 TRANSIENT  */
+    { "Speed",   "Depth",   "Drive"   }, /* 18 ROTARY     */
+    { "Width",   "BassMono","Haas"    }, /* 19 M-S WIDTH  */
+    { "Rate",    "Depth",   "Fdbk"    }, /* 20 PHASER 8P  */
+    { "Rate",    "Depth",   "Fdbk"    }, /* 21 TZ-FLANGE  */
+    { "Rate",    "Depth",   "Spread"  }, /* 22 DIM CHORUS */
+    { "Time",    "Fdbk",    "Tone"    }, /* 23 PING-PONG  */
+    { "Decay",   "Shimmer", "Damp"    }, /* 24 SHIMMER    */
+    { "Size",    "Decay",   "Damp"    }, /* 25 AIR-VERB   */
+    { "Shift",   "Release", "Bright"  }, /* 26 VOCODER 24 */
+    { "Drive",   "Tone",    "Bias"    }, /* 27 WDF CLIP   */
+    { "Model",   "Drive",   "Bias"    }, /* 28 NN-PREAMP  */
+    { "Pitch",   "Grain",   "Diffuse" }, /* 29 STRETCH    */
+    { "Density", "Pitch",   "Size"    }  /* 30 GRAN CLOUD */
 };
 
 const char *fl_engine_family_name(uint32_t engine_id)
@@ -157,7 +175,7 @@ const char *fl_engine_macro_name(uint32_t engine_id, uint32_t macro_idx)
 
 const char *fl_fx_param_name(uint32_t fx_type, uint32_t param_idx)
 {
-    if (fx_type >= 13u || param_idx >= 3u) {
+    if (fx_type >= (uint32_t)FL_FX_TYPE_COUNT || param_idx >= 3u) {
         return "Param";
     }
     return k_fx_param_names[fx_type][param_idx];

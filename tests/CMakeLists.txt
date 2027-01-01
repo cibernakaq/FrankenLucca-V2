@@ -285,6 +285,16 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_mod_arp_w3 COMMAND test_mod_arp_w3)
 
+# Wave W4: 31 FX types, 24-band Vocoder, WDF/NN/signalsmith bridges & 3 Send buses.
+add_executable(test_fx_sends_vocoder_w4
+    test_fx_sends_vocoder_w4.c
+)
+target_link_libraries(test_fx_sends_vocoder_w4 PRIVATE fl::core fl::engines fl::fx fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_fx_sends_vocoder_w4 PRIVATE m)
+endif()
+add_test(NAME test_fx_sends_vocoder_w4 COMMAND test_fx_sends_vocoder_w4)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c
