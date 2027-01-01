@@ -178,7 +178,7 @@ fl_ui_t *fl_ui_create(void)
     if (ui != NULL) {
         ui->active_page = FL_UI_PAGE_HOME;
         ui->palette = FL_UI_PAL_FREAK;
-        ui->vis_mode = FL_UI_VIS_SCOPE;
+        ui->vis_mode = FL_UI_VIS_RADIAL;
     }
     return ui;
 }
@@ -236,54 +236,69 @@ static fl_param_id_t fl_ui_knob_param(const fl_ui_t *ui, uint32_t idx)
     return (fl_param_id_t)((uint32_t)FL_PARAM_MACRO_0 + (idx & 7u));
 }
 
+static void fl_ui_format_param_val(fl_param_id_t pid, float val, float norm, char *out, size_t cap)
+{
+    if (pid == FL_PARAM_FILTER_CUTOFF || pid == FL_PARAM_FILTER2_CUTOFF) {
+        if (val >= 1000.0f) {
+            (void)snprintf(out, cap, "%.1fkHz", (double)(val * 0.001f));
+        } else {
+            (void)snprintf(out, cap, "%.0fHz", (double)val);
+        }
+    } else if (pid == FL_PARAM_ENV_DELAY_MS || pid == FL_PARAM_ENV_ATTACK_MS ||
+               pid == FL_PARAM_ENV_DECAY_MS || pid == FL_PARAM_ENV_RELEASE_MS ||
+               pid == FL_PARAM_PORTAMENTO_MS) {
+        (void)snprintf(out, cap, "%.0fms", (double)val);
+    } else if (pid == FL_PARAM_LFO1_RATE_HZ || pid == FL_PARAM_LFO2_RATE_HZ) {
+        (void)snprintf(out, cap, "%.2fHz", (double)val);
+    } else {
+        (void)snprintf(out, cap, "%d%%", (int)(norm * 100.0f + 0.5f));
+    }
+}
+
 static void fl_ui_draw_top_bar(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                                const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     fl_loudness_telemetry_t loud;
     fl_fx_telemetry_t fx;
     uint32_t at = fl_core_get_active_track(core);
-    uint32_t eid = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f,
-                                           (float)(fl_core_engine_count(core) > 0u ? fl_core_engine_count(core) - 1u : 55u));
-    const char *ename = fl_core_engine_name(core, eid);
     float bpm = (seq != NULL) ? fl_seq_get_bpm(seq) : fl_core_get_param(core, FL_PARAM_BPM);
-    char buf[40];
+    char buf[48];
     uint32_t p;
 
     fl_core_get_loudness_telemetry(core, &loud);
     fl_core_get_fx_telemetry(core, &fx);
-    fl_ui_emit_rect(l, 0.0f, 0.0f, (float)FL_UI_WIDTH, 46.0f, 0.0f, c->panel);
-    fl_ui_emit_line(l, 0.0f, 46.0f, (float)FL_UI_WIDTH, 46.0f, 1.0f, c->border);
+    fl_ui_emit_rect(l, 0.0f, 0.0f, (float)FL_UI_WIDTH, 34.0f, 0.0f, c->panel);
+    fl_ui_emit_line(l, 0.0f, 34.0f, (float)FL_UI_WIDTH, 34.0f, 1.0f, c->border);
 
-    /* Active Track & Engine badge */
-    fl_ui_emit_rect(l, 10.0f, 8.0f, 38.0f, 30.0f, 5.0f, c->accent);
+    /* Active Track badge */
+    fl_ui_emit_rect(l, 10.0f, 5.0f, 34.0f, 24.0f, 5.0f, c->accent);
     (void)snprintf(buf, sizeof(buf), "T%u", at + 1u);
-    fl_ui_emit_text(l, 29.0f, 17.0f, 13.0f, FL_UI_ALIGN_CENTER, c->bg, buf);
-    fl_ui_emit_text(l, 56.0f, 11.0f, 12.0f, FL_UI_ALIGN_LEFT, c->text, ename ? ename : "ENGINE");
-    (void)snprintf(buf, sizeof(buf), "%.0f BPM  %s", (double)bpm,
-                   fl_core_compare_is_b(core, at) ? "CMP:B" : "CMP:A");
-    fl_ui_emit_text(l, 56.0f, 27.0f, 10.0f, FL_UI_ALIGN_LEFT, c->text_dim, buf);
+    fl_ui_emit_text(l, 27.0f, 11.0f, 11.0f, FL_UI_ALIGN_CENTER, c->bg, buf);
 
     /* 9 Clickable Workstation Tabs */
     for (p = 0u; p < (uint32_t)FL_UI_PAGE_COUNT; ++p) {
-        float tx = 200.0f + (float)p * 62.0f;
+        float tx = 54.0f + (float)p * 62.0f;
         int act = ((uint32_t)ui->active_page == p);
-        fl_ui_emit_rect(l, tx, 8.0f, 58.0f, 30.0f, 5.0f, act ? c->accent : c->card);
-        if (!act) { fl_ui_emit_outline(l, tx, 8.0f, 58.0f, 30.0f, 5.0f, 1.0f, c->border); }
-        fl_ui_emit_text(l, tx + 29.0f, 18.0f, 11.0f, FL_UI_ALIGN_CENTER,
+        fl_ui_emit_rect(l, tx, 5.0f, 58.0f, 24.0f, 4.0f, act ? c->accent : c->card);
+        if (!act) { fl_ui_emit_outline(l, tx, 5.0f, 58.0f, 24.0f, 4.0f, 1.0f, c->border); }
+        fl_ui_emit_text(l, tx + 29.0f, 12.0f, 10.0f, FL_UI_ALIGN_CENTER,
                         act ? c->bg : c->text, k_tab_labels[p]);
-        fl_ui_add_hit(ui, tx, 6.0f, 58.0f, 34.0f, FL_HIT_TAB, (uint16_t)p, 0u);
+        fl_ui_add_hit(ui, tx, 2.0f, 58.0f, 30.0f, FL_HIT_TAB, (uint16_t)p, 0u);
     }
 
-    /* Right Telemetry Strip: LUFS + True-Peak */
-    (void)snprintf(buf, sizeof(buf), "LUFS %.1f", (double)loud.momentary_lufs);
-    fl_ui_emit_text(l, 948.0f, 10.0f, 10.0f, FL_UI_ALIGN_RIGHT, c->text_dim, buf);
-    (void)snprintf(buf, sizeof(buf), "TP %.1f dB", (double)loud.true_peak_db);
-    fl_ui_emit_text(l, 948.0f, 26.0f, 10.0f, FL_UI_ALIGN_RIGHT,
+    /* Compact Right Telemetry: BPM, Voices, LUFS, TP */
+    (void)snprintf(buf, sizeof(buf), "%.0fBPM  %u/32v  %s", (double)bpm,
+                   fl_core_active_voices(core),
+                   fl_core_compare_is_b(core, at) ? "B" : "A");
+    fl_ui_emit_text(l, 788.0f, 12.0f, 10.0f, FL_UI_ALIGN_RIGHT, c->text, buf);
+    (void)snprintf(buf, sizeof(buf), "%.1f LUFS  TP %.1f",
+                   (double)loud.momentary_lufs, (double)loud.true_peak_db);
+    fl_ui_emit_text(l, 948.0f, 12.0f, 10.0f, FL_UI_ALIGN_RIGHT,
                     fx.limiter_gr_db < -0.5f ? c->danger : c->accent2, buf);
 }
 
-static void fl_ui_draw_encoder_strip(fl_ui_t *ui, const fl_core_t *core,
-                                     const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
+static void fl_ui_draw_param_strip(fl_ui_t *ui, const fl_core_t *core,
+                                   const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t at = fl_core_get_active_track(core);
     uint32_t eid = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f,
@@ -292,20 +307,17 @@ static void fl_ui_draw_encoder_strip(fl_ui_t *ui, const fl_core_t *core,
     uint32_t i;
 
     fl_core_get_mod_telemetry(core, at, mods);
-    fl_ui_emit_rect(l, 0.0f, 514.0f, (float)FL_UI_WIDTH, 86.0f, 0.0f, c->panel);
-    fl_ui_emit_line(l, 0.0f, 514.0f, (float)FL_UI_WIDTH, 514.0f, 1.0f, c->border);
-
     for (i = 0u; i < 8u; ++i) {
         fl_param_id_t pid = fl_ui_knob_param(ui, i);
         const fl_param_desc_t *d = fl_param_get_desc(pid);
         float val = fl_core_get_param(core, pid);
         float norm = fl_param_to_normalized(pid, val);
         float mod_off = 0.0f;
-        float x = 8.0f + (float)i * 119.0f;
-        float y = 520.0f;
-        float cx = x + 56.0f, cy = y + 36.0f;
+        uint32_t col = (i & 3u) < 4u ? ((i < 4u) ? c->accent : c->accent2) : c->accent;
+        float x = 12.0f + (float)(i & 3u) * 236.0f;
+        float y = (i < 4u) ? 40.0f : 86.0f;
         const char *lbl = (d != NULL) ? d->name : "CTRL";
-        char vbuf[20];
+        char vbuf[24];
 
         if (ui->active_page != FL_UI_PAGE_FLT && ui->active_page != FL_UI_PAGE_ENV &&
             ui->active_page != FL_UI_PAGE_FX) {
@@ -317,19 +329,49 @@ static void fl_ui_draw_encoder_strip(fl_ui_t *ui, const fl_core_t *core,
             mod_off = mods[FL_MOD_DST_FILTER_RESO];
         }
 
-        fl_ui_emit_rect(l, x, y, 112.0f, 72.0f, 6.0f, c->card);
-        fl_ui_emit_outline(l, x, y, 112.0f, 72.0f, 6.0f, 1.0f, c->border);
-        fl_ui_emit_arc(l, cx, cy, 17.0f, 135.0f, 270.0f, 3.0f, c->grid);
-        fl_ui_emit_arc(l, cx, cy, 17.0f, 135.0f, norm * 270.0f, 3.0f, c->accent);
+        fl_ui_emit_rect(l, x, y, 228.0f, 41.0f, 5.0f, c->card);
+        fl_ui_emit_outline(l, x, y, 228.0f, 41.0f, 5.0f, 1.0f, c->border);
+        fl_ui_emit_text(l, x + 10.0f, y + 5.0f, 8.5f, FL_UI_ALIGN_LEFT, c->text_dim, lbl);
+        fl_ui_format_param_val(pid, val, norm, vbuf, sizeof(vbuf));
+        fl_ui_emit_text(l, x + 10.0f, y + 17.0f, 11.5f, FL_UI_ALIGN_LEFT, col, vbuf);
         if (fabsf(mod_off) > 0.01f) {
-            fl_ui_emit_arc(l, cx, cy, 22.0f, 135.0f + norm * 270.0f,
-                           fl_ui_clampf(mod_off * 180.0f, -135.0f, 135.0f), 2.5f, c->accent2);
+            fl_ui_emit_circle(l, x + 216.0f, y + 11.0f, 3.5f, c->accent2);
         }
-        fl_ui_emit_text(l, cx, y + 6.0f, 9.0f, FL_UI_ALIGN_CENTER, c->text_dim, lbl);
-        (void)snprintf(vbuf, sizeof(vbuf), "%d%%", (int)(norm * 100.0f + 0.5f));
-        fl_ui_emit_text(l, cx, y + 58.0f, 10.0f, FL_UI_ALIGN_CENTER, c->text, vbuf);
-        fl_ui_add_hit(ui, x, y, 112.0f, 72.0f, FL_HIT_KNOB_CARD, (uint16_t)i, 0u);
+        /* Crisp bottom progress meter */
+        fl_ui_emit_rect(l, x + 10.0f, y + 34.0f, 208.0f, 3.5f, 1.5f, c->grid);
+        fl_ui_emit_rect(l, x + 10.0f, y + 34.0f, 208.0f * norm, 3.5f, 1.5f, col);
+        fl_ui_add_hit(ui, x, y, 228.0f, 41.0f, FL_HIT_KNOB_CARD, (uint16_t)i, 0u);
     }
+}
+
+static void fl_ui_draw_footer_bar(fl_ui_t *ui, const fl_core_t *core,
+                                  const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
+{
+    uint32_t at = fl_core_get_active_track(core);
+    float emax = (float)(fl_core_engine_count(core) > 0u ? fl_core_engine_count(core) - 1u : 55u);
+    uint32_t eid = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f, emax);
+    const char *ename = fl_core_engine_name(core, eid);
+    const fl_preset_t *pr = fl_preset_get(ui->active_preset_id);
+    const char *pname = (pr && pr->name) ? pr->name : "INIT";
+    char buf[72];
+    uint32_t p;
+
+    fl_ui_emit_rect(l, 0.0f, 558.0f, (float)FL_UI_WIDTH, 42.0f, 0.0f, c->panel);
+    fl_ui_emit_line(l, 0.0f, 558.0f, (float)FL_UI_WIDTH, 558.0f, 1.0f, c->border);
+
+    /* 9-segment pagination bar */
+    for (p = 0u; p < (uint32_t)FL_UI_PAGE_COUNT; ++p) {
+        int act = ((uint32_t)ui->active_page == p);
+        float px = 14.0f + (float)p * 104.0f;
+        fl_ui_emit_rect(l, px, 563.0f, 96.0f, 5.0f, 2.5f, act ? c->accent : c->grid);
+    }
+
+    (void)snprintf(buf, sizeof(buf), "T%u  %s  ·  %s", at + 1u, ename ? ename : "ENGINE", pname);
+    fl_ui_emit_text(l, 16.0f, 575.0f, 12.0f, FL_UI_ALIGN_LEFT, c->text, buf);
+    (void)snprintf(buf, sizeof(buf), "PG %u/%u  ·  %s",
+                   (uint32_t)ui->active_page + 1u, (uint32_t)FL_UI_PAGE_COUNT,
+                   k_tab_labels[ui->active_page]);
+    fl_ui_emit_text(l, 944.0f, 575.0f, 11.0f, FL_UI_ALIGN_RIGHT, c->accent, buf);
 }
 
 void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
@@ -345,6 +387,7 @@ void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     c = fl_ui_get_colors(ui->palette);
     fl_ui_emit_rect(out_list, 0.0f, 0.0f, (float)FL_UI_WIDTH, (float)FL_UI_HEIGHT, 0.0f, c->bg);
     fl_ui_draw_top_bar(ui, core, seq, c, out_list);
+    fl_ui_draw_param_strip(ui, core, c, out_list);
 
     switch (ui->active_page) {
     case FL_UI_PAGE_HOME:    fl_ui_render_home(ui, core, seq, c, out_list); break;
@@ -359,7 +402,7 @@ void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     default:                 fl_ui_render_home(ui, core, seq, c, out_list); break;
     }
 
-    fl_ui_draw_encoder_strip(ui, core, c, out_list);
+    fl_ui_draw_footer_bar(ui, core, c, out_list);
 }
 
 int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
@@ -373,8 +416,8 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
     }
     if (kind == FL_UI_TOUCH_MOVE && ui->active_drag_kind != FL_HIT_NONE) {
         if (ui->active_drag_kind == FL_HIT_BODE_XY) {
-            float nx = fl_ui_clampf((x - 24.0f) / 912.0f, 0.0f, 1.0f);
-            float ny = fl_ui_clampf(1.0f - (y - 104.0f) / 348.0f, 0.0f, 1.0f);
+            float nx = fl_ui_clampf((x - 12.0f) / 608.0f, 0.0f, 1.0f);
+            float ny = fl_ui_clampf(1.0f - (y - 180.0f) / 368.0f, 0.0f, 1.0f);
             fl_core_set_param(core, FL_PARAM_FILTER_ENABLED, 1.0f);
             fl_core_set_param(core, FL_PARAM_FILTER_CUTOFF, 20.0f * powf(1000.0f, nx));
             fl_core_set_param(core, FL_PARAM_FILTER_RESO, ny);

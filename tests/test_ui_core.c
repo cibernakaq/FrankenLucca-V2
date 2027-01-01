@@ -91,28 +91,28 @@ static int test_touch_interactions(void)
     if (!core || !seq || !ui || !list) { ok = 0; goto done; }
     fl_ui_build_frame(ui, core, seq, list);
 
-    /* Tap T2 card on HOME -> auto-enable & select Track 2 */
-    if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 350.0f, 90.0f) ||
+    /* Tap T2 row on HOME (right console list) -> auto-enable & select Track 2 */
+    if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 600.0f, 228.0f) ||
         fl_core_get_active_track(core) != 1u || !fl_core_get_track_enabled(core, 1u)) {
         fprintf(stderr, "FAIL: tap T2 on HOME\n"); ok = 0; goto done;
     }
 
-    /* Tap visualizer -> cycle mode SCOPE -> RADIAL */
-    if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 700.0f, 200.0f) ||
-        fl_ui_get_vis_mode(ui) != FL_UI_VIS_RADIAL) {
+    /* Tap visualizer (left well) -> cycle mode RADIAL -> SPECTRUM */
+    if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 220.0f, 300.0f) ||
+        fl_ui_get_vis_mode(ui) != FL_UI_VIS_SPECTRUM) {
         fprintf(stderr, "FAIL: tap visualizer cycle\n"); ok = 0; goto done;
     }
 
     /* Tap FLT tab (index 2) */
-    if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 200.0f + 2.0f * 62.0f + 20.0f, 20.0f) ||
+    if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 54.0f + 2.0f * 62.0f + 20.0f, 15.0f) ||
         fl_ui_get_page(ui) != FL_UI_PAGE_FLT) {
         fprintf(stderr, "FAIL: tap FLT tab\n"); ok = 0; goto done;
     }
     fl_ui_build_frame(ui, core, seq, list);
     cut_before = fl_core_get_param(core, FL_PARAM_FILTER_CUTOFF);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 200.0f, 250.0f);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_MOVE, 120.0f, 180.0f);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_UP, 120.0f, 180.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 200.0f, 300.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_MOVE, 120.0f, 240.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_UP, 120.0f, 240.0f);
     cut_after = fl_core_get_param(core, FL_PARAM_FILTER_CUTOFF);
     if (fabsf(cut_after - cut_before) < 10.0f) {
         fprintf(stderr, "FAIL: Bode XY drag did not move cutoff (%.1f -> %.1f)\n", cut_before, cut_after);
@@ -122,8 +122,8 @@ static int test_touch_interactions(void)
     /* FX tab: select INS 2 & DRY */
     fl_ui_set_page(ui, FL_UI_PAGE_FX);
     fl_ui_build_frame(ui, core, seq, list);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 230.0f, 80.0f);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 760.0f, 85.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 230.0f, 165.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 770.0f, 165.0f);
     if ((int)fl_core_get_param(core, FL_PARAM_PRESET_FX_MODE) != 2) {
         fprintf(stderr, "FAIL: FX DRY mode tap\n"); ok = 0; goto done;
     }
@@ -131,8 +131,8 @@ static int test_touch_interactions(void)
     /* SEQ tab: toggle Step 0 & PLAY */
     fl_ui_set_page(ui, FL_UI_PAGE_SEQ);
     fl_ui_build_frame(ui, core, seq, list);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 60.0f, 200.0f);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 80.0f, 80.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 60.0f, 260.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 80.0f, 158.0f);
     if (!fl_seq_get_step(seq, 0u, 0u, &st) || !st.active || !fl_seq_is_playing(seq)) {
         fprintf(stderr, "FAIL: SEQ step/play tap\n"); ok = 0; goto done;
     }
@@ -140,7 +140,7 @@ static int test_touch_interactions(void)
     /* SYS tab: pick DAYLIGHT palette (index 3) */
     fl_ui_set_page(ui, FL_UI_PAGE_SYS);
     fl_ui_build_frame(ui, core, seq, list);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 24.0f + 3.0f * 184.0f + 50.0f, 100.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 12.0f + 3.0f * 189.0f + 50.0f, 178.0f);
     if (fl_ui_get_palette(ui) != FL_UI_PAL_DAYLIGHT) {
         fprintf(stderr, "FAIL: SYS palette tap\n"); ok = 0; goto done;
     }

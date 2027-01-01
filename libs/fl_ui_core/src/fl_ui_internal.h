@@ -102,6 +102,11 @@ void fl_ui_emit_text(fl_ui_cmd_list_t *l, float x, float y, float font_px,
 
 float fl_ui_zdf_mag_approx(float freq_hz, float cutoff_hz, float reso_01, int mode);
 
+/* Clean-room isometric 3D radial ring visualizer (fl_ui_vis3d.c) */
+void fl_ui_draw_vis3d_ring(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+                           const float *scope_l, const float *scope_r, uint32_t n_samples,
+                           float x, float y, float w, float h);
+
 /* Page renderers */
 void fl_ui_render_home(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                        const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
