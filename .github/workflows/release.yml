@@ -33,7 +33,7 @@ jobs:
             cmake_args: "-G Ninja -DCMAKE_BUILD_TYPE=Release -DFL_V2_BUILD_VST3=OFF"
           - name: windows-x64
             os: windows-latest
-            cmake_args: "-DCMAKE_BUILD_TYPE=Release -DFL_V2_BUILD_VST3=OFF"
+            cmake_args: "-G Ninja -DCMAKE_BUILD_TYPE=Release -DFL_V2_BUILD_VST3=OFF"
           - name: macos-universal
             os: macos-latest
             cmake_args: "-G Ninja -DCMAKE_BUILD_TYPE=Release -DFL_V2_BUILD_VST3=OFF"
@@ -56,12 +56,16 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install cmake ninja
 
+      - name: Setup MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Configure, Build & Test
         shell: bash
         run: |
           cmake -S . -B build ${{ matrix.cmake_args }}
-          cmake --build build --config Release --parallel
-          ctest --test-dir build -C Release --output-on-failure
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
 
       - name: Package Platform Bundle
         shell: bash

@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Configure & build CLAP + AUv2 (Release, -Werror)
         run: |
-          cmake -B build-mac -DCMAKE_BUILD_TYPE=Release -DFL_V2_BUILD_VST3=OFF -DFL_V2_BUILD_AUV2=ON
+          cmake -B build-mac -DCMAKE_BUILD_TYPE=Release -DFL_V2_BUILD_VST3=OFF -DFL_V2_BUILD_AUV2=ON -DCLAP_WRAPPER_DOWNLOAD_DEPENDENCIES=TRUE
           cmake --build build-mac --parallel
       - name: Run CTest
         run: ctest --test-dir build-mac --output-on-failure
