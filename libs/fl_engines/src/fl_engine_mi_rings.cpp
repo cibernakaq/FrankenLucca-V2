@@ -52,7 +52,7 @@ inline uint32_t xrng(uint32_t &s) {
 
 void rings_voice_init(void *state, const void *, double) {
     auto *v = static_cast<FlMiRingsVoice *>(state);
-    std::memset(v, 0, sizeof(*v));
+    std::memset(static_cast<void*>(v), 0, sizeof(*v));
     v->resonator.Init();
     v->string_dsp.Init(false);
     v->fm_voice.Init();

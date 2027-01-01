@@ -68,7 +68,7 @@ inline float c01(float v, float fb) {
 
 void braids_voice_init(void *state, const void *, double) {
     auto *v = static_cast<FlMiBraidsVoice *>(state);
-    std::memset(v, 0, sizeof(*v));
+    std::memset(static_cast<void*>(v), 0, sizeof(*v));
     v->osc.Init();
 }
 

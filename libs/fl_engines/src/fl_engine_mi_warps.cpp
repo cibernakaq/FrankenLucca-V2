@@ -40,7 +40,7 @@ inline float c01(float v, float fb) {
 
 void warps_voice_init(void *state, const void *, double sr) {
     auto *v = static_cast<FlMiWarpsVoice *>(state);
-    std::memset(v, 0, sizeof(*v));
+    std::memset(static_cast<void*>(v), 0, sizeof(*v));
     v->modulator.Init(static_cast<float>((sr > 8000.0) ? sr : 48000.0));
 }
 

@@ -49,6 +49,8 @@ FL_DEMO_EXPORT fl_demo_ctx_t *fl_demo_create(double sample_rate)
         fl_demo_destroy(ctx);
         return NULL;
     }
+    /* Browser demo has no dedicated hardware buttons — keep clickable LCD nav tabs ON. */
+    fl_ui_set_show_nav_tabs(ctx->ui, 1);
     (void)fl_preset_apply(ctx->core, 0u);
     fl_gen_config_default(&gcfg, FL_GEN_ALGO_FL_PAT_V2);
     gcfg.length = 16u;

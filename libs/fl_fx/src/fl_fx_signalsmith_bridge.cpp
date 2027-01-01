@@ -4,11 +4,11 @@
  * orthogonal stereo diffusion. Zero heap allocations, multi-instance safe. */
 
 #include "fl_v2/fl_fx.h"
-#include <signalsmith-dsp/mix.h>
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <signalsmith-dsp/mix.h>
 
 namespace {
 
