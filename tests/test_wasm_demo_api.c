@@ -38,8 +38,8 @@ int main(void)
         return 1;
     }
 
-    CHECK(fl_demo_engine_count(a) == 73u, "73 engines exposed");
-    CHECK(fl_demo_preset_count() == 1504u, "1504 presets exposed");
+    CHECK(fl_demo_engine_count(a) == 78u, "78 engines exposed");
+    CHECK(fl_demo_preset_count() == 1604u, "1604 presets exposed");
     CHECK(strlen(fl_demo_engine_name(a, 16u)) > 0u, "TZFM-LPG name non-empty");
     CHECK(strlen(fl_demo_engine_name(a, 55u)) > 0u, "CHORD-MEM name non-empty");
     CHECK(strlen(fl_demo_engine_family(48u)) > 0u, "TERRAIN-2D family non-empty");

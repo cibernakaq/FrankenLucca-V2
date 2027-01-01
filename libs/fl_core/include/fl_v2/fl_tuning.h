@@ -34,12 +34,17 @@ typedef struct fl_tuning_table {
     char               name[FL_TUNING_NAME_MAX];
 } fl_tuning_table_t;
 
+/** Populate `table` with standard 12-TET equal temperament around `ref_a4_hz`. [Control thread] */
 void        fl_tuning_init_12tet(fl_tuning_table_t *table, float ref_a4_hz);
+/** Load a built-in temperament preset rooted at `root_note`. [Control thread] */
 void        fl_tuning_load_preset(fl_tuning_table_t *table, fl_tuning_preset_t preset,
                                   uint8_t root_note, float ref_a4_hz);
+/** Parse a Scala `.scl` text buffer into `table` (`1` on success). [Control thread] */
 int         fl_tuning_parse_scl(fl_tuning_table_t *table, const char *scl_text, size_t len,
                                 uint8_t root_note, float ref_a4_hz);
+/** Convert fractional MIDI note number to frequency in Hz via linear interpolation. [RT-safe] */
 float       fl_tuning_midi_to_hz(const fl_tuning_table_t *table, float midi_note);
+/** Return human-readable label for a tuning preset enum. [Thread-safe] */
 const char *fl_tuning_preset_name(fl_tuning_preset_t preset);
 
 #ifdef __cplusplus

@@ -33,7 +33,9 @@ Normative visual and ergonomic standard shared by **`libs/fl_ui_core`** (`960×6
 - **High-Contrast & Daylight Themes:** Maintain clear figure-ground contrast for both dark studio rooms and outdoor sunlit stages.
 - **Hardware Coexistence:** Zero reliance on hover states; every action has a touch target `>= 32 px` logical (or `>= 36 dp` on Android) plus encoder parity.
 
-## 5. Signal Flow Organization Law
+## 5. Signal Flow & `WS` vs. `DECK` Separation Law
 
-Every view, tab strip, `DECK` cockpit, and Core page must be ordered strictly along the natural acoustic signal flow:
-`MIDI / ARP / SEQ / WORK` → `OSC / ENGINE (A+B)` → `FILTERS (ZDF 1–2)` → `AMP & ENVS` → `MOD (LFO / SMAT / NPU)` → `INS FX 1–3 & SENDS` → `MIXER (T1–T8)` → `MASTER BUS (EQ / Comp / BS.1770-4 TP)`.
+Every view, tab strip, `DECK` cockpit, and Core page must follow two combined ergonomic laws:
+1. **Strict `WS` (Stage/Live) vs. `DECK` (Deep Design & Composition) Separation:** Top bars expose only `≡ CONTROLS` plus **two** surface switches (`WS` | `DECK`). Never clutter the top bar with redundant `SEQ`, `MOD`, `PRST`, or `NPU` tabs. `WS` holds live performance controls only (`0` scroll); `DECK` houses all deep synthesis, modulation, FX, NPU, preset management, and sequencing/generative composition.
+2. **Natural Acoustic Signal Flow Order:** Order `DECK` tabs left-to-right as:
+   `1·SEQ/GEN` (`MIDI / ARP / SEQ / WORK / Wotja Rules`) → `2·OSC` (`ENGINE A+B / Keyzone`) → `3·FLT` (`ZDF 1–2`) → `4·ENV` (`AMP & ENVS`) → `5·MOD/NPU` (`LFO / SMAT / Motion / NPU`) → `6·FX` (`INS 1–3 & SENDS`) → `7·MIX/MST` (`T1–T8 / EQ / Comp / BS.1770-4 TP`).

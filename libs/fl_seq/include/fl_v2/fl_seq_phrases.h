@@ -43,12 +43,15 @@ typedef struct fl_seq_phrase_def {
     uint16_t                  nev;
 } fl_seq_phrase_def_t;
 
+/** Return item count reported by `fl_seq_phrase_count`. [Thread-safe] */
 uint32_t    fl_seq_phrase_count(void);
 uint32_t    fl_seq_phrase_genre_count(void);
 const char *fl_seq_phrase_genre_name(uint32_t genre_idx);
+/** Return static display name string from `fl_seq_phrase_name`. [Thread-safe] */
 const char *fl_seq_phrase_name(uint32_t phrase_idx);
 uint32_t    fl_seq_phrase_genre(uint32_t phrase_idx);
 uint16_t    fl_seq_phrase_length(uint32_t phrase_idx);
+/** Query current state or metadata via `fl_seq_phrase_is_poly`. [Thread-safe] */
 uint8_t     fl_seq_phrase_is_poly(uint32_t phrase_idx);
 
 /* Load phrase strictly into seq->tracks[track]. NEVER touches fl_core_t. */

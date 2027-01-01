@@ -35,6 +35,7 @@ typedef struct fl_form_token {
     uint8_t rsv;
 } fl_form_token_t;
 
+/** Return static display name string from `fl_flpat_recipe_name`. [Thread-safe] */
 const char *fl_flpat_recipe_name(uint32_t idx);
 const char *fl_flpat_recipe_text(uint32_t idx);
 
@@ -43,6 +44,7 @@ const char *fl_flpat_recipe_text(uint32_t idx);
 int fl_euclid_hit_canonical(uint32_t step, uint32_t k, uint32_t n, uint32_t rot);
 int fl_flpat_compile_ex(const char *expr, uint32_t target_len, uint32_t cycle_idx,
                         fl_flpat_tok_t *out_steps, uint32_t max_steps);
+/** Core API `fl_flpat_compile_to_seq` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 int fl_flpat_compile_to_seq(const char *expr, fl_seq_t *seq, uint32_t track,
                             uint32_t target_len, uint32_t cycle_idx);
 
@@ -56,9 +58,11 @@ int      fl_gedit_parse_ca1d(const char *expr, uint32_t len, uint32_t *out_rule,
 int      fl_gedit_validate_life2d(const char *expr, uint32_t len);
 int      fl_gedit_validate_lsys(const char *expr, uint32_t len,
                                 uint32_t *out_hits, uint8_t *out_bad_col);
+/** Schema-validated serializer/parser `fl_gedit_parse_form_ext`. [Control thread] */
 uint32_t fl_gedit_parse_form_ext(const char *expr, uint32_t len,
                                  fl_form_token_t *out_tokens, uint32_t max_tokens,
                                  uint8_t *out_form_id);
+/** Update configuration or parameter state via `fl_gedit_set_nibble`. [Control/RT] */
 void     fl_gedit_set_nibble(uint8_t *packed, uint32_t idx, uint8_t val);
 
 #ifdef __cplusplus

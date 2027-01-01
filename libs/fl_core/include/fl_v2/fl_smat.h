@@ -98,20 +98,26 @@ typedef struct fl_smat {
     fl_smat_slot_t slots[FL_SMAT_MAX_SLOTS];
 } fl_smat_t;
 
+/** Reset all 40 SMAT modulation slots to disabled linear defaults. [Control/RT] */
 void fl_smat_init(fl_smat_t *smat);
+/** Configure a basic modulation slot (`0..39`) with optional VIA multiplier. [Control/RT] */
 int  fl_smat_set_slot(fl_smat_t *smat, uint32_t slot,
                       fl_mod_src_t src, fl_mod_dst_t dst,
                       fl_mod_src_t via_src, float amount);
+/** Configure an extended slot with shaping curve, polarity, and bypass flag. [Control/RT] */
 int  fl_smat_set_slot_ex(fl_smat_t *smat, uint32_t slot,
                          fl_mod_src_t src, fl_mod_dst_t dst,
                          fl_mod_src_t via_src, float amount,
                          fl_mod_curve_t curve, fl_mod_polarity_t polarity,
                          uint8_t bypass);
+/** Configure per-slot asymmetric rise/fall slew limiter in milliseconds. [Control/RT] */
 int  fl_smat_set_slot_slew(fl_smat_t *smat, uint32_t slot,
                            float rise_ms, float fall_ms);
+/** Stateless evaluation of all active slots into destination accumulator array. [RT-safe] */
 void fl_smat_eval(const fl_smat_t *smat,
                   const float srcs[FL_MOD_SRC_COUNT],
                   float dsts[FL_MOD_DST_COUNT]);
+/** Stateful RT evaluation applying per-slot slew smoothing using `dt_sec`. [RT-safe] */
 void fl_smat_eval_rt(fl_smat_t *smat,
                      const float srcs[FL_MOD_SRC_COUNT],
                      float dsts[FL_MOD_DST_COUNT],

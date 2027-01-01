@@ -42,16 +42,20 @@ typedef struct fl_mc_telemetry {
     uint64_t wait_calls;
 } fl_mc_telemetry_t;
 
+/** Core API `fl_mc_default_config` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 fl_mc_config_t fl_mc_default_config(void);
 fl_mc_pool_t  *fl_mc_pool_create(const fl_mc_config_t *config);
 void           fl_mc_pool_destroy(fl_mc_pool_t *pool);
 
+/** Core API `fl_mc_pool_workers` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 uint32_t fl_mc_pool_workers(const fl_mc_pool_t *pool);
 int      fl_mc_pool_is_online(const fl_mc_pool_t *pool);
 int      fl_mc_pool_submit(fl_mc_pool_t *pool, fl_mc_job_fn fn, uintptr_t arg);
+/** Core API `fl_mc_pool_wait_all` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void     fl_mc_pool_wait_all(fl_mc_pool_t *pool);
 void     fl_mc_pool_get_telemetry(const fl_mc_pool_t *pool, fl_mc_telemetry_t *out);
 
+/** Core API `fl_mc_pool_adpf_report_ns` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void fl_mc_pool_adpf_report_ns(fl_mc_pool_t *pool, int64_t elapsed_ns, uint32_t block_frames);
 
 #ifdef __cplusplus

@@ -40,10 +40,17 @@ Generate instant musical patterns per track or as a harmonized 4-track ensemble 
 - **`FLM2` Bundles:** Package an entire core sound (`FLV2` TLV) plus its sequencer pattern (`FLS2` v2 TLV) and CRC-32 checksum into one instant kit. **16 curated factory Meta-Presets** ship ready to play (including `Terrain Pulse Kit`, `Supersaw Anthem Seq`, `Sitar Jawari Raga`, and `ChordMem Deep House`).
 - **Microtuning:** Switch instantly across 7 built-in temperaments (`12-TET`, `Just 5-Limit`, `Pythagorean`, `19-TET`, `24-TET`, `31-TET`, `Bohlen-Pierce`), import custom **Scala `.scl`** scales, or slave to **`MTS-ESP`** (`0BSD`).
 
-## 6. Clean-Room Macro Arranger (`WORK/FORM`) & 8-Mode Arpeggiator
+## 6. Clean-Room Macro Arranger (`WORK/FORM`) & 30-Mode Arpeggiator
 
 - **`fl_macro_arranger` (`FLA2` TLV):** Compose multi-section song forms (`ABA`, `Verse-Chorus`, `Rondo`, `Prog Build`) with per-section bars, time signature (`Aksak`/odd meters), tempo ramps, tension curves, auto-fills, and direct export to `1024`-step `fl_seq_t` or Type 1 SMF `.mid`.
-- **`fl_arp` (`FLA3` TLV):** 8 arpeggiator modes (`UP`, `DOWN`, `UP/DOWN`, `RANDOM`, `CHORD`, `CONVERGE`, `DIVERGE`, `ORDER`) with Bjorklund Euclidean masks, ratchets (`1..4`), latch, and Friberg swing.
+- **`fl_arp` (`FLA3 v2` TLV):** 30 arpeggiator modes with Strum, Humanize, Octave Spread, Bjorklund Euclidean masks, ratchets (`1..4`), latch, 12 Chord Memory modes, and Friberg swing.
+
+## 7. Wotja-Inspired Live Generative Engine (`fl_live_gen`, `FLMX` / `flmix://`)
+
+- **Global Mix Rules (`fl_gen_rules.c`):** Root pitch class, scale, Markov `next_note_weights[12]`, `avoid_pc_mask`, Tonnetz `P/L/R` voice-leading, `evolve_drift`, and deterministic `seed_lock` (`xorshift64*`).
+- **Voice Roles & Archetypes (`fl_live_gen.c`):** `FREE`, `FOLLOW_PITCH`, `FOLLOW_CHORD`, `FOLLOW_RHYTHM` paired with `PATTERN`, `AMBIENT`, `DRONE`, `RHYTHMIC`, and loop-then-mutate `REPEATER` across 8 bar-quantized scenes.
+- **Text-to-Music & Cut-Up (`fl_text_seed.c`):** Deterministically converts ASCII/UTF-8 phrases into melodic/rhythmic patterns with optional Burroughs/Eno word permutation.
+- **Shareable Seed URIs (`fl_live_gen_tlv.c`):** Exports the complete live generative state into a compact `144 B` CRC-32-verified `FLMX` TLV encoded as a `flmix://<base64url>` URI.
 
 ## Try This Right Now
 

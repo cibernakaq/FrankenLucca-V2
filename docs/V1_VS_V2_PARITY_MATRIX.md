@@ -8,27 +8,27 @@ Our primary benchmark for **FrankenLucca V2** and **FrankenLucca Studio Pro** is
 |---|---|---|---|---|
 | **License & Clean-Room** | `GPL-3.0-only` | `GPL-3.0-only` | **`Apache-2.0` · `0%` GPL** | **Commercial · `0%` GPL** |
 | **Process Model** | Legacy global MCU/core state | SysEx remote client | **Multi-instance `fl_core_t*` (0 globals)** | Typed opaque JNI over `fl_core_t*` |
-| **Synthesis Engines** | ~73 engines (includes overlaps) | Remote patch editor | **69 orthogonal engines** (9 families, 76 citations, incl. `TIDAL-DS`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`) | Shared 69 engines + real macro names |
-| **Factory Presets** | Legacy bank | Remote bank browser | **1,424 BS.1770-4 audited presets** (incl. 64 `TIDAL-DS`, 220 W5, 20 `ROMPLER-SF`) | Shared 1,424 + live TLV verify |
+| **Synthesis Engines** | ~73 engines (includes overlaps) | Remote patch editor | **78 orthogonal engines** (9 families, 83 citations, incl. `TIDAL-DS`, `VOXSING-G2P`, `X0X-KIT`, `SID-8580`, `STRING-BBD`, `STRETCH-RESYN`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`) | Shared 78 engines + real macro names |
+| **Factory Presets** | Legacy bank | Remote bank browser | **1,604 BS.1770-4 audited presets** (incl. 100 H4, 64 `TIDAL-DS`, 220 W5, 20 `ROMPLER-SF`) | Shared 1,604 + live TLV verify |
 | **Meta-Presets / Kits** | Coupled patch+seq | Remote recall | **`FLM2` CRC-32 bundles + 16 factory kits** | **16 `FLM2` kits + live `FLM2` verify** |
 | **Multitimbral & Morph** | Multi-track workstation | Remote layer views | **8T (`T1..T8`, `0%` idle), `SSS`, `ENG A+B`, `FLAVOUR`** | Direct `T1..T8` wing + morph controls |
-| **Filters, FX & Limiter** | ZDF + FX chain | Remote parameter panels | **Dual ZDF (`9` modes) + `INS 1..3` (`31` FX incl. Vocoder24/WDF/NN/Stretch) + `3` Send Buses + `BS.1770-4` `4×` FIR TP** | Live ZDF curve + 31 FX + `S1..S3` sends |
+| **Filters, FX & Limiter** | ZDF + FX chain | Remote parameter panels | **Dual ZDF (`9` modes) + `INS 1..3` (`59` FX + `16` Punch-In) + `3` Send Buses + `BS.1770-4` `4×` FIR TP** | Live ZDF curve + 59 FX + `S1..S3` sends |
 | **Modulation Matrix** | Legacy cord matrix | Remote mod editor | **`SMAT 40` (curves, polarities, bypass, `VIA`)** | Live concentric mod rings + `JOIN` knobs |
 | **Sound Exploration** | Patch randomize / A-B | Remote utility buttons | **Smart `MUTATE` (`8` groups + guardrails) + 4-step `UNDO` + `A/B`** | 1-tap `MUTATE`, `UNDO`, `CMP`, `SNAP` |
-| **Sequencer & Triggers** | 1024-step + GEN LAB | Remote step editor | **`1024` steps, `17` Trig Conds, `FILL`, `8`-mode Euclid `ARP`, `Macro Arranger` (`WORK/FORM`), `FLS2`/`FLA2`/`FLA3`** | **`WORK/FORM`, `FILL`, `17` Trig Conds, `SKIFF`** |
+| **Sequencer & Triggers** | 1024-step + GEN LAB | Remote step editor | **`1024` steps, `17` Trig Conds, `72` Phrases, `25` GEN LAB, Wotja-inspired Live Gen (`flmix://`), `30`-mode `ARP`, `WORK/FORM`** | **`LIVE / AUTO`, `WORK/FORM`, `FILL`, `17` Trigs, `SKIFF`** |
 | **Linear MIDI (`.mid`)** | Linear MIDI playback | Remote control | **SMF Type 0/1 parser (65k ev), tempo map, loop, seek & export** | **Export `.mid` + live RT player + Loop** |
-| **Preset Browser** | Single-list bank browser | Legacy list browser | **`1,424` presets + `16` `FLM2` kits + `19` CC0 SF2 banks** | **Multi-col, Favs, Keep Open** |
+| **Preset Browser** | Single-list bank browser | Legacy list browser | **`1,604` presets + `16` `FLM2` kits + `19` CC0 SF2 banks** | **Multi-col, Favs, Keep Open** |
 | **Core Display** | GPL `800×600` framebuffer | `ED_CRV` SysEx bridge | **`libs/fl_ui_core` `16:10` (`960×600`) vector + RGBA8888** | **GPU-native Compose renderer** |
 | **Hardware Control Surface** | MCU/SBC host | Touch + USB/BLE MIDI | **`12` encoders (`E1..E8` + Live Quad `Q1..Q4`) · `DRM/KMS+GLES3`** | **`WS` + `DECK`, `14` themes, `4×4` pads, `8` MIDI profiles, `LIVE LOCK`** |
 | **Desktop DAW Plugins** | Legacy plugin path | N/A | **`CLAP 1.2.9` + `CLAP_EXT_GUI` (`16:10`) + `VST3`** | N/A |
 | **Browser `/demo/`** | Legacy WASM page | N/A | **Real compiled `809 KB` Emscripten WASM + live `fl_ui_core`** | N/A |
 | **On-Device AI / NPU** | Host-dependent | Android bridge | Decoupled (`0` Android deps) | **Active QNN Hexagon HTP (223 ms compile, 3.18 ms p50) / NeuroPilot** |
 | **Side-by-Side Coexistence** | Base firmware | `org.frankenlucca.studio` | Standalone CMake / SBC | **`org.frankenlucca.studiopro` (safe co-install)** |
-| **Automated Quality Gates** | POSIX TSan + detekt | detekt + device tests | **`/W4 /WX`, `-Werror`, `40/40` CTest, ASan/TSan, `MFCC-20`, `SFDR`, fuzzers** | **R8, `detekt 2.0`, Lint (`0`), Law #8 Release-only** |
+| **Automated Quality Gates** | POSIX TSan + detekt | detekt + device tests | **`/W4 /WX`, `-Werror`, `46/46` CTest, ASan/TSan, `MFCC-20`, `SFDR`, format fuzzers** | **R8, `detekt 2.0`, Lint (`0`), Law #8 Release-only** |
 
 ## What V2 Deliberately Improves Over V1
 1. **Zero GPL & True Open-Core Freedom:** Every line is `Apache-2.0` (Core) or Commercial (Studio Pro), audited automatically on every commit (`tools/audit_zero_gpl.py`).
 2. **Eliminates `800×600` Framebuffer & `ED_CRV` SysEx:** Replaced by one zero-malloc `16:10` vector display list (`libs/fl_ui_core`) shared natively across RPi 5, `CLAP_EXT_GUI`, Android GPU Canvas, and WebAssembly.
-3. **Curated Depth Over Redundancy:** 69 mathematically verified, measurably distinct engines (including Dual-Scene `TIDAL-DS`, `FM6-DX` `.syx`, `PROPHET-R4`, MIT `MI-*`, and `ROMPLER-SF` with CC0 SF2/SFZ support) plus 31 studio FX and 3 global send buses rather than overlapping variants.
+3. **Curated Depth Over Redundancy:** 78 mathematically verified, measurably distinct engines (see [ENGINE_GUIDE.md](reference/ENGINE_GUIDE.md)) plus 59 studio FX, 16 Punch-In FX, 3 global send buses, and a Wotja-inspired live generative core (`flmix://`).
 4. **Native Multi-Instance Safety:** Zero mutable process globals so multiple DAW plugin or browser instances never cross-talk.
 5. **Hardware-Accelerated Android NPU:** Sub-200 ms QNN Hexagon HTP compilation running live on `OPD2514` (`SM8850P`) with graceful GPU/CPU fallback.

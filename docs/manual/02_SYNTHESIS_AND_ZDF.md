@@ -1,21 +1,22 @@
 # 02 — Synthesis, 8-Track Workstation & Master ZDF
 
-**FrankenLucca V2** delivers **73 orthogonal clean-room synthesis engines**, **1,504 audited factory presets**, and **59 studio FX** inside an **8-track multitimbral (`T1..T8`)** engine with `0%` idle DSP overhead. Every engine publishes its exact family and 8 macro labels from `.rodata` (`fl_engine_meta.c`).
+**FrankenLucca V2** delivers **78 orthogonal clean-room synthesis engines**, **1,604 audited factory presets**, and **59 studio FX** inside an **8-track multitimbral (`T1..T8`)** engine with `0%` idle DSP overhead. Every engine publishes its exact family and 8 macro labels from `.rodata` (`fl_engine_meta.c`).
 
-## 1. The 73 Engines by Family
+## 1. The 78 Engines by Family
 
 | Family | Count | Engines |
 |---|---:|---|
-| **Dual-Scene Hybrid** | 1 | `TIDAL-DS` (12-osc Dual-Scene, 16 procedural wavetables, stereo HIIR 2×, 11 ZDF filters, 8 ADAA2 shapers, Thiran KS, clean `AUDIN`) |
-| **VA & Acid** | 6 | `POLYBLEP`, `VA PRO`, `SUBHARM`, `ACID-303`, `SUPERSAW-7`, `CHORD-MEM` |
-| **FM & Wavefold** | 6 | `HYPER8` (8-op DAG), `MODULAR-X`, `TZFM-LPG`, `CHEBYSHEV`, `PHASE-DIST`, `WAVEFOLD-W` |
-| **Spectral & OT** | 9 | `VITALIS` (PADsynth), `ADDITIVE-512`, `QUANTUM`, `WAVELET`, `PHASE-VOC`, `SPECTRA-SMS`, `WASSERSTEIN`, `TERRAIN-2D`, `VECTOR-4P` |
-| **Physical** | 13 | `COLLIDE-NL`, `PIANO-PM`, `PLATE-2D`, `WIND-BOW`, `BRASS-LIP`, `SCANNED`, `PHISEM`, `PORT-HAM`, `WGUIDE-K`, `FRODHES`, `MODAL-BAR`, `MEMBRANE-DR`, `SYMP-SITAR` |
-| **Vocal & Bio** | 6 | `VOX PRO`, `RAVE-AI`, `FAUNA`, `LYRIC-VOX`, `LPC-BEND`, `VOSIM-FOF` |
-| **Granular & Chaos** | 14 | `SEEDS`, `TAPE-TRON`, `MOSAIC`, `GENDYN`, `PULSAR`, `SWARM-3D`, `ATTRACTOR`, `MORPHO-RD`, `BYTEBEAT`, `GLISSON`, `ITER-MOD`, `TEXTURA`, `NOISE-PRO`, `FBM-DRONE` |
-| **Drums & Organ** | 2 | `DRUM-SYN` (6 electronic drum models), `DRAWBAR-R` (9-drawbar tonewheel + rotary) |
+| **Dual-Scene Hybrid** | 2 | `TIDAL-DS` (12-osc Dual-Scene), `WSEQ WaveSeq` |
+| **VA & Acid** | 8 | `PolyBLEP Smoke`, `VA PRO`, `SUBHARM`, `ACID-303`, `SUPERSAW-7`, `CHORD-MEM`, `BS-MONO`, `PROPHET-R4`, `SID-8580` |
+| **FM & Wavefold** | 8 | `HYPER8` (8-op DAG), `MODULAR-X`, `TZFM-LPG`, `CHEBYSHEV`, `PHASE-DIST`, `WAVEFOLD-W`, `FM6-DX`, `MI-WARPS` |
+| **Spectral & OT** | 11 | `VITALIS`, `ADDITIVE-512`, `ADDITIVE-64`, `QUANTUM`, `WAVELET`, `PHASE-VOC`, `SPECTRA-SMS`, `WASSERSTEIN`, `TERRAIN-2D`, `VECTOR-4P`, `STRETCH-RESYN` |
+| **Physical** | 15 | `COLLIDE-NL`, `PIANO-PM`, `PLATE-2D`, `WIND-BOW`, `BRASS-LIP`, `SCANNED`, `PHISEM`, `PORT-HAM`, `WGUIDE-K`, `FRODHES`, `MODAL-BAR`, `MEMBRANE-DR`, `SYMP-SITAR`, `MI-RINGS`, `MI-ELEMENTS` |
+| **Vocal & Bio** | 7 | `VOX PRO`, `RAVE-AI`, `FAUNA`, `LYRIC-VOX`, `LPC-BEND`, `VOSIM-FOF`, `VOXSING-G2P` |
+| **Granular & Chaos** | 17 | `SEEDS`, `TAPE-TRON`, `MOSAIC`, `GENDYN`, `PULSAR`, `SWARM-3D`, `ATTRACTOR`, `MORPHO-RD`, `BYTEBEAT`, `GLISSON`, `ITER-MOD`, `TEXTURA`, `NOISE-PRO`, `FBM-DRONE`, `GRIMM`, `GRNSM`, `MI-BEADS Cloud` |
+| **Drums, Organ & Sample** | 6 | `DRUM-SYN`, `X0X-KIT`, `DRAWBAR-R`, `ROMPLER-SF`, `SLICE BeatChop`, `STRING-BBD` |
+| **Macro & Modular** | 3 | `MI-BRAIDS`, `MI-PLAITS`, `USER-DSP WASM` |
 
-> Check exact IDs, slugs, and preset counts in the auto-generated [Engines & Parameters Catalog](../reference/ENGINES_AND_PARAMS.md).
+> Explore every engine's **summary, key features, best instruments, 8 macros, and honest limitations** in the [Synthesis Engine Specification Guide](../reference/ENGINE_GUIDE.md) and exact IDs/TLV tags in [Engines & Parameters Catalog](../reference/ENGINES_AND_PARAMS.md).
 
 ## 2. Workstation Voice Architecture (`T1..T8`)
 

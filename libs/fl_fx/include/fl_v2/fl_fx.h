@@ -87,9 +87,11 @@ typedef struct fl_dispr_st {
     uint8_t rsv[3];
 } fl_dispr_st_t;
 
+/** Reset `fl_dispr_reset` internal states without reallocating. [RT-safe] */
 void  fl_dispr_reset(fl_dispr_st_t *st);
 void  fl_dispr_params_from_abc(int32_t a_freq, int32_t b_pnch, int32_t c_stag,
                                float fs, float *fc_out, float *r_out, uint32_t *m_out);
+/** Core API `fl_dispr_group_delay_ms` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 float fl_dispr_group_delay_ms(float fc_hz, float r, uint32_t stages, float freq_hz, float fs);
 void  fl_dispr_process_f32(fl_dispr_st_t *st, float *buf, uint32_t n, float fs,
                            int32_t a_freq, int32_t b_pnch, int32_t c_stag, float wet_mix);
@@ -118,9 +120,11 @@ typedef struct fl_dyneq_st {
     uint8_t rsv[3];
 } fl_dyneq_st_t;
 
+/** Reset `fl_dyneq_reset` internal states without reallocating. [RT-safe] */
 void fl_dyneq_reset(fl_dyneq_st_t *st);
 void fl_dyneq_process_f32(fl_dyneq_st_t *st, float *buf, uint32_t n, float fs,
                           int32_t a_dpth, int32_t b_freq, int32_t c_shrp, float wet_mix);
+/** Query current state or metadata via `fl_dyneq_get_telemetry`. [Thread-safe] */
 void fl_dyneq_get_telemetry(const fl_dyneq_st_t *st, float out_gr_db[FL_DYNEQ_BANDS],
                             uint8_t *act_mask);
 
@@ -159,6 +163,7 @@ typedef struct fl_tube_rack {
     float   v_sag[2];
 } fl_tube_rack_t;
 
+/** Reset `fl_tube_rack_reset` internal states without reallocating. [RT-safe] */
 void fl_tube_rack_reset(fl_tube_rack_t *tr);
 void fl_tube_apply_macro(fl_tube_rack_t *tr, uint32_t macro, uint8_t amt);
 void fl_tube_rack_process_f32(fl_tube_rack_t *tr, uint32_t ch, float *buf, uint32_t n, float drv_mod);
@@ -196,9 +201,11 @@ typedef struct fl_fem_trk_cfg {
     fl_fem_cavity_state_t st[2];
 } fl_fem_trk_cfg_t;
 
+/** Reset `fl_fem_trk_reset` internal states without reallocating. [RT-safe] */
 void fl_fem_trk_reset(fl_fem_trk_cfg_t *c, uint32_t default_cav);
 void fl_fem_cavity_cfg(fl_fem_cavity_state_t *st, uint32_t cav_id,
                        float size_scale, float mat_damping, float fs);
+/** Process stereo audio in-place via `fl_fem_cavity_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fem_cavity_process_f32(fl_fem_cavity_state_t *st, const float *in, float *out, uint32_t n);
 void fl_fem_cavity_track_f32(fl_fem_trk_cfg_t *c, uint32_t ch_idx, float *buf, uint32_t n,
                              float fs, float size_mod);
@@ -218,6 +225,7 @@ typedef struct fl_spfrz_st {
     uint8_t rsv[3];
 } fl_spfrz_st_t;
 
+/** Reset `fl_spfrz_reset` internal states without reallocating. [RT-safe] */
 void fl_spfrz_reset(fl_spfrz_st_t *st);
 void fl_spfrz_process_f32(fl_spfrz_st_t *st, float *buf, uint32_t n, float fs,
                           int32_t a_frez, int32_t b_blur, int32_t c_shft, float wet_mix);
@@ -240,6 +248,7 @@ typedef struct fl_htune_state {
     uint8_t  rsv[3];
 } fl_htune_state_t;
 
+/** Reset `fl_htune_reset` internal states without reallocating. [RT-safe] */
 void     fl_htune_reset(fl_htune_state_t *s);
 uint16_t fl_htune_scale_mask(int sc);
 void     fl_htune_process_f32(fl_htune_state_t *s, float *io_l, float *io_r, uint32_t n,
@@ -262,13 +271,16 @@ typedef struct fl_magls_state {
     float    lp_r;
 } fl_magls_state_t;
 
+/** Reset `fl_ambi_reset` internal states without reallocating. [RT-safe] */
 void      fl_ambi_reset(fl_magls_state_t *st);
 fl_foa_t  fl_foa_encode(float mono, float az_rad, float el_rad);
 fl_hoa2_t fl_hoa2_encode(float mono, float az_rad, float el_rad);
+/** Core API `fl_foa_decode_magls_stereo_sr` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void      fl_foa_decode_magls_stereo_sr(const fl_foa_t *f, fl_magls_state_t *st,
                                         float fs, float *out_l, float *out_r);
 int       fl_vbap_2d(float px, float py, float l1x, float l1y, float l2x, float l2y,
                      float *g1_out, float *g2_out);
+/** Core API `fl_vbap_3d` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 int       fl_vbap_3d(const float p[3], const float l1[3], const float l2[3], const float l3[3],
                      float g_out[3]);
 void      fl_ambi_vbap_process_f32(fl_magls_state_t *st, float *io_l, float *io_r, uint32_t n,
@@ -311,6 +323,7 @@ typedef struct fl_lufs_state {
     uint32_t        sample_rate;
 } fl_lufs_state_t;
 
+/** Initialize `fl_lufs_init` state for the given sample rate. [Control thread] */
 void fl_lufs_init(fl_lufs_state_t *st, uint32_t sr);
 void fl_lufs_process_stereo_f32(fl_lufs_state_t *st, const float *l, const float *r, uint32_t n);
 
@@ -592,26 +605,31 @@ typedef union fl_fx_studio_mem {
     fl_fx_space_st_t    spc;
 } fl_fx_studio_mem_t;
 
+/** Reset `fl_fdn8_reset` internal states without reallocating. [RT-safe] */
 void fl_fdn8_reset(fl_fdn8_st_t *st);
 void fl_fdn8_process_f32(fl_fdn8_st_t *st, float *io_l, float *io_r,
                          uint32_t frames, float fs,
                          float size01, float damp01, float mod01, float wet_mix);
 
+/** Reset `fl_bbd_mod_reset` internal states without reallocating. [RT-safe] */
 void fl_bbd_mod_reset(fl_bbd_mod_st_t *st);
 void fl_bbd_mod_process_f32(fl_bbd_mod_st_t *st, float *io_l, float *io_r,
                             uint32_t frames, float fs,
                             float mode01, float rate01, float depth01, float wet_mix);
 
+/** Reset `fl_tape_delay_reset` internal states without reallocating. [RT-safe] */
 void fl_tape_delay_reset(fl_tape_delay_st_t *st);
 void fl_tape_delay_process_f32(fl_tape_delay_st_t *st, float *io_l, float *io_r,
                                uint32_t frames, float fs,
                                float time01, float fb01, float tone01, float wet_mix);
 
+/** Reset `fl_ott3b_reset` internal states without reallocating. [RT-safe] */
 void fl_ott3b_reset(fl_ott3b_st_t *st);
 void fl_ott3b_process_f32(fl_ott3b_st_t *st, float *io_l, float *io_r,
                           uint32_t frames, float fs,
                           float depth01, float time01, float tilt01, float wet_mix);
 
+/** Reset `fl_upols_conv_reset` internal states without reallocating. [RT-safe] */
 void fl_upols_conv_reset(fl_upols_conv_st_t *st);
 void fl_upols_conv_set_custom_ir(fl_upols_conv_st_t *st, const float *ir, uint32_t frames);
 void fl_upols_conv_process_f32(fl_upols_conv_st_t *st, float *io_l, float *io_r,
@@ -622,57 +640,74 @@ void fl_upols_conv_process_f32(fl_upols_conv_st_t *st, float *io_l, float *io_r,
 void fl_eq4b_process_f32(fl_eq4b_st_t *st, float *io_l, float *io_r,
                          uint32_t frames, float fs,
                          float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_bus_comp_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_bus_comp_process_f32(fl_bus_comp_st_t *st, float *io_l, float *io_r,
                              uint32_t frames, float fs,
                              float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_transient_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_transient_process_f32(fl_transient_st_t *st, float *io_l, float *io_r,
                               uint32_t frames, float fs,
                               float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_ms_width_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_ms_width_process_f32(fl_ms_width_st_t *st, float *io_l, float *io_r,
                              uint32_t frames, float fs,
                              float p0, float p1, float p2, float wet_mix);
 
+/** Process stereo audio in-place via `fl_bitcrush_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_bitcrush_process_f32(fl_bitcrush_st_t *st, float *io_l, float *io_r,
                              uint32_t frames, float fs,
                              float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_ring_hilb_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_ring_hilb_process_f32(fl_ring_hilb_st_t *st, float *io_l, float *io_r,
                               uint32_t frames, float fs,
                               float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_rotary_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_rotary_process_f32(fl_rotary_st_t *st, float *io_l, float *io_r,
                            uint32_t frames, float fs,
                            float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_phaser_st_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_phaser_st_process_f32(fl_phaser_st_t *st, float *io_l, float *io_r,
                               uint32_t frames, float fs,
                               float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_flanger_tz_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_flanger_tz_process_f32(fl_flanger_tz_st_t *st, float *io_l, float *io_r,
                                uint32_t frames, float fs,
                                float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_chorus_dim_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_chorus_dim_process_f32(fl_chorus_dim_st_t *st, float *io_l, float *io_r,
                                uint32_t frames, float fs,
                                float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_pingpong_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_pingpong_process_f32(fl_pingpong_st_t *st, float *io_l, float *io_r,
                              uint32_t frames, float fs,
                              float p0, float p1, float p2, float wet_mix);
 
+/** Process stereo audio in-place via `fl_shimmer_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_shimmer_process_f32(fl_shimmer_st_t *st, float *io_l, float *io_r,
                             uint32_t frames, float fs,
                             float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_householder_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_householder_process_f32(fl_householder_st_t *st, float *io_l, float *io_r,
                                 uint32_t frames, float fs,
                                 float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_gran_cloud_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_gran_cloud_process_f32(fl_gran_cloud_st_t *st, float *io_l, float *io_r,
                                uint32_t frames, float fs,
                                float p0, float p1, float p2, float wet_mix);
 
+/** Process stereo audio in-place via `fl_vocoder_process_ext_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_vocoder_process_ext_f32(fl_vocoder_st_t *st, float *car_l, float *car_r,
                                 const float *mod_mono, uint32_t frames, float fs,
                                 float shift01, float rel01, float bright01, float wet_mix);
+/** Process stereo audio in-place via `fl_wdf_diode_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_wdf_diode_process_f32(fl_wdf_diode_st_t *st, float *io_l, float *io_r,
                               uint32_t frames, float fs,
                               float drive01, float tone01, float asym01, float wet_mix);
+/** Process stereo audio in-place via `fl_nn_preamp_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_nn_preamp_process_f32(fl_nn_preamp_st_t *st, float *io_l, float *io_r,
                               uint32_t frames, float fs,
                               float model01, float drive01, float bias01, float wet_mix);
+/** Process stereo audio in-place via `fl_pitch_str_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_pitch_str_process_f32(fl_pitch_str_st_t *st, float *io_l, float *io_r,
                               uint32_t frames, float fs,
                               float pitch01, float grain01, float diff01, float wet_mix);
@@ -681,30 +716,39 @@ void fl_pitch_str_process_f32(fl_pitch_str_st_t *st, float *io_l, float *io_r,
 void fl_fx_overdrive_process_f32(fl_fx_drive_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_fuzz_process_f32(fl_fx_drive_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_wavefolder_process_f32(fl_fx_drive_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_fx_amp_cab_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fx_amp_cab_process_f32(fl_fx_drive_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_exciter_process_f32(fl_fx_drive_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_sub_bass_process_f32(fl_fx_drive_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_fx_adaa_clip_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fx_adaa_clip_process_f32(fl_fx_drive_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_tape_plus_process_f32(fl_fx_drive_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_auto_wah_process_f32(fl_fx_fmod_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_fx_formant_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fx_formant_process_f32(fl_fx_fmod_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_comb_process_f32(fl_fx_fmod_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_autopan_trem_process_f32(fl_fx_fmod_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_fx_vibrato_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fx_vibrato_process_f32(fl_fx_fmod_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_step_gate_process_f32(fl_fx_fmod_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_freq_shift_process_f32(fl_fx_fmod_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_fx_lofi_vinyl_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fx_lofi_vinyl_process_f32(fl_fx_fmod_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_de_esser_process_f32(fl_fx_dyn_ext_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_noise_gate_process_f32(fl_fx_dyn_ext_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_fx_mb_sat_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fx_mb_sat_process_f32(fl_fx_dyn_ext_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_par_comp_process_f32(fl_fx_dyn_ext_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_transient_pro_process_f32(fl_fx_dyn_ext_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_fx_stereo_img_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fx_stereo_img_process_f32(fl_fx_dyn_ext_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_spring_rev_process_f32(fl_fx_space_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_plate_datt_process_f32(fl_fx_space_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_fx_rev_delay_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fx_rev_delay_process_f32(fl_fx_space_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_juno_chorus_process_f32(fl_fx_space_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 void fl_fx_space_echo_process_f32(fl_fx_space_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
+/** Process stereo audio in-place via `fl_fx_dub_delay_process_f32` with wet/dry mix (`0..1`). [RT-safe] */
 void fl_fx_dub_delay_process_f32(fl_fx_space_st_t *st, float *io_l, float *io_r, uint32_t frames, float fs, float p0, float p1, float p2, float wet_mix);
 
 /* -------------------------------------------------- Unified Rack --- */
@@ -744,21 +788,26 @@ typedef struct fl_fx_rack {
     fl_lufs_state_t    lufs;
 } fl_fx_rack_t;
 
+/** Return static display name string from `fl_fx_type_name`. [Thread-safe] */
 const char *fl_fx_type_name(fl_fx_type_t type);
 void        fl_fx_insert_init(fl_fx_insert_t *ins, double sample_rate);
 void        fl_fx_insert_reset(fl_fx_insert_t *ins);
+/** Process an audio block through `fl_fx_insert_process_stereo`. [RT-safe] */
 void        fl_fx_insert_process_stereo(fl_fx_insert_t *ins, fl_fx_type_t type,
                                         float mix01, float p0, float p1, float p2,
                                         float *io_l, float *io_r, uint32_t frames);
+/** Initialize `fl_tp_limiter_init` state for the given sample rate. [Control thread] */
 void        fl_tp_limiter_init(fl_tp_limiter_t *lim, double sample_rate, float ceiling_dbtp);
 void        fl_tp_limiter_reset(fl_tp_limiter_t *lim);
 void        fl_tp_limiter_process_stereo(fl_tp_limiter_t *lim,
                                          float *io_l, float *io_r, uint32_t frames);
+/** Initialize `fl_fx_rack_init` state for the given sample rate. [Control thread] */
 void        fl_fx_rack_init(fl_fx_rack_t *rack, double sample_rate);
 void        fl_fx_rack_reset(fl_fx_rack_t *rack);
 void        fl_fx_rack_process_stereo(fl_fx_rack_t *rack, fl_fx_type_t type,
                                       float mix01, float p0, float p1, float p2,
                                       float *io_l, float *io_r, uint32_t frames);
+/** Core API `fl_fx_rack_meter_stereo` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void        fl_fx_rack_meter_stereo(fl_fx_rack_t *rack, const float *in_l,
                                     const float *in_r, uint32_t frames);
 

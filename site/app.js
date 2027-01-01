@@ -7,13 +7,13 @@
   const STAGE_VIEWS = {
     ws: {
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS (v2.0.0 Gold · OPD2514)",
-      caption: "Studio Pro WS (v2.0.0 Gold, OPD2514) — Dark STELLAR_FREAK chassis + Light DAYLIGHT 960×600 Core LCD, QNN Hexagon HTP NPU & 3D Ring."
+      title: "Studio Pro WS (v2.1.0 · OPD2514)",
+      caption: "Studio Pro WS (v2.1.0, OPD2514) — Clean ≡ CONTROLS | WS | DECK topbar, Dark STELLAR_FREAK + Light DAYLIGHT 960×600 Core LCD & QNN Hexagon HTP NPU."
     },
     deck: {
       src: "assets/studio_pro_deck.png",
-      title: "Studio Pro DECK (v2.0.0 Gold · OPD2514)",
-      caption: "Deep-edit STUDIO DECK — 1·OSC through 6·SEQ/WORK tabs, CMP A/B, T1–T8 tracks, embedded 960×600 Core LCD, 8 encoders & spectrum."
+      title: "Studio Pro DECK (v2.1.0 · OPD2514)",
+      caption: "Deep-edit STUDIO DECK — Signal-flow tabs 1·SEQ/GEN → 7·MIX/MST, LIVE/AUTO tools drawer, CMP A/B, T1–T8 tracks & embedded 960×600 Core LCD."
     },
     seq: {
       src: "assets/studio_pro_seq.png",
@@ -48,7 +48,7 @@
       cat: "pro",
       src: "assets/studio_pro_deck.png",
       title: "Studio Pro DECK Deep Edit",
-      desc: "Signal-flow tabs (1·OSC → 6·SEQ/WORK), T1–T8 tracks, microtuning, NPU assist, CMP A/B, live waveform & harmonic spectrum."
+      desc: "Signal-flow tabs (1·SEQ/GEN → 7·MIX/MST), LIVE/AUTO tools drawer, T1–T8 tracks, microtuning, NPU assist, CMP A/B, live waveform & harmonic spectrum."
     },
     {
       cat: "pro",
@@ -65,8 +65,8 @@
     {
       cat: "pro",
       src: "assets/studio_pro_controls.png",
-      title: "Controls & Settings Hub (v2.0.0)",
-      desc: "1,504 presets · 73 engines · .fxp, Audio-to-MIDI (pYIN / Basic Pitch AI), WORK/FORM Arranger, Oboe 48 kHz & 27 independent themes."
+      title: "Controls & Settings Hub (v2.1.0)",
+      desc: "1,604 presets · 78 engines · .fxp, Audio-to-MIDI (pYIN / Basic Pitch AI), WORK/FORM Arranger, Oboe 48 kHz, HTP NPU & 27 independent themes."
     },
     {
       cat: "core",
@@ -97,16 +97,17 @@
   const DOC_ITEMS = [
     { cat: "manual", badge: "Manual", title: "User Manual Hub", path: "docs/manual/INDEX.md", desc: "System map and chapter index across Desktop, Android, Web & SBC." },
     { cat: "manual", badge: "Quick Start", title: "01 — Quick Start", path: "docs/manual/01_QUICK_START.md", desc: "Build CLAP/VST3, launch Studio Pro, run WASM /demo/, or flash RPi5." },
-    { cat: "manual", badge: "Synthesis", title: "02 — Synthesis & Master ZDF", path: "docs/manual/02_SYNTHESIS_AND_ZDF.md", desc: "All 73 engines by family, 8T multitimbral, Dual ZDF, 59 FX, SMAT 40 & BS.1770-4 limiter." },
-    { cat: "manual", badge: "Sequencer", title: "03 — Seq, GEN LAB & Tuning", path: "docs/manual/03_SEQUENCER_GENLAB_TUNING.md", desc: "1024-step sequencer, 72 Phrases, 25 GEN LAB algos, WORK/FORM, 17 trig conditions & Scala .scl." },
+    { cat: "manual", badge: "78 Engines", title: "Synthesis Engine Guide", path: "docs/reference/ENGINE_GUIDE.md", desc: "Sumilla, key features, best instruments & uses, 8 macros, and honest limitations for all 78 engines." },
+    { cat: "manual", badge: "Synthesis", title: "02 — Synthesis & Master ZDF", path: "docs/manual/02_SYNTHESIS_AND_ZDF.md", desc: "All 78 engines by family, 8T multitimbral, Dual ZDF, 59 FX, SMAT 40 & BS.1770-4 limiter." },
+    { cat: "manual", badge: "Sequencer", title: "03 — Seq, GEN LAB & Live Gen", path: "docs/manual/03_SEQUENCER_GENLAB_TUNING.md", desc: "1024-step sequencer, Wotja-inspired live generative core (flmix://), 72 Phrases, 25 GEN LAB algos & Scala .scl." },
     { cat: "manual", badge: "Cookbook", title: "06 — Cookbook & Recipes", path: "docs/manual/06_COOKBOOK_AND_RECIPES.md", desc: "5 hands-on recipes: morph pads, 17-trig techno, sitar raga, RPi5 & FLM2." },
     { cat: "pro", badge: "Studio Pro", title: "04 — Studio Pro & Active NPU", path: "docs/manual/04_STUDIO_PRO_AND_NPU.md", desc: "WS + DECK faceplate, GPU-native 16:10 Core Display, 27 independent themes & Hexagon HTP." },
     { cat: "pro", badge: "Benchmark", title: "V1 vs V2 Parity Matrix", path: "docs/V1_VS_V2_PARITY_MATRIX.md", desc: "Direct benchmark vs. Felucca Unleashed V1 & FrankenLucca Studio V1." },
     { cat: "hw", badge: "RPi5 / CM5", title: "Hardware SBC Architecture", path: "docs/HARDWARE_SBC_ARCHITECTURE.md", desc: "PREEMPT_RT, SCHED_FIFO, 12 encoders, DRM/KMS+GLES3 & fl_hw_panel_t." },
     { cat: "hw", badge: "Embedded", title: "05 — UserDspWasm & Dev Gates", path: "docs/manual/05_USER_DSP_WASM_AND_DEV.md", desc: "Sandboxed wasm3 authoring, sanitizers, Zero-GPL & CI workflows." },
-    { cat: "audit", badge: "Reference", title: "Auto-Generated Engine Catalog", path: "docs/reference/ENGINES_AND_PARAMS.md", desc: "Exact IDs, families, TLV tags, 67 params, 59 FX & 1,504 preset counts." },
-    { cat: "audit", badge: "78 Sections", title: "Academic DSP References", path: "docs/ACADEMIC_REFERENCES.md", desc: "Peer-reviewed equations, stability proofs & CFL bounds for all 73 engines & 59 FX." },
-    { cat: "pro", badge: "Roadmap", title: "V2 Master Plan & Separation", path: "docs/V2_MASTER_PLAN.md", desc: "Open-Core product boundary, 73-engine roadmap & quality gates." }
+    { cat: "audit", badge: "Reference", title: "Auto-Generated Engine Catalog", path: "docs/reference/ENGINES_AND_PARAMS.md", desc: "Exact IDs, families, TLV tags, 67 params, 59 FX & 1,604 preset counts." },
+    { cat: "audit", badge: "83 Sections", title: "Academic DSP References", path: "docs/ACADEMIC_REFERENCES.md", desc: "Peer-reviewed equations, stability proofs & CFL bounds for all 78 engines, live gen & 59 FX." },
+    { cat: "pro", badge: "Roadmap", title: "V2 Master Plan & Separation", path: "docs/V2_MASTER_PLAN.md", desc: "Open-Core product boundary, WS vs DECK rule, 78-engine roadmap & quality gates." }
   ];
 
   let catalog = { engines: [], presets: [], categories: [], fx: [] };
@@ -237,12 +238,39 @@
   }
 
   /* ---------- Engine & Preset Explorer ---------- */
-  function renderInspector() {
+  function renderInspector(shouldFlash) {
     const eng = catalog.engines.find(function (e) { return e.id === selectedEngineId; }) || catalog.engines[0];
     if (!eng) return;
+    const insp = document.getElementById("engineInspector");
     document.getElementById("inspFamily").textContent = "E" + String(eng.id).padStart(2, "0") + " · " + (eng.family || "Synth");
     document.getElementById("inspTitle").textContent = eng.name;
-    document.getElementById("inspDesc").textContent = eng.description;
+    document.getElementById("inspDesc").textContent = eng.summary || eng.description || "";
+
+    const featEl = document.getElementById("inspFeatures");
+    featEl.innerHTML = "";
+    (eng.features || []).forEach(function (f) {
+      const li = document.createElement("li");
+      li.textContent = f;
+      featEl.appendChild(li);
+    });
+
+    const bestEl = document.getElementById("inspBestFor");
+    bestEl.innerHTML = "";
+    (eng.bestFor || []).forEach(function (b) {
+      const chip = document.createElement("span");
+      chip.className = "insp-chip";
+      chip.textContent = b;
+      bestEl.appendChild(chip);
+    });
+
+    const limEl = document.getElementById("inspLimits");
+    limEl.innerHTML = "";
+    (eng.limitations || []).forEach(function (lim) {
+      const p = document.createElement("p");
+      p.textContent = lim;
+      limEl.appendChild(p);
+    });
+
     const mg = document.getElementById("inspMacros");
     mg.innerHTML = "";
     (eng.macros || []).forEach(function (label, idx) {
@@ -252,6 +280,15 @@
       mg.appendChild(chip);
     });
     renderPresets();
+
+    if (shouldFlash && insp) {
+      insp.classList.remove("flash");
+      void insp.offsetWidth;
+      insp.classList.add("flash");
+      if (window.innerWidth <= 960) {
+        insp.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   }
 
   function renderPresets() {
@@ -280,7 +317,13 @@
     grid.innerHTML = "";
     const filtered = catalog.engines.filter(function (e) {
       if (activeFamily !== "ALL" && e.family !== activeFamily) return false;
-      if (q && e.name.toLowerCase().indexOf(q) < 0 && e.description.toLowerCase().indexOf(q) < 0 && (e.family || "").toLowerCase().indexOf(q) < 0) return false;
+      if (q) {
+        const hay = [
+          e.name, e.description, e.summary || "", e.family || "",
+          (e.bestFor || []).join(" "), (e.features || []).join(" ")
+        ].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
       return true;
     });
     filtered.forEach(function (e) {
@@ -288,11 +331,11 @@
       btn.type = "button";
       btn.className = "eng-card" + (e.id === selectedEngineId ? " active" : "");
       btn.innerHTML = '<div class="meta"><span>#' + String(e.id).padStart(2, "0") + '</span><span>' + (e.family || "") + '</span></div>' +
-        '<div class="name">' + e.name + '</div><div class="fam">' + (e.macros ? e.macros.slice(0, 4).join(" · ") : "") + '</div>';
+        '<div class="name">' + e.name + '</div><div class="fam">' + ((e.bestFor && e.bestFor.length) ? e.bestFor.slice(0, 2).join(" · ") : (e.macros ? e.macros.slice(0, 3).join(" · ") : "")) + '</div>';
       btn.addEventListener("click", function () {
         selectedEngineId = e.id;
         renderEngines();
-        renderInspector();
+        renderInspector(true);
       });
       grid.appendChild(btn);
     });

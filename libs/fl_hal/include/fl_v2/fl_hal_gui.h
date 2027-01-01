@@ -19,12 +19,15 @@ typedef struct fl_hal_gui_callbacks {
 
 typedef struct fl_hal_gui_win fl_hal_gui_win_t;
 
+/** Allocate and initialize a new instance via `fl_hal_gui_create` (`NULL` on error). [Control thread] */
 fl_hal_gui_win_t *fl_hal_gui_create(void *parent_native, uint32_t width, uint32_t height,
                                     uint32_t fb_w, uint32_t fb_h,
                                     const fl_hal_gui_callbacks_t *cbs);
+/** Destroy an instance created by `fl_hal_gui_destroy` (`NULL` safe). [Control thread] */
 void fl_hal_gui_destroy(fl_hal_gui_win_t *win);
 void fl_hal_gui_resize(fl_hal_gui_win_t *win, uint32_t width, uint32_t height);
 void fl_hal_gui_set_visible(fl_hal_gui_win_t *win, int visible);
+/** Core API `fl_hal_gui_invalidate` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void fl_hal_gui_invalidate(fl_hal_gui_win_t *win);
 
 #ifdef __cplusplus

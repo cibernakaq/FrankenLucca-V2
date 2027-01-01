@@ -372,3 +372,23 @@ add_executable(test_compress_flz1
 )
 target_link_libraries(test_compress_flz1 PRIVATE fl::core fl_v2_warnings)
 add_test(NAME test_compress_flz1 COMMAND test_compress_flz1)
+
+# Wave H2: Deterministic malformed-input fuzzer (.syx/.sf2/.sfz/.mid/.wasm).
+add_executable(test_fuzz_formats
+    test_fuzz_formats.c
+)
+target_link_libraries(test_fuzz_formats PRIVATE fl::engines fl::audio_io fl::seq fl::wasm fl::core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_fuzz_formats PRIVATE m)
+endif()
+add_test(NAME test_fuzz_formats COMMAND test_fuzz_formats)
+
+# Wave H3: Wotja-inspired live generative music engine.
+add_executable(test_live_gen_wotja
+    test_live_gen_wotja.c
+)
+target_link_libraries(test_live_gen_wotja PRIVATE fl::seq fl::core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_live_gen_wotja PRIVATE m)
+endif()
+add_test(NAME test_live_gen_wotja COMMAND test_live_gen_wotja)

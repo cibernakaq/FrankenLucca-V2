@@ -15,7 +15,7 @@ Every new engine or parameter must be wired across **every** layer before mergin
 
 1. **Core Parameters & TLV:** `libs/fl_core/include/fl_v2/fl_params.h`, `libs/fl_core/src/fl_params.c` (`FL_PARAM_COUNT`, unique TLV tags, `isfinite()` bounds).
 2. **DSP Implementation:** Modular `.c`/`.h` translation units (`< 800 LOC` each) under `libs/fl_engines/src/`, honoring `fl_simd.h` NEON/SSE2 parity and FTZ/DAZ.
-3. **Registry & Metadata:** Register vtable in `libs/fl_engines/src/fl_engine_registry.c`, add family & 8 human-readable macro names in `fl_engine_meta.c`, update `CMakeLists.txt`, and add slug description in `tools/gen_docs_catalog.py`.
+3. **Registry, Metadata & Engine Guide:** Register vtable in `libs/fl_engines/src/fl_engine_registry.c`, add family & 8 human-readable macro names in `fl_engine_meta.c`, update `CMakeLists.txt`, and add mandatory **`summary`**, **`features`**, **`bestFor`** (best instruments & musical uses), and **`limitations`** (honest trade-offs & pairing tips) in `tools/engine_guide_data.py` so `tools/gen_docs_catalog.py` automatically publishes [`docs/reference/ENGINE_GUIDE.md`](reference/ENGINE_GUIDE.md) and the interactive website inspector.
 4. **Original Factory Presets:** Author at least 20 unique original presets (`.rodata`) in `libs/fl_presets/src/` covering all 8 categories, avoiding uncalibrated extremes (`[-42, -4] LUFS`, `TP <= +1.0 dBTP`).
 5. **Core UI (`libs/fl_ui_core`):** Expose controls/indicators on the appropriate page (`EDIT`, `FLT`, `FX`, etc.) and confirm `test_ui_core` passes across all 9 pages × 14 palettes.
 6. **Companion Host (`FrankenLucca Studio Pro`):** Mirror parameter IDs/ranges in `FlParamId.kt`, update `ViewModel` + `DECK` UI cards, and verify Kotlin unit tests + `OPD2514` tablet QA.

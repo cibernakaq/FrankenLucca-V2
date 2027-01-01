@@ -39,18 +39,27 @@ typedef struct fl_midi_clock {
     double   ema_interval_smp; /* Smoothed samples per 0xF8 pulse */
 } fl_midi_clock_t;
 
+/** Initialize 24-PPQN MIDI Clock PLL state at `sample_rate` and `bpm` (`20..300`). [Control thread] */
 void  fl_midi_clock_init(fl_midi_clock_t *clk, double sample_rate, float bpm);
+/** Reset PLL accumulators, lock flag, and pulse counters. [RT-safe] */
 void  fl_midi_clock_reset(fl_midi_clock_t *clk);
+/** Switch between internal master clock and external 0xF8 PLL slave. [Control/RT] */
 void  fl_midi_clock_set_mode(fl_midi_clock_t *clk, fl_midi_clock_mode_t mode);
+/** Set internal tempo clamped to `[20..300]` BPM. [Control/RT] */
 void  fl_midi_clock_set_bpm(fl_midi_clock_t *clk, float bpm);
+/** Return active effective BPM (PLL estimate when external-locked, else internal). [RT-safe] */
 float fl_midi_clock_get_bpm(const fl_midi_clock_t *clk);
 
-/* Handle incoming MIDI system real-time status byte (0xF8/0xFA/0xFB/0xFC).
- * Returns 1 if state changed (transport or lock), 0 otherwise. */
+/**
+ * Handle incoming MIDI system real-time status byte (`0xF8`/`0xFA`/`0xFB`/`0xFC`).
+ * Returns `1` if transport or PLL lock state changed, `0` otherwise. [RT-safe]
+ */
 int   fl_midi_clock_rx_byte(fl_midi_clock_t *clk, uint8_t status_byte);
 
-/* Advance clock by `frames` audio samples. Emits up to `max_events` outgoing
- * MIDI real-time bytes (0xF8 pulses when internal & running). */
+/**
+ * Advance clock by `frames` audio samples. Emits up to `max_events` outgoing
+ * MIDI real-time bytes (`0xF8` pulses when internal & running). [RT-safe]
+ */
 uint32_t fl_midi_clock_process(fl_midi_clock_t *clk, uint32_t frames,
                                uint8_t *out_bytes, uint32_t max_events);
 

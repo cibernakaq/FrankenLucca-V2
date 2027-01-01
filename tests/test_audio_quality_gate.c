@@ -23,7 +23,7 @@
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
 #define SFDR_FFT_N  4096u
-#define NUM_ENG     73u
+#define NUM_ENG     78u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -173,7 +173,12 @@ static void configure_engine_macros(fl_core_t *core, uint32_t eng, float macro_o
         [54] = { 0.44f, 0.78f, 0.28f, 0.48f, 0.42f, 0.28f, 0.52f, 0.82f }, /* 54: FBM-DRONE */
         [55] = { 0.28f, 0.14f, 0.46f, 0.52f, 0.32f, 0.42f, 0.36f, 0.74f }, /* 55: CHORD-MEM */
         [56] = { 0.50f, 0.25f, 0.35f, 0.65f, 0.68f, 0.28f, 0.30f, 0.72f }, /* 56: TIDAL-DS */
-        [68] = { 0.05f, 0.72f, 0.45f, 0.20f, 0.50f, 0.38f, 0.55f, 0.30f }  /* 68: ROMPLER-SF */
+        [68] = { 0.05f, 0.72f, 0.45f, 0.20f, 0.50f, 0.38f, 0.55f, 0.30f }, /* 68: ROMPLER-SF */
+        [73] = { 0.08f, 0.30f, 0.52f, 0.18f, 0.40f, 0.65f, 0.35f, 0.58f }, /* 73: VOXSING-G2P */
+        [74] = { 0.48f, 0.55f, 0.72f, 0.58f, 0.60f, 0.28f, 0.45f, 0.50f }, /* 74: X0X-KIT */
+        [75] = { 0.16f, 0.35f, 0.22f, 0.00f, 0.76f, 0.42f, 0.32f, 0.52f }, /* 75: SID-8580 */
+        [76] = { 0.68f, 0.42f, 0.24f, 0.84f, 0.42f, 0.60f, 0.36f, 0.86f }, /* 76: STRING-BBD */
+        [77] = { 0.25f, 0.48f, 0.50f, 0.20f, 0.45f, 0.62f, 0.30f, 0.58f }  /* 77: STRETCH-RESYN */
     };
     uint32_t m;
     fl_core_set_param(core, FL_PARAM_ENGINE_ID, (float)eng);

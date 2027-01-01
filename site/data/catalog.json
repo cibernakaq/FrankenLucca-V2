@@ -1,7 +1,7 @@
 {
-  "engineCount": 73,
+  "engineCount": 78,
   "paramCount": 67,
-  "presetCount": 1504,
+  "presetCount": 1604,
   "categories": [
     "Bass",
     "Lead",
@@ -561,7 +561,24 @@
         "Drive",
         "Width"
       ],
-      "description": "Band-limited PolyBLEP VA reference oscillator (Saw/Pulse/Tri)."
+      "description": "Band-limited PolyBLEP VA reference oscillator (Saw/Pulse/Tri).",
+      "summary": "Band-limited PolyBLEP virtual analog reference oscillator featuring Saw, Pulse, and Triangle cores with analog drift and sub.",
+      "features": [
+        "PolyBLEP anti-aliased transitions across full MIDI pitch range",
+        "Continuous pulse-width & sub-octave mix",
+        "Per-voice micro-drift & gentle internal drive",
+        "Ultra-low CPU footprint ideal for high polyphony"
+      ],
+      "bestFor": [
+        "Sub-bass",
+        "Classic VA mono leads",
+        "Dry reference layers",
+        "Chiptune/retro pulse lines",
+        "Fast modulation testing"
+      ],
+      "limitations": [
+        "Single-oscillator simplicity with fewer built-in harmonics than dual/hybrid VA engines; pair with Dual ZDF filter or HYPER8/TIDAL-DS for richer motion."
+      ]
     },
     {
       "id": 1,
@@ -578,7 +595,24 @@
         "Drive",
         "Width"
       ],
-      "description": "Classic dual-oscillator virtual analog synthesizer with zero-delay feedback feel."
+      "description": "Classic dual-oscillator virtual analog synthesizer with zero-delay feedback feel.",
+      "summary": "Classic dual-oscillator virtual analog synthesizer with sub/noise mixer, integrated filter tracking, and stereo width.",
+      "features": [
+        "Two detunable VA oscillators plus sub & noise source",
+        "Keyboard-tracking filter cutoff with soft saturation",
+        "Dedicated drive & stereo spread controls",
+        "Balanced mix presence out of the box"
+      ],
+      "bestFor": [
+        "Punchy analog basses",
+        "Warm brass stabs",
+        "Synthwave leads",
+        "Lush polyphonic pads",
+        "Plucked arpeggios"
+      ],
+      "limitations": [
+        "Fixed dual-osc architecture without hard-sync/Poly-Mod routing; reach for PROPHET-R4 (#62) or TIDAL-DS (#56) for complex cross-mod."
+      ]
     },
     {
       "id": 2,
@@ -595,7 +629,24 @@
         "Body",
         "Width"
       ],
-      "description": "Nonlinear coupled-oscillator percussion and metallic resonator."
+      "description": "Nonlinear coupled-oscillator percussion and metallic resonator.",
+      "summary": "Nonlinear coupled-oscillator percussion and metallic resonator simulating struck/colliding rigid bodies.",
+      "features": [
+        "Bidirectional nonlinear coupling between modes",
+        "Continuous mass, stiffness & inharmonicity shaping",
+        "Velocity-sensitive strike excitation",
+        "Natural metallic clang to woody knock morphing"
+      ],
+      "bestFor": [
+        "Industrial percussion",
+        "Gamelan & tubular bells",
+        "Prepared-piano hits",
+        "Metallic risers",
+        "Foley impacts"
+      ],
+      "limitations": [
+        "Strongly inharmonic at high coupling; harder to tune cleanly for standard Western chord progressions without lowering Coupl/Inharm."
+      ]
     },
     {
       "id": 3,
@@ -612,7 +663,24 @@
         "Flutter",
         "Width"
       ],
-      "description": "Organic physical seed-grain and resonant excitation engine."
+      "description": "Organic physical seed-grain and resonant excitation engine.",
+      "summary": "Organic physical seed-grain and resonant excitation engine generating evolving acoustic-like clouds.",
+      "features": [
+        "Micro-grain density and duration control (ms)",
+        "Integrated formant & tone sculpting",
+        "Pitch scatter with subtle analog flutter",
+        "Smooth transition from pluck to continuous shimmer"
+      ],
+      "bestFor": [
+        "Organic ambient beds",
+        "Rain/foliage textures",
+        "Breathy mallet pads",
+        "Film-score transitions",
+        "Generative soundscapes"
+      ],
+      "limitations": [
+        "Loose transient definition at low density; layer with PIANO-PM (#13) or X0X-KIT (#74) when sharp rhythmic attacks are required."
+      ]
     },
     {
       "id": 4,
@@ -629,7 +697,24 @@
         "Bright",
         "Width"
       ],
-      "description": "8-operator configurable DAG FM/PM synthesizer."
+      "description": "8-operator configurable DAG FM/PM synthesizer.",
+      "summary": "8-operator configurable DAG FM/PM synthesizer supporting classic electric tones through savage modern metallic growls.",
+      "features": [
+        "8 phase-modulation operators with selectable DAG algorithms",
+        "Per-patch feedback, harmonic ratio & wavefold stage",
+        "Independent decay & brightness macro control",
+        "Crisp high-order harmonic generation"
+      ],
+      "bestFor": [
+        "FM basses",
+        "Glassy DX/modern bells",
+        "Clavinet & tine keys",
+        "Dubstep/DnB growls",
+        "Crystalline plucks"
+      ],
+      "limitations": [
+        "Steep timbral jumps at high FMIdx and Fold; use subtle modulation or ZDF LP smoothing to prevent harshness in the upper mids."
+      ]
     },
     {
       "id": 5,
@@ -646,7 +731,24 @@
         "Shift",
         "Width"
       ],
-      "description": "FFT-driven spectral wavetable and harmonic morphing engine."
+      "description": "FFT-driven spectral wavetable and harmonic morphing engine.",
+      "summary": "FFT-driven spectral wavetable and harmonic morphing engine with unison detune and formant shifting.",
+      "features": [
+        "High-resolution spectral/PADsynth-inspired wavetable sweep",
+        "Independent spectral tilt & formant shift",
+        "Built-in unison spread & stereo width",
+        "Silky morphing free of blocky table stepping"
+      ],
+      "bestFor": [
+        "Cinematic evolving pads",
+        "Choir-like shimmer chords",
+        "Modern supersynth leads",
+        "Ambient drones",
+        "Future-bass chords"
+      ],
+      "limitations": [
+        "Moderate CPU cost when combined with high unison polyphony; slow attacks suit pads best rather than ultra-tight percussive plucks."
+      ]
     },
     {
       "id": 6,
@@ -663,7 +765,24 @@
         "Age",
         "Width"
       ],
-      "description": "Vintage tape-loop replay and pitch-flutter character engine."
+      "description": "Vintage tape-loop replay and pitch-flutter character engine.",
+      "summary": "Vintage tape-loop replay and pitch-flutter character engine recreating aged Mellotron-style nostalgia.",
+      "features": [
+        "Controllable wow, flutter, slip & magnetic saturation",
+        "Adjustable tape hiss & aging coloration",
+        "Warm mid-forward frequency contour",
+        "Natural stereo drift without external FX"
+      ],
+      "bestFor": [
+        "Lo-fi strings & choir",
+        "Haunted cinema keys",
+        "Vaporwave pads",
+        "Warm flute loops",
+        "Boom-bap sample beds"
+      ],
+      "limitations": [
+        "Intentionally rolls off extreme highs and lows; not suited for clinical hi-fi subs or razor-sharp digital transients."
+      ]
     },
     {
       "id": 7,
@@ -680,7 +799,24 @@
         "Noise",
         "Width"
       ],
-      "description": "512-partial additive harmonic synthesizer."
+      "description": "512-partial additive harmonic synthesizer.",
+      "summary": "512-partial additive harmonic synthesizer offering surgical spectral sculpting, comb filtering, and odd/even balance.",
+      "features": [
+        "Up to 512 partials with Nyquist-safe roll-off",
+        "Harmonic stretch, comb notch & odd/even weighting",
+        "Spectral blur & harmonic envelope morphing",
+        "Built-in noise residual blend"
+      ],
+      "bestFor": [
+        "Cathedral organs",
+        "Glass harp & celesta",
+        "Spectral bell pads",
+        "Inharmonic sci-fi drones",
+        "Vocal-like resonant leads"
+      ],
+      "limitations": [
+        "Heavier CPU load than basic VA engines; harmonic envelope changes can sound clinical without light chorus or tape saturation."
+      ]
     },
     {
       "id": 8,
@@ -697,7 +833,24 @@
         "Drive",
         "Width"
       ],
-      "description": "Semi-modular West-Coast / patchable DSP voice engine."
+      "description": "Semi-modular West-Coast / patchable DSP voice engine.",
+      "summary": "Semi-modular West-Coast inspired voice engine combining wavefolding, ring modulation, and resonant filtering.",
+      "features": [
+        "Selectable internal patch topologies",
+        "Integrated wavefolder + ring modulator + drive",
+        "Tight resonant filter stage inside the voice",
+        "Wide range from polite woodwind to Buchla squelch"
+      ],
+      "bestFor": [
+        "West-Coast plucks",
+        "IDM/experimental bass",
+        "Bleep-bloop modular seqs",
+        "Aggressive acid leads",
+        "Sci-fi FX"
+      ],
+      "limitations": [
+        "Complex interactions between Patch, Fold, and Ring can surprise beginners; start with Drive/Ring low before automating macros."
+      ]
     },
     {
       "id": 9,
@@ -714,7 +867,24 @@
         "Tilt",
         "Width"
       ],
-      "description": "Formant and glottal vocal tract synthesizer."
+      "description": "Formant and glottal vocal tract synthesizer.",
+      "summary": "Formant and glottal vocal tract synthesizer supporting choral ensembles, gender shifting, and breath control.",
+      "features": [
+        "Continuous vowel morphing & gender formant scaling",
+        "Adjustable glottal jitter, breathiness & tilt",
+        "Built-in multi-voice choir widening",
+        "Strong intelligibility across tenor to soprano"
+      ],
+      "bestFor": [
+        "Choir pads",
+        "Talkbox-style leads",
+        "Robotic/cyber vocals",
+        "Film-score chanting",
+        "Atmospheric hum beds"
+      ],
+      "limitations": [
+        "Continuous vowels rather than full lyric syllables; use VOXSING-G2P (#73) or LYRIC-VOX (#32) for scripted syllable articulation."
+      ]
     },
     {
       "id": 10,
@@ -731,7 +901,24 @@
         "Tone",
         "Width"
       ],
-      "description": "Concatenative kNN descriptor-space granular engine."
+      "description": "Concatenative kNN descriptor-space granular engine.",
+      "summary": "Concatenative kNN descriptor-space granular engine assembling evolving timbres from micro-grains.",
+      "features": [
+        "Descriptor-guided grain clustering & selection",
+        "Adjustable grain size, smoothness & pitch jitter",
+        "Organic timbral cross-breeding",
+        "Pairs directly with Mosaic embedding workflows"
+      ],
+      "bestFor": [
+        "Evolving microsound pads",
+        "Found-sound textures",
+        "Glitchy melodic stabs",
+        "Experimental scoring",
+        "Granular ambience"
+      ],
+      "limitations": [
+        "Less predictable pitch center at high Jitter/Select; constrain with the scale quantizer or lower Jitter for tonal melodies."
+      ]
     },
     {
       "id": 11,
@@ -748,7 +935,24 @@
         "Smooth",
         "Width"
       ],
-      "description": "Latent-space neural-style harmonic/noise spectral morph engine."
+      "description": "Latent-space neural-style harmonic/noise spectral morph engine.",
+      "summary": "Latent-space neural-style harmonic/noise spectral morph engine driven directly by X/Y coordinates or NPU output.",
+      "features": [
+        "Smooth 2D LatentX/LatentY timbre navigation",
+        "Separable harmonic vs. breath/noise tilt",
+        "Real-time NPU latent injection ready",
+        "Continuous morphing without clicks"
+      ],
+      "bestFor": [
+        "AI-guided evolving pads",
+        "Hybrid acoustic/synth leads",
+        "Real-time NPU morphing",
+        "Sound-design transitions",
+        "Textural basses"
+      ],
+      "limitations": [
+        "Abstract macro mapping feels less literal than ADSR/cutoff knobs; pair with live XY control or NPU Assist for best expression."
+      ]
     },
     {
       "id": 12,
@@ -765,7 +969,24 @@
         "Symm",
         "Width"
       ],
-      "description": "Xenakis stochastic breakpoint random-walk synthesizer."
+      "description": "Xenakis stochastic breakpoint random-walk synthesizer.",
+      "summary": "Xenakis-inspired GENDYN stochastic breakpoint random-walk synthesizer for restless dynamic timbres.",
+      "features": [
+        "Independent amplitude & duration random walks",
+        "Reflective mirror barriers & symmetry control",
+        "Adjustable breakpoint count & smoothing",
+        "Unique living waveform motion every note"
+      ],
+      "bestFor": [
+        "Avant-garde drones",
+        "Chaotic basslines",
+        "Gritty electro leads",
+        "Generative sound art",
+        "Unpredictable SFX"
+      ],
+      "limitations": [
+        "Inherent pitch/amplitude drift resists sterile pop tuning; tighten Barriers & Smooth when stable melodies are desired."
+      ]
     },
     {
       "id": 13,
@@ -782,7 +1003,24 @@
         "Felts",
         "Width"
       ],
-      "description": "3-string unison physical-modeling piano with dispersion & felt hammer."
+      "description": "3-string unison physical-modeling piano with dispersion & felt hammer.",
+      "summary": "3-string unison physical-modeling piano with stiffness dispersion, felt hammer voicing, and soundboard coupling.",
+      "features": [
+        "Physically modeled hammer hardness & soft felt layer",
+        "String stiffness inharmonicity & unison detune",
+        "Adjustable lid opening & soundboard resonance",
+        "Zero sample memory footprint"
+      ],
+      "bestFor": [
+        "Intimate felt upright piano",
+        "Bright pop/rock piano",
+        "Ambient prepared piano",
+        "Plucked harp-piano hybrids",
+        "Neo-classical chords"
+      ],
+      "limitations": [
+        "Synthesized physical model rather than gigabyte multisampled grand; pair with ROMPLER-SF (#68) for classic recorded piano realism."
+      ]
     },
     {
       "id": 14,
@@ -799,7 +1037,24 @@
         "Bright",
         "Width"
       ],
-      "description": "2D Kirchhoff-Love FDTD vibrating plate + modal hybrid."
+      "description": "2D Kirchhoff-Love FDTD vibrating plate + modal hybrid.",
+      "summary": "2D Kirchhoff-Love finite-difference vibrating plate plus modal hybrid for shimmering metallic acoustics.",
+      "features": [
+        "Controllable strike X/Y & pickup coordinates",
+        "Continuous plate tension, damping & mode blend",
+        "Natural stereo metallic bloom",
+        "Responsive to velocity & rapid rolls"
+      ],
+      "bestFor": [
+        "Gongs & cymbals",
+        "Thunder sheets",
+        "Vibraphone/marimba hits",
+        "Industrial metallic beds",
+        "Dramatic film hits"
+      ],
+      "limitations": [
+        "Higher per-voice math cost during long tails; manage polyphony or shorten Damp when layering dense chords."
+      ]
     },
     {
       "id": 15,
@@ -816,7 +1071,24 @@
         "Noise",
         "Width"
       ],
-      "description": "Unified flute/reed/brass/bowed-string waveguide physical model."
+      "description": "Unified flute/reed/brass/bowed-string waveguide physical model.",
+      "summary": "Unified physical-model waveguide covering flute/jet, single-reed, brass, and Helmholtz bowed string behaviors.",
+      "features": [
+        "Multi-model acoustic waveguide selector",
+        "Expressive breath/bow pressure & contact position",
+        "Built-in vibrato & air/rosin noise control",
+        "Strong dynamic response to MPE/aftertouch"
+      ],
+      "bestFor": [
+        "Solo flute & shakuhachi",
+        "Clarinet/reed melodies",
+        "Expressive solo violin/cello",
+        "Chamber textures",
+        "Bowed metallic drones"
+      ],
+      "limitations": [
+        "High breath/pressure settings can squeak or overblow authentically; modulate Breath smoothly with velocity, mod wheel, or MPE."
+      ]
     },
     {
       "id": 16,
@@ -833,7 +1105,24 @@
         "Drive",
         "Width"
       ],
-      "description": "Through-zero linear FM with dual-RC vactrol Sallen-Key lowpass gate."
+      "description": "Through-zero linear FM with dual-RC vactrol Sallen-Key lowpass gate.",
+      "summary": "Through-zero linear FM oscillator feeding a dual-RC vactrol Sallen-Key lowpass gate (LPG).",
+      "features": [
+        "True through-zero phase modulation preserving pitch",
+        "Organic vactrol decay & strike-like ringing",
+        "Combined resonance & internal drive",
+        "Iconic woody 'bong' West-Coast transients"
+      ],
+      "bestFor": [
+        "Buchla-style bongos/plucks",
+        "Rubberized techno bass",
+        "Clean glassy FM bells",
+        "Syncopated percussive arps",
+        "Expressive solo tones"
+      ],
+      "limitations": [
+        "Vactrol LPG rolls off sustain naturally unless Decay is opened; pair with external ENV if long organ-like holds are needed."
+      ]
     },
     {
       "id": 17,
@@ -850,7 +1139,24 @@
         "Tilt",
         "Width"
       ],
-      "description": "Roads pulsar formant synthesis with burst masking and stereo alternation."
+      "description": "Roads pulsar formant synthesis with burst masking and stereo alternation.",
+      "summary": "Curtis Roads pulsar synthesis engine generating masked formant bursts with duty-cycle pitch/timbre decoupling.",
+      "features": [
+        "Independent fundamental rate, duty cycle & formant freq",
+        "Burst masking & jitter for stuttering rhythms",
+        "Selectable carrier wavelet shapes",
+        "Crisp spectral sculpting without filters"
+      ],
+      "bestFor": [
+        "Glitch/IDM rhythms",
+        "Laser/vocal formant leads",
+        "Granular bass pulses",
+        "Poly-rhythmic textures",
+        "Sci-fi telemetry SFX"
+      ],
+      "limitations": [
+        "Very short duty cycles drop perceived loudness quickly; keep Rate/Duty balanced or boost gently with PAR COMP FX."
+      ]
     },
     {
       "id": 18,
@@ -867,7 +1173,24 @@
         "Vibrato",
         "Width"
       ],
-      "description": "Coupled 2D lip-reed brass waveguide with bore reflection & mute filter."
+      "description": "Coupled 2D lip-reed brass waveguide with bore reflection & mute filter.",
+      "summary": "Coupled 2D lip-reed brass waveguide modeling embouchure tension, flared bore reflection, and horn mute.",
+      "features": [
+        "Physical lip tension vs. breath pressure dynamics",
+        "Bore geometry, bell flare & mute filter modeling",
+        "Expressive growl & lip vibrato control",
+        "Authentic brassy blare on high velocity"
+      ],
+      "bestFor": [
+        "Solo trumpet & French horn",
+        "Trombone swells",
+        "Muted jazz brass",
+        "Epic trailer brass stabs",
+        "Funk horn lines"
+      ],
+      "limitations": [
+        "Sensitive to extreme LipTns/Breath mismatches; narrow sweet spot rewards mapping expression or mod wheel to Breath."
+      ]
     },
     {
       "id": 19,
@@ -884,7 +1207,24 @@
         "Scatter",
         "Width"
       ],
-      "description": "8-agent 3D Boids flocking micro-swarm with Doppler & SEM morphing."
+      "description": "8-agent 3D Boids flocking micro-swarm with Doppler & SEM morphing.",
+      "summary": "8-agent 3D Boids flocking micro-swarm engine featuring Doppler pitch shifts and Oberheim SEM filter morphing.",
+      "features": [
+        "Real-time cohesion/separation/alignment flocking",
+        "Built-in 3D Doppler shift & spatial scatter",
+        "Integrated SEM LP\u2013Notch\u2013HP morph filter",
+        "Perpetually evolving organic ensemble movement"
+      ],
+      "bestFor": [
+        "Swarming string/insect pads",
+        "Cinematic horror risers",
+        "Spatial ambient clouds",
+        "Thick animated unison leads",
+        "Generative sound design"
+      ],
+      "limitations": [
+        "Chaotic detuning makes crisp single-note staccato bass muddy; ideal for stereo width, motion, and atmospheric layers."
+      ]
     },
     {
       "id": 20,
@@ -901,7 +1241,24 @@
         "Bright",
         "Width"
       ],
-      "description": "64-mass damped ring scanned synthesis with cubic Hermite stereo scan."
+      "description": "64-mass damped ring scanned synthesis with cubic Hermite stereo scan.",
+      "summary": "64-mass damped ring scanned synthesis engine interpolated via cubic Hermite stereo scanning.",
+      "features": [
+        "Real-time physics simulation of 64 coupled masses",
+        "Adjustable scan rate decoupling timbre from pitch",
+        "Hammer impulse excitation & damping control",
+        "Rich, slow-evolving harmonic animations"
+      ],
+      "bestFor": [
+        "Warm evolving cello pads",
+        "Metallic bowed textures",
+        "Living basslines",
+        "Ambient choral swells",
+        "Experimental plucks"
+      ],
+      "limitations": [
+        "Fast pitch jumps take a moment to settle physically; lower Damp/Spring coupling for tighter melodic agility."
+      ]
     },
     {
       "id": 21,
@@ -918,7 +1275,24 @@
         "Tone",
         "Width"
       ],
-      "description": "8-order Chebyshev polynomial waveshaper with Nyquist partial fade."
+      "description": "8-order Chebyshev polynomial waveshaper with Nyquist partial fade.",
+      "summary": "8-order Chebyshev polynomial waveshaper engine adding exact harmonic partials with Nyquist-safe fade.",
+      "features": [
+        "Algebraic order control (1st\u20138th harmonics)",
+        "Harmonic tilt & DC bias for even/odd asymmetry",
+        "Sub-oscillator reinforcement & soft tone filter",
+        "Clean alias-managed harmonic expansion"
+      ],
+      "bestFor": [
+        "Fat sub-rich basses",
+        "Pure-to-gritty morph leads",
+        "Clarinet-like odd-harmonic woodwinds",
+        "Organ drawbar beds",
+        "Modern synth brass"
+      ],
+      "limitations": [
+        "Relies on clean sinusoidal excitation internally; less noisy/percussive than FM or physical models unless layered."
+      ]
     },
     {
       "id": 22,
@@ -935,7 +1309,24 @@
         "Bright",
         "Width"
       ],
-      "description": "Stochastic Poisson particle collision synth with 4-mode passive cavities."
+      "description": "Stochastic Poisson particle collision synth with 4-mode passive cavities.",
+      "summary": "PHISEM stochastic Poisson particle collision synth driving 4-mode passive acoustic cavities.",
+      "features": [
+        "Physically motivated bean/sand/maraca collision timing",
+        "Tunable passive resonant cavity & material voicing",
+        "Instant shake intensity & decay control",
+        "Natural non-repeating organic hits"
+      ],
+      "bestFor": [
+        "Shakers & maracas",
+        "Tambourines & sleigh bells",
+        "Cabasa & wind chimes",
+        "Rain/gravel foley",
+        "Rhythmic hi-hat layers"
+      ],
+      "limitations": [
+        "Designed primarily for unpitched/semi-pitched percussion; limited harmonic sustain for melodic pad/lead roles."
+      ]
     },
     {
       "id": 23,
@@ -952,7 +1343,24 @@
         "Drift",
         "Width"
       ],
-      "description": "12-eigenstate 1D quantum wavepacket synth across 4 potential wells."
+      "description": "12-eigenstate 1D quantum wavepacket synth across 4 potential wells.",
+      "summary": "12-eigenstate 1D quantum wavepacket synthesizer traversing 4 distinct potential wells with tunneling.",
+      "features": [
+        "4 potential well spectra (harmonic, box, double, Morse)",
+        "Tunneling & energy-state phase dispersion",
+        "Subtle organic interference drift",
+        "Pure, haunting sci-fi harmonic overtones"
+      ],
+      "bestFor": [
+        "Ethereal crystal pads",
+        "Glassy bell sequences",
+        "Quantum/sci-fi drones",
+        "Soft atmospheric keys",
+        "Ambient soundtracks"
+      ],
+      "limitations": [
+        "Sparse lower-mid punch on default wells; layer with VA PRO (#01) or SUBHARM (#29) if heavy bass weight is needed."
+      ]
     },
     {
       "id": 24,
@@ -969,7 +1377,24 @@
         "Breath",
         "Width"
       ],
-      "description": "Bioacoustic coupled syrinx oscillator & trachea/beak formant filter."
+      "description": "Bioacoustic coupled syrinx oscillator & trachea/beak formant filter.",
+      "summary": "Bioacoustic coupled syrinx oscillator feeding dual trachea/beak formant filters for organic calls.",
+      "features": [
+        "Syrinx nonlinear pressure coupling",
+        "Trachea & beak resonant formant tuning",
+        "Built-in trill & chirp modulation",
+        "Breath turbulence for lifelike articulation"
+      ],
+      "bestFor": [
+        "Birdsong & jungle foley",
+        "Sci-fi creature voices",
+        "Whistling lead melodies",
+        "Organic ambient accents",
+        "Expressive solo calls"
+      ],
+      "limitations": [
+        "Distinctive character can dominate dense pop mixes; best used sparingly as signature motifs, SFX, or panned ambience."
+      ]
     },
     {
       "id": 25,
@@ -986,7 +1411,24 @@
         "Smooth",
         "Width"
       ],
-      "description": "4-scale Morlet/Gabor multi-resolution wavelet packet synthesizer."
+      "description": "4-scale Morlet/Gabor multi-resolution wavelet packet synthesizer.",
+      "summary": "4-scale Morlet/Gabor multi-resolution wavelet packet synthesizer sculpting localized time-frequency grains.",
+      "features": [
+        "Independent wavelet scale, cycles & shift",
+        "Smooth spectral tilt & stereo detune",
+        "Zero abrupt spectral window clicks",
+        "Flexible blend from tonal chime to airy wash"
+      ],
+      "bestFor": [
+        "Airy harmonic pads",
+        "Chime/marimba plucks",
+        "Ambient motion beds",
+        "IDM melodic sparkles",
+        "Post-rock swells"
+      ],
+      "limitations": [
+        "Moderate transient weight; pair with subtle compressor or transient shaper FX for sharper mix cut."
+      ]
     },
     {
       "id": 26,
@@ -1003,7 +1445,24 @@
         "Drive",
         "Width"
       ],
-      "description": "RK4 3D chaotic attractor ODEs (Lorenz, Rossler, Chua, Halvorsen)."
+      "description": "RK4 3D chaotic attractor ODEs (Lorenz, Rossler, Chua, Halvorsen).",
+      "summary": "RK4-integrated 3D chaotic attractor ODE synthesizer (Lorenz, R\u00f6ssler, Chua, Halvorsen).",
+      "features": [
+        "4 classic nonlinear dynamical systems",
+        "Real-time rate, sigma & chaos bifurcation knobs",
+        "Integrated cutoff & drive stage",
+        "Organic non-periodic evolution"
+      ],
+      "bestFor": [
+        "Evolving sci-fi drones",
+        "Dark industrial bass",
+        "Aggressive glitch leads",
+        "Generative soundscapes",
+        "Tension risers"
+      ],
+      "limitations": [
+        "Chaos knob intentionally destabilizes periodicity and tuning; keep Chaos moderate for playable pitched passages."
+      ]
     },
     {
       "id": 27,
@@ -1020,7 +1479,24 @@
         "Bias",
         "Width"
       ],
-      "description": "Symplectic Stormer-Verlet Port-Hamiltonian Duffing resonator."
+      "description": "Symplectic Stormer-Verlet Port-Hamiltonian Duffing resonator.",
+      "summary": "Symplectic St\u00f6rmer-Verlet Port-Hamiltonian Duffing resonator guaranteeing energy-conserving nonlinear oscillation.",
+      "features": [
+        "Symplectic integration prevents numerical blow-up",
+        "Authentic Duffing hardening-spring pitch bend",
+        "Adjustable substep precision & forcing drive",
+        "Warm woody-to-metallic resonance"
+      ],
+      "bestFor": [
+        "Elastic bass plucks",
+        "Analog brass/strings",
+        "Nonlinear bell hits",
+        "Modular percussion",
+        "Expressive experimental leads"
+      ],
+      "limitations": [
+        "Extreme Duffing forcing pulls pitch sharp dynamically; calibrate Force carefully when layering with fixed-pitch instruments."
+      ]
     },
     {
       "id": 28,
@@ -1037,7 +1513,24 @@
         "Anchor",
         "Width"
       ],
-      "description": "1D Gray-Scott reaction-diffusion PDE ring scanned at audio rate."
+      "description": "1D Gray-Scott reaction-diffusion PDE ring scanned at audio rate.",
+      "summary": "1D Gray-Scott reaction-diffusion PDE ring scanned continuously at audio rate for morphogenetic timbres.",
+      "features": [
+        "Real-time PDE Feed, Kill & Diffusion controls",
+        "Continuous wavetable-like ring scan",
+        "Spectral tilt & pitch-anchoring control",
+        "Self-organizing stripe/spot harmonic evolution"
+      ],
+      "bestFor": [
+        "Living ambient drones",
+        "Biomorphic pads",
+        "Alien basslines",
+        "Psytrance textures",
+        "Generative cinema beds"
+      ],
+      "limitations": [
+        "Some Feed/Kill extremes collapse to silence or flat buzz; keep within active morphogenesis bands for richest motion."
+      ]
     },
     {
       "id": 29,
@@ -1054,7 +1547,24 @@
         "Drive",
         "Width"
       ],
-      "description": "Mixtur-Trautonium 4-voice integer subharmonic divider bank."
+      "description": "Mixtur-Trautonium 4-voice integer subharmonic divider bank.",
+      "summary": "Mixtur-Trautonium inspired 4-voice integer subharmonic divider bank with resonant formant filtering.",
+      "features": [
+        "Dual tunable integer subharmonic divisors",
+        "Sub-mix balance & formant resonance",
+        "Drive & ZDF resonant cutoff",
+        "Rich, monumental vintage poly-divider warmth"
+      ],
+      "bestFor": [
+        "Monumental sub-bass",
+        "Vintage cinema organs",
+        "Berlin-School sequences",
+        "Polyrhythmic harmonic drones",
+        "Thick octave leads"
+      ],
+      "limitations": [
+        "Sub-ratios lower fundamental sharply\u2014avoid playing dense low-register chords to prevent mud below 120 Hz."
+      ]
     },
     {
       "id": 30,
@@ -1071,7 +1581,24 @@
         "Drive",
         "Width"
       ],
-      "description": "6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact)."
+      "description": "6-model electronic drum synth (kick, FM tom, hat, clap, rim, impact).",
+      "summary": "6-model electronic drum synthesizer covering Kick, FM Tom, Hi-Hat, Clap, Rimshot, and Impact.",
+      "features": [
+        "Instant 6-model percussion engine selector",
+        "Independent tune, pitch sweep, decay & snap",
+        "Metallic overtone & drive shaping",
+        "Single-track quick drum synthesis"
+      ],
+      "bestFor": [
+        "Single-voice 808/909 kicks",
+        "FM percussion loops",
+        "Industrial impacts",
+        "Tuned tom fills",
+        "Layered snare snaps"
+      ],
+      "limitations": [
+        "Synthesizes one drum model per track; use X0X-KIT (#74) when you want a full 12-piece chromatic drum kit on one track."
+      ]
     },
     {
       "id": 31,
@@ -1088,7 +1615,24 @@
         "Drive",
         "Leslie"
       ],
-      "description": "9-drawbar tonewheel organ with key-click, percussion & Doppler rotary."
+      "description": "9-drawbar tonewheel organ with key-click, percussion & Doppler rotary.",
+      "summary": "9-drawbar tonewheel organ featuring key-click, harmonic percussion, tube drive, and Doppler rotary speaker.",
+      "features": [
+        "Classic 16', 5 1/3', 8', 4' drawbar footing balance",
+        "Authentic transient key-click & 2nd/3rd percussion",
+        "Built-in grit/overdrive stage",
+        "Integrated stereo Leslie rotary simulation"
+      ],
+      "bestFor": [
+        "Gospel & soul organs",
+        "Classic rock B3 riffs",
+        "Jazz combo comps",
+        "Warm ballad beds",
+        "Deep house organ bass"
+      ],
+      "limitations": [
+        "Drawbars grouped into 4 performance macros for fast tweaking rather than 9 independent physical sliders."
+      ]
     },
     {
       "id": 32,
@@ -1105,7 +1649,24 @@
         "Vibrato",
         "Width"
       ],
-      "description": "3-formant diphthong vocal tract with LF glottal pulse & consonant onset."
+      "description": "3-formant diphthong vocal tract with LF glottal pulse & consonant onset.",
+      "summary": "3-formant diphthong vocal tract synthesizer with LF glottal pulse and consonant onset articulation.",
+      "features": [
+        "Morphable VowelA \u2192 VowelB diphthong sweeps",
+        "Consonant burst onset & gender shift",
+        "Natural vibrato & breathiness",
+        "Lightweight formant tracking"
+      ],
+      "bestFor": [
+        "Speaking/singing pads",
+        "Expressive vocal leads",
+        "Robotic chants",
+        "Atmospheric choirs",
+        "Pop vocal chops"
+      ],
+      "limitations": [
+        "Fixed 3-formant tract is lighter than 5-formant VOXSING-G2P (#73); use VOXSING-G2P for full multi-syllable lyric lines."
+      ]
     },
     {
       "id": 33,
@@ -1122,7 +1683,24 @@
         "Drive",
         "Width"
       ],
-      "description": "Schur-Cohn stable 4-stage all-pole lattice LPC circuit-bender."
+      "description": "Schur-Cohn stable 4-stage all-pole lattice LPC circuit-bender.",
+      "summary": "Schur-Cohn guaranteed-stable 4-stage all-pole lattice LPC circuit-bender for retro speaking-synth grit.",
+      "features": [
+        "Unconditionally stable lattice LPC coefficients",
+        "Extreme formant warp, tilt & bit-crush",
+        "Selectable excitation & noise mix",
+        "Authentic Speak-&-Spell style artifacts"
+      ],
+      "bestFor": [
+        "Lo-fi robot voices",
+        "Circuit-bent IDM leads",
+        "Gritty electro FX",
+        "Retro game dialogue textures",
+        "Industrial accents"
+      ],
+      "limitations": [
+        "Deliberately crunchy and colored; not intended for silky hi-fi acoustic vocal realism."
+      ]
     },
     {
       "id": 34,
@@ -1139,7 +1717,24 @@
         "Phase",
         "Width"
       ],
-      "description": "Phase-coherent 12-bin spectral vocoder oscillator with stretch & smear."
+      "description": "Phase-coherent 12-bin spectral vocoder oscillator with stretch & smear.",
+      "summary": "Phase-coherent 12-bin spectral vocoder oscillator supporting time stretch, smear, and formant preservation.",
+      "features": [
+        "Independent spectral stretch & temporal smear",
+        "Formant shift decoupled from pitch",
+        "Adjustable bin resolution & phase drift",
+        "Dreamy frozen-air harmonic character"
+      ],
+      "bestFor": [
+        "Frozen ambient washes",
+        "Glassy vocal pads",
+        "Experimental film beds",
+        "Shimmering drones",
+        "Spectral keys"
+      ],
+      "limitations": [
+        "12-bin harmonic model offers stylized electronic sheen rather than surgical 2048-pt offline vocal resynthesis."
+      ]
     },
     {
       "id": 35,
@@ -1156,7 +1751,24 @@
         "Breath",
         "Width"
       ],
-      "description": "Deterministic sinusoidal tracks + filtered stochastic residual (SMS)."
+      "description": "Deterministic sinusoidal tracks + filtered stochastic residual (SMS).",
+      "summary": "Deterministic sinusoidal tracks plus filtered stochastic residual (Spectral Modeling Synthesis).",
+      "features": [
+        "Separable harmonic partials vs. breath noise",
+        "Independent bandwidth, cut & spectral tilt",
+        "Organic vibrato modulation",
+        "Smooth blend from flute-pure to windy hush"
+      ],
+      "bestFor": [
+        "Breathy flutes & pipes",
+        "Hybrid acoustic pads",
+        "Expressive soft leads",
+        "Ambient wind textures",
+        "Cinematic strings"
+      ],
+      "limitations": [
+        "Subtle dynamic bite on fast staccato hits; boost attack or add EXCITER FX for sharper lead presence."
+      ]
     },
     {
       "id": 36,
@@ -1173,7 +1785,24 @@
         "Drift",
         "Width"
       ],
-      "description": "1D Optimal Transport (W2 barycenter) geodesic spectral morph."
+      "description": "1D Optimal Transport (W2 barycenter) geodesic spectral morph.",
+      "summary": "1D Optimal Transport (W2 Wasserstein barycenter) geodesic spectral morphing synthesizer.",
+      "features": [
+        "True mass-transport morphing instead of flat crossfade",
+        "Selectable source spectra SpecA & SpecB",
+        "Spectral spread, brightness & gentle drift",
+        "Smooth intermediate pitch/formant glides"
+      ],
+      "bestFor": [
+        "Morphing pad landscapes",
+        "Smooth brass-to-string blends",
+        "Evolving ambient drones",
+        "Modern scoring",
+        "Unique hybrid keys"
+      ],
+      "limitations": [
+        "Excels at continuous timbral interpolation rather than punchy percussive drum transients."
+      ]
     },
     {
       "id": 37,
@@ -1190,7 +1819,24 @@
         "Drive",
         "Spread"
       ],
-      "description": "PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder."
+      "description": "PolyBLEP saw/square + accent envelope driving ZDF Diode 303 ladder.",
+      "summary": "Band-limited PolyBLEP saw/square acid synthesizer with accent envelope driving a ZDF Diode 303 ladder.",
+      "features": [
+        "Authentic Diode-ladder nonlinear resonance",
+        "Accent-linked cutoff & decay behavior",
+        "Continuous EnvMod, Drive & Stereo Spread",
+        "Zero-delay stability across full squelch range"
+      ],
+      "bestFor": [
+        "Acid techno basslines",
+        "Psytrance squelches",
+        "Punchy house basses",
+        "Aggressive electro leads",
+        "Sequenced 16th hooks"
+      ],
+      "limitations": [
+        "Unmistakably monophonic/acid character; layer with SUPERSAW-7 (#49) or TIDAL-DS (#56) for wide lush chords."
+      ]
     },
     {
       "id": 38,
@@ -1207,7 +1853,24 @@
         "Anchor",
         "Offset"
       ],
-      "description": "Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP)."
+      "description": "Anti-aliased pitch-tracked bitwise formulas (4x boxcar + ZDF LP).",
+      "summary": "Anti-aliased pitch-tracked bitwise bytebeat synthesizer (4\u00d7 boxcar oversampling + ZDF lowpass).",
+      "features": [
+        "Multiple classic algorithmic bitwise formulas",
+        "Interactive ShiftA/ShiftB integer mutations",
+        "Musical pitch tracking with octave control",
+        "Oversampled ZDF LP keeps harsh aliasing musical"
+      ],
+      "bestFor": [
+        "Chiptune/8-bit bass",
+        "Glitch/hyperpop leads",
+        "Industrial noise riffs",
+        "Retro arcade SFX",
+        "Experimental sequences"
+      ],
+      "limitations": [
+        "Wildly chaotic parameter jumps between integer shifts; awesome for live glitch performance, less predictable for gentle ballads."
+      ]
     },
     {
       "id": 39,
@@ -1224,7 +1887,24 @@
         "Bow",
         "Width"
       ],
-      "description": "Extended Karplus-Strong fractional dual-string sympathetic waveguide."
+      "description": "Extended Karplus-Strong fractional dual-string sympathetic waveguide.",
+      "summary": "Extended Karplus-Strong fractional-delay dual-string waveguide with sympathetic coupling and bowing mode.",
+      "features": [
+        "Fractional-delay precision tuning",
+        "Pick position comb filtering & dispersion",
+        "Sympathetic dual-string shimmer",
+        "Smooth transition from pluck to continuous bow"
+      ],
+      "bestFor": [
+        "Acoustic/nylon guitar plucks",
+        "Harp & koto",
+        "Electric bass plucks",
+        "Bowed dulcimer drones",
+        "Folk/world melodies"
+      ],
+      "limitations": [
+        "Very high Sustain + Bow can saturate gently; keep Damp balanced for clean chord articulation."
+      ]
     },
     {
       "id": 40,
@@ -1241,7 +1921,24 @@
         "Shimmer",
         "Width"
       ],
-      "description": "Microsound granular cloud with per-grain exponential pitch glissando."
+      "description": "Microsound granular cloud with per-grain exponential pitch glissando.",
+      "summary": "Microsound granular cloud synthesizer with per-grain exponential pitch glissando.",
+      "features": [
+        "Adjustable grain rate, duration & gliss slope",
+        "Stereo scatter & shimmer harmonic core",
+        "Fluid upward/downward pitch-swoop clouds",
+        "Click-free Hann grain windowing"
+      ],
+      "bestFor": [
+        "Sweeping ambient risers",
+        "Bird/chime-like shimmer",
+        "Psychedelic textures",
+        "Experimental film cues",
+        "Dreamy harp clouds"
+      ],
+      "limitations": [
+        "Heavy gliss obscures strict chord roots; keep Gliss centered near neutral when locking tightly to harmonic progressions."
+      ]
     },
     {
       "id": 41,
@@ -1258,7 +1955,24 @@
         "Anchor",
         "Width"
       ],
-      "description": "Anti-aliased discrete nonlinear maps (Arnold circle, sine, logistic, Henon)."
+      "description": "Anti-aliased discrete nonlinear maps (Arnold circle, sine, logistic, Henon).",
+      "summary": "Anti-aliased discrete nonlinear iterative map synth (Arnold circle, sine, logistic, H\u00e9non).",
+      "features": [
+        "4 classic chaotic iterative map modes",
+        "Bifurcation control K & clock decimation",
+        "Built-in resonant filter & pitch anchor",
+        "Metallic-to-acidic harmonic range"
+      ],
+      "bestFor": [
+        "Biting industrial leads",
+        "Glitch percussive blips",
+        "Nonlinear acid bass",
+        "Chaotic arpeggio voices",
+        "Sci-fi sound design"
+      ],
+      "limitations": [
+        "Rapid bifurcation regions introduce noise bursts; lower K or filter down with Cutoff for smooth melodic parts."
+      ]
     },
     {
       "id": 42,
@@ -1275,7 +1989,24 @@
         "Breath",
         "Width"
       ],
-      "description": "Sparse velvet-noise statistical texture driving 6 passive modal bands."
+      "description": "Sparse velvet-noise statistical texture driving 6 passive modal bands.",
+      "summary": "Sparse velvet-noise statistical texture engine exciting 6 passive modal resonant bands.",
+      "features": [
+        "Click-free velvet-noise sparse impulse stream",
+        "6 tunable high-Q modal resonant filters",
+        "Motion drift, density & spectral tilt",
+        "Light CPU for lush organic ambience"
+      ],
+      "bestFor": [
+        "Wind & chime beds",
+        "Vinyl/rain ambient pads",
+        "Soft bowed-glass drones",
+        "Minimalist soundtracks",
+        "Organic percussion dust"
+      ],
+      "limitations": [
+        "Low fundamental punch; excels as upper-register sparkle or glue beneath warm bass/chord engines."
+      ]
     },
     {
       "id": 43,
@@ -1292,7 +2023,24 @@
         "FormMix",
         "Width"
       ],
-      "description": "Continuous 1/f^a colored noise with passive pitch-comb & LFSR blend."
+      "description": "Continuous 1/f^a colored noise with passive pitch-comb & LFSR blend.",
+      "summary": "Continuous 1/f^\u03b1 colored noise synthesizer with passive pitch-comb resonator and LFSR crush.",
+      "features": [
+        "Continuous white\u2013pink\u2013brown\u2013violet noise color",
+        "Pitched comb feedback & dual bandpass peaks",
+        "Vintage LFSR & bit-crush texture",
+        "Mixable dry noise vs. pitched formant blend"
+      ],
+      "bestFor": [
+        "Snare/hi-hat layers",
+        "Ocean/wind/surf beds",
+        "Risers & white-noise sweeps",
+        "Lo-fi radio hiss",
+        "Breathy synth woodwinds"
+      ],
+      "limitations": [
+        "Primarily a noise/texture engine; rely on pitched comb/BP tuning for subtle tonal cues rather than pure melodic leads."
+      ]
     },
     {
       "id": 44,
@@ -1309,7 +2057,24 @@
         "Thump",
         "Width"
       ],
-      "description": "Electro-mechanical tine electric piano with asymmetric pickup bark."
+      "description": "Electro-mechanical tine electric piano with asymmetric pickup bark.",
+      "summary": "Electro-mechanical tine electric piano model featuring bell strike, asymmetric pickup bark, and stereo tremolo.",
+      "features": [
+        "Independent bell transient & tine bark saturation",
+        "Classic sinusoidal/stereo autopan tremolo",
+        "Authentic key-thump mechanical noise",
+        "Warm velocity-sensitive dynamic range"
+      ],
+      "bestFor": [
+        "Rhodes/EP neo-soul chords",
+        "Lo-fi hip-hop keys",
+        "Jazz fusion comps",
+        "Dreamy ambient ballads",
+        "Funk electric piano"
+      ],
+      "limitations": [
+        "Warm mid-centric tine voice; brighten with EXCITER or AIR-VERB if you need sparkly acoustic grand sheen."
+      ]
     },
     {
       "id": 45,
@@ -1326,7 +2091,24 @@
         "Ring",
         "Width"
       ],
-      "description": "Piecewise-linear & windowed resonant phase distortion synthesizer."
+      "description": "Piecewise-linear & windowed resonant phase distortion synthesizer.",
+      "summary": "Piecewise-linear and windowed-resonant phase distortion synthesizer evoking classic 80s digital icons.",
+      "features": [
+        "Digital Control Wave (DCW) envelope shaping",
+        "Dual-line detune & metallic ring mod",
+        "Clean crisp resonant peaks without ladder mud",
+        "Instant glassy-to-snappy envelope control"
+      ],
+      "bestFor": [
+        "80s synth-pop basses",
+        "Digital brass & keys",
+        "Crisp glassy plucks",
+        "Synthwave stabs",
+        "Retro video-game leads"
+      ],
+      "limitations": [
+        "Bright digital harmonic edge can sound clinical; warm gently with TAPE+ or JUNO CHORUS FX."
+      ]
     },
     {
       "id": 46,
@@ -1343,7 +2125,24 @@
         "Track",
         "Width"
       ],
-      "description": "Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer."
+      "description": "Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer.",
+      "summary": "Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer for crisp vocal-like pulses.",
+      "features": [
+        "Switchable VOSIM / FOF synthesis paradigms",
+        "Dual tunable formants F1/F2 & damping",
+        "Adjustable pulse count & pitch tracking",
+        "Strong punchy formant articulation"
+      ],
+      "bestFor": [
+        "Classic computer speech",
+        "Hollow vocal plucks",
+        "Quirky techno leads",
+        "Percussive formant bass",
+        "Experimental choirs"
+      ],
+      "limitations": [
+        "Distinct synthetic/robotic vowel edge; pair with VOXSING-G2P (#73) or STRING-BBD (#76) for lush natural warmth."
+      ]
     },
     {
       "id": 47,
@@ -1360,7 +2159,24 @@
         "Tilt",
         "Width"
       ],
-      "description": "ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub."
+      "description": "ADAA1 anti-aliased West-Coast sine wavefolder with linear FM & sub.",
+      "summary": "ADAA1 anti-aliased West-Coast sine wavefolder with linear FM, cascade folding, and sub reinforcement.",
+      "features": [
+        "First-order antiderivative anti-aliasing (ADAA1)",
+        "Cascaded wavefolding + bias symmetry shift",
+        "Linear FM modulator & solid sub-octave",
+        "Smooth harmonics even under heavy fold drive"
+      ],
+      "bestFor": [
+        "Rubber modular basses",
+        "Aggressive hyperpop leads",
+        "Woody FM plucks",
+        "Harmonic riser sweeps",
+        "West-Coast sequences"
+      ],
+      "limitations": [
+        "Extreme cascade folding quickly fills the spectrum; sculpt excess upper edge with the ZDF LP filter."
+      ]
     },
     {
       "id": 48,
@@ -1377,7 +2193,24 @@
         "Tilt",
         "Width"
       ],
-      "description": "2D analytical wave-terrain synthesizer with 2x oversampling & DC blocker."
+      "description": "2D analytical wave-terrain synthesizer with 2x oversampling & DC blocker.",
+      "summary": "2D analytical wave-terrain synthesizer with 2\u00d7 oversampling and DC blocking.",
+      "features": [
+        "Selectable 2D mathematical height surfaces",
+        "Elliptical orbit radius, ratio & eccentricity",
+        "Off-center X/Y terrain scanning for morphing",
+        "Clean 2\u00d7 oversampled trajectories"
+      ],
+      "bestFor": [
+        "Evolving vector pads",
+        "Complex morphing leads",
+        "Glassy FM-like bells",
+        "Micro-modulated basses",
+        "Sci-fi motion cues"
+      ],
+      "limitations": [
+        "Orbit mathematics feel less intuitive than standard subtractive knobs\u2014sweep CenterX/Y and RatioK by ear."
+      ]
     },
     {
       "id": 49,
@@ -1394,7 +2227,24 @@
         "Drift",
         "Width"
       ],
-      "description": "7-voice JP-style PolyBLEP detuned supersaw with tracking HPF & stereo spread."
+      "description": "7-voice JP-style PolyBLEP detuned supersaw with tracking HPF & stereo spread.",
+      "summary": "7-voice JP-style PolyBLEP detuned supersaw with tracking HPF, sub, analog drift, and stereo spread.",
+      "features": [
+        "7 phase-free PolyBLEP saw oscillators per voice",
+        "Tracking high-pass filter keeps lows clean",
+        "Sub oscillator & gentle analog pitch drift",
+        "Huge festival-ready stereo spread"
+      ],
+      "bestFor": [
+        "Trance/EDM euphoric leads",
+        "Wide supersaw chord stacks",
+        "Synthwave anthems",
+        "Future-bass drops",
+        "Rich cinematic brass pads"
+      ],
+      "limitations": [
+        "Wide dense spectrum can mask vocals or snare mids; carve room with EQ 4-BAND or HPF."
+      ]
     },
     {
       "id": 50,
@@ -1411,7 +2261,24 @@
         "Damp",
         "Width"
       ],
-      "description": "12-mode Euler-Bernoulli beam & circular bell complex-conjugate resonator bank."
+      "description": "12-mode Euler-Bernoulli beam & circular bell complex-conjugate resonator bank.",
+      "summary": "12-mode Euler-Bernoulli beam and circular bell complex-conjugate resonator bank.",
+      "features": [
+        "Material morph (wood, marimba, steel, glass, bell)",
+        "Mallet hardness & strike-position node filtering",
+        "Adjustable inharmonicity & shimmer tail",
+        "Crisp zero-sample acoustic realism"
+      ],
+      "bestFor": [
+        "Marimba & vibraphone",
+        "Glockenspiel & celesta",
+        "Church & tubular bells",
+        "Kalimba plucks",
+        "Film-score shimmer hits"
+      ],
+      "limitations": [
+        "Purely percussive/decaying struck envelope; blend with pad engines for sustained harmonic beds."
+      ]
     },
     {
       "id": 51,
@@ -1428,7 +2295,24 @@
         "Bright",
         "Width"
       ],
-      "description": "4-corner bilinear X/Y vector wave synthesizer with 2D orbital modulation."
+      "description": "4-corner bilinear X/Y vector wave synthesizer with 2D orbital modulation.",
+      "summary": "4-corner bilinear X/Y vector wave synthesizer featuring automated 2D orbital modulation.",
+      "features": [
+        "Seamless bilinear morphing across 4 wave corners",
+        "Built-in orbital LFO (rate & depth)",
+        "Detune, cutoff & brightness controls",
+        "Smooth Prophet-VS / Wavestation motion"
+      ],
+      "bestFor": [
+        "Evolving vector pads",
+        "Retro-futuristic keys",
+        "Animated ambient beds",
+        "Dreamy string-bell hybrids",
+        "Polyphonic arps"
+      ],
+      "limitations": [
+        "4 built-in spectral corners rather than custom user sample imports; pair with WSEQ (#69) for rhythmic step jumps."
+      ]
     },
     {
       "id": 52,
@@ -1445,7 +2329,24 @@
         "Rim",
         "Width"
       ],
-      "description": "10-mode Bessel circular acoustic membrane drum with tension pitch bloom & snare."
+      "description": "10-mode Bessel circular acoustic membrane drum with tension pitch bloom & snare.",
+      "summary": "10-mode Bessel circular acoustic membrane drum with tension pitch bloom, snare wire, and cavity resonance.",
+      "features": [
+        "True Bessel-mode circular drumhead ratios",
+        "Strike radius shifts fundamental vs. rim overtones",
+        "Dynamic pitch bloom, snare buzz & body cavity",
+        "Highly responsive to velocity dynamics"
+      ],
+      "bestFor": [
+        "Acoustic & orchestral toms",
+        "Timpani swells",
+        "Frame drums & tabla-like hits",
+        "Snare/rim layers",
+        "Cinematic taiko impacts"
+      ],
+      "limitations": [
+        "Focused on drumhead percussion; combine with X0X-KIT (#74) for full multi-voice beat kits."
+      ]
     },
     {
       "id": 53,
@@ -1462,7 +2363,24 @@
         "Bright",
         "Width"
       ],
-      "description": "Fractional-delay waveguide string with curved jawari bridge & 4 sympathetic drones."
+      "description": "Fractional-delay waveguide string with curved jawari bridge & 4 sympathetic drones.",
+      "summary": "Fractional-delay waveguide string with curved jawari bridgebuzz and 4 sympathetic drone strings.",
+      "features": [
+        "Nonlinear curved jawari bridge simulation",
+        "4 sympathetic drone strings ringing with pitch",
+        "Adjustable pluck position & damping",
+        "Rich shimmering harmonic bloom"
+      ],
+      "bestFor": [
+        "Sitar & tanpura drones",
+        "Sarod/world string leads",
+        "Psychedelic plucked riffs",
+        "Cinematic world-fusion beds",
+        "Modal raga solos"
+      ],
+      "limitations": [
+        "Jawari buzz + sympathetic drones build rich energy rapidly; trim SympMix/Drone on fast busy passages."
+      ]
     },
     {
       "id": 54,
@@ -1479,7 +2397,24 @@
         "Tilt",
         "Width"
       ],
-      "description": "Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands."
+      "description": "Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands.",
+      "summary": "Continuous 1/f^\u03b2 fractional Brownian noise driving 6 resonant harmonic TPT bandpass bands.",
+      "features": [
+        "Smooth pink/brown spectral slope control",
+        "High-Q chordal resonator tuning",
+        "Organic slow drift & sub-tone reinforcement",
+        "Never cycles or repeats like static loops"
+      ],
+      "bestFor": [
+        "Meditative ambient drones",
+        "Dark cinema tension beds",
+        "Infinite wind-chord washes",
+        "Sleep/focus soundscapes",
+        "Texture gluing"
+      ],
+      "limitations": [
+        "Slow resonant swell makes it unsuitable for snappy rhythmic basslines or sharp solo leads."
+      ]
     },
     {
       "id": 55,
@@ -1496,7 +2431,24 @@
         "Detune",
         "Width"
       ],
-      "description": "4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter)."
+      "description": "4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter).",
+      "summary": "4-note chord memory workstation engine with 12 musical voicings, inversions, PolyBLEP oscs, and TPT filter.",
+      "features": [
+        "12 instant chord voicings + inversion control",
+        "Built-in detune, filter envelope & resonance",
+        "Full minor/major/7th/9th/sus stacks per single key",
+        "Effortless deep-house & techno chord stabs"
+      ],
+      "bestFor": [
+        "House/techno chord stabs",
+        "One-finger lush pads",
+        "Neo-soul keys",
+        "Future-garage chops",
+        "Rapid sketching"
+      ],
+      "limitations": [
+        "Fixed 4-note internal voicing offsets\u2014transpose or automate Voicing carefully to stay strictly inside modal keys."
+      ]
     },
     {
       "id": 56,
@@ -1513,7 +2465,24 @@
         "Drive/WS",
         "Width"
       ],
-      "description": "Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN)."
+      "description": "Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN).",
+      "summary": "Dual-Scene 12-oscillator hybrid flagship synthesizer with 16 procedural wavetables, HIIR 2\u00d7, 11 ZDF filters & 8 ADAA2 shapers.",
+      "features": [
+        "Two full layered scenes (Scene A + B) with SceneMix",
+        "16 procedural wavetables + cross-FM/ring + unison",
+        "Stereo HIIR 2\u00d7 oversampling & 11 ZDF filter models",
+        "8 ADAA2 waveshapers, 8 filter routes & clean AUDIN"
+      ],
+      "bestFor": [
+        "Flagship cinematic pads",
+        "Complex dubstep/EDM basses",
+        "Layered lead+pad stacks",
+        "Modern sound design",
+        "Hybrid analog/digital keys"
+      ],
+      "limitations": [
+        "Highest DSP depth and CPU usage per voice; great centerpiece engine, use lighter engines on supporting background tracks."
+      ]
     },
     {
       "id": 57,
@@ -1530,7 +2499,24 @@
         "Decay",
         "Width"
       ],
-      "description": "64-partial SIMD harmonic/inharmonic additive synth (shape, tilt, odd/even, stretch, comb, warp, decay)."
+      "description": "64-partial SIMD harmonic/inharmonic additive synth (shape, tilt, odd/even, stretch, comb, warp, decay).",
+      "summary": "64-partial SIMD harmonic/inharmonic additive synth with shape, tilt, stretch, comb, and spectral warp.",
+      "features": [
+        "Fast SIMD 64-partial additive engine",
+        "Harmonic stretch, comb notch & spectral warp",
+        "Odd/even harmonic ratio & per-partial decay",
+        "Clean hi-fi sheen with low CPU cost"
+      ],
+      "bestFor": [
+        "Glassy keys & bells",
+        "Smooth organ/pad hybrids",
+        "Metallic plucks",
+        "Crisp arpeggios",
+        "Modern additive basses"
+      ],
+      "limitations": [
+        "Fewer ultra-high partials than ADDITIVE-512 (#07), trading extreme shimmer density for faster polyphonic performance."
+      ]
     },
     {
       "id": 58,
@@ -1547,7 +2533,24 @@
         "Wobble",
         "Diode"
       ],
-      "description": "Dual PolyBLEP/BLAMP DCO bass/acid synth with sub, DCO2-to-filter FM, OTA/303 ZDF ladder & wobble LFO."
+      "description": "Dual PolyBLEP/BLAMP DCO bass/acid synth with sub, DCO2-to-filter FM, OTA/303 ZDF ladder & wobble LFO.",
+      "summary": "Dual PolyBLEP/BLAMP DCO bass/acid synth with sub, DCO2-to-filter FM, OTA/303 ZDF ladder, and wobble LFO.",
+      "features": [
+        "Zero-alias PolyBLEP/BLAMP DCOs + sub-oscillator",
+        "Audio-rate DCO2-to-filter FM grit",
+        "Switchable OTA / 303 Diode ZDF ladder",
+        "Built-in wobble LFO for rhythmic bass motion"
+      ],
+      "bestFor": [
+        "Heavy analog bass",
+        "Dubstep/UKG wobble bass",
+        "Electro & acid lines",
+        "Driving synthwave bass",
+        "Punchy mono leads"
+      ],
+      "limitations": [
+        "Voiced aggressively for bass & lead presence; dial back Drive/FiltFM for soft background pads."
+      ]
     },
     {
       "id": 59,
@@ -1564,7 +2567,24 @@
         "Reverb",
         "Drive"
       ],
-      "description": "Dark ambient & dungeon synth with ghost-choir formants, vinyl dust, tape wow & 4-line Hadamard FDN."
+      "description": "Dark ambient & dungeon synth with ghost-choir formants, vinyl dust, tape wow & 4-line Hadamard FDN.",
+      "summary": "Dark ambient and dungeon synth featuring ghost-choir formants, vinyl dust, tape wow, and a 4-line Hadamard FDN.",
+      "features": [
+        "Built-in 4-line Hadamard FDN cavern reverb",
+        "Haunting ghost-choir vowel formants",
+        "Integrated vinyl dust, tape wow & soft drive",
+        "Instant gothic/dungeon atmosphere on one track"
+      ],
+      "bestFor": [
+        "Dungeon synth & dark ambient",
+        "Horror cinema drones",
+        "Haunted organ/choir pads",
+        "Post-apocalyptic scores",
+        "Slow gothic leads"
+      ],
+      "limitations": [
+        "Built-in reverb tail intentionally blurs dry transients; keep Reverb low when tight rhythmic clarity is needed."
+      ]
     },
     {
       "id": 60,
@@ -1581,7 +2601,24 @@
         "Drive",
         "Width"
       ],
-      "description": "Polyphonic granular/WSOLA engine over 8 procedural corpora with 6 overlapping Hann grains & ZDF SVF."
+      "description": "Polyphonic granular/WSOLA engine over 8 procedural corpora with 6 overlapping Hann grains & ZDF SVF.",
+      "summary": "Polyphonic granular/WSOLA engine over 8 procedural corpora with 6 overlapping Hann grains and ZDF SVF.",
+      "features": [
+        "8 built-in procedural sound corpora",
+        "6 overlapping Hann grains with spray & position",
+        "WSOLA-inspired smooth duration control",
+        "Integrated ZDF SVF filter & drive"
+      ],
+      "bestFor": [
+        "Lush granular pads",
+        "Ambient texture morphs",
+        "Crystalline vocal washes",
+        "Cinematic time-freeze beds",
+        "Organic pluck clouds"
+      ],
+      "limitations": [
+        "Operates over 8 built-in corpora rather than live arbitrary sample buffers; use STRETCH-RESYN (#77) for freeze/pitch-shift focus."
+      ]
     },
     {
       "id": 61,
@@ -1598,7 +2635,24 @@
         "LFO PM",
         "Width"
       ],
-      "description": "Clean-room 6-operator 32-algorithm FM synth with DX7 128/155/4104-byte .syx voice parser."
+      "description": "Clean-room 6-operator 32-algorithm FM synth with DX7 128/155/4104-byte .syx voice parser.",
+      "summary": "Clean-room 6-operator, 32-algorithm FM synthesizer with native DX7 128/155/4104-byte `.syx` voice importer.",
+      "features": [
+        "All 32 classic 6-operator FM routing topologies",
+        "Import user `.syx` patch files (single or 32-voice bank)",
+        "Classic ratio, feedback, detune & LFO PM controls",
+        "Authentic crystalline 80s FM bell/tine clarity"
+      ],
+      "bestFor": [
+        "Classic 80s electric pianos",
+        "Lately/solid FM basses",
+        "Tubular & glass bells",
+        "Bright pop brass",
+        "Retro FM pads"
+      ],
+      "limitations": [
+        "No built-in resonant analog filter inside the FM core; route through Dual ZDF filter or EQ FX for warmer analog toning."
+      ]
     },
     {
       "id": 62,
@@ -1615,7 +2669,24 @@
         "Noise",
         "Vintage"
       ],
-      "description": "Clean-room dual-VCO polyphonic VA with hard sync, Poly-Mod, Curtis 4-pole ZDF ladder & vintage slop."
+      "description": "Clean-room dual-VCO polyphonic VA with hard sync, Poly-Mod, Curtis 4-pole ZDF ladder & vintage slop.",
+      "summary": "Clean-room dual-VCO polyphonic VA inspired by classic 5-voice analog flagships with hard sync, Poly-Mod & Curtis ladder.",
+      "features": [
+        "Hard sync & authentic Poly-Mod cross-modulation",
+        "Curtis-style 4-pole ZDF resonant ladder filter",
+        "Adjustable vintage component slop & noise mixer",
+        "Warm, broad brassy harmonic density"
+      ],
+      "bestFor": [
+        "Classic analog brass pads",
+        "Warm polyphonic keys",
+        "Expressive sync leads",
+        "Vintage funk bass",
+        "Analog string washes"
+      ],
+      "limitations": [
+        "Classic 2-VCO palette favors warmth over extreme digital/metallic FX; pair with TIDAL-DS (#56) for wavetable/FM hybrids."
+      ]
     },
     {
       "id": 63,
@@ -1632,7 +2703,24 @@
         "Drift",
         "Width"
       ],
-      "description": "Vendored MIT Mutable Instruments Braids macro oscillator (24 digital/analog shapes, DC-blocked)."
+      "description": "Vendored MIT Mutable Instruments Braids macro oscillator (24 digital/analog shapes, DC-blocked).",
+      "summary": "Vendored MIT Mutable Instruments Braids macro oscillator offering 24 iconic digital, analog, and physical shapes.",
+      "features": [
+        "24 battle-tested synthesis algorithms on one knob",
+        "DC-blocked output with internal drive & drift",
+        "Immediate Timbre/Color/Harm/Morph ergonomics",
+        "Huge sonic range from VA to vowel/chime/noise"
+      ],
+      "bestFor": [
+        "Modular-style leads & bass",
+        "Fast sound sketching",
+        "Chime/bell plucks",
+        "Gritty wavetable/vowel riffs",
+        "Percussive hits"
+      ],
+      "limitations": [
+        "Single-macro model selection exposes fewer internal parameters than dedicated engines like HYPER8 (#04) or PIANO-PM (#13)."
+      ]
     },
     {
       "id": 64,
@@ -1649,7 +2737,24 @@
         "Body",
         "Width"
       ],
-      "description": "Vendored MIT Mutable Instruments Rings modal, sympathetic string & FM resonator voice."
+      "description": "Vendored MIT Mutable Instruments Rings modal, sympathetic string & FM resonator voice.",
+      "summary": "Vendored MIT Mutable Instruments Rings modal, sympathetic string, and FM resonator physical voice.",
+      "features": [
+        "3 classic resonator models (modal, sympathetic, FM)",
+        "Exact Struc/Bright/Damp/Pos acoustic shaping",
+        "Rich natural decay & sympathetic body bloom",
+        "Iconic tactile ambient harp/bell tone"
+      ],
+      "bestFor": [
+        "Ambient harp & guitar plucks",
+        "Glass bells & marimbas",
+        "Sympathetic drone pads",
+        "Modular techno stabs",
+        "Dreamy film motifs"
+      ],
+      "limitations": [
+        "High Sustain/Damp rings long across dense chords\u2014manage polyphony or mute tails with gentle gating."
+      ]
     },
     {
       "id": 65,
@@ -1666,7 +2771,24 @@
         "Bias",
         "Width"
       ],
-      "description": "Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold/ring/XOR/cmp)."
+      "description": "Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold/ring/XOR/cmp).",
+      "summary": "Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold, ring, XOR, comparator, vocode).",
+      "features": [
+        "Continuous analog/digital cross-mod algorithm morph",
+        "Independent Drive1/Drive2 & carrier ratio",
+        "Thick wavefold, ring-mod & bitwise grit",
+        "High-energy nonlinear harmonic generation"
+      ],
+      "bestFor": [
+        "Industrial & acid bass",
+        "Aggressive sci-fi leads",
+        "Glitch/IDM percussion",
+        "Metallic drones",
+        "Thick FM/fold stabs"
+      ],
+      "limitations": [
+        "Can quickly get raw and dense at high Drive; tame upper harmonics with Dual ZDF LP or subtle chorus."
+      ]
     },
     {
       "id": 66,
@@ -1683,7 +2805,24 @@
         "Drive",
         "Width"
       ],
-      "description": "Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc)."
+      "description": "Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc).",
+      "summary": "Clean-room 16-paradigm FS-invariant macro oscillator spanning VA, folder, FM, formant, chords, and percussion.",
+      "features": [
+        "16 orthogonal synthesis paradigms in one slot",
+        "Uniform Harm/Timbre/Morph ergonomics across models",
+        "Sample-rate invariant DSP behavior",
+        "Low CPU with built-in damping & drive"
+      ],
+      "bestFor": [
+        "All-purpose sketchpad voice",
+        "Hybrid chord/FM/pluck tracks",
+        "Drum & noise hits",
+        "Rapid live performance morphing",
+        "Layering"
+      ],
+      "limitations": [
+        "Macro-simplified per paradigm\u2014use specialist engines (e.g., FM6-DX, PIANO-PM, X0X-KIT) for deeper per-engine control."
+      ]
     },
     {
       "id": 67,
@@ -1700,7 +2839,24 @@
         "Space",
         "Width"
       ],
-      "description": "Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank."
+      "description": "Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank.",
+      "summary": "Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank.",
+      "features": [
+        "Simultaneous blendable Blow, Bow & Strike exciters",
+        "12-mode stereo geometry/brightness/damping bank",
+        "Integrated resonant space control",
+        "Hyper-organic acoustic hybrid sound design"
+      ],
+      "bestFor": [
+        "Exotic acoustic hybrids",
+        "Bowed bells & vibraphones",
+        "Airy woodwind-string blends",
+        "Cinematic impacts",
+        "Tactile plucks"
+      ],
+      "limitations": [
+        "Combining all 3 exciters at max can mask transients; focus 1\u20132 exciters per patch for cleanest acoustic realism."
+      ]
     },
     {
       "id": 68,
@@ -1717,7 +2873,24 @@
         "Width",
         "Warmth"
       ],
-      "description": "Clean-room 8-instrument multi-zone Hermite rompler with CC0/SF2/SFZ control-thread loader via fl_audio_io."
+      "description": "Clean-room 8-instrument multi-zone Hermite rompler with CC0/SF2/SFZ control-thread loader via fl_audio_io.",
+      "summary": "Clean-room 8-instrument multi-zone Hermite rompler with CC0 SoundFont (`.sf2`) and SFZ control-thread loading.",
+      "features": [
+        "Smooth Hermite cubic interpolation resampling",
+        "8 built-in instruments + live `.sf2`/`.sfz` pack loading",
+        "Body resonance, warmth & ensemble shaping",
+        "Ships with CC0 orchestral/keys SoundFonts"
+      ],
+      "bestFor": [
+        "Acoustic piano & keys",
+        "Orchestral strings/pizzicato",
+        "Flute, sax & brass",
+        "Realistic backing tracks",
+        "Classic sampler layers"
+      ],
+      "limitations": [
+        "Multi-zone sample realism depends on loaded `.sf2`/`.sfz` memory; use physical models for ultra-compact zero-ROM footprint."
+      ]
     },
     {
       "id": 69,
@@ -1734,7 +2907,24 @@
         "Steps",
         "Width"
       ],
-      "description": "Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre."
+      "description": "Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre.",
+      "summary": "Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre.",
+      "features": [
+        "8-step wave table/timbre/pitch sequence loop",
+        "Equal-power crossfade eliminates clicks between waves",
+        "Scale-quantized pitch offsets & adjustable step count",
+        "Built-in rate & rhythmic animation"
+      ],
+      "bestFor": [
+        "Wavestation-style evolving pads",
+        "Rhythmic pulsating textures",
+        "Melodic arpeggiated beds",
+        "Cinematic motion cues",
+        "Trance gates"
+      ],
+      "limitations": [
+        "Free-running step rate requires manual Rate matching to exact BPM divisions when tight sync to drums is critical."
+      ]
     },
     {
       "id": 70,
@@ -1751,7 +2941,24 @@
         "Repeat",
         "Width"
       ],
-      "description": "Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop."
+      "description": "Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop.",
+      "summary": "Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop.",
+      "features": [
+        "Smooth zero-crossing slice offset & speed control",
+        "Instant Reverse, Repeat stutter roll & Grit",
+        "Punchy transient decay shaping",
+        "Ideal for breakbeat & vocal-chop grooves"
+      ],
+      "bestFor": [
+        "Breakbeat/jungle chopping",
+        "Stutter vocal glitches",
+        "Boom-bap drum flips",
+        "IDM micro-edits",
+        "Lo-fi rhythmic loops"
+      ],
+      "limitations": [
+        "Designed around rhythmic slices rather than sustained melodic chords; complement with pads or bass engines."
+      ]
     },
     {
       "id": 71,
@@ -1768,7 +2975,24 @@
         "SeedLock",
         "Width"
       ],
-      "description": "Clean-room Roads 2001 polyphonic granular texture cloud with seed lock, pitch drift, freeze, and stereo scatter."
+      "description": "Clean-room Roads 2001 polyphonic granular texture cloud with seed lock, pitch drift, freeze, and stereo scatter.",
+      "summary": "Clean-room Roads 2001 polyphonic granular texture cloud featuring seed lock, pitch drift, freeze, and stereo scatter.",
+      "features": [
+        "Deterministic SeedLock for repeatable clouds",
+        "Independent grain Density, Size (ms) & Texture",
+        "Self-feeding ambient tail & pitch randomization",
+        "Lush wide stereo grain scatter"
+      ],
+      "bestFor": [
+        "Infinite ambient pads",
+        "Frozen shimmer tails",
+        "Cinematic soundscapes",
+        "Experimental glitch clouds",
+        "Atmospheric intros"
+      ],
+      "limitations": [
+        "Diffuse, washed-out attack at high Density/Feedback; pair with percussive/lead engines for rhythmic definition."
+      ]
     },
     {
       "id": 72,
@@ -1785,7 +3009,194 @@
         "Tone",
         "Width"
       ],
-      "description": "Sandboxed fuel-metered WebAssembly (wasm3) user DSP oscillator host with fallback clean FM carrier."
+      "description": "Sandboxed fuel-metered WebAssembly (wasm3) user DSP oscillator host with fallback clean FM carrier.",
+      "summary": "Sandboxed fuel-metered WebAssembly (`wasm3`) UserDSP oscillator host with clean FM fallback carrier.",
+      "features": [
+        "Load custom C/Rust/Heavy/Faust `.wasm` synths safely",
+        "Strict fuel metering & memory caps protect RT audio",
+        "4 direct user parameters + Ratio/Fold/Tone/Width",
+        "Zero-crash fallback carrier when no module is loaded"
+      ],
+      "bestFor": [
+        "Custom DIY DSP oscillators",
+        "PlugData/Heavy & Faust patches",
+        "Experimental user algorithms",
+        "Education & prototyping",
+        "Community chips"
+      ],
+      "limitations": [
+        "Fuel metering caps extreme per-sample compute loops inside WASM; optimize heavy DSP into native C11 engines for max polyphony."
+      ]
+    },
+    {
+      "id": 73,
+      "slug": "voxsing",
+      "name": "VOXSING-G2P",
+      "family": "Vocal & Bio",
+      "macros": [
+        "Vowel",
+        "Syllable",
+        "Formant",
+        "Breath",
+        "Vibrato",
+        "SingerF",
+        "Choir",
+        "Width"
+      ],
+      "description": "Clean-room singing vocal synthesizer with LF glottal pulse, 5-band Klatt formants, G2P syllables & choir spread.",
+      "summary": "Clean-room singing vocal synthesizer with Liljencrants-Fant glottal pulse, 5-band parallel Klatt formants & G2P syllables.",
+      "features": [
+        "5 parallel ZDF/TPT resonant formants incl. singer's formant",
+        "G2P vowel/syllable phrase stepper with consonant bursts",
+        "Independent breath, vibrato & stereo choir spread",
+        "Calibrated output gain with soft tanh & DC blocking"
+      ],
+      "bestFor": [
+        "Soprano/tenor choir pads",
+        "Articulated vocal syllables",
+        "Operatic solo leads",
+        "Sacred hymn beds",
+        "Cyber formant vocals"
+      ],
+      "limitations": [
+        "Uses curated vowel/syllable phrase banks rather than arbitrary typed-lyric singing TTS; keep Vibrato moderate for pop polish."
+      ]
+    },
+    {
+      "id": 74,
+      "slug": "x0x_kit",
+      "name": "X0X-KIT",
+      "family": "Drums & Organ",
+      "macros": [
+        "Pitch",
+        "Decay",
+        "Punch",
+        "Snap",
+        "HatTone",
+        "Drive",
+        "Spread",
+        "KitMorph"
+      ],
+      "description": "12-piece note-mapped analog/FM drum kit (BD to TM) with choked hi-hats and soft-limited drum bus.",
+      "summary": "12-piece note-mapped analog/FM drum kit engine covering classic 808/909 percussion with choked hi-hats.",
+      "features": [
+        "Full 12-voice chromatic drum kit on one track (BD\u2192TM)",
+        "Authentic hi-hat choke interaction & metallic cluster",
+        "Global Pitch, Decay, Punch, Snap, Drive & KitMorph",
+        "Soft-limited drum bus for tight punchy beats"
+      ],
+      "bestFor": [
+        "House/techno 808 & 909 beats",
+        "Electro & hip-hop kits",
+        "Industrial distorted drums",
+        "Live pad finger-drumming",
+        "Minimal micro-perc"
+      ],
+      "limitations": [
+        "Shared global kit macros shape all 12 drums together; use multiple tracks or DRUM-SYN (#30) for separate FX per drum piece."
+      ]
+    },
+    {
+      "id": 75,
+      "slug": "sid8580",
+      "name": "SID-8580",
+      "family": "VA & Acid",
+      "macros": [
+        "Wave",
+        "PW",
+        "SyncRing",
+        "ArpTbl",
+        "Filter",
+        "Reso",
+        "Drive",
+        "Width"
+      ],
+      "description": "3-voice hybrid chiptune engine with 23-bit LFSR noise, ring/sync cross-mod, chip arp & 8580 ZDF filter.",
+      "summary": "3-voice hybrid chiptune engine modeling 6581/8580 architecture with 23-bit LFSR noise, ring/sync, and chip arp.",
+      "features": [
+        "Triangle, Saw, PWM Pulse & exact 23-bit Galois LFSR noise",
+        "Cross-voice hard sync & ring modulation matrix",
+        "Built-in rapid tracker-style chord arpeggiator",
+        "Clean 8580-style multi-mode ZDF resonant filter"
+      ],
+      "bestFor": [
+        "C64/retro chiptune leads",
+        "Fast video-game chord arps",
+        "Acidic 8580 basses",
+        "Sci-fi laser FX",
+        "Synthwave nostalgia pads"
+      ],
+      "limitations": [
+        "Intentionally raw, bright retro character; roll off highs with LP or add subtle reverb for modern cinematic blends."
+      ]
+    },
+    {
+      "id": 76,
+      "slug": "string_bbd",
+      "name": "STRING-BBD",
+      "family": "Sample & Acoustic",
+      "macros": [
+        "Reg16_8",
+        "Reg4_2",
+        "Choir",
+        "Ensemble",
+        "EnsRate",
+        "Bright",
+        "Warmth",
+        "Width"
+      ],
+      "description": "Divide-down string & VP-330 choir machine feeding a classic 3-phase 120-degree BBD ensemble chorus.",
+      "summary": "Divide-down string & choir machine feeding a 3-phase 120\u00b0 BBD ensemble chorus inspired by classic Solina/VP-330 icons.",
+      "features": [
+        "Blendable 16'/8' and 4'/2' octave string registers",
+        "Built-in VP-330 style vowel choir blend",
+        "Lush 3-phase 120\u00b0 BBD ensemble chorus",
+        "Warm vintage analog top-end smoothing"
+      ],
+      "bestFor": [
+        "Classic disco/70s string pads",
+        "Velvet cinematic violins",
+        "VP-330 human choir swells",
+        "Warm synthwave beds",
+        "Dark cello sections"
+      ],
+      "limitations": [
+        "Deliberately soft attack and ensemble chorus blur fast staccato notes; excels on sustained chords and sweeping pads."
+      ]
+    },
+    {
+      "id": 77,
+      "slug": "stretch_resyn",
+      "name": "STRETCH-RESYN",
+      "family": "Spectral & OT",
+      "macros": [
+        "Corpus",
+        "Position",
+        "Speed",
+        "Pitch",
+        "Grain",
+        "Freeze",
+        "Tone",
+        "Width"
+      ],
+      "description": "Spectral time-stretch & residual SMS resynthesizer with independent position, speed, pitch & instant freeze.",
+      "summary": "Spectral time-stretch and residual resynthesizer separating harmonic partials from breathy noise with instant freeze.",
+      "features": [
+        "Independent playback Position, Speed & Pitch offset",
+        "Zero-click spectral Freeze for infinite sustains",
+        "Selectable procedural corpora & grain smoothing",
+        "Balanced harmonic + residual SMS tone control"
+      ],
+      "bestFor": [
+        "Frozen cinematic pads",
+        "Stretched vocal/string textures",
+        "Time-warped ambient beds",
+        "Evolving film transitions",
+        "Glitch-free harmonic drones"
+      ],
+      "limitations": [
+        "Operates over built-in procedural harmonic corpora rather than arbitrary long audio stems; smooth Tone for clean mix sit."
+      ]
     }
   ],
   "params": [
@@ -1956,7 +3367,7 @@
       "name": "Engine",
       "unit": "enum",
       "min": 0.0,
-      "max": 72.0,
+      "max": 77.0,
       "default": 0.0
     },
     {
@@ -2156,7 +3567,7 @@
       "name": "Engine B",
       "unit": "enum",
       "min": 0.0,
-      "max": 72.0,
+      "max": 77.0,
       "default": 0.0
     },
     {
@@ -15996,6 +17407,906 @@
       "category": "FX/Texture",
       "fxType": 21,
       "name": "UDS WASM Sandbox Test"
+    },
+    {
+      "id": 1504,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "VXS Soprano Aria Aah"
+    },
+    {
+      "id": 1505,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 24,
+      "name": "VXS Tenor Cathedral Ooh"
+    },
+    {
+      "id": 1506,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "VXS Choral Swell Eeh"
+    },
+    {
+      "id": 1507,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 9,
+      "name": "VXS Syllable Chant 1"
+    },
+    {
+      "id": 1508,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 10,
+      "name": "VXS Lyric Phrase Fast"
+    },
+    {
+      "id": 1509,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 11,
+      "name": "VXS Opera Solo Lead"
+    },
+    {
+      "id": 1510,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "VXS Whispered Choir"
+    },
+    {
+      "id": 1511,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 22,
+      "name": "VXS Bass Baritone Oh"
+    },
+    {
+      "id": 1512,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "VXS Ghostly Alto Drift"
+    },
+    {
+      "id": 1513,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 10,
+      "name": "VXS Vowel Keys Pop"
+    },
+    {
+      "id": 1514,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "VXS Staccato Syllable"
+    },
+    {
+      "id": 1515,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "VXS Throat Bass Drone"
+    },
+    {
+      "id": 1516,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 25,
+      "name": "VXS Child Choir Bright"
+    },
+    {
+      "id": 1517,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 16,
+      "name": "VXS Cyber Formant Lead"
+    },
+    {
+      "id": 1518,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "VXS Sacred Hymn Pad"
+    },
+    {
+      "id": 1519,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 22,
+      "name": "VXS Vowel Morph I-U"
+    },
+    {
+      "id": 1520,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "VXS Shimmering Vowels"
+    },
+    {
+      "id": 1521,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 10,
+      "name": "VXS Breath Flute Voice"
+    },
+    {
+      "id": 1522,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "VXS Mellotron Choir Mk"
+    },
+    {
+      "id": 1523,
+      "engineId": 73,
+      "engineName": "VOXSING-G2P",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 9,
+      "name": "VXS Mantric Overtone"
+    },
+    {
+      "id": 1524,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 14,
+      "name": "X0X Classic 808 Kit"
+    },
+    {
+      "id": 1525,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 15,
+      "name": "X0X Punchy 909 House"
+    },
+    {
+      "id": 1526,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "X0X Driven Acid Techno"
+    },
+    {
+      "id": 1527,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 10,
+      "name": "X0X Deep Sub Electro"
+    },
+    {
+      "id": 1528,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 17,
+      "name": "X0X Crisp Pop Drums"
+    },
+    {
+      "id": 1529,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 16,
+      "name": "X0X Industrial Crunch"
+    },
+    {
+      "id": 1530,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 8,
+      "name": "X0X Dub Warehouse Kit"
+    },
+    {
+      "id": 1531,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 23,
+      "name": "X0X Minimal Micro Kit"
+    },
+    {
+      "id": 1532,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 14,
+      "name": "X0X Tight Boom Bap"
+    },
+    {
+      "id": 1533,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 10,
+      "name": "X0X FM Metallic Perc"
+    },
+    {
+      "id": 1534,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "X0X Long 808 Boom"
+    },
+    {
+      "id": 1535,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 15,
+      "name": "X0X High Pitched Rave"
+    },
+    {
+      "id": 1536,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 8,
+      "name": "X0X Soft LoFi Beat"
+    },
+    {
+      "id": 1537,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 17,
+      "name": "X0X Synthwave Linnish"
+    },
+    {
+      "id": 1538,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 16,
+      "name": "X0X Broken Beat Punch"
+    },
+    {
+      "id": 1539,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 14,
+      "name": "X0X Dark Trap SubKit"
+    },
+    {
+      "id": 1540,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 23,
+      "name": "X0X Glitch Toy Drums"
+    },
+    {
+      "id": 1541,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 10,
+      "name": "X0X Wide Stereo Hats"
+    },
+    {
+      "id": 1542,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "X0X Analog Tape Drums"
+    },
+    {
+      "id": 1543,
+      "engineId": 74,
+      "engineName": "X0X-KIT",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 15,
+      "name": "X0X Peak Festival Kit"
+    },
+    {
+      "id": 1544,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "SID Classic Pulse Lead"
+    },
+    {
+      "id": 1545,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "SID Major Chip Arp"
+    },
+    {
+      "id": 1546,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "SID Minor Heroic Arp"
+    },
+    {
+      "id": 1547,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "SID Funky Saw Bass"
+    },
+    {
+      "id": 1548,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 15,
+      "name": "SID Hard Sync Scream"
+    },
+    {
+      "id": 1549,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 16,
+      "name": "SID Ring Mod Robot"
+    },
+    {
+      "id": 1550,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 9,
+      "name": "SID Triangle Flute"
+    },
+    {
+      "id": 1551,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 14,
+      "name": "SID PWM Fat Sub"
+    },
+    {
+      "id": 1552,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 22,
+      "name": "SID Fifths Commando"
+    },
+    {
+      "id": 1553,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "SID Wide Chiptune Pad"
+    },
+    {
+      "id": 1554,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 15,
+      "name": "SID LFSR Noise Snare"
+    },
+    {
+      "id": 1555,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "SID Saw+Pulse Combo"
+    },
+    {
+      "id": 1556,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "SID Octave Jumper Keys"
+    },
+    {
+      "id": 1557,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "SID Space Laser Sweep"
+    },
+    {
+      "id": 1558,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "SID Acidic 8580 Bass"
+    },
+    {
+      "id": 1559,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 11,
+      "name": "SID Tri+Saw Shimmer"
+    },
+    {
+      "id": 1560,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 22,
+      "name": "SID Pluck Retro Coin"
+    },
+    {
+      "id": 1561,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "SID Warm Nostalgia Pad"
+    },
+    {
+      "id": 1562,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 16,
+      "name": "SID C64 Boss Battle"
+    },
+    {
+      "id": 1563,
+      "engineId": 75,
+      "engineName": "SID-8580",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 9,
+      "name": "SID Soft Square Organ"
+    },
+    {
+      "id": 1564,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "STB Classic Solina Ens"
+    },
+    {
+      "id": 1565,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "STB Velvet Cinema Viol"
+    },
+    {
+      "id": 1566,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 25,
+      "name": "STB VP-330 Human Choir"
+    },
+    {
+      "id": 1567,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 22,
+      "name": "STB Bright Disco Ens"
+    },
+    {
+      "id": 1568,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "STB Dark Cello Section"
+    },
+    {
+      "id": 1569,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 9,
+      "name": "STB String Machine Key"
+    },
+    {
+      "id": 1570,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "STB Cosmic Nebula Pad"
+    },
+    {
+      "id": 1571,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "STB Warm Retro Brass"
+    },
+    {
+      "id": 1572,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "STB French Film Strings"
+    },
+    {
+      "id": 1573,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 22,
+      "name": "STB Glassy BBD Organ"
+    },
+    {
+      "id": 1574,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "STB Slow Tape Ensemble"
+    },
+    {
+      "id": 1575,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "STB Angelic Vox+Str"
+    },
+    {
+      "id": 1576,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "STB Octave Bass String"
+    },
+    {
+      "id": 1577,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 22,
+      "name": "STB Shimmer Chorus Bed"
+    },
+    {
+      "id": 1578,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 10,
+      "name": "STB LoFi Cassette Str"
+    },
+    {
+      "id": 1579,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "STB Wide Space Choir"
+    },
+    {
+      "id": 1580,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "STB Dry Studio Strings"
+    },
+    {
+      "id": 1581,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "STB Plucked String Ens"
+    },
+    {
+      "id": 1582,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "STB Cathedral BrassEns"
+    },
+    {
+      "id": 1583,
+      "engineId": 76,
+      "engineName": "STRING-BBD",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 9,
+      "name": "STB Warm Duo Ensemble"
+    },
+    {
+      "id": 1584,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "STR Bowed Glass Freeze"
+    },
+    {
+      "id": 1585,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "STR Brass Horizon Pad"
+    },
+    {
+      "id": 1586,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 25,
+      "name": "STR Choral Time Drift"
+    },
+    {
+      "id": 1587,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 22,
+      "name": "STR Bell Grain Pluck"
+    },
+    {
+      "id": 1588,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 9,
+      "name": "STR Organ Cloud Keys"
+    },
+    {
+      "id": 1589,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "STR Deep Cello Stretch"
+    },
+    {
+      "id": 1590,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "STR Frozen Spectral Sea"
+    },
+    {
+      "id": 1591,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "STR Octave Shimmer Lead"
+    },
+    {
+      "id": 1592,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "STR Sub-Octave Drone"
+    },
+    {
+      "id": 1593,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 16,
+      "name": "STR Reverse Glass Sweep"
+    },
+    {
+      "id": 1594,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 25,
+      "name": "STR Ethereal Vox Halo"
+    },
+    {
+      "id": 1595,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "STR Micro Grain Pulse"
+    },
+    {
+      "id": 1596,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "STR Velvet Fourth Bed"
+    },
+    {
+      "id": 1597,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "STR Electric Bell Keys"
+    },
+    {
+      "id": 1598,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 22,
+      "name": "STR Brass Choir Swell"
+    },
+    {
+      "id": 1599,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "STR Time-Warp Metallic"
+    },
+    {
+      "id": 1600,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "STR Cathedral OrganAir"
+    },
+    {
+      "id": 1601,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 15,
+      "name": "STR Chattered Bell Hit"
+    },
+    {
+      "id": 1602,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "STR Dark Wood Texture"
+    },
+    {
+      "id": 1603,
+      "engineId": 77,
+      "engineName": "STRETCH-RESYN",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "STR Infinite Dreamscape"
     }
   ]
 }

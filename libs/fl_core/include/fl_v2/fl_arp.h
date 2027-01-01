@@ -125,21 +125,31 @@ typedef struct fl_arp {
     uint8_t              rsv[3];
 } fl_arp_t;
 
+/** Initialize an arpeggiator instance with explicit sample rate and PRNG seed. [Control thread] */
 void fl_arp_init(fl_arp_t *arp, double sample_rate, uint32_t seed);
+/** Reset playback cursors, active notes, and held buffer. [RT-safe] */
 void fl_arp_reset(fl_arp_t *arp);
+/** Apply validated arpeggiator configuration (mode, octaves, strum, humanize, chord memory). [Control/RT] */
 void fl_arp_set_config(fl_arp_t *arp, const fl_arp_config_t *cfg);
+/** Push a held MIDI note into the arpeggiator chord buffer. [RT-safe] */
 void fl_arp_note_on(fl_arp_t *arp, uint8_t note, uint8_t velocity);
+/** Release a held MIDI note (honors Latch mode when active). [RT-safe] */
 void fl_arp_note_off(fl_arp_t *arp, uint8_t note);
+/** Release all sounding arp notes on `track` and clear held notes. [RT-safe] */
 void fl_arp_clear_notes(fl_arp_t *arp, fl_core_t *core, uint32_t track);
 
-/* Advance arpeggiator by `frames` audio samples, emitting note on/off events
- * for `track` into `core`. Strictly zero allocation and zero globals. */
+/**
+ * Advance arpeggiator by `frames` audio samples, emitting note on/off events
+ * for `track` into `core`. [RT-safe: zero allocation, zero globals]
+ */
 void fl_arp_process_block(fl_arp_t *arp, fl_core_t *core,
                           uint32_t track, uint32_t frames);
 
-/* Schema-validated FLA3 v2 (accepts v1) little-endian TLV codec with IEEE 802.3 CRC-32. */
+/** Return human-readable name for arp mode `0..29` (e.g. "UP", "ACID303"). [Thread-safe] */
 const char *fl_arp_mode_name(uint32_t mode);
+/** Encode arp config into schema-validated FLA3 v2 TLV with IEEE CRC-32. [Control thread] */
 size_t fl_arp_save_tlv(const fl_arp_t *arp, uint8_t *buf, size_t cap);
+/** Decode FLA3 v1/v2 TLV buffer into `arp` with bounds and CRC checks. [Control thread] */
 fl_arp_tlv_status_t fl_arp_load_tlv(fl_arp_t *arp, const uint8_t *buf, size_t len);
 
 #ifdef __cplusplus

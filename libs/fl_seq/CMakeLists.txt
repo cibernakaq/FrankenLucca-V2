@@ -19,6 +19,10 @@ add_library(fl_seq STATIC
     src/fl_seq_phrases_data_a.c
     src/fl_seq_phrases_data_b.c
     src/fl_seq_phrases_data_c.c
+    src/fl_gen_rules.c
+    src/fl_live_gen.c
+    src/fl_text_seed.c
+    src/fl_live_gen_tlv.c
 )
 add_library(fl::seq ALIAS fl_seq)
 

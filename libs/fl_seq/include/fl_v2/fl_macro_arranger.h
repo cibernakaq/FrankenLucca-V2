@@ -118,6 +118,7 @@ void                 fl_macro_arranger_reset(fl_macro_arranger_t *arr, uint32_t 
 const char *fl_arr_speac_name(fl_arr_speac_t speac);
 const char *fl_arr_form_name(fl_arr_form_preset_t form);
 float       fl_arr_eval_tension(const fl_arr_section_t *sec, float u_01);
+/** Core API `fl_arr_eval_bpm` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 float       fl_arr_eval_bpm(const fl_arr_section_t *sec, float u_01);
 
 /* Section & form programming */
@@ -127,14 +128,17 @@ int      fl_macro_arranger_load_form_preset(fl_macro_arranger_t *arr,
                                             fl_arr_form_preset_t form,
                                             float base_bpm, uint8_t root_pc,
                                             fl_gen_scale_t scale, uint32_t seed);
+/** Schema-validated serializer/parser `fl_macro_arranger_parse_blueprint`. [Control thread] */
 int      fl_macro_arranger_parse_blueprint(fl_macro_arranger_t *arr,
                                            const char *blueprint,
                                            float base_bpm, uint8_t root_pc,
                                            fl_gen_scale_t scale, uint32_t seed);
+/** Update configuration or parameter state via `fl_macro_arranger_set_section`. [Control/RT] */
 int      fl_macro_arranger_set_section(fl_macro_arranger_t *arr, uint32_t idx,
                                        const fl_arr_section_t *sec);
 int      fl_macro_arranger_get_section(const fl_macro_arranger_t *arr, uint32_t idx,
                                        fl_arr_section_t *out_sec);
+/** Return item count reported by `fl_macro_arranger_section_count`. [Thread-safe] */
 uint32_t fl_macro_arranger_section_count(const fl_macro_arranger_t *arr);
 uint32_t fl_macro_arranger_total_bars(const fl_macro_arranger_t *arr);
 
@@ -146,6 +150,7 @@ void fl_macro_arranger_set_playing(fl_macro_arranger_t *arr, int playing, fl_cor
 int  fl_macro_arranger_is_playing(const fl_macro_arranger_t *arr);
 int  fl_macro_arranger_jump_section(fl_macro_arranger_t *arr, uint32_t section_idx,
                                     fl_core_t *core);
+/** Process an audio block through `fl_macro_arranger_process_block`. [RT-safe] */
 void fl_macro_arranger_process_block(fl_macro_arranger_t *arr, fl_core_t *core,
                                      uint32_t frames);
 void fl_macro_arranger_get_telemetry(const fl_macro_arranger_t *arr,

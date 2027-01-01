@@ -35,6 +35,7 @@ size_t fl_meta_preset_save(const fl_core_t *core, const fl_seq_t *seq,
                            const fl_meta_preset_info_t *info,
                            uint8_t *buf, size_t capacity);
 
+/** Schema-validated serializer/parser `fl_meta_preset_load`. [Control thread] */
 fl_tlv_status_t fl_meta_preset_load(fl_core_t *core, fl_seq_t *seq,
                                     const uint8_t *buf, size_t len,
                                     fl_meta_preset_info_t *out_info);

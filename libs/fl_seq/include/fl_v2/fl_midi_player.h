@@ -30,6 +30,7 @@ typedef enum fl_midi_status {
 
 typedef struct fl_midi_player fl_midi_player_t;
 
+/** Allocate and initialize a new instance via `fl_midi_player_create` (`NULL` on error). [Control thread] */
 fl_midi_player_t *fl_midi_player_create(double sample_rate);
 void              fl_midi_player_destroy(fl_midi_player_t *player);
 
@@ -38,15 +39,19 @@ fl_midi_status_t  fl_midi_player_load_smf(fl_midi_player_t *player,
                                           const uint8_t *data, size_t len);
 void              fl_midi_player_clear(fl_midi_player_t *player);
 
+/** Update configuration or parameter state via `fl_midi_player_set_playing`. [Control/RT] */
 void     fl_midi_player_set_playing(fl_midi_player_t *player, int playing, fl_core_t *core);
 int      fl_midi_player_is_playing(const fl_midi_player_t *player);
 void     fl_midi_player_set_loop(fl_midi_player_t *player, int loop);
+/** Update configuration or parameter state via `fl_midi_player_set_tempo_scale`. [Control/RT] */
 void     fl_midi_player_set_tempo_scale(fl_midi_player_t *player, float scale_025_40);
 void     fl_midi_player_seek_sec(fl_midi_player_t *player, double time_sec, fl_core_t *core);
 
+/** Return item count reported by `fl_midi_player_event_count`. [Thread-safe] */
 uint32_t fl_midi_player_event_count(const fl_midi_player_t *player);
 double   fl_midi_player_duration_sec(const fl_midi_player_t *player);
 double   fl_midi_player_position_sec(const fl_midi_player_t *player);
+/** Core API `fl_midi_player_notes_fired` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 uint64_t fl_midi_player_notes_fired(const fl_midi_player_t *player);
 
 /* RT-safe block dispatcher (zero malloc, zero locks). */

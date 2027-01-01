@@ -136,44 +136,74 @@ typedef struct fl_seq {
     fl_seq_pending_micro_t   pending_micro[FL_SEQ_MAX_PENDING_OFFS];
 } fl_seq_t;
 
+/** Allocate and initialize a 1024-step x 8-track sequencer instance. [Control thread] */
 fl_seq_t *fl_seq_create(double sample_rate, uint32_t seed);
+/** Destroy sequencer instance (`NULL` safe). [Control thread] */
 void      fl_seq_destroy(fl_seq_t *seq);
+/** Clear all tracks, pending events, and re-seed deterministic PRNG. [Control thread] */
 void      fl_seq_reset(fl_seq_t *seq, uint32_t seed);
 
+/** Set sequencer tempo clamped to `[20..300]` BPM. [Control thread] */
 void      fl_seq_set_bpm(fl_seq_t *seq, float bpm);
+/** Get current sequencer BPM. [Thread-safe on owning thread] */
 float     fl_seq_get_bpm(const fl_seq_t *seq);
+/** Set 16th-note swing ratio (`0.0..0.45`). [Control thread] */
 void      fl_seq_set_swing(fl_seq_t *seq, float swing_0_45);
+/** Get current swing ratio (`0.0..0.45`). [Control thread] */
 float     fl_seq_get_swing(const fl_seq_t *seq);
+/** Start or stop transport; stopping flushes pending offs/ratchets on `core`. [Owning thread] */
 void      fl_seq_set_playing(fl_seq_t *seq, int playing, fl_core_t *core);
+/** Query transport playing state (`0` or `1`). Owning thread or triple-buffered slot only. */
 int       fl_seq_is_playing(const fl_seq_t *seq);
+/** Update deterministic xoshiro128+ PRNG seed. [Control thread] */
 void      fl_seq_set_seed(fl_seq_t *seq, uint32_t seed);
+/** Activate/deactivate live performance FILL flag for trig conditions. [Control/RT] */
 void      fl_seq_set_fill(fl_seq_t *seq, int active);
+/** Query live FILL flag (`0` or `1`). [RT-safe] */
 int       fl_seq_get_fill(const fl_seq_t *seq);
+/** Return short label for conditional trigger enum `0..16`. [Thread-safe] */
 const char *fl_seq_trig_cond_name(fl_trig_cond_t cond);
 
+/** Set polymetric track length (`1..1024`). [Control thread] */
 int       fl_seq_set_track_length(fl_seq_t *seq, uint32_t track, uint32_t length);
+/** Set per-track clock multiplier/divider (`1..16` / `1..16`). [Control thread] */
 int       fl_seq_set_track_clock(fl_seq_t *seq, uint32_t track, uint8_t mul, uint8_t div);
+/** Mute/unmute sequencer track (`0..7`). [Control thread] */
 int       fl_seq_set_track_mute(fl_seq_t *seq, uint32_t track, int muted);
+/** Set per-track MIDI note transpose (`-48..+48` semitones). [Control thread] */
 int       fl_seq_set_track_transpose(fl_seq_t *seq, uint32_t track, int8_t semitones);
+/** Set step play direction (`FWD`, `REV`, `PINGPONG`, `RANDOM`). [Control thread] */
 int       fl_seq_set_track_dir(fl_seq_t *seq, uint32_t track, fl_seq_dir_t dir);
+/** Set asymmetric Aksak metric preset (`FL_AKSAK_*`). [Control thread] */
 int       fl_seq_set_track_aksak(fl_seq_t *seq, uint32_t track, uint8_t aksak_mode);
+/** Set live stutter loop window (`len = 0` disables window). [Control thread] */
 int       fl_seq_set_track_loop(fl_seq_t *seq, uint32_t track, uint16_t start, uint16_t len);
+/** Apply live velocity bias, probability multiplier, and gate multiplier. [Control thread] */
 int       fl_seq_set_track_live_bias(fl_seq_t *seq, uint32_t track, int8_t vel_bias,
                                      float prob_scale, float gate_scale);
+/** Configure chord-condition follower lane. [Control thread] */
 int       fl_seq_set_chord_cond(fl_seq_t *seq, const fl_chord_cond_t *cc);
+/** Configure contrapuntal canon delay lane. [Control thread] */
 int       fl_seq_set_canon_lane(fl_seq_t *seq, const fl_canon_lane_t *canon);
+/** Return direction name string (`FWD`, `REV`, `PING`, `RAND`). [Thread-safe] */
 const char *fl_seq_dir_name(fl_seq_dir_t dir);
+/** Write validated step data into `(track, step)`. [Control thread] */
 int       fl_seq_set_step(fl_seq_t *seq, uint32_t track, uint32_t step, const fl_seq_step_t *data);
+/** Read step data from `(track, step)` into `*out`. [Control thread] */
 int       fl_seq_get_step(const fl_seq_t *seq, uint32_t track, uint32_t step, fl_seq_step_t *out);
+/** Clear all steps on `track`. [Control thread] */
 void      fl_seq_clear_track(fl_seq_t *seq, uint32_t track);
+/** Return current playhead step index on `track`. [RT-safe on owning thread] */
 uint32_t  fl_seq_track_step_index(const fl_seq_t *seq, uint32_t track);
+/** Return total notes fired since reset. [RT-safe on owning thread] */
 uint64_t  fl_seq_notes_triggered(const fl_seq_t *seq);
 
-/* RT-safe block processor: zero malloc, zero locks, zero I/O. */
+/** RT-safe block processor: zero malloc, zero locks, zero I/O. Triple-buffer owned. */
 void fl_seq_process_block(fl_seq_t *seq, fl_core_t *core, uint32_t frames);
 
-/* Versioned little-endian FLS2 TLV serialization with IEEE CRC-32 validation. */
+/** Encode sequencer state as versioned little-endian FLS2 TLV with IEEE CRC-32. [Control thread] */
 size_t          fl_seq_save_tlv(const fl_seq_t *seq, uint8_t *buf, size_t capacity);
+/** Decode and validate FLS2 TLV snapshot into `seq`. [Control thread] */
 fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len);
 
 #ifdef __cplusplus

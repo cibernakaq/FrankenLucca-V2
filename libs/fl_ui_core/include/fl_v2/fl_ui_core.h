@@ -119,30 +119,38 @@ typedef struct fl_ui_cmd_list {
 typedef struct fl_ui fl_ui_t;
 
 fl_ui_t         *fl_ui_create(void);
+/** Destroy an instance created by `fl_ui_destroy` (`NULL` safe). [Control thread] */
 void             fl_ui_destroy(fl_ui_t *ui);
 
 void             fl_ui_set_page(fl_ui_t *ui, fl_ui_page_t page);
+/** Query current state or metadata via `fl_ui_get_page`. [Thread-safe] */
 fl_ui_page_t     fl_ui_get_page(const fl_ui_t *ui);
 
 void             fl_ui_set_palette(fl_ui_t *ui, fl_ui_palette_t pal);
+/** Query current state or metadata via `fl_ui_get_palette`. [Thread-safe] */
 fl_ui_palette_t  fl_ui_get_palette(const fl_ui_t *ui);
 
 void             fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode);
+/** Query current state or metadata via `fl_ui_get_vis_mode`. [Thread-safe] */
 fl_ui_vis_mode_t fl_ui_get_vis_mode(const fl_ui_t *ui);
 
 void             fl_ui_set_show_nav_tabs(fl_ui_t *ui, int show);
+/** Query current state or metadata via `fl_ui_get_show_nav_tabs`. [Thread-safe] */
 int              fl_ui_get_show_nav_tabs(const fl_ui_t *ui);
 
 void             fl_ui_set_subpage(fl_ui_t *ui, uint32_t sub);
+/** Query current state or metadata via `fl_ui_get_subpage`. [Thread-safe] */
 uint32_t         fl_ui_get_subpage(const fl_ui_t *ui);
 uint32_t         fl_ui_subpage_count(fl_ui_page_t page);
 void             fl_ui_step_page(fl_ui_t *ui, int32_t delta);
 
+/** Return static display name string from `fl_ui_palette_name`. [Thread-safe] */
 const char      *fl_ui_palette_name(fl_ui_palette_t pal);
 
 void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                        fl_ui_cmd_list_t *out_list);
 
+/** Core API `fl_ui_touch` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 int  fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
                  fl_ui_touch_kind_t kind, float x_960, float y_600);
 

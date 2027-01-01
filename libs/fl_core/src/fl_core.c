@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FL_V2_VERSION_STR     "2.0.0"
+#define FL_V2_VERSION_STR     "2.1.0"
 #define FL_V2_MIN_SAMPLE_RATE 8000.0
 #define FL_V2_MAX_SAMPLE_RATE 384000.0
 

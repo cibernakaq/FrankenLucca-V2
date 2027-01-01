@@ -17,7 +17,8 @@ extern "C" {
 #define FL_PRESET_W5_COUNT       220u
 #define FL_PRESET_W6_COUNT       20u
 #define FL_PRESET_G1_COUNT       80u
-#define FL_PRESET_COUNT          (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_W5_COUNT + FL_PRESET_W6_COUNT + FL_PRESET_G1_COUNT)
+#define FL_PRESET_H4_COUNT       100u
+#define FL_PRESET_COUNT          (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_W5_COUNT + FL_PRESET_W6_COUNT + FL_PRESET_G1_COUNT + FL_PRESET_H4_COUNT)
 #define FL_PRESETS_PER_ENGINE    20u
 #define FL_PRESET_BANK_SIZE      80u
 
@@ -56,9 +57,11 @@ typedef struct fl_preset {
     float       fx_p2;
 } fl_preset_t;
 
+/** Return item count reported by `fl_preset_count`. [Thread-safe] */
 uint32_t            fl_preset_count(void);
 const fl_preset_t  *fl_preset_get(uint32_t index);
 const fl_preset_t  *fl_preset_find_by_name(const char *name);
+/** Return static display name string from `fl_preset_category_name`. [Thread-safe] */
 const char         *fl_preset_category_name(fl_preset_category_t cat);
 int                 fl_preset_apply(fl_core_t *core, uint32_t index);
 size_t              fl_preset_export_tlv(uint32_t index, double sample_rate,

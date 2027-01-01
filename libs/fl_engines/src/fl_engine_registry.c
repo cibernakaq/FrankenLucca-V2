@@ -78,7 +78,12 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_wseq,
     &fl_vtable_slice,
     &fl_vtable_mi_beads,
-    &fl_vtable_userdsp
+    &fl_vtable_userdsp,
+    &fl_vtable_voxsing,
+    &fl_vtable_x0x_kit,
+    &fl_vtable_sid8580,
+    &fl_vtable_string_bbd,
+    &fl_vtable_stretch_resyn
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

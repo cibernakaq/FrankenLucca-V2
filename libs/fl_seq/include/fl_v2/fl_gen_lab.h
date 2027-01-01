@@ -149,6 +149,7 @@ int fl_gen_edit_track(fl_seq_t *seq, uint32_t track, const fl_gen_edit_params_t 
 uint64_t fl_gen_aksak64_mask(const uint8_t *group_lens, uint32_t group_count, uint32_t steps);
 int      fl_gen_parse_fl_pat_v2(const char *pat, fl_seq_t *seq, uint32_t track,
                                 uint8_t root_note, fl_gen_scale_t scale);
+/** Core API `fl_gen_generate_priority` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 int      fl_gen_generate_priority(fl_seq_t *seq, uint32_t track, const fl_gen_config_t *cfg);
 int      fl_gen_macro_compose(fl_seq_t *seq, uint32_t seed, uint8_t root_note,
                               fl_gen_scale_t scale, uint32_t bar_steps);

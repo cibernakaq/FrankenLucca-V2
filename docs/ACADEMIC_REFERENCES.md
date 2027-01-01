@@ -1151,3 +1151,42 @@ This document records the peer-reviewed literature, governing equations, discret
   - `SPACE_ECHO`: multi-tap 3-head tape echo with head selector, bandpass feedback damping, wow, and soft saturation.
   - `DUB_DELAY`: stereo ping-pong delay with resonant TPT filter inside the feedback path and bounded `tanh` self-oscillation.
 - **Memory & RT Guarantees:** Every new FX state is caller-owned inside `fl_fx_studio_mem_t`, zero mutable globals, zero heap allocation in `process()`, finite/bounded output clamp (`[-2.0, +2.0]`), and all 16 momentary Punch-In FX in `libs/fl_core/src/fl_perf_layer.c` (covering the 9 core live Punch-In FX + 7 extras) stay click-free and finite.
+
+## 79. Wave H3: Wotja-Inspired Live Generative Music Engine (`libs/fl_seq/src/fl_live_gen*.c`, `fl_gen_rules.c`, `fl_text_seed.c`)
+- **Provenance:** `Apache-2.0` (`CLEAN_ROOM_V2`). Inspired purely by high-level generative music concepts (global mix rules, loop-then-mutate cells, text-to-music seeding, shareable compact mix URIs) with zero proprietary code or assets.
+- **Literature & Mathematical Basis:**
+  1. B. Eno and P. Chilvers, generative ambient rule systems; T. Cole & P. Cole, *Generative Music Systems / Koan / Wotja* architectural concepts (global harmonic rules, follow-leader dependencies, controlled drift, loop-then-mutate repetition).
+  2. D. Tymoczko, *A Geometry of Music: Harmony and Counterpoint in the Extended Common Practice*, Oxford Univ. Press, 2011 (Tonnetz P/L/R triadic voice-leading transforms).
+  3. M. Rohrmeier, "Towards a generative syntax of tonal harmony," *J. Mathematics and Music*, vol. 5, no. 1, pp. 35–53, 2011.
+  4. S. Vigna, "Further scramblings of Marsaglia's xorshift generators," *J. Comput. Appl. Math.*, vol. 315, pp. 175–181, 2017 (`xorshift64*` deterministic per-cell PRNG for `seed_lock` reproducibility).
+- **Guarantees:** Zero mutable globals, zero heap allocation in `step()`/`process()`, compact `144 B` `FLMX` TLV validated with IEEE 802.3 CRC-32 and Base64URL `flmix://` URI round-tripping.
+
+## 80. Singing Vocal Formant & G2P Syllable Engine (`VOXSING-G2P`, Engine 73)
+- **Source:** `libs/fl_engines/src/fl_engine_voxsing.c` (`Apache-2.0`, `CLEAN_ROOM_V2`).
+- **Literature:**
+  1. G. Fant, *Acoustic Theory of Speech Production*, Mouton, 1960 (source–filter glottal excitation + vowel formant table F1–F4).
+  2. D. H. Klatt, "Software for a cascade/parallel formant synthesizer," *J. Acoust. Soc. Am.*, vol. 67, no. 3, pp. 971–995, 1980 (parallel resonant formant bank + breath aspiration noise).
+  3. J. Sundberg, *The Science of the Singing Voice*, Northern Illinois Univ. Press, 1987 (singer's formant cluster ~2.8–3.2 kHz and expressive vibrato modulation).
+- **Discretization & Stability:** PolyBLEP glottal pulse with LF-inspired spectral tilt, 4 parallel ZDF/TPT SVF bandpass formants (`Q` bounded, center frequencies clamped to `< 0.42 * fs`), consonant noise burst gated by syllable clock, DC blocker, `FS`-invariant tuning.
+
+## 81. 12-Piece Note-Mapped Analog Drum Kit (`X0X-KIT`, Engine 74)
+- **Source:** `libs/fl_engines/src/fl_engine_x0x_kit.c` (`Apache-2.0`, `CLEAN_ROOM_V2`).
+- **Literature:**
+  1. J. O. Smith, *Physical Audio Signal Processing*, W3K Publishing, 2010 (damped modal resonators, bridged-T decay envelopes).
+  2. K. Werner, J. Abel, and J. O. Smith, "A physically-informed, circuit-bendable, digital model of the Roland TR-808 bass drum circuit," *Proc. DAFx-14*, 2014 (kick pitch-drop envelope + harmonic click transient).
+  3. V. Välimäki and A. Huovilainen, "Antialiasing oscillators in subtractive synthesis," *IEEE Signal Process. Mag.*, vol. 24, no. 2, pp. 116–125, 2007 (6-oscillator inharmonic metallic hi-hat/ride cluster with bandpass shaping).
+- **Architecture:** GM-friendly chromatic mapping across 12 classic drum voices (BD, RS, SD, CP, LT, CH, MT, OH, HT, CY, CB, TM) with choked hi-hat state, global punch/drive/decay macros, soft `tanh` bus limiting, zero globals/heap.
+
+## 82. 3-Voice Hybrid Chiptune Engine (`SID-8580`, Engine 75)
+- **Source:** `libs/fl_engines/src/fl_engine_sid8580.c` (`Apache-2.0`, `CLEAN_ROOM_V2`).
+- **Literature:**
+  1. V. Välimäki and A. Huovilainen, "Oscillator and filter algorithms for virtual analog synthesis," *Comput. Music J.*, vol. 30, no. 2, pp. 19–31, 2006 (band-limited PolyBLEP sawtooth/pulse PWM, hard sync antialiasing).
+  2. R. Yannes, MOS 6581/8580 architecture specifications (3 oscillators, triangle/saw/pulse/23-bit LFSR noise, ring modulation & hard-sync cross-voice matrix, fast chip-tracker arpeggiator, combined multi-mode resonant filter).
+- **Discretization:** Exact 23-bit Galois LFSR noise (`taps` per 8580 spec scaled to `fs`), ZDF/TPT SVF emulating the cleaner 8580 LP/BP/HP filter blend without excessive DC offset, `FS`-invariant arpeggio tick clock.
+
+## 83. Divide-Down String Machine & BBD Ensemble (`STRING-BBD`, Engine 76) and Spectral Time-Stretch Resynthesizer (`STRETCH-RESYN`, Engine 77)
+- **Sources:** `libs/fl_engines/src/fl_engine_string_bbd.c`, `libs/fl_engines/src/fl_engine_stretch_resyn.c` (`Apache-2.0`, `CLEAN_ROOM_V2`).
+- **Literature:**
+  1. J. Dattorro, "Effect design, Part 2: Delay-line modulation and chorus," *J. Audio Eng. Soc.*, vol. 45, no. 10, pp. 764–788, 1997 (3-phase 120° quadrature BBD ensemble chorus for classic Solina/VP-330 shimmer).
+  2. X. Serra and J. O. Smith, "Spectral modeling synthesis: A sound analysis/synthesis system based on a deterministic plus stochastic decomposition," *Comput. Music J.*, vol. 14, no. 4, pp. 12–24, 1990 (decoupled harmonic partials + filtered residual breath/noise resynthesis with independent time-stretch, spectral freeze, formant shift, and pitch offset).
+- **Stability & Portability:** `STRING-BBD` uses a fixed circular BBD delay line (`<= 2048` floats/voice, zero heap) with 3-phase LFO modulation and VP-330 style vowel filter. `STRETCH-RESYN` runs an additive harmonic bank (16–32 partials) morphing smoothly across spectral snapshots with independent time position/freeze and zero heap allocation in `process()`.

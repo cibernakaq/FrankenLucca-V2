@@ -100,9 +100,11 @@ typedef struct fl_param_desc {
     uint32_t      flags;
 } fl_param_desc_t;
 
+/** Return item count reported by `fl_param_count`. [Thread-safe] */
 uint32_t               fl_param_count(void);
 const fl_param_desc_t *fl_param_get_desc(fl_param_id_t id);
 int                    fl_param_find_by_tag(uint32_t stable_tag, fl_param_id_t *out_id);
+/** Core API `fl_param_sanitize` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 float                  fl_param_sanitize(fl_param_id_t id, float value);
 float                  fl_param_to_normalized(fl_param_id_t id, float plain_value);
 float                  fl_param_from_normalized(fl_param_id_t id, float norm_value);

@@ -76,7 +76,12 @@ static const char *const k_engine_families[FL_ENGINE_REGISTRY_COUNT] = {
     "Dual-Scene Hybrid",/* 69 WSEQ        */
     "Sample & Acoustic",/* 70 SLICE       */
     "Granular & Chaos",/* 71 MI-BEADS    */
-    "Macro & Modular"  /* 72 USER-DSP    */
+    "Macro & Modular",  /* 72 USER-DSP      */
+    "Vocal & Bio",      /* 73 VOXSING-G2P   */
+    "Drums & Organ",    /* 74 X0X-KIT       */
+    "VA & Acid",        /* 75 SID-8580      */
+    "Sample & Acoustic",/* 76 STRING-BBD    */
+    "Spectral & OT"     /* 77 STRETCH-RESYN */
 };
 
 static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
@@ -152,7 +157,12 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "Rate",    "XFade",   "Wave",    "Timbre",  "PitchAmt","Scale",   "Steps",   "Width"   }, /* 69 WSEQ */
     { "Offset",  "Speed",   "Decay",   "Punch",   "Grit",    "Reverse", "Repeat",  "Width"   }, /* 70 SLICE */
     { "Density", "SizeMs",  "Texture", "PitchRnd","Feedbk",  "Color",   "SeedLock","Width"   }, /* 71 MI-BEADS */
-    { "Param1",  "Param2",  "Param3",  "Param4",  "Ratio",   "Fold",    "Tone",    "Width"   }  /* 72 USER-DSP */
+    { "Param1",  "Param2",  "Param3",  "Param4",  "Ratio",   "Fold",    "Tone",    "Width"   }, /* 72 USER-DSP */
+    { "Vowel",   "Syllable","Formant", "Breath",  "Vibrato", "SingerF", "Choir",   "Width"   }, /* 73 VOXSING-G2P */
+    { "Pitch",   "Decay",   "Punch",   "Snap",    "HatTone", "Drive",   "Spread",  "KitMorph"}, /* 74 X0X-KIT */
+    { "Wave",    "PW",      "SyncRing","ArpTbl",  "Filter",  "Reso",    "Drive",   "Width"   }, /* 75 SID-8580 */
+    { "Reg16_8", "Reg4_2",  "Choir",   "Ensemble","EnsRate", "Bright",  "Warmth",  "Width"   }, /* 76 STRING-BBD */
+    { "Corpus",  "Position","Speed",   "Pitch",   "Grain",   "Freeze",  "Tone",    "Width"   }  /* 77 STRETCH-RESYN */
 };
 
 static const char *const k_fx_param_names[FL_FX_TYPE_COUNT][3] = {

@@ -42,3 +42,19 @@
 - `libs/fl_seq/include/fl_v2/fl_seq_phrases.h` + `libs/fl_seq/src/fl_seq_phrases.c` + `fl_seq_phrases_data_{a,b,c}.c` — `Apache-2.0` (`ORIGINAL_SOLO_AUTHORED`, relicensed from V1 `Felucca Unleashed/firmware/src/unleashed/ul_seq_phrases.h` by sole author `cibernakaq`): 72 multi-bar phrases across 8 genres (32..128 steps), strictly engine/preset-agnostic.
 - `libs/fl_engines/src/fl_engine_{wseq,slice,userdsp}.c` + `fl_engine_mi_beads.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): Engines `#69 WSEQ`, `#70 SLICE`, `#71 MI-BEADS`, `#72 USER-DSP` (+80 original presets in `libs/fl_presets/src/fl_presets_bank_s.c`, total `1,504`).
 - `libs/fl_dsp/src/fl_zdf_filter.c`, `libs/fl_core/include/fl_v2/fl_smat.h`, `libs/fl_core/src/fl_voice_{mgr,render}.c`, `libs/fl_core/src/fl_arp.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): `LFO3`, `ENV3`, 2× 16-step Motion Lanes, audio-rate ZDF filter FM, and 30-mode ARP (`FLA3 v2` accepting `v1`).
+
+## Wave H3 — Wotja-Inspired Live Generative Music Engine
+- `libs/fl_seq/include/fl_v2/fl_gen_rules.h` + `libs/fl_seq/src/fl_gen_rules.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): global mix rules, Tonnetz P/L/R transformations, Markov pitch weights, `avoid_pc_mask`, `evolve_drift`, `seed_lock`, `xorshift64*`.
+- `libs/fl_seq/include/fl_v2/fl_live_gen.h` + `libs/fl_seq/src/fl_live_gen.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): live generative voice roles (`FREE`/`FOLLOW_PITCH`/`FOLLOW_CHORD`/`FOLLOW_RHYTHM`), styles (`PATTERN`/`AMBIENT`/`DRONE`/`RHYTHMIC`/`REPEATER`), loop-then-mutate, 8 bar-quantized scenes.
+- `libs/fl_seq/include/fl_v2/fl_text_seed.h` + `libs/fl_seq/src/fl_text_seed.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): deterministic Text-to-Music + Burroughs/Eno cut-up generator.
+- `libs/fl_seq/src/fl_live_gen_tlv.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): compact `144 B` `FLMX` TLV + IEEE CRC-32 + Base64URL `flmix://` URI codec.
+- `tests/test_live_gen_wotja.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): determinism, follow rules, drift, cut-up, TLV/URI round-trip, corrupt CRC rejection.
+
+## Wave H4 — 5 New Clean-Room Synthesis Engines (`73 → 78`, `1,504 → 1,604` Presets)
+- `libs/fl_engines/src/fl_engine_voxsing.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): `#73 VOXSING-G2P` (PolyBLEP glottis, 4 parallel ZDF formants, G2P syllable sequencer, choir spread).
+- `libs/fl_engines/src/fl_engine_x0x_kit.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): `#74 X0X-KIT` (12-piece note-mapped analog/FM drum kit with choked hats).
+- `libs/fl_engines/src/fl_engine_sid8580.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): `#75 SID-8580` (3-voice chiptune, 23-bit LFSR noise, ring/sync, chip arp, 8580-style ZDF filter).
+- `libs/fl_engines/src/fl_engine_string_bbd.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): `#76 STRING-BBD` (divide-down string/choir machine + 3-phase 120° BBD ensemble chorus).
+- `libs/fl_engines/src/fl_engine_stretch_resyn.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): `#77 STRETCH-RESYN` (harmonic+residual SMS time-stretch/freeze/formant-shift resynthesizer).
+- `libs/fl_presets/src/fl_presets_bank_t.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): 100 original calibrated factory presets (`1504..1603`, 20 per engine `#73..#77`; total `1,604`).
+- `tests/test_fuzz_formats.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): 1,600 deterministic malformed `.syx`/`.sf2`/`.sfz`/`.mid`/`.wasm` fuzz tests.

@@ -122,3 +122,10 @@ En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza *
 | **`V2-D`** | RPi 5 / CM5 `DRM/KMS + GLES3`, DAW GUI nativa (`CLAP`/`VST3`) con `fl_ui_core`, `/demo/` Emscripten WASM real | Completo ✅ |
 | **`V2-E`** | Sitio Web *Flagship* (`56` motores, `1,120` presets, captura real `OPD2514`, `/demo/` WASM real `809 KB`), matriz `V1 vs V2` y manuales/cookbook (`docs-craft`) | Completo ✅ |
 | **`V2-F`** | Paridad total `Studio Pro 2.0.0-beta3` (`versionCode=11`): `FLM2` Meta-Presets (`16` kits), SMF `.mid` export/player, `FILL` + inspector `17` Trig Conds, `14` temas chasis, navegador Surge 3-col, `JOIN` catch knobs, pads `4×4` velocidad, `8` perfiles MIDI y `Live Concert Lock` | Completo ✅ |
+| **`v2.0.0 Gold`** | `73` motores, `1,504` presets, `59` FX + `16` Punch-In FX, `72` Pattern Phrases, `30`-mode ARP, `27` temas independientes, `44/44` CTest PASS, QNN Hexagon HTP NPU real | Completo ✅ |
+| **`H1–H6 → v2.1.0`** | Regla permanente `WS` vs. `DECK` + TopBar limpia (`≡ CONTROLS \| WS \| DECK`) + Flujo de señal `1·SEQ/GEN → 7·MIX/MST`, refactor `< 800 LOC` + Doxygen `>= 85%` + fuzzers, motor generativo tipo *Wotja* (`fl_gen_rules`, `FOLLOW`, `REPEATER`, `Text-to-Music`, `FLMIX`), `5` nuevos motores (`73 → 78`, `1,604+` presets), Guía Completa `ENGINE_GUIDE.md` + inspector web enriquecido | En ejecución 🚧 |
+
+## Regla Permanente UX: Separación `WS` vs. `DECK` + Flujo Natural de la Señal
+- **TopBar (`HwMicroTopBar`)**: únicamente telemetría, **`≡ CONTROLS`**, y **dos selectores exclusivos: `WS` | `DECK`** (prohibidas pestañas redundantes `SEQ`, `MOD`, `PRST`, `NPU`).
+- **`WS` (Stage / Live Performance)**: cero scroll, controles seguros en escenario y overlays modales.
+- **`DECK` (Diseño Sonoro Profundo & Composición)**: ordenado estrictamente por flujo de señal: `1·SEQ/GEN → 2·OSC → 3·FLT → 4·ENV → 5·MOD/NPU → 6·FX → 7·MIX/MST`.

@@ -69,6 +69,7 @@ typedef struct fl_tlv_snapshot {
     float          slope_shift;
 } fl_tlv_snapshot_t;
 
+/** Schema-validated serializer/parser `fl_tlv_crc32`. [Control thread] */
 uint32_t        fl_tlv_crc32(const uint8_t *data, size_t len);
 size_t          fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_t capacity);
 fl_tlv_status_t fl_tlv_decode_snapshot(const uint8_t *buf, size_t len, fl_tlv_snapshot_t *out_snap);

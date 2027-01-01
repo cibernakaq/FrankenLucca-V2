@@ -40,12 +40,15 @@ typedef enum fl_cc_tlv_status {
     FL_CC_TLV_ERR_RANGE   = -6
 } fl_cc_tlv_status_t;
 
+/** Core API `fl_cc_learn_clear` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void fl_cc_learn_clear(fl_cc_learn_table_t *tbl);
 int  fl_cc_learn_bind(fl_cc_learn_table_t *tbl, uint8_t channel, uint8_t cc_number,
                       uint16_t param_id, float min_val, float max_val);
+/** Core API `fl_cc_learn_resolve` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 int  fl_cc_learn_resolve(const fl_cc_learn_table_t *tbl, uint8_t channel, uint8_t cc_number,
                          uint8_t cc_value, uint16_t *out_param_id, float *out_val);
 
+/** Schema-validated serializer/parser `fl_cc_learn_save_tlv`. [Control thread] */
 size_t             fl_cc_learn_save_tlv(const fl_cc_learn_table_t *tbl, uint8_t *buf, size_t cap);
 fl_cc_tlv_status_t fl_cc_learn_load_tlv(fl_cc_learn_table_t *tbl, const uint8_t *buf, size_t len);
 

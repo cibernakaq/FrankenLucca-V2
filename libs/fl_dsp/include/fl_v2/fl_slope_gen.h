@@ -38,11 +38,13 @@ typedef struct fl_slope_gen {
     uint8_t         rsv;
 } fl_slope_gen_t;
 
+/** Initialize `fl_slope_gen_init` state for the given sample rate. [Control thread] */
 void fl_slope_gen_init(fl_slope_gen_t *gen, double sample_rate);
 void fl_slope_gen_set_mode(fl_slope_gen_t *gen, fl_slope_mode_t mode);
 void fl_slope_gen_set_params(fl_slope_gen_t *gen, float rate_hz,
                              float shape, float slope,
                              float smooth, float shift);
+/** Core API `fl_slope_gen_gate_on` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void fl_slope_gen_gate_on(fl_slope_gen_t *gen);
 void fl_slope_gen_gate_off(fl_slope_gen_t *gen);
 void fl_slope_gen_process(fl_slope_gen_t *gen, float out4[FL_SLOPE_GEN_OUTS]);

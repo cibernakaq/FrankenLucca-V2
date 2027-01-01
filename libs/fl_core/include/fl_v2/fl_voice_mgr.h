@@ -168,39 +168,49 @@ typedef struct fl_voice_mgr {
     uint32_t                  rr_cursor;
 } fl_voice_mgr_t;
 
+/** Initialize `fl_voice_mgr_init` state for the given sample rate. [Control thread] */
 int      fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
                            const fl_engine_vtable_t *const *engines,
                            uint32_t engine_count);
+/** Destroy an instance created by `fl_voice_mgr_destroy` (`NULL` safe). [Control thread] */
 void     fl_voice_mgr_destroy(fl_voice_mgr_t *mgr);
 void     fl_voice_mgr_set_active_track(fl_voice_mgr_t *mgr, uint32_t track_idx);
 void     fl_voice_mgr_set_track_enabled(fl_voice_mgr_t *mgr, uint32_t track_idx, uint8_t enabled);
+/** Update configuration or parameter state via `fl_voice_mgr_set_track_mix`. [Control/RT] */
 void     fl_voice_mgr_set_track_mix(fl_voice_mgr_t *mgr, uint32_t track_idx,
                                     uint32_t field, float value);
 void     fl_voice_mgr_set_track_part(fl_voice_mgr_t *mgr, uint32_t track_idx,
                                      uint8_t part_mode, uint8_t midi_ch,
                                      uint8_t key_lo, uint8_t key_hi);
+/** Update configuration or parameter state via `fl_voice_mgr_set_route_follow`. [Control/RT] */
 void     fl_voice_mgr_set_route_follow(fl_voice_mgr_t *mgr, uint8_t enabled);
 void     fl_voice_mgr_set_param(fl_voice_mgr_t *mgr, fl_param_id_t id, float value);
 void     fl_voice_mgr_set_track_param(fl_voice_mgr_t *mgr, uint32_t track_idx,
                                       fl_param_id_t id, float value);
+/** Update configuration or parameter state via `fl_voice_mgr_set_smat_slot`. [Control/RT] */
 void     fl_voice_mgr_set_smat_slot(fl_voice_mgr_t *mgr, uint32_t slot,
                                     fl_mod_src_t src, fl_mod_dst_t dst,
                                     fl_mod_src_t via_src, float amount);
+/** Update configuration or parameter state via `fl_voice_mgr_set_track_smat_slot_ex`. [Control/RT] */
 void     fl_voice_mgr_set_track_smat_slot_ex(fl_voice_mgr_t *mgr, uint32_t track_idx,
                                              uint32_t slot, fl_mod_src_t src,
                                              fl_mod_dst_t dst, fl_mod_src_t via_src,
                                              float amount, fl_mod_curve_t curve,
                                              fl_mod_polarity_t polarity, uint8_t bypass);
+/** Update configuration or parameter state via `fl_voice_mgr_set_mseg_node`. [Control/RT] */
 void     fl_voice_mgr_set_mseg_node(fl_voice_mgr_t *mgr, uint32_t idx, const fl_mseg_node_t *node);
 void     fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, float velocity_01);
 void     fl_voice_mgr_note_on_track(fl_voice_mgr_t *mgr, uint32_t track_idx,
                                     uint8_t channel, uint8_t note, float velocity_01);
+/** Core API `fl_voice_mgr_note_off` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void     fl_voice_mgr_note_off(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note);
 void     fl_voice_mgr_all_notes_off(fl_voice_mgr_t *mgr);
 void     fl_voice_mgr_mpe_pitch(fl_voice_mgr_t *mgr, uint8_t channel, float semitones);
+/** Core API `fl_voice_mgr_mpe_pressure` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void     fl_voice_mgr_mpe_pressure(fl_voice_mgr_t *mgr, uint8_t channel, float pressure_01);
 void     fl_voice_mgr_mpe_slide(fl_voice_mgr_t *mgr, uint8_t channel, float slide_01);
 void     fl_voice_mgr_mod_wheel(fl_voice_mgr_t *mgr, uint8_t channel, float mod_01);
+/** Return item count reported by `fl_voice_mgr_active_count`. [Thread-safe] */
 uint32_t fl_voice_mgr_active_count(const fl_voice_mgr_t *mgr);
 void     fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
                                     float *trk_l[FL_MAX_TRACKS],
@@ -208,6 +218,7 @@ void     fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
                                     uint8_t trk_active[FL_MAX_TRACKS],
                                     uint32_t trk_voices[FL_MAX_TRACKS],
                                     uint32_t frames);
+/** Core API `fl_voice_mgr_render` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 void     fl_voice_mgr_render(fl_voice_mgr_t *mgr, float *out_l, float *out_r, uint32_t frames);
 
 #ifdef __cplusplus

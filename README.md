@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.0.0 Gold`)
+# FrankenLucca V2 Core (`v2.1.0`)
 
 **Clean-room, multi-instance C11/C++17 synthesizer workstation core — `Apache-2.0`, `0%` GPL/AGPL/LGPL.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![Engines](https://img.shields.io/badge/Engines-73-00b894.svg)](docs/reference/ENGINES_AND_PARAMS.md)
+[![Engines](https://img.shields.io/badge/Engines-78-00b894.svg)](docs/reference/ENGINE_GUIDE.md)
 [![Presets](https://img.shields.io/badge/Presets-1%2C504-0984e3.svg)](docs/reference/ENGINES_AND_PARAMS.md)
 [![Studio FX](https://img.shields.io/badge/Studio%20FX-59%20%2B%2016%20Punch--In-fdcb6e.svg)](docs/ACADEMIC_REFERENCES.md)
 [![Zero GPL](https://img.shields.io/badge/Zero--GPL%20Audit-0%20Violations-2ecc71.svg)](tools/audit_zero_gpl.py)
@@ -32,7 +32,7 @@ Every subsystem, UI page, and manual chapter follows the acoustic signal flow:
 
 ```text
 MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, WORK/FORM)
-  → OSC / ENGINE A+B (73 clean-room engines, cross-morph, ROMPLER-SF 19 CC0 .sf2)
+  → OSC / ENGINE A+B (78 clean-room engines, cross-morph, ROMPLER-SF 19 CC0 .sf2)
   → FILTERS (Dual ZDF 1–2, 9 topologies, audio-rate FM)
   → AMP & ENVS (ADSR, ENV3, MSEG)
   → MOD (LFO1–3, Motion Lanes x2, Quad SlopeGen, SMAT 40, NPU Latent XY)
@@ -43,12 +43,12 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, WORK/FORM)
 
 ---
 
-## Key Specifications (`v2.0.0 Gold`)
+## Key Specifications (`v2.1.0`)
 
 | Subsystem | V2 Gold Spec |
 |---|---|
-| **Synthesis Engines** | **73** orthogonal engines (incl. `TIDAL-DS` Dual-Scene 12-osc, `WSEQ`, `SLICE`, `MI-BEADS`, `USER-DSP` WASM3, `FM6-DX`, `PROPHET-R4`, `MI-BRAIDS/RINGS/WARPS/PLAITS/ELEMENTS`, `ROMPLER-SF`) |
-| **Factory Presets** | **1,504** audited presets + **16** `FLM2` multi-track meta-presets |
+| **Synthesis Engines** | **78** orthogonal engines (see [ENGINE_GUIDE.md](docs/reference/ENGINE_GUIDE.md) for summaries, best instruments & limitations — incl. `TIDAL-DS`, `VOXSING-G2P`, `X0X-KIT`, `SID-8580`, `STRING-BBD`, `STRETCH-RESYN`, `WSEQ`, `SLICE`, `MI-BEADS`, `USER-DSP`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`) |
+| **Factory Presets** | **1,604** audited presets + **16** `FLM2` multi-track meta-presets |
 | **CC0 Acoustic Assets** | **19** CC0 `.sf2` SoundFonts (`assets/soundpacks/sf2_cc0/`) + CC0 WAV samples (`PIANO`, `FLUTE`, `SAX`) |
 | **Studio FX & Live Perf** | **59** stereo FX processors + **3** Send/Return buses + **16** momentary `HOLD=FX` Punch-In FX |
 | **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **25** `GEN LAB` algos, **72** engine/preset-agnostic Pattern Phrases (8 genres), `fl_macro_arranger` (`WORK/FORM`), SMF `.mid` In/Out |
@@ -102,6 +102,7 @@ cmake --build build-wasm --parallel
 - [x] **Wave G3:** 24-PPQN MIDI Clock Sync (`0xF8/FA/FB/FC`), `FLC1` CC Learn TLV, CLAP Poly AT / CC 120
 - [x] **Wave G4:** 19 CC0 `.sf2` SoundFonts + `FLZ1` lossless state/pack compression
 - [x] **Wave G5–G6:** READMEs, mobile-responsive `site/`, WASM `/demo/` rebuild, automated GitHub Releases (`v2.0.0 Gold`)
+- [x] **Wave H1–H6 (`v2.1.0`):** `WS | DECK` topbar rule, `<= 800 LOC` modularization + Doxygen `99.6%` + format fuzzers, Wotja-inspired live generative core (`flmix://` URI + cut-up text seed), 5 new engines (`78` / `1,604`), `46/46` CTest PASS, full [`ENGINE_GUIDE.md`](docs/reference/ENGINE_GUIDE.md) & interactive sticky website inspector
 - [ ] **Post-2.0:** Hardware enclosure & `PREEMPT_RT` field kit on Raspberry Pi 5 / CM5, community WASM chip hub
 
 ---

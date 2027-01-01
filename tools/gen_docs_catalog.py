@@ -7,6 +7,8 @@ import json
 import re
 from pathlib import Path
 
+from engine_guide_data import ENGINE_GUIDE_DATA
+
 ROOT = Path(__file__).resolve().parent.parent
 
 ENGINE_NOTES = {
@@ -83,6 +85,11 @@ ENGINE_NOTES = {
     "slice": "Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop.",
     "mi_beads": "Clean-room Roads 2001 polyphonic granular texture cloud with seed lock, pitch drift, freeze, and stereo scatter.",
     "user_dsp": "Sandboxed fuel-metered WebAssembly (wasm3) user DSP oscillator host with fallback clean FM carrier.",
+    "voxsing": "Clean-room singing vocal synthesizer with LF glottal pulse, 5-band Klatt formants, G2P syllables & choir spread.",
+    "x0x_kit": "12-piece note-mapped analog/FM drum kit (BD to TM) with choked hi-hats and soft-limited drum bus.",
+    "sid8580": "3-voice hybrid chiptune engine with 23-bit LFSR noise, ring/sync cross-mod, chip arp & 8580 ZDF filter.",
+    "string_bbd": "Divide-down string & VP-330 choir machine feeding a classic 3-phase 120-degree BBD ensemble chorus.",
+    "stretch_resyn": "Spectral time-stretch & residual SMS resynthesizer with independent position, speed, pitch & instant freeze.",
 }
 
 CATEGORIES = [
@@ -154,6 +161,11 @@ def parse_engines() -> list[dict]:
     for idx, sym in enumerate(order):
         slug, label = vtable_names.get(sym, (sym, sym.upper()))
         key = slug.removeprefix("fl.").replace("polyblep.smoke", "polyblep").replace("plate_2d", "plate2d")
+        guide = ENGINE_GUIDE_DATA.get(idx)
+        if guide is None:
+            raise ValueError(f"Missing ENGINE_GUIDE_DATA entry for engine ID {idx} ({label})")
+        summary = str(guide["summary"])
+        desc = ENGINE_NOTES.get(key, ENGINE_NOTES.get(slug, summary))
         engines.append(
             {
                 "id": idx,
@@ -161,7 +173,11 @@ def parse_engines() -> list[dict]:
                 "name": label,
                 "family": families[idx] if idx < len(families) else "Other",
                 "macros": macros[idx] if idx < len(macros) else [f"M{i+1}" for i in range(8)],
-                "description": ENGINE_NOTES.get(key, ENGINE_NOTES.get(slug, "Clean-room Apache-2.0 synthesis engine.")),
+                "description": desc,
+                "summary": summary,
+                "features": list(guide["features"]),
+                "bestFor": list(guide["bestFor"]),
+                "limitations": list(guide["limitations"]),
             }
         )
     return engines
@@ -286,12 +302,71 @@ def write_json(engines: list[dict], params: list[dict], presets: list[dict], fx_
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
+def write_engine_guide(engines: list[dict], presets: list[dict]) -> None:
+    out_path = ROOT / "docs/reference/ENGINE_GUIDE.md"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    counts: dict[int, int] = {}
+    for p in presets:
+        counts[p["engineId"]] = counts.get(p["engineId"], 0) + 1
+
+    lines = [
+        "# FrankenLucca V2 — Synthesis Engine Specification Guide (All 78 Engines)",
+        "",
+        "> Auto-generated from `libs/fl_engines/`, `tools/engine_guide_data.py`, and `libs/fl_presets/` by `tools/gen_docs_catalog.py`. Do not edit manually.",
+        "",
+        "Complete reference sheet covering **Sumilla (Summary)**, **Características (Key Features)**, **Mejores Usos e Instrumentos (Best For)**, **8 Macros (`M1–M8`)**, and **Limitaciones (Limitations & Pairing Tips)** for every clean-room `Apache-2.0` synthesis engine.",
+        "",
+        f"- **Engines:** `{len(engines)}` orthogonal clean-room synthesis engines (`#00..#{len(engines)-1:02d}`)",
+        f"- **Audited Presets:** `{len(presets)}` factory `.rodata` presets",
+        "- **Verification:** ITU-R BS.1770-4 Dual-Regime loudness, 20-dim MFCC diversity, SFDR/no-click QA, `-Werror` / `/W4 /WX`, `0%` GPL.",
+        "",
+        "## Quick-Selector Matrix",
+        "",
+        "| # | Engine | Family | Best Instruments & Uses | Key Limitation / Pairing Tip |",
+        "|---:|---|---|---|---|",
+    ]
+    for e in engines:
+        best = ", ".join(e["bestFor"][:4])
+        lim = e["limitations"][0].replace("|", "/")
+        lines.append(f"| {e['id']:02d} | **{e['name']}** | {e['family']} | {best} | {lim} |")
+
+    fams: list[str] = []
+    for e in engines:
+        if e["family"] not in fams:
+            fams.append(e["family"])
+
+    for fam in fams:
+        lines += ["", f"## Family: {fam}", ""]
+        for e in engines:
+            if e["family"] != fam:
+                continue
+            macs = " · ".join(f"`M{i+1} {m}`" for i, m in enumerate(e["macros"]))
+            lines += [
+                f"### #{e['id']:02d} — {e['name']} (`{e['slug']}`)",
+                "",
+                f"- **Sumilla / Summary:** {e['summary']}",
+                f"- **Presets:** `{counts.get(e['id'], 0)}` audited factory presets",
+                f"- **Best Instruments & Uses:** {', '.join(f'**{b}**' for b in e['bestFor'])}",
+                f"- **Macros:** {macs}",
+                "- **Key Features:**",
+            ]
+            for feat in e["features"]:
+                lines.append(f"  - {feat}")
+            lines.append("- **Limitations & Pairing Tips:**")
+            for lim in e["limitations"]:
+                lines.append(f"  - {lim}")
+            lines.append("")
+
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def main() -> int:
     _, _, fx_list = parse_meta()
     engines = parse_engines()
     params = parse_params()
     presets = parse_presets(engines)
     write_markdown(engines, params, presets)
+    write_engine_guide(engines, presets)
     write_json(engines, params, presets, fx_list)
     print(f"OK [gen_docs_catalog]: {len(engines)} engines, {len(params)} params, {len(presets)} presets, {len(fx_list)} fx")
     return 0

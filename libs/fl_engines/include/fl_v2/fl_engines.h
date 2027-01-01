@@ -83,7 +83,12 @@ typedef enum fl_engine_index {
     FL_ENGINE_WSEQ       = 69,
     FL_ENGINE_SLICE      = 70,
     FL_ENGINE_MI_BEADS   = 71,
-    FL_ENGINE_USER_DSP   = 72,
+    FL_ENGINE_USER_DSP      = 72,
+    FL_ENGINE_VOXSING       = 73,
+    FL_ENGINE_X0X_KIT       = 74,
+    FL_ENGINE_SID8580       = 75,
+    FL_ENGINE_STRING_BBD    = 76,
+    FL_ENGINE_STRETCH_RESYN = 77,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -98,6 +103,7 @@ typedef struct fl_fm6_patch {
     float   op_decay[6];
 } fl_fm6_patch_t;
 
+/** Schema-validated serializer/parser `fl_fm6_parse_syx`. [Control thread] */
 int fl_fm6_parse_syx(const uint8_t *data, size_t len, fl_fm6_patch_t *out_patch);
 
 extern const fl_engine_vtable_t fl_vtable_vapro;
@@ -172,6 +178,11 @@ extern const fl_engine_vtable_t fl_vtable_wseq;
 extern const fl_engine_vtable_t fl_vtable_slice;
 extern const fl_engine_vtable_t fl_vtable_mi_beads;
 extern const fl_engine_vtable_t fl_vtable_userdsp;
+extern const fl_engine_vtable_t fl_vtable_voxsing;
+extern const fl_engine_vtable_t fl_vtable_x0x_kit;
+extern const fl_engine_vtable_t fl_vtable_sid8580;
+extern const fl_engine_vtable_t fl_vtable_string_bbd;
+extern const fl_engine_vtable_t fl_vtable_stretch_resyn;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);
@@ -242,9 +253,11 @@ const fl_engine_vtable_t *fl_engine_mi_plaits_vtable(void);
 const fl_engine_vtable_t *fl_engine_mi_elements_vtable(void);
 const fl_engine_vtable_t *fl_engine_rompler_sf_vtable(void);
 
+/** Query current state or metadata via `fl_engines_get_registry`. [Thread-safe] */
 uint32_t    fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
 void        fl_engines_attach_config(fl_core_config_t *cfg);
 const char *fl_engine_family_name(uint32_t engine_id);
+/** Return static display name string from `fl_engine_macro_name`. [Thread-safe] */
 const char *fl_engine_macro_name(uint32_t engine_id, uint32_t macro_idx);
 const char *fl_fx_param_name(uint32_t fx_type, uint32_t param_idx);
 

@@ -2,9 +2,9 @@
 
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
-- **Registered Engines:** `73`
+- **Registered Engines:** `78`
 - **Typed Core Parameters (`fl_param_id_t`):** `67`
-- **Factory Presets (`.rodata`):** `1504`
+- **Factory Presets (`.rodata`):** `1604`
 
 ## Synthesis Engines
 
@@ -83,6 +83,11 @@
 | 70 | `slice` | **SLICE BeatChop** | Sample & Acoustic | 20 | Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop. |
 | 71 | `mi_beads` | **MI-BEADS Cloud** | Granular & Chaos | 20 | Clean-room Roads 2001 polyphonic granular texture cloud with seed lock, pitch drift, freeze, and stereo scatter. |
 | 72 | `user_dsp` | **USER-DSP WASM** | Macro & Modular | 20 | Sandboxed fuel-metered WebAssembly (wasm3) user DSP oscillator host with fallback clean FM carrier. |
+| 73 | `voxsing` | **VOXSING-G2P** | Vocal & Bio | 20 | Clean-room singing vocal synthesizer with LF glottal pulse, 5-band Klatt formants, G2P syllables & choir spread. |
+| 74 | `x0x_kit` | **X0X-KIT** | Drums & Organ | 20 | 12-piece note-mapped analog/FM drum kit (BD to TM) with choked hi-hats and soft-limited drum bus. |
+| 75 | `sid8580` | **SID-8580** | VA & Acid | 20 | 3-voice hybrid chiptune engine with 23-bit LFSR noise, ring/sync cross-mod, chip arp & 8580 ZDF filter. |
+| 76 | `string_bbd` | **STRING-BBD** | Sample & Acoustic | 20 | Divide-down string & VP-330 choir machine feeding a classic 3-phase 120-degree BBD ensemble chorus. |
+| 77 | `stretch_resyn` | **STRETCH-RESYN** | Spectral & OT | 20 | Spectral time-stretch & residual SMS resynthesizer with independent position, speed, pitch & instant freeze. |
 
 ## Typed Parameter Bus (`fl_param_id_t`)
 
@@ -104,7 +109,7 @@
 | 13 | `FL_PARAM_LFO2_RATE_HZ` | `0x0022` | LFO2 Rate | `0.01..40` | `0.5` | Hz |
 | 14 | `FL_PARAM_LFO2_SHAPE` | `0x0023` | LFO2 Shape | `0..5` | `1` | enum |
 | 15 | `FL_PARAM_MPE_PITCH_RANGE` | `0x0030` | MPE Pitch Range | `1..48` | `48` | semi |
-| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..72` | `0` | enum |
+| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..77` | `0` | enum |
 | 17 | `FL_PARAM_MACRO_0` | `0x0041` | Macro 1 | `0..1` | `0.5` | norm |
 | 18 | `FL_PARAM_MACRO_1` | `0x0042` | Macro 2 | `0..1` | `0.5` | norm |
 | 19 | `FL_PARAM_MACRO_2` | `0x0043` | Macro 3 | `0..1` | `0.5` | norm |
@@ -124,7 +129,7 @@
 | 33 | `FL_PARAM_FILTER_RESO` | `0x0063` | ZDF Resonance | `0..1` | `0.15` | norm |
 | 34 | `FL_PARAM_FILTER_DRIVE` | `0x0064` | ZDF Drive | `1..4` | `1` | x |
 | 35 | `FL_PARAM_FILTER_MORPH` | `0x0065` | ZDF Morph | `0..1` | `0` | norm |
-| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..72` | `0` | enum |
+| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..77` | `0` | enum |
 | 37 | `FL_PARAM_ENGINE_MORPH` | `0x0071` | Engine Morph | `0..1` | `0` | norm |
 | 38 | `FL_PARAM_FILTER2_ENABLED` | `0x0072` | ZDF2 Active | `0..1` | `0` | bool |
 | 39 | `FL_PARAM_FILTER2_MODE` | `0x0073` | ZDF2 Mode | `0..8` | `4` | enum |
@@ -160,11 +165,11 @@
 
 | Category | Count |
 |---|---:|
-| Bass | 165 |
-| Lead | 165 |
-| Pad | 169 |
-| Keys | 231 |
-| Pluck | 157 |
-| Percussion | 153 |
-| Vocal/Organic | 144 |
-| FX/Texture | 320 |
+| Bass | 172 |
+| Lead | 174 |
+| Pad | 191 |
+| Keys | 241 |
+| Pluck | 165 |
+| Percussion | 174 |
+| Vocal/Organic | 158 |
+| FX/Texture | 329 |

@@ -29,6 +29,7 @@ enum fl_aksak_mode {
     FL_AKSAK_COUNT = 8
 };
 
+/** Return static display name string from `fl_aksak_mode_name`. [Thread-safe] */
 const char *fl_aksak_mode_name(uint8_t mode);
 uint32_t    fl_aksak_step_len_for_mode(uint8_t mode, uint32_t idx, uint32_t base_len);
 int32_t     fl_fs2002_swing_delta(int32_t bpm, int32_t sw_pct, uint32_t base_period);
@@ -40,6 +41,7 @@ typedef struct fl_poly_clk {
     uint32_t acc;
 } fl_poly_clk_t;
 
+/** Reset `fl_poly_clk_reset` internal states without reallocating. [RT-safe] */
 void     fl_poly_clk_reset(fl_poly_clk_t *p);
 void     fl_poly_clk_set(fl_poly_clk_t *p, uint8_t num, uint8_t den);
 uint32_t fl_poly_clk_scale(fl_poly_clk_t *p, uint32_t n);
@@ -73,12 +75,15 @@ typedef struct fl_canon_lane {
     fl_canon_head_t head[FL_CANON_HEADS];
 } fl_canon_lane_t;
 
+/** Reset `fl_canon_lane_reset` internal states without reallocating. [RT-safe] */
 void     fl_canon_lane_reset(fl_canon_lane_t *ct);
 void     fl_canon_lane_reset_rt(fl_canon_lane_t *ct);
 uint32_t fl_canon_speed_q16(const fl_canon_head_t *hd);
+/** Core API `fl_canon_step_next` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 uint16_t fl_canon_step_next(fl_canon_head_t *hd, uint32_t slen);
 int      fl_canon_lane_advance_samples(fl_canon_lane_t *ct, uint32_t hi, uint32_t n,
                                        uint32_t period_samp, uint32_t slen, uint16_t *step_out);
+/** Core API `fl_canon_lane_advance_head` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 int      fl_canon_lane_advance_head(fl_canon_lane_t *ct, uint32_t hi, uint32_t slen,
                                     uint16_t *step_out);
 
@@ -111,12 +116,15 @@ typedef struct fl_chord_cond {
     fl_ccond_slot_t slots[FL_CCOND_MAX_SLOTS];
 } fl_chord_cond_t;
 
+/** Return static display name string from `fl_ccond_qual_name`. [Thread-safe] */
 const char *fl_ccond_qual_name(uint32_t quality);
 const char *fl_ccond_preset_name(uint32_t preset_idx);
 uint16_t    fl_ccond_qual_mask(uint32_t quality);
+/** Reset `fl_ccond_reset` internal states without reallocating. [RT-safe] */
 void        fl_ccond_reset(fl_chord_cond_t *cc);
 void        fl_ccond_load_preset(fl_chord_cond_t *cc, uint32_t idx);
 void        fl_ccond_eval_bar(fl_chord_cond_t *cc, uint32_t bar_idx);
+/** Core API `fl_ccond_apply` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 int32_t     fl_ccond_apply(const fl_chord_cond_t *cc, uint32_t lane, int32_t note);
 
 /* --- 5. Symbolic Groove & Masked FGG Inpainting --- */
@@ -125,6 +133,7 @@ uint8_t  fl_sg_snap_mask(int32_t note, uint8_t root, uint16_t mask);
 void     fl_sg_humanize_groove(uint8_t style, uint8_t strength_pct,
                                const uint8_t in_vel[16],
                                int8_t out_nudge64[16], uint8_t out_vel[16]);
+/** Core API `fl_sg_inpaint` (see header contract & docs/ACADEMIC_REFERENCES.md). */
 uint32_t fl_sg_inpaint(uint32_t slen, uint32_t mask_start, uint32_t mask_end,
                        uint8_t density_pct, uint8_t root, uint16_t scale_mask,
                        uint32_t seed, uint8_t *notes_io, uint8_t *vels_io);
