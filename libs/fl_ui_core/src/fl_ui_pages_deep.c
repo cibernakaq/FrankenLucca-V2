@@ -54,11 +54,18 @@ void fl_ui_render_mod(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
         (void)snprintf(buf, sizeof(buf), "#%02u", slot + 1u);
         fl_ui_emit_text(l, 28.0f, y + 14.0f, 11.0f, FL_UI_ALIGN_LEFT, c->text_dim, buf);
         if (ok) {
+            static const char *const k_crv[5] = { "LIN", "EXP", "LOG", "SCRV", "STEP" };
+            static const char *const k_pol[4] = { "BI", "UNI", "ABS", "GATE" };
             const char *sn = (sl.src < FL_MOD_SRC_COUNT) ? k_src_names[sl.src] : "?";
             const char *dn = (sl.dst < FL_MOD_DST_COUNT) ? k_dst_names[sl.dst] : "?";
+            const char *cn = (sl.curve < 5u) ? k_crv[sl.curve] : "LIN";
+            const char *pn = (sl.polarity < 4u) ? k_pol[sl.polarity] : "BI";
             (void)snprintf(buf, sizeof(buf), "%s -> %s", sn, dn);
             fl_ui_emit_text(l, 82.0f, y + 14.0f, 12.0f, FL_UI_ALIGN_LEFT,
                             sl.enabled ? c->text : c->text_dim, buf);
+            (void)snprintf(buf, sizeof(buf), "%s/%s", cn, pn);
+            fl_ui_emit_rect(l, 388.0f, y + 9.0f, 118.0f, 22.0f, 4.0f, c->card_alt);
+            fl_ui_emit_text(l, 447.0f, y + 15.0f, 9.5f, FL_UI_ALIGN_CENTER, c->accent2, buf);
             fl_ui_emit_rect(l, 520.0f, y + 13.0f, 340.0f, 14.0f, 3.0f, c->grid);
             if (sl.amount >= 0.0f) {
                 fl_ui_emit_rect(l, cx, y + 13.0f, 170.0f * sl.amount, 14.0f, 3.0f, c->accent2);
@@ -166,6 +173,7 @@ void fl_ui_render_seq(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
 
     fl_ui_emit_rect(l, 742.0f, 140.0f, 70.0f, 36.0f, 6.0f, fill_on ? c->warn : c->card);
     fl_ui_emit_text(l, 777.0f, 152.0f, 10.0f, FL_UI_ALIGN_CENTER, fill_on ? c->bg : c->text, "FILL");
+    fl_ui_emit_text(l, 728.0f, 153.0f, 9.0f, FL_UI_ALIGN_RIGHT, c->text_dim, "8T/15G");
 
     fl_ui_emit_rect(l, 822.0f, 140.0f, 126.0f, 36.0f, 6.0f, c->accent2);
     fl_ui_emit_text(l, 885.0f, 152.0f, 11.0f, FL_UI_ALIGN_CENTER, c->bg, "GEN LAB");

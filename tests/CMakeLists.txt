@@ -220,6 +220,23 @@ foreach(qa2_test
     add_test(NAME ${qa2_test} COMMAND ${qa2_test})
 endforeach()
 
+# Wave P2 DAW GUI & UserDSP math parity tests.
+add_executable(test_daw_plugins
+    test_daw_plugins.c
+    ${CMAKE_SOURCE_DIR}/plugins/fl_clap/gui/fl_daw_gui_shared.c
+)
+target_link_libraries(test_daw_plugins PRIVATE fl::core fl::engines fl::ui_core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_daw_plugins PRIVATE m)
+endif()
+add_test(NAME test_daw_plugins COMMAND test_daw_plugins)
+
+add_executable(test_userdsp_3abi
+    test_userdsp_3abi.cpp
+)
+target_link_libraries(test_userdsp_3abi PRIVATE fl_v2_warnings)
+add_test(NAME test_userdsp_3abi COMMAND test_userdsp_3abi)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

@@ -22,3 +22,5 @@
 | `QA-2` | `tests/test_speech_engine_qa.c` | `tests/test_speech_engine_qa.c` | VOX PRO, LYRIC-VOX (6-formant+Sundberg), LPC-BEND, VOSIM-FOF | 2026-12-31 |
 | `QA-2` | `tools/audit_provenance.py` | `tools/audit_provenance.py` | SPDX header provenance verifier across Core V2 | 2026-12-31 |
 | `QA-2` | `tools/audit_static_invariants.py` | `tools/audit_static_invariants.py` | Clean-room modularity (`#include *.c` & TU LOC) audit | 2026-12-31 |
+| `P2` | `daw/tests/test_daw_plugins.c` | `tests/test_daw_plugins.c` | Clean-room `fl_daw_gui_ctx` + `fl_ui_core` 16:10 frame test | 2026-12-31 |
+| `P2` | `tests/test_userdsp_3abi.cpp` | `tests/test_userdsp_3abi.cpp` | `fl_dsp_common.h` zero-libm math & safety bounds test | 2026-12-31 |

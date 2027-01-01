@@ -10,3 +10,8 @@
 | `Pre` | `firmware/src/unleashed/lote11/eng_surge.c` (L1–1474 ONLY) | `libs/fl_engines/src/fl_tidal_ds_*.c` + `fl_engine_tidal_ds.c` | Clean-room Dual-Scene 12-osc hybrid renamed `TIDAL-DS`, zero presets/`.wt`/`sst-filters` (`02a4c23`) | 2026-12-31 |
 | `D-1` | `.agents/plugins/frankenlucca-devkit/` | `.agents/plugins/frankenlucca-v2-devkit/` | Adapted to 12 Clean-Room Laws, `Apache-2.0`, `audit_zero_gpl.py`, active Hexagon NPU (`baca11a`) | 2026-12-31 |
 | `P0` | V1 catalog baseline | `docs/V1_SOLO_AUTHORED_ASSET_CATALOG.md` + `AGENTS.md` + `pre_tool_guard.py` | Permanent catalog consultation rule & Red-List guard hook | 2026-12-31 |
+| `P2` | `daw/gui/fl_daw_gui.{h,shared}` | `plugins/fl_clap/gui/fl_daw_gui.{h,shared.c}` | Clean-room DAW GUI ctx over `fl_core_t*` + `fl_ui_core` (zero `fl_daw_core.c`) | 2026-12-31 |
+| `P2` | `tests/dsp_examples/*.{c,h}` (13 files) | `examples/user_dsp/*.{c,h}` | All 13 zero-libm procedural UserDSP chips relicensed to `Apache-2.0` | 2026-12-31 |
+| `P2` | `tools/dsp2felucca.py` | `tools/dsp2v2.py` | Clean-room V2 UserDSP C→WASM compiler helper | 2026-12-31 |
+| `P2` | `tools/forge_packs/*.py` (7 files) | `tools/forge_packs/*.py` | Offline `.tflite` Forge pack builders & validator relicensed to `Apache-2.0` | 2026-12-31 |
+| `P2` | `ul_smat_ui.c` + `ui_gen.c` (Bucket B layouts) | `libs/fl_ui_core/src/fl_ui_pages_deep.c` | `SMAT` curve/polarity badges & `8T/15G` GEN LAB indicator | 2026-12-31 |
