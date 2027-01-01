@@ -56,7 +56,13 @@ typedef enum fl_ui_palette {
     FL_UI_PAL_MINT_OLED     = 18,
     FL_UI_PAL_LILAC_SYNTH   = 19,
     FL_UI_PAL_CREAM_STUDIO  = 20,
-    FL_UI_PAL_COUNT         = 21
+    FL_UI_PAL_ICE_LAB       = 21,
+    FL_UI_PAL_NORDIC_MINT   = 22,
+    FL_UI_PAL_SOLAR_SAND    = 23,
+    FL_UI_PAL_PAPER_INK     = 24,
+    FL_UI_PAL_SKY_STUDIO    = 25,
+    FL_UI_PAL_SAGE_MONO     = 26,
+    FL_UI_PAL_COUNT         = 27
 } fl_ui_palette_t;
 
 typedef enum fl_ui_vis_mode {

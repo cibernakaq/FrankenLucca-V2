@@ -151,7 +151,7 @@ fl_ui_t *fl_ui_create(void)
     fl_ui_t *ui = (fl_ui_t *)calloc(1u, sizeof(*ui));
     if (ui != NULL) {
         ui->active_page = FL_UI_PAGE_HOME;
-        ui->palette = FL_UI_PAL_FREAK;
+        ui->palette = FL_UI_PAL_DAYLIGHT;
         ui->vis_mode = FL_UI_VIS_RADIAL;
     }
     return ui;
@@ -362,7 +362,7 @@ static void fl_ui_draw_top_bar(fl_ui_t *ui, const fl_core_t *core, const fl_seq_
     (void)snprintf(buf, sizeof(buf), "%.0fBPM %u/32v [%s]", (double)bpm,
                    fl_core_active_voices(core),
                    fl_core_compare_is_b(core, at) ? "B" : "A");
-    fl_ui_emit_text(l, 772.0f, 11.0f, 10.5f, FL_UI_ALIGN_RIGHT, c->text, buf);
+    fl_ui_emit_text(l, 760.0f, 11.0f, 10.5f, FL_UI_ALIGN_RIGHT, c->text, buf);
     (void)snprintf(buf, sizeof(buf), "%.1f LUFS  TP %.1f",
                    (double)loud.momentary_lufs, (double)loud.true_peak_db);
     fl_ui_emit_text(l, 948.0f, 11.0f, 10.5f, FL_UI_ALIGN_RIGHT,
@@ -439,14 +439,14 @@ static void fl_ui_draw_param_strip(fl_ui_t *ui, const fl_core_t *core,
         for (k = 0u; k < 4u; ++k) {
             float sx = 680.0f + (float)k * 66.0f;
             if (k == 3u) {
-                fl_ui_emit_rect(l, sx - 2.0f, 46.0f, 66.0f, 78.0f, 5.0f, c->card_alt);
-                fl_ui_emit_outline(l, sx - 2.0f, 46.0f, 66.0f, 78.0f, 5.0f, 1.0f, c->accent2);
+                fl_ui_emit_rect(l, sx - 2.0f, 45.0f, 66.0f, 56.0f, 5.0f, c->card_alt);
+                fl_ui_emit_outline(l, sx - 2.0f, 45.0f, 66.0f, 56.0f, 5.0f, 1.0f, c->accent2);
             } else {
-                fl_ui_emit_line(l, sx + 62.0f, 50.0f, sx + 62.0f, 120.0f, 1.0f, c->grid);
+                fl_ui_emit_line(l, sx + 62.0f, 48.0f, sx + 62.0f, 99.0f, 1.0f, c->grid);
             }
-            fl_ui_emit_text(l, sx + 30.0f, 52.0f, 9.5f, FL_UI_ALIGN_CENTER,
+            fl_ui_emit_text(l, sx + 30.0f, 49.0f, 9.0f, FL_UI_ALIGN_CENTER,
                             (k == 3u) ? c->accent2 : c->text_dim, sum_lbl[k]);
-            fl_ui_emit_text(l, sx + 30.0f, 78.0f, (k == 3u) ? 13.0f : 16.0f,
+            fl_ui_emit_text(l, sx + 30.0f, 70.0f, (k == 3u) ? 12.5f : 15.0f,
                             FL_UI_ALIGN_CENTER, (k == 3u) ? c->accent : c->text, sum_val[k]);
         }
     }

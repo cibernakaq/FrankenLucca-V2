@@ -13,6 +13,14 @@ These rules govern the clean-room Open-Core ecosystem:
 6. **Mandatory V1 Catalog Consultation Rule:** Before coding new modules, consult `FrankenLucca V2/docs/V1_SOLO_AUTHORED_ASSET_CATALOG.md` and its 4 companion inventories (`UI_CORE_REUSE_NOTES.md`, `UI_REUSE_INVENTORY.md`, both `TEST_REUSE_INVENTORY.md`). Port only `100% ORIGINAL_SOLO_AUTHORED` assets with `SPDX-License-Identifier` + `FL-Provenance`, log in `docs/*_PROVENANCE_PORT_LOG.md`, and NEVER touch any Red-List file or the 10 upstream docs.
 7. **Mandatory Signal Flow Organization Rule:** Order every UI page, `DECK` tab, routing panel, and manual chapter by natural audio signal flow: `MIDI / ARP / SEQ / WORK` → `OSC / ENGINE (A+B)` → `FILTERS (ZDF 1–2)` → `AMP & ENVS` → `MOD (LFO / SMAT / NPU)` → `INS FX 1–3 & SENDS` → `MIXER (T1–T8)` → `MASTER BUS (EQ / Comp / BS.1770-4 TP)`.
 
+## Permanent Development Policies (a–f)
+- **(a) Docs & Website Sync:** Every significant iteration must update relevant manuals, catalogs, `README.md`, and `site/`.
+- **(b) Signal-Flow Organization (with Performance Clause):** Follow natural audio signal flow unless doing so degrades optimal workstation performance or live ergonomics.
+- **(c) Mandatory Audio Quality Gates on Engine/Preset Changes:** Every engine, FX, or preset change MUST pass BS.1770-4 loudness, MFCC-20 diversity, and SFDR/no-click gates.
+- **(d) Surpass V1 Parents:** Continuously benchmark against `FrankenLucca Unleashed` and `FrankenLucca Studio` to match and surpass them in DSP, engines, FX, sequencing, and UX.
+- **(e) Plan Completion Audit:** Verify 100% of every approved plan item is implemented and tested before closing.
+- **(f) Core-First Portability Principle:** All synthesis, sequencing, modulation, FX, MIDI, and state logic lives in `FrankenLucca V2` (`Apache-2.0`); `FrankenLucca Studio Pro` is a thin Android host interface keeping Core portable to SBCs, dedicated hardware, and DIY builds.
+
 ## Included Specialists & Skills
 - **Subagents:** `dsp-neon-architect`, `audio-qa-verifier`, `sbc-portability-auditor`, `studio-pro-compose-designer`.
 - **Skills:** `dsp-neon-engineering`, `sbc-portability-gate`, `studio-pro-flagship-ui`, `tablet-release-deploy`, `dual-repo-release`, `promo-flyers-bilingual`.

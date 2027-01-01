@@ -93,6 +93,15 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_seq_engine COMMAND test_seq_engine)
 
+add_executable(test_seq_exhaustive_behavior
+    test_seq_exhaustive_behavior.c
+)
+target_link_libraries(test_seq_exhaustive_behavior PRIVATE fl::seq fl::core fl::hal fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_seq_exhaustive_behavior PRIVATE m)
+endif()
+add_test(NAME test_seq_exhaustive_behavior COMMAND test_seq_exhaustive_behavior)
+
 add_executable(test_gen_lab
     test_gen_lab.c
 )

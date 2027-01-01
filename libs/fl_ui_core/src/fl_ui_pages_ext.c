@@ -49,12 +49,15 @@ void fl_ui_draw_subpage_pills(fl_ui_t *ui, const fl_ui_colors_t *c, fl_ui_cmd_li
     default: return;
     }
     for (i = 0u; i < cnt; ++i) {
-        float px = 674.0f + (float)i * 92.0f;
+        float w = (cnt == 2u) ? 128.0f : 84.0f;
+        float gap = (cnt == 2u) ? 8.0f : 6.0f;
+        float px = 678.0f + (float)i * (w + gap);
         int act = (i == cur);
-        fl_ui_emit_rect(l, px, 134.0f, 86.0f, 18.0f, 4.0f, act ? c->accent : c->card_alt);
-        fl_ui_emit_text(l, px + 43.0f, 137.0f, 8.5f, FL_UI_ALIGN_CENTER,
+        fl_ui_emit_rect(l, px, 106.0f, w, 19.0f, 4.0f, act ? c->accent : c->card_alt);
+        if (!act) { fl_ui_emit_outline(l, px, 106.0f, w, 19.0f, 4.0f, 1.0f, c->border); }
+        fl_ui_emit_text(l, px + w * 0.5f, 110.5f, 8.2f, FL_UI_ALIGN_CENTER,
                         act ? c->bg : c->text_dim, names[i]);
-        fl_ui_add_hit(ui, px, 131.0f, 86.0f, 24.0f, FL_HIT_SUBPAGE, (uint16_t)i, 0u);
+        fl_ui_add_hit(ui, px, 104.0f, w, 23.0f, FL_HIT_SUBPAGE, (uint16_t)i, 0u);
     }
 }
 

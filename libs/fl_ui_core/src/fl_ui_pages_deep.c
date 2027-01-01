@@ -226,7 +226,6 @@ void fl_ui_render_seq(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
 
     fl_ui_emit_rect(l, 742.0f, 140.0f, 70.0f, 36.0f, 6.0f, fill_on ? c->warn : c->card);
     fl_ui_emit_text(l, 777.0f, 152.0f, 10.0f, FL_UI_ALIGN_CENTER, fill_on ? c->bg : c->text, "FILL");
-    fl_ui_emit_text(l, 736.0f, 153.0f, 8.5f, FL_UI_ALIGN_RIGHT, c->text_dim, "8T/25G");
 
     fl_ui_emit_rect(l, 822.0f, 140.0f, 126.0f, 36.0f, 6.0f, c->accent2);
     fl_ui_emit_text(l, 885.0f, 152.0f, 11.0f, FL_UI_ALIGN_CENTER, c->bg, "GEN LAB");
@@ -338,18 +337,18 @@ void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     (void)seq;
 
     fl_core_get_loudness_telemetry(core, &loud);
-    fl_ui_emit_text(l, 16.0f, 140.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent, "CORE DISPLAY PALETTE (21 THEMES)");
+    fl_ui_emit_text(l, 16.0f, 140.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent, "CORE DISPLAY PALETTE (27 THEMES: 16 DARK / 11 LIGHT)");
     for (i = 0u; i < (uint32_t)FL_UI_PAL_COUNT; ++i) {
-        uint32_t row = i / 7u;
-        uint32_t col = i % 7u;
-        float px = 12.0f + (float)col * 135.0f;
+        uint32_t row = i / 9u;
+        uint32_t col = i % 9u;
+        float px = 12.0f + (float)col * 104.5f;
         float py = 156.0f + (float)row * 34.0f;
         int act = ((uint32_t)ui->palette == i);
-        fl_ui_emit_rect(l, px, py, 128.0f, 29.0f, 5.0f, act ? c->accent : c->card);
-        fl_ui_emit_outline(l, px, py, 128.0f, 29.0f, 5.0f, 1.0f, act ? c->accent : c->border);
-        fl_ui_emit_text(l, px + 64.0f, py + 9.0f, 9.5f, FL_UI_ALIGN_CENTER,
+        fl_ui_emit_rect(l, px, py, 99.0f, 29.0f, 5.0f, act ? c->accent : c->card);
+        fl_ui_emit_outline(l, px, py, 99.0f, 29.0f, 5.0f, 1.0f, act ? c->accent : c->border);
+        fl_ui_emit_text(l, px + 49.5f, py + 9.5f, 8.8f, FL_UI_ALIGN_CENTER,
                         act ? c->bg : c->text, fl_ui_palette_name((fl_ui_palette_t)i));
-        fl_ui_add_hit(ui, px, py, 128.0f, 29.0f, FL_HIT_SYS_PAL, (uint16_t)i, 0u);
+        fl_ui_add_hit(ui, px, py, 99.0f, 29.0f, FL_HIT_SYS_PAL, (uint16_t)i, 0u);
     }
 
     fl_ui_emit_text(l, 16.0f, 264.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent2, "MICROTUNING PRESET");
