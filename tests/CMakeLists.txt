@@ -295,6 +295,16 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_fx_sends_vocoder_w4 COMMAND test_fx_sends_vocoder_w4)
 
+# Wave W5: 11 new synthesis engines (57..67) + DX7 .syx parser + multi-instance.
+add_executable(test_engines_w5_expansion
+    test_engines_w5_expansion.c
+)
+target_link_libraries(test_engines_w5_expansion PRIVATE fl::core fl::engines fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_engines_w5_expansion PRIVATE m)
+endif()
+add_test(NAME test_engines_w5_expansion COMMAND test_engines_w5_expansion)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

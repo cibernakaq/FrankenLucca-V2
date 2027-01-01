@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Immutable .rodata factory preset bank (1184 presets: 20 x 56 + 64 TIDAL-DS). */
+/* Immutable .rodata factory preset bank (1404 presets: 20 x 67 + 64 TIDAL-DS). */
 #ifndef FL_V2_PRESETS_H
 #define FL_V2_PRESETS_H
 
@@ -14,7 +14,8 @@ extern "C" {
 
 #define FL_PRESET_BASE_COUNT     1120u
 #define FL_TIDAL_DS_PRESET_COUNT 64u
-#define FL_PRESET_COUNT          (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT)
+#define FL_PRESET_W5_COUNT       220u
+#define FL_PRESET_COUNT          (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_W5_COUNT)
 #define FL_PRESETS_PER_ENGINE    20u
 #define FL_PRESET_BANK_SIZE      80u
 
@@ -32,7 +33,7 @@ typedef enum fl_preset_category {
 
 typedef struct fl_preset {
     uint16_t    id;
-    uint8_t     engine_id;      /* 0..56 */
+    uint8_t     engine_id;      /* 0..67 */
     uint8_t     category;       /* fl_preset_category_t */
     uint8_t     fx_type;        /* fl_fx_type_t (0..7) */
     uint8_t     osc_wave;       /* 0..2 */

@@ -67,6 +67,17 @@ ENGINE_NOTES = {
     "fbm_drone": "Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands.",
     "chord_mem": "4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter).",
     "tidal_ds": "Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN).",
+    "add64": "64-partial SIMD harmonic/inharmonic additive synth (shape, tilt, odd/even, stretch, comb, warp, decay).",
+    "bs_mono": "Dual PolyBLEP/BLAMP DCO bass/acid synth with sub, DCO2-to-filter FM, OTA/303 ZDF ladder & wobble LFO.",
+    "grimm": "Dark ambient & dungeon synth with ghost-choir formants, vinyl dust, tape wow & 4-line Hadamard FDN.",
+    "grnsm": "Polyphonic granular/WSOLA engine over 8 procedural corpora with 6 overlapping Hann grains & ZDF SVF.",
+    "fm6_dx": "Clean-room 6-operator 32-algorithm FM synth with DX7 128/155/4104-byte .syx voice parser.",
+    "prophet_r4": "Clean-room dual-VCO polyphonic VA with hard sync, Poly-Mod, Curtis 4-pole ZDF ladder & vintage slop.",
+    "mi_braids": "Vendored MIT Mutable Instruments Braids macro oscillator (24 digital/analog shapes, DC-blocked).",
+    "mi_rings": "Vendored MIT Mutable Instruments Rings modal, sympathetic string & FM resonator voice.",
+    "mi_warps": "Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold/ring/XOR/cmp).",
+    "mi_plaits": "Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc).",
+    "mi_elements": "Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank.",
 }
 
 CATEGORIES = [
@@ -95,6 +106,9 @@ def parse_meta() -> tuple[list[str], list[list[str]], list[dict]]:
     fx_names = [
         "BYPASS", "DISPR", "DYNEQ", "TUBE RACK", "FEM 3D", "SPFRZ", "HTUNE", "AMBI-VBAP",
         "FDN8 REV", "BBD MOD", "TAPE DLY", "OTT3B", "UPOLS CNV",
+        "EQ 4-BAND", "BUS COMP", "BITCRUSH", "RING/HILB", "TRANSIENT", "ROTARY", "M-S WIDTH",
+        "PHASER 8P", "TZ-FLANGE", "DIM CHORUS", "PING-PONG", "SHIMMER", "AIR-VERB", "VOCODER 24",
+        "WDF CLIP", "NN-PREAMP", "STRETCH", "GRAN CLOUD",
     ]
     fx_block = re.search(r"k_fx_param_names\[\d+\]\[3\]\s*=\s*\{(.*?)\};", text, re.S)
     fx_list: list[dict] = []
@@ -111,9 +125,11 @@ def parse_meta() -> tuple[list[str], list[list[str]], list[dict]]:
 def parse_engines() -> list[dict]:
     families, macros, _ = parse_meta()
     vtable_names: dict[str, tuple[str, str]] = {}
-    sources = list((ROOT / "libs/fl_engines/src").glob("*.c")) + [
-        ROOT / "libs/fl_core/src/fl_engine_polyblep.c"
-    ]
+    sources = (
+        list((ROOT / "libs/fl_engines/src").glob("*.c"))
+        + list((ROOT / "libs/fl_engines/src").glob("*.cpp"))
+        + [ROOT / "libs/fl_core/src/fl_engine_polyblep.c"]
+    )
     pat = re.compile(
         r"const\s+fl_engine_vtable_t\s+(fl_vtable_\w+)\s*=\s*\{[^}]*?\"([^\"]+)\"\s*,\s*\"([^\"]+)\"",
         re.S,

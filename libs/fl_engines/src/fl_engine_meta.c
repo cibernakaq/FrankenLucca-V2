@@ -60,7 +60,18 @@ static const char *const k_engine_families[FL_ENGINE_REGISTRY_COUNT] = {
     "Physical",        /* 53 SYMP-SITAR  */
     "Granular & Chaos",/* 54 FBM-DRONE   */
     "VA & Acid",       /* 55 CHORD-MEM   */
-    "Dual-Scene Hybrid"/* 56 TIDAL-DS    */
+    "Dual-Scene Hybrid",/* 56 TIDAL-DS   */
+    "Spectral & OT",   /* 57 ADDITIVE-64 */
+    "VA & Acid",       /* 58 BS-MONO     */
+    "Granular & Chaos",/* 59 GRIMM       */
+    "Granular & Chaos",/* 60 GRNSM       */
+    "FM & Wavefold",   /* 61 FM6-DX      */
+    "VA & Acid",       /* 62 PROPHET-R4  */
+    "Macro & Modular", /* 63 MI-BRAIDS   */
+    "Physical",        /* 64 MI-RINGS    */
+    "FM & Wavefold",   /* 65 MI-WARPS    */
+    "Macro & Modular", /* 66 MI-PLAITS   */
+    "Physical"         /* 67 MI-ELEMENTS */
 };
 
 static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
@@ -120,7 +131,18 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "Jawari",  "PluckPos","Sustain", "SympMix", "Damp",    "Drone",   "Bright",  "Width"   }, /* 53 SYMP-SITAR */
     { "Slope",   "ResonQ",  "Chord",   "Drift",   "SubTone", "Breath",  "Tilt",    "Width"   }, /* 54 FBM-DRONE */
     { "Voicing", "Invers",  "Wave",    "Cutoff",  "Reso",    "EnvMod",  "Detune",  "Width"   }, /* 55 CHORD-MEM */
-    { "SceneMix","OscShape","WT/Mod",  "Unison",  "Cutoff",  "Reso",    "Drive/WS","Width"   }  /* 56 TIDAL-DS */
+    { "SceneMix","OscShape","WT/Mod",  "Unison",  "Cutoff",  "Reso",    "Drive/WS","Width"   }, /* 56 TIDAL-DS */
+    { "Shape",   "Tilt",    "OddEven", "Stretch", "Comb",    "Warp",    "Decay",   "Width"   }, /* 57 ADDITIVE-64 */
+    { "Shape",   "Sub",     "FiltFM",  "Cutoff",  "Reso",    "Drive",   "Wobble",  "Diode"   }, /* 58 BS-MONO */
+    { "Detune",  "Sub",     "Choir",   "Vowel",   "Dust",    "Wow",     "Reverb",  "Drive"   }, /* 59 GRIMM */
+    { "Corpus",  "Pos",     "Spray",   "Density", "Dur",     "Cutoff",  "Drive",   "Width"   }, /* 60 GRNSM */
+    { "Algo32",  "Ratio",   "Index",   "Feedbk",  "Decay",   "Detune",  "LFO PM",  "Width"   }, /* 61 FM6-DX */
+    { "Shape",   "Detune",  "Sync",    "PolyMod", "Cutoff",  "Reso",    "Noise",   "Vintage" }, /* 62 PROPHET-R4 */
+    { "Model24", "Timbre",  "Color",   "Harm",    "Morph",   "Drive",   "Drift",   "Width"   }, /* 63 MI-BRAIDS */
+    { "Model3",  "Struct",  "Bright",  "Damp",    "Pos",     "Sustain", "Body",    "Width"   }, /* 64 MI-RINGS */
+    { "Algo",    "Timbre",  "Ratio",   "Carrier", "Drive1",  "Drive2",  "Bias",    "Width"   }, /* 65 MI-WARPS */
+    { "Model16", "Harm",    "Timbre",  "Morph",   "Damp",    "Color",   "Drive",   "Width"   }, /* 66 MI-PLAITS */
+    { "Blow",    "Bow",     "Strike",  "Geom",    "Bright",  "Damp",    "Space",   "Width"   }  /* 67 MI-ELEMENTS */
 };
 
 static const char *const k_fx_param_names[31][3] = {

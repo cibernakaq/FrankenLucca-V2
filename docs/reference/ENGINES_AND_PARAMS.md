@@ -2,9 +2,9 @@
 
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
-- **Registered Engines:** `57`
+- **Registered Engines:** `68`
 - **Typed Core Parameters (`fl_param_id_t`):** `67`
-- **Factory Presets (`.rodata`):** `1184`
+- **Factory Presets (`.rodata`):** `1404`
 
 ## Synthesis Engines
 
@@ -67,6 +67,17 @@
 | 54 | `fbm_drone` | **FBM-DRONE** | Granular & Chaos | 20 | Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands. |
 | 55 | `chord_mem` | **CHORD-MEM** | VA & Acid | 20 | 4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter). |
 | 56 | `tidal_ds` | **TIDAL-DS** | Dual-Scene Hybrid | 64 | Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN). |
+| 57 | `add64` | **ADDITIVE-64** | Spectral & OT | 20 | 64-partial SIMD harmonic/inharmonic additive synth (shape, tilt, odd/even, stretch, comb, warp, decay). |
+| 58 | `bs_mono` | **BS-MONO** | VA & Acid | 20 | Dual PolyBLEP/BLAMP DCO bass/acid synth with sub, DCO2-to-filter FM, OTA/303 ZDF ladder & wobble LFO. |
+| 59 | `grimm` | **GRIMM** | Granular & Chaos | 20 | Dark ambient & dungeon synth with ghost-choir formants, vinyl dust, tape wow & 4-line Hadamard FDN. |
+| 60 | `grnsm` | **GRNSM** | Granular & Chaos | 20 | Polyphonic granular/WSOLA engine over 8 procedural corpora with 6 overlapping Hann grains & ZDF SVF. |
+| 61 | `fm6_dx` | **FM6-DX** | FM & Wavefold | 20 | Clean-room 6-operator 32-algorithm FM synth with DX7 128/155/4104-byte .syx voice parser. |
+| 62 | `prophet_r4` | **PROPHET-R4** | VA & Acid | 20 | Clean-room dual-VCO polyphonic VA with hard sync, Poly-Mod, Curtis 4-pole ZDF ladder & vintage slop. |
+| 63 | `mi_braids` | **MI-BRAIDS** | Macro & Modular | 20 | Vendored MIT Mutable Instruments Braids macro oscillator (24 digital/analog shapes, DC-blocked). |
+| 64 | `mi_rings` | **MI-RINGS** | Physical | 20 | Vendored MIT Mutable Instruments Rings modal, sympathetic string & FM resonator voice. |
+| 65 | `mi_warps` | **MI-WARPS** | FM & Wavefold | 20 | Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold/ring/XOR/cmp). |
+| 66 | `mi_plaits` | **MI-PLAITS** | Macro & Modular | 20 | Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc). |
+| 67 | `mi_elements` | **MI-ELEMENTS** | Physical | 20 | Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank. |
 
 ## Typed Parameter Bus (`fl_param_id_t`)
 
@@ -88,7 +99,7 @@
 | 13 | `FL_PARAM_LFO2_RATE_HZ` | `0x0022` | LFO2 Rate | `0.01..40` | `0.5` | Hz |
 | 14 | `FL_PARAM_LFO2_SHAPE` | `0x0023` | LFO2 Shape | `0..5` | `1` | enum |
 | 15 | `FL_PARAM_MPE_PITCH_RANGE` | `0x0030` | MPE Pitch Range | `1..48` | `48` | semi |
-| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..56` | `0` | enum |
+| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..67` | `0` | enum |
 | 17 | `FL_PARAM_MACRO_0` | `0x0041` | Macro 1 | `0..1` | `0.5` | norm |
 | 18 | `FL_PARAM_MACRO_1` | `0x0042` | Macro 2 | `0..1` | `0.5` | norm |
 | 19 | `FL_PARAM_MACRO_2` | `0x0043` | Macro 3 | `0..1` | `0.5` | norm |
@@ -97,7 +108,7 @@
 | 22 | `FL_PARAM_MACRO_5` | `0x0046` | Macro 6 | `0..1` | `0.5` | norm |
 | 23 | `FL_PARAM_MACRO_6` | `0x0047` | Macro 7 | `0..1` | `0.5` | norm |
 | 24 | `FL_PARAM_MACRO_7` | `0x0048` | Macro 8 | `0..1` | `0.5` | norm |
-| 25 | `FL_PARAM_FX_TYPE` | `0x0050` | FX Type | `0..12` | `0` | enum |
+| 25 | `FL_PARAM_FX_TYPE` | `0x0050` | FX Type | `0..30` | `0` | enum |
 | 26 | `FL_PARAM_FX_MIX` | `0x0051` | FX Mix | `0..1` | `0.5` | norm |
 | 27 | `FL_PARAM_FX_P0` | `0x0052` | FX Param 1 | `0..1` | `0.5` | norm |
 | 28 | `FL_PARAM_FX_P1` | `0x0053` | FX Param 2 | `0..1` | `0.5` | norm |
@@ -108,7 +119,7 @@
 | 33 | `FL_PARAM_FILTER_RESO` | `0x0063` | ZDF Resonance | `0..1` | `0.15` | norm |
 | 34 | `FL_PARAM_FILTER_DRIVE` | `0x0064` | ZDF Drive | `1..4` | `1` | x |
 | 35 | `FL_PARAM_FILTER_MORPH` | `0x0065` | ZDF Morph | `0..1` | `0` | norm |
-| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..56` | `0` | enum |
+| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..67` | `0` | enum |
 | 37 | `FL_PARAM_ENGINE_MORPH` | `0x0071` | Engine Morph | `0..1` | `0` | norm |
 | 38 | `FL_PARAM_FILTER2_ENABLED` | `0x0072` | ZDF2 Active | `0..1` | `0` | bool |
 | 39 | `FL_PARAM_FILTER2_MODE` | `0x0073` | ZDF2 Mode | `0..8` | `4` | enum |
@@ -117,12 +128,12 @@
 | 42 | `FL_PARAM_FILTER2_DRIVE` | `0x0076` | ZDF2 Drive | `1..4` | `1` | x |
 | 43 | `FL_PARAM_FILTER_ROUTING` | `0x0077` | Filter Route | `0..3` | `0` | enum |
 | 44 | `FL_PARAM_VOICE_FLAVOUR` | `0x0078` | Voice Flavour | `0..1` | `0` | norm |
-| 45 | `FL_PARAM_FX2_TYPE` | `0x0080` | FX2 Type | `0..12` | `0` | enum |
+| 45 | `FL_PARAM_FX2_TYPE` | `0x0080` | FX2 Type | `0..30` | `0` | enum |
 | 46 | `FL_PARAM_FX2_MIX` | `0x0081` | FX2 Mix | `0..1` | `0.5` | norm |
 | 47 | `FL_PARAM_FX2_P0` | `0x0082` | FX2 Param 1 | `0..1` | `0.5` | norm |
 | 48 | `FL_PARAM_FX2_P1` | `0x0083` | FX2 Param 2 | `0..1` | `0.5` | norm |
 | 49 | `FL_PARAM_FX2_P2` | `0x0084` | FX2 Param 3 | `0..1` | `0.5` | norm |
-| 50 | `FL_PARAM_FX3_TYPE` | `0x0085` | FX3 Type | `0..12` | `0` | enum |
+| 50 | `FL_PARAM_FX3_TYPE` | `0x0085` | FX3 Type | `0..30` | `0` | enum |
 | 51 | `FL_PARAM_FX3_MIX` | `0x0086` | FX3 Mix | `0..1` | `0.5` | norm |
 | 52 | `FL_PARAM_FX3_P0` | `0x0087` | FX3 Param 1 | `0..1` | `0.5` | norm |
 | 53 | `FL_PARAM_FX3_P1` | `0x0088` | FX3 Param 2 | `0..1` | `0.5` | norm |
@@ -144,11 +155,11 @@
 
 | Category | Count |
 |---|---:|
-| Bass | 122 |
-| Lead | 121 |
-| Pad | 122 |
-| Keys | 182 |
-| Pluck | 120 |
-| Percussion | 116 |
-| Vocal/Organic | 117 |
-| FX/Texture | 284 |
+| Bass | 155 |
+| Lead | 154 |
+| Pad | 155 |
+| Keys | 215 |
+| Pluck | 142 |
+| Percussion | 138 |
+| Vocal/Organic | 139 |
+| FX/Texture | 306 |

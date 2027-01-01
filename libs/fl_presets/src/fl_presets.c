@@ -70,7 +70,16 @@ const fl_preset_t *fl_preset_get(uint32_t index)
     if (index < FL_PRESET_BANK_SIZE * 14u) {
         return &k_fl_presets_bank_n[index - FL_PRESET_BANK_SIZE * 13u];
     }
-    return &k_fl_presets_bank_o[index - FL_PRESET_BASE_COUNT];
+    if (index < FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT) {
+        return &k_fl_presets_bank_o[index - FL_PRESET_BASE_COUNT];
+    }
+    if (index < FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE) {
+        return &k_fl_presets_bank_p[index - (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT)];
+    }
+    if (index < FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 2u) {
+        return &k_fl_presets_bank_q[index - (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE)];
+    }
+    return &k_fl_presets_bank_r[index - (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 2u)];
 }
 
 const fl_preset_t *fl_preset_find_by_name(const char *name)

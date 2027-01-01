@@ -245,7 +245,7 @@ static int test_multirate_and_presets(void)
         fl_core_t *c = make_tidal_core(48000.0);
         uint8_t tlv[2048];
         CHECK(c != NULL, "preset core create");
-        CHECK(fl_preset_count() == 1184u, "1184 total presets");
+        CHECK(fl_preset_count() == FL_PRESET_COUNT, "preset bank matches FL_PRESET_COUNT");
         for (pi = 1120u; pi < 1184u; ++pi) {
             const fl_preset_t *p = fl_preset_get(pi);
             double dc = 0.0, rms;

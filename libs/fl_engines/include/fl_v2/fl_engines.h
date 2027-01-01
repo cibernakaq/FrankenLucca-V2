@@ -68,8 +68,32 @@ typedef enum fl_engine_index {
     FL_ENGINE_FBM_DRONE  = 54,
     FL_ENGINE_CHORD_MEM  = 55,
     FL_ENGINE_TIDAL_DS   = 56,
+    FL_ENGINE_ADD64      = 57,
+    FL_ENGINE_BS2        = 58,
+    FL_ENGINE_GRIMM      = 59,
+    FL_ENGINE_GRNSM      = 60,
+    FL_ENGINE_FM6_DX     = 61,
+    FL_ENGINE_PROPHET_R4 = 62,
+    FL_ENGINE_MI_BRAIDS  = 63,
+    FL_ENGINE_MI_RINGS   = 64,
+    FL_ENGINE_MI_WARPS   = 65,
+    FL_ENGINE_MI_PLAITS  = 66,
+    FL_ENGINE_MI_ELEMENTS= 67,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
+
+/* DX7-compatible 6-op FM patch parsed from 128/155/4104-byte .syx buffers. */
+typedef struct fl_fm6_patch {
+    uint8_t algorithm;
+    uint8_t feedback;
+    int8_t  transpose;
+    char    name[11];
+    float   op_level[6];
+    float   op_ratio[6];
+    float   op_decay[6];
+} fl_fm6_patch_t;
+
+int fl_fm6_parse_syx(const uint8_t *data, size_t len, fl_fm6_patch_t *out_patch);
 
 extern const fl_engine_vtable_t fl_vtable_vapro;
 extern const fl_engine_vtable_t fl_vtable_collide_nl;
@@ -127,6 +151,17 @@ extern const fl_engine_vtable_t fl_vtable_symp_sitar;
 extern const fl_engine_vtable_t fl_vtable_fbm_drone;
 extern const fl_engine_vtable_t fl_vtable_chord_mem;
 extern const fl_engine_vtable_t fl_vtable_tidal_ds;
+extern const fl_engine_vtable_t fl_vtable_add64;
+extern const fl_engine_vtable_t fl_vtable_bs2;
+extern const fl_engine_vtable_t fl_vtable_grimm;
+extern const fl_engine_vtable_t fl_vtable_grnsm;
+extern const fl_engine_vtable_t fl_vtable_fm6_dx;
+extern const fl_engine_vtable_t fl_vtable_prophet_r4;
+extern const fl_engine_vtable_t fl_vtable_mi_braids;
+extern const fl_engine_vtable_t fl_vtable_mi_rings;
+extern const fl_engine_vtable_t fl_vtable_mi_warps;
+extern const fl_engine_vtable_t fl_vtable_mi_plaits;
+extern const fl_engine_vtable_t fl_vtable_mi_elements;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);
@@ -184,6 +219,17 @@ const fl_engine_vtable_t *fl_engine_symp_sitar_vtable(void);
 const fl_engine_vtable_t *fl_engine_fbm_drone_vtable(void);
 const fl_engine_vtable_t *fl_engine_chord_mem_vtable(void);
 const fl_engine_vtable_t *fl_engine_tidal_ds_vtable(void);
+const fl_engine_vtable_t *fl_engine_add64_vtable(void);
+const fl_engine_vtable_t *fl_engine_bs2_vtable(void);
+const fl_engine_vtable_t *fl_engine_grimm_vtable(void);
+const fl_engine_vtable_t *fl_engine_grnsm_vtable(void);
+const fl_engine_vtable_t *fl_engine_fm6_dx_vtable(void);
+const fl_engine_vtable_t *fl_engine_prophet_r4_vtable(void);
+const fl_engine_vtable_t *fl_engine_mi_braids_vtable(void);
+const fl_engine_vtable_t *fl_engine_mi_rings_vtable(void);
+const fl_engine_vtable_t *fl_engine_mi_warps_vtable(void);
+const fl_engine_vtable_t *fl_engine_mi_plaits_vtable(void);
+const fl_engine_vtable_t *fl_engine_mi_elements_vtable(void);
 
 uint32_t    fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
 void        fl_engines_attach_config(fl_core_config_t *cfg);

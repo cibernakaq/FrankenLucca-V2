@@ -1,4 +1,32 @@
 # SPDX-License-Identifier: Apache-2.0
+# Isolated pure MIT Mutable Instruments DSP vendor library (zero GPL, zero warning leakage).
+set(FL_MI_DIR ${CMAKE_SOURCE_DIR}/third_party/mi)
+
+add_library(fl_mi_vendor STATIC
+    ${FL_MI_DIR}/stmlib/dsp/units.cc
+    ${FL_MI_DIR}/stmlib/utils/random.cc
+    ${FL_MI_DIR}/braids/analog_oscillator.cc
+    ${FL_MI_DIR}/braids/digital_oscillator.cc
+    ${FL_MI_DIR}/braids/macro_oscillator.cc
+    ${FL_MI_DIR}/braids/resources.cc
+    ${FL_MI_DIR}/rings/dsp/fm_voice.cc
+    ${FL_MI_DIR}/rings/dsp/resonator.cc
+    ${FL_MI_DIR}/rings/dsp/string.cc
+    ${FL_MI_DIR}/rings/resources.cc
+    ${FL_MI_DIR}/warps/dsp/filter_bank.cc
+    ${FL_MI_DIR}/warps/dsp/modulator.cc
+    ${FL_MI_DIR}/warps/dsp/oscillator.cc
+    ${FL_MI_DIR}/warps/dsp/vocoder.cc
+    ${FL_MI_DIR}/warps/resources.cc
+)
+target_include_directories(fl_mi_vendor PUBLIC ${FL_MI_DIR})
+target_compile_definitions(fl_mi_vendor PUBLIC TEST=1 _USE_MATH_DEFINES NOMINMAX)
+if(MSVC)
+    target_compile_options(fl_mi_vendor PRIVATE /w)
+else()
+    target_compile_options(fl_mi_vendor PRIVATE -w)
+endif()
+
 add_library(fl_engines STATIC
     src/fl_engine_vapro.c
     src/fl_collide_nl_tables.c
@@ -71,6 +99,17 @@ add_library(fl_engines STATIC
     src/fl_tidal_ds_osc.c
     src/fl_tidal_ds_flt.c
     src/fl_engine_tidal_ds.c
+    src/fl_engine_add64.c
+    src/fl_engine_bs2.c
+    src/fl_engine_grimm.c
+    src/fl_engine_grnsm.c
+    src/fl_engine_fm6_dx.c
+    src/fl_engine_prophet_r4.c
+    src/fl_engine_mi_braids.cpp
+    src/fl_engine_mi_rings.cpp
+    src/fl_engine_mi_warps.cpp
+    src/fl_engine_mi_plaits.c
+    src/fl_engine_mi_elements.c
     src/fl_engine_meta.c
     src/fl_engine_registry.c
 )
@@ -83,7 +122,7 @@ target_include_directories(fl_engines PUBLIC
 
 target_link_libraries(fl_engines
     PUBLIC fl::core fl::dsp fl::simd
-    PRIVATE fl_v2_warnings
+    PRIVATE fl_mi_vendor fl_v2_warnings
 )
 
 if(NOT MSVC)

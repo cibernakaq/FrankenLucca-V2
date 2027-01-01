@@ -1,7 +1,7 @@
 {
-  "engineCount": 57,
+  "engineCount": 68,
   "paramCount": 67,
-  "presetCount": 1184,
+  "presetCount": 1404,
   "categories": [
     "Bass",
     "Lead",
@@ -128,6 +128,168 @@
         "IR",
         "Damp",
         "Width"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "EQ 4-BAND",
+      "params": [
+        "Tilt",
+        "Mid",
+        "Pres"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "BUS COMP",
+      "params": [
+        "Thresh",
+        "Ratio",
+        "Release"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "BITCRUSH",
+      "params": [
+        "Bits",
+        "Downsmp",
+        "Drive"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "RING/HILB",
+      "params": [
+        "Freq",
+        "SSB Mix",
+        "Spread"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "TRANSIENT",
+      "params": [
+        "Attack",
+        "Sustain",
+        "Sens"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "ROTARY",
+      "params": [
+        "Speed",
+        "Depth",
+        "Drive"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "M-S WIDTH",
+      "params": [
+        "Width",
+        "BassMono",
+        "Haas"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "PHASER 8P",
+      "params": [
+        "Rate",
+        "Depth",
+        "Fdbk"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "TZ-FLANGE",
+      "params": [
+        "Rate",
+        "Depth",
+        "Fdbk"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "DIM CHORUS",
+      "params": [
+        "Rate",
+        "Depth",
+        "Spread"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "PING-PONG",
+      "params": [
+        "Time",
+        "Fdbk",
+        "Tone"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "SHIMMER",
+      "params": [
+        "Decay",
+        "Shimmer",
+        "Damp"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "AIR-VERB",
+      "params": [
+        "Size",
+        "Decay",
+        "Damp"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "VOCODER 24",
+      "params": [
+        "Shift",
+        "Release",
+        "Bright"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "WDF CLIP",
+      "params": [
+        "Drive",
+        "Tone",
+        "Bias"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "NN-PREAMP",
+      "params": [
+        "Model",
+        "Drive",
+        "Bias"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "STRETCH",
+      "params": [
+        "Pitch",
+        "Grain",
+        "Diffuse"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "GRAN CLOUD",
+      "params": [
+        "Density",
+        "Pitch",
+        "Size"
       ]
     }
   ],
@@ -1100,6 +1262,193 @@
         "Width"
       ],
       "description": "Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN)."
+    },
+    {
+      "id": 57,
+      "slug": "add64",
+      "name": "ADDITIVE-64",
+      "family": "Spectral & OT",
+      "macros": [
+        "Shape",
+        "Tilt",
+        "OddEven",
+        "Stretch",
+        "Comb",
+        "Warp",
+        "Decay",
+        "Width"
+      ],
+      "description": "64-partial SIMD harmonic/inharmonic additive synth (shape, tilt, odd/even, stretch, comb, warp, decay)."
+    },
+    {
+      "id": 58,
+      "slug": "bs_mono",
+      "name": "BS-MONO",
+      "family": "VA & Acid",
+      "macros": [
+        "Shape",
+        "Sub",
+        "FiltFM",
+        "Cutoff",
+        "Reso",
+        "Drive",
+        "Wobble",
+        "Diode"
+      ],
+      "description": "Dual PolyBLEP/BLAMP DCO bass/acid synth with sub, DCO2-to-filter FM, OTA/303 ZDF ladder & wobble LFO."
+    },
+    {
+      "id": 59,
+      "slug": "grimm",
+      "name": "GRIMM",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Detune",
+        "Sub",
+        "Choir",
+        "Vowel",
+        "Dust",
+        "Wow",
+        "Reverb",
+        "Drive"
+      ],
+      "description": "Dark ambient & dungeon synth with ghost-choir formants, vinyl dust, tape wow & 4-line Hadamard FDN."
+    },
+    {
+      "id": 60,
+      "slug": "grnsm",
+      "name": "GRNSM",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Corpus",
+        "Pos",
+        "Spray",
+        "Density",
+        "Dur",
+        "Cutoff",
+        "Drive",
+        "Width"
+      ],
+      "description": "Polyphonic granular/WSOLA engine over 8 procedural corpora with 6 overlapping Hann grains & ZDF SVF."
+    },
+    {
+      "id": 61,
+      "slug": "fm6_dx",
+      "name": "FM6-DX",
+      "family": "FM & Wavefold",
+      "macros": [
+        "Algo32",
+        "Ratio",
+        "Index",
+        "Feedbk",
+        "Decay",
+        "Detune",
+        "LFO PM",
+        "Width"
+      ],
+      "description": "Clean-room 6-operator 32-algorithm FM synth with DX7 128/155/4104-byte .syx voice parser."
+    },
+    {
+      "id": 62,
+      "slug": "prophet_r4",
+      "name": "PROPHET-R4",
+      "family": "VA & Acid",
+      "macros": [
+        "Shape",
+        "Detune",
+        "Sync",
+        "PolyMod",
+        "Cutoff",
+        "Reso",
+        "Noise",
+        "Vintage"
+      ],
+      "description": "Clean-room dual-VCO polyphonic VA with hard sync, Poly-Mod, Curtis 4-pole ZDF ladder & vintage slop."
+    },
+    {
+      "id": 63,
+      "slug": "mi_braids",
+      "name": "MI-BRAIDS",
+      "family": "Macro & Modular",
+      "macros": [
+        "Model24",
+        "Timbre",
+        "Color",
+        "Harm",
+        "Morph",
+        "Drive",
+        "Drift",
+        "Width"
+      ],
+      "description": "Vendored MIT Mutable Instruments Braids macro oscillator (24 digital/analog shapes, DC-blocked)."
+    },
+    {
+      "id": 64,
+      "slug": "mi_rings",
+      "name": "MI-RINGS",
+      "family": "Physical",
+      "macros": [
+        "Model3",
+        "Struct",
+        "Bright",
+        "Damp",
+        "Pos",
+        "Sustain",
+        "Body",
+        "Width"
+      ],
+      "description": "Vendored MIT Mutable Instruments Rings modal, sympathetic string & FM resonator voice."
+    },
+    {
+      "id": 65,
+      "slug": "mi_warps",
+      "name": "MI-WARPS",
+      "family": "FM & Wavefold",
+      "macros": [
+        "Algo",
+        "Timbre",
+        "Ratio",
+        "Carrier",
+        "Drive1",
+        "Drive2",
+        "Bias",
+        "Width"
+      ],
+      "description": "Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold/ring/XOR/cmp)."
+    },
+    {
+      "id": 66,
+      "slug": "mi_plaits",
+      "name": "MI-PLAITS",
+      "family": "Macro & Modular",
+      "macros": [
+        "Model16",
+        "Harm",
+        "Timbre",
+        "Morph",
+        "Damp",
+        "Color",
+        "Drive",
+        "Width"
+      ],
+      "description": "Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc)."
+    },
+    {
+      "id": 67,
+      "slug": "mi_elements",
+      "name": "MI-ELEMENTS",
+      "family": "Physical",
+      "macros": [
+        "Blow",
+        "Bow",
+        "Strike",
+        "Geom",
+        "Bright",
+        "Damp",
+        "Space",
+        "Width"
+      ],
+      "description": "Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank."
     }
   ],
   "params": [
@@ -1270,7 +1619,7 @@
       "name": "Engine",
       "unit": "enum",
       "min": 0.0,
-      "max": 56.0,
+      "max": 67.0,
       "default": 0.0
     },
     {
@@ -1360,7 +1709,7 @@
       "name": "FX Type",
       "unit": "enum",
       "min": 0.0,
-      "max": 12.0,
+      "max": 30.0,
       "default": 0.0
     },
     {
@@ -1470,7 +1819,7 @@
       "name": "Engine B",
       "unit": "enum",
       "min": 0.0,
-      "max": 56.0,
+      "max": 67.0,
       "default": 0.0
     },
     {
@@ -1560,7 +1909,7 @@
       "name": "FX2 Type",
       "unit": "enum",
       "min": 0.0,
-      "max": 12.0,
+      "max": 30.0,
       "default": 0.0
     },
     {
@@ -1610,7 +1959,7 @@
       "name": "FX3 Type",
       "unit": "enum",
       "min": 0.0,
-      "max": 12.0,
+      "max": 30.0,
       "default": 0.0
     },
     {
@@ -12430,6 +12779,1986 @@
       "category": "FX/Texture",
       "fxType": 4,
       "name": "TD Ext AudIn FX"
+    },
+    {
+      "id": 1184,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 1,
+      "name": "A64 Glass Partial Bed"
+    },
+    {
+      "id": 1185,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "A64 Hollow Organ Draw"
+    },
+    {
+      "id": 1186,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 3,
+      "name": "A64 Silver Bell Harm"
+    },
+    {
+      "id": 1187,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 4,
+      "name": "A64 Comb Harmonic Pad"
+    },
+    {
+      "id": 1188,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "A64 Prism Shimmer Keys"
+    },
+    {
+      "id": 1189,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 6,
+      "name": "A64 Metal Overtones"
+    },
+    {
+      "id": 1190,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 7,
+      "name": "A64 Ombak Twin Choir"
+    },
+    {
+      "id": 1191,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 0,
+      "name": "A64 Warm Odd Sub"
+    },
+    {
+      "id": 1192,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 1,
+      "name": "A64 Silk Flute Stack"
+    },
+    {
+      "id": 1193,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "A64 Frozen Spectrum"
+    },
+    {
+      "id": 1194,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 3,
+      "name": "A64 Steel Harpsi Pluck"
+    },
+    {
+      "id": 1195,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 4,
+      "name": "A64 Crystalline Lead"
+    },
+    {
+      "id": 1196,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "A64 Resonant Bowed Bar"
+    },
+    {
+      "id": 1197,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 6,
+      "name": "A64 Amber Fifths Drift"
+    },
+    {
+      "id": 1198,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 7,
+      "name": "A64 Velvet Sine Halo"
+    },
+    {
+      "id": 1199,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 0,
+      "name": "A64 Bright Reed Morph"
+    },
+    {
+      "id": 1200,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 1,
+      "name": "A64 Cathedral Chime"
+    },
+    {
+      "id": 1201,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "A64 Subtle Comb Bass"
+    },
+    {
+      "id": 1202,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 3,
+      "name": "A64 Airy Harmonic Veil"
+    },
+    {
+      "id": 1203,
+      "engineId": 57,
+      "engineName": "ADDITIVE-64",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 4,
+      "name": "A64 Deep Sub Foundation"
+    },
+    {
+      "id": 1204,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "BS2 Acid Sub Pulse"
+    },
+    {
+      "id": 1205,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "BS2 Wobble 16th Bass"
+    },
+    {
+      "id": 1206,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "BS2 Diode Bite Lead"
+    },
+    {
+      "id": 1207,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 5,
+      "name": "BS2 Warm OTA Saw"
+    },
+    {
+      "id": 1208,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 6,
+      "name": "BS2 Rubber Square Sub"
+    },
+    {
+      "id": 1209,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 7,
+      "name": "BS2 Sync Screaming Bass"
+    },
+    {
+      "id": 1210,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 0,
+      "name": "BS2 Deep Dub Sine"
+    },
+    {
+      "id": 1211,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "BS2 Filter FM Growl"
+    },
+    {
+      "id": 1212,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "BS2 Liquid 303 Squelch"
+    },
+    {
+      "id": 1213,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "BS2 Hollow Fifth Bass"
+    },
+    {
+      "id": 1214,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "BS2 Punchy Electro Saw"
+    },
+    {
+      "id": 1215,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 5,
+      "name": "BS2 Dark Reese Sub"
+    },
+    {
+      "id": 1216,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 6,
+      "name": "BS2 Velvet Analog Keys"
+    },
+    {
+      "id": 1217,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 7,
+      "name": "BS2 Saturated Acid Hit"
+    },
+    {
+      "id": 1218,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 0,
+      "name": "BS2 Slow LFO Wobble"
+    },
+    {
+      "id": 1219,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "BS2 Crisp Synth Pluck"
+    },
+    {
+      "id": 1220,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "BS2 Aggressive Fuzz"
+    },
+    {
+      "id": 1221,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "BS2 Sub Octave Drone"
+    },
+    {
+      "id": 1222,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "BS2 Classic Mono Lead"
+    },
+    {
+      "id": 1223,
+      "engineId": 58,
+      "engineName": "BS-MONO",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 5,
+      "name": "BS2 Bright Acid Arps"
+    },
+    {
+      "id": 1224,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "GRM Crypt Drone Pad"
+    },
+    {
+      "id": 1225,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 4,
+      "name": "GRM Ghost Choir Mist"
+    },
+    {
+      "id": 1226,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "GRM Vinyl Dust Organ"
+    },
+    {
+      "id": 1227,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 6,
+      "name": "GRM Dungeon Saw Choir"
+    },
+    {
+      "id": 1228,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 7,
+      "name": "GRM Abyss Sub Shadow"
+    },
+    {
+      "id": 1229,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "GRM Tape Wow Lament"
+    },
+    {
+      "id": 1230,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 1,
+      "name": "GRM Obsidian Cathedral"
+    },
+    {
+      "id": 1231,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 2,
+      "name": "GRM Ancient Reed Haze"
+    },
+    {
+      "id": 1232,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "GRM Hollow Tomb Bells"
+    },
+    {
+      "id": 1233,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 4,
+      "name": "GRM Drifting Ash Pad"
+    },
+    {
+      "id": 1234,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "GRM Faded Cassette Vox"
+    },
+    {
+      "id": 1235,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 6,
+      "name": "GRM Dark Winter Drone"
+    },
+    {
+      "id": 1236,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 7,
+      "name": "GRM Murmur Formant"
+    },
+    {
+      "id": 1237,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "GRM Gravel Tape Bass"
+    },
+    {
+      "id": 1238,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 1,
+      "name": "GRM Haunted Fifths"
+    },
+    {
+      "id": 1239,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 2,
+      "name": "GRM Slow Spectral Veil"
+    },
+    {
+      "id": 1240,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "GRM Broken Box Strings"
+    },
+    {
+      "id": 1241,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 4,
+      "name": "GRM Cold Cavern Echo"
+    },
+    {
+      "id": 1242,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "GRM Nightmare Brass"
+    },
+    {
+      "id": 1243,
+      "engineId": 59,
+      "engineName": "GRIMM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 6,
+      "name": "GRM Silent Crypt Breath"
+    },
+    {
+      "id": 1244,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 4,
+      "name": "GRN Cloud Formant Pad"
+    },
+    {
+      "id": 1245,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 5,
+      "name": "GRN Micro Grain Pluck"
+    },
+    {
+      "id": 1246,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 6,
+      "name": "GRN Shimmer Spray Keys"
+    },
+    {
+      "id": 1247,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 7,
+      "name": "GRN Frozen Texture"
+    },
+    {
+      "id": 1248,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "GRN Warm Harmonic Haze"
+    },
+    {
+      "id": 1249,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 1,
+      "name": "GRN Bowed Corpus Drone"
+    },
+    {
+      "id": 1250,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "GRN Jitter Bell Cloud"
+    },
+    {
+      "id": 1251,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "GRN Glass Dust Trail"
+    },
+    {
+      "id": 1252,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 4,
+      "name": "GRN Stretched Choir"
+    },
+    {
+      "id": 1253,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 5,
+      "name": "GRN Deep Grain Bass"
+    },
+    {
+      "id": 1254,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 6,
+      "name": "GRN Crisp Particle Hit"
+    },
+    {
+      "id": 1255,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 7,
+      "name": "GRN Amber Time Wash"
+    },
+    {
+      "id": 1256,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 0,
+      "name": "GRN Wide Stereo Mist"
+    },
+    {
+      "id": 1257,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 1,
+      "name": "GRN Driven Tape Grains"
+    },
+    {
+      "id": 1258,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 2,
+      "name": "GRN Hollow Reed Wash"
+    },
+    {
+      "id": 1259,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 3,
+      "name": "GRN Floating Silk Pad"
+    },
+    {
+      "id": 1260,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 4,
+      "name": "GRN Metallic Grain Arp"
+    },
+    {
+      "id": 1261,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 5,
+      "name": "GRN Lush Corpus Bloom"
+    },
+    {
+      "id": 1262,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 6,
+      "name": "GRN Soft Velvet Spray"
+    },
+    {
+      "id": 1263,
+      "engineId": 60,
+      "engineName": "GRNSM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 7,
+      "name": "GRN Infinite Air Cloud"
+    },
+    {
+      "id": 1264,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 5,
+      "name": "FM6 Classic E-Piano 1"
+    },
+    {
+      "id": 1265,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 6,
+      "name": "FM6 Solid FM Bass"
+    },
+    {
+      "id": 1266,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "FM6 Tubular Gold Bell"
+    },
+    {
+      "id": 1267,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "FM6 Bright FM Brass"
+    },
+    {
+      "id": 1268,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 1,
+      "name": "FM6 Crystal Tine Keys"
+    },
+    {
+      "id": 1269,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 2,
+      "name": "FM6 Percussive Marimba"
+    },
+    {
+      "id": 1270,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 3,
+      "name": "FM6 Deep Slap Bass"
+    },
+    {
+      "id": 1271,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "FM6 Glass Harp Pluck"
+    },
+    {
+      "id": 1272,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 5,
+      "name": "FM6 Shimmering DX Pad"
+    },
+    {
+      "id": 1273,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 6,
+      "name": "FM6 Metallic Clavinet"
+    },
+    {
+      "id": 1274,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "FM6 Punchy FM Lead"
+    },
+    {
+      "id": 1275,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "FM6 Hollow Pipe Organ"
+    },
+    {
+      "id": 1276,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 1,
+      "name": "FM6 Lately Bass Groove"
+    },
+    {
+      "id": 1277,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 2,
+      "name": "FM6 Ice Chime Cluster"
+    },
+    {
+      "id": 1278,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 3,
+      "name": "FM6 Silky Electric EP"
+    },
+    {
+      "id": 1279,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "FM6 Crisp Feedback Lead"
+    },
+    {
+      "id": 1280,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 5,
+      "name": "FM6 Velvet Choir FM"
+    },
+    {
+      "id": 1281,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 6,
+      "name": "FM6 Dark Gong Strike"
+    },
+    {
+      "id": 1282,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 7,
+      "name": "FM6 Warm Analog FM"
+    },
+    {
+      "id": 1283,
+      "engineId": 61,
+      "engineName": "FM6-DX",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 0,
+      "name": "FM6 Cosmic Bell Drift"
+    },
+    {
+      "id": 1284,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 6,
+      "name": "PR4 Vintage Brass Pad"
+    },
+    {
+      "id": 1285,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 7,
+      "name": "PR4 PolyMod Growl Bass"
+    },
+    {
+      "id": 1286,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 0,
+      "name": "PR4 Hard Sync Lead"
+    },
+    {
+      "id": 1287,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "PR4 Warm Analog Strings"
+    },
+    {
+      "id": 1288,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 2,
+      "name": "PR4 Slop Fifths Keys"
+    },
+    {
+      "id": 1289,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "PR4 PWM Velvet Drift"
+    },
+    {
+      "id": 1290,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 4,
+      "name": "PR4 Classic Rev4 Pad"
+    },
+    {
+      "id": 1291,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "PR4 Punchy Saw Stab"
+    },
+    {
+      "id": 1292,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 6,
+      "name": "PR4 CrossMod Bell Lead"
+    },
+    {
+      "id": 1293,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 7,
+      "name": "PR4 Soft Tape Poly"
+    },
+    {
+      "id": 1294,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 0,
+      "name": "PR4 Rich Unison Bass"
+    },
+    {
+      "id": 1295,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "PR4 Bright Sync Pluck"
+    },
+    {
+      "id": 1296,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 2,
+      "name": "PR4 Creamy Filter Pad"
+    },
+    {
+      "id": 1297,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "PR4 Resonant Sweep"
+    },
+    {
+      "id": 1298,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 4,
+      "name": "PR4 Airy Breath Brass"
+    },
+    {
+      "id": 1299,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "PR4 Retro Cinema Keys"
+    },
+    {
+      "id": 1300,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 6,
+      "name": "PR4 Detuned Dream Pad"
+    },
+    {
+      "id": 1301,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 7,
+      "name": "PR4 Crispy Clav Saw"
+    },
+    {
+      "id": 1302,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 0,
+      "name": "PR4 Deep Curtis Sub"
+    },
+    {
+      "id": 1303,
+      "engineId": 62,
+      "engineName": "PROPHET-R4",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "PR4 Golden Hour Lead"
+    },
+    {
+      "id": 1304,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 7,
+      "name": "MBR CSaw Grit Bass"
+    },
+    {
+      "id": 1305,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 0,
+      "name": "MBR Morphing Saw Pad"
+    },
+    {
+      "id": 1306,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 1,
+      "name": "MBR Dual Sync Lead"
+    },
+    {
+      "id": 1307,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "MBR Buzz Formant Drone"
+    },
+    {
+      "id": 1308,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 3,
+      "name": "MBR Sub Square Punch"
+    },
+    {
+      "id": 1309,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 4,
+      "name": "MBR Triple Saw Swarm"
+    },
+    {
+      "id": 1310,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 5,
+      "name": "MBR Comb Resonator"
+    },
+    {
+      "id": 1311,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 6,
+      "name": "MBR Toy LoFi Pluck"
+    },
+    {
+      "id": 1312,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 7,
+      "name": "MBR Digital LP Bass"
+    },
+    {
+      "id": 1313,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 0,
+      "name": "MBR Folded FM Bell"
+    },
+    {
+      "id": 1314,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 1,
+      "name": "MBR Feedback FM Lead"
+    },
+    {
+      "id": 1315,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "MBR Plucked String"
+    },
+    {
+      "id": 1316,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 3,
+      "name": "MBR Bowed Harmonic Pad"
+    },
+    {
+      "id": 1317,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 4,
+      "name": "MBR Wavetable Sweep"
+    },
+    {
+      "id": 1318,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 5,
+      "name": "MBR Peak Filter Lead"
+    },
+    {
+      "id": 1319,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 6,
+      "name": "MBR Triple Ring Mod"
+    },
+    {
+      "id": 1320,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 7,
+      "name": "MBR Amber Saw Sub"
+    },
+    {
+      "id": 1321,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 0,
+      "name": "MBR Glass Sine Tri"
+    },
+    {
+      "id": 1322,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 1,
+      "name": "MBR Crisp Sync Keys"
+    },
+    {
+      "id": 1323,
+      "engineId": 63,
+      "engineName": "MI-BRAIDS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 2,
+      "name": "MBR Wide Swarm Drift"
+    },
+    {
+      "id": 1324,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "MRG Modal Glass Bell"
+    },
+    {
+      "id": 1325,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "MRG Symp Harp Pluck"
+    },
+    {
+      "id": 1326,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 2,
+      "name": "MRG Metallic Tube Hit"
+    },
+    {
+      "id": 1327,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "MRG Warm String Bow"
+    },
+    {
+      "id": 1328,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 4,
+      "name": "MRG Bowed Cello Drone"
+    },
+    {
+      "id": 1329,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 5,
+      "name": "MRG FM Resonant Chime"
+    },
+    {
+      "id": 1330,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "MRG Bright Kalimba"
+    },
+    {
+      "id": 1331,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "MRG Wooden Marimba"
+    },
+    {
+      "id": 1332,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "MRG Deep Gong Bloom"
+    },
+    {
+      "id": 1333,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "MRG Crystal Bowl Pad"
+    },
+    {
+      "id": 1334,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 2,
+      "name": "MRG Hollow Bamboo Hit"
+    },
+    {
+      "id": 1335,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "MRG Shimmering Sitars"
+    },
+    {
+      "id": 1336,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 4,
+      "name": "MRG Dark Iron Plate"
+    },
+    {
+      "id": 1337,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 5,
+      "name": "MRG Soft Nylon String"
+    },
+    {
+      "id": 1338,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 6,
+      "name": "MRG High Bell Shimmer"
+    },
+    {
+      "id": 1339,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 7,
+      "name": "MRG Breathing Tube"
+    },
+    {
+      "id": 1340,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "MRG Resonant Stone"
+    },
+    {
+      "id": 1341,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "MRG Silver Fork Ping"
+    },
+    {
+      "id": 1342,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 2,
+      "name": "MRG Warm Modal Bed"
+    },
+    {
+      "id": 1343,
+      "engineId": 64,
+      "engineName": "MI-RINGS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "MRG Evolving Harp"
+    },
+    {
+      "id": 1344,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 1,
+      "name": "MWP Crossfade Morph"
+    },
+    {
+      "id": 1345,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "MWP Warm Wavefolder"
+    },
+    {
+      "id": 1346,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 3,
+      "name": "MWP Analog Ring Lead"
+    },
+    {
+      "id": 1347,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 4,
+      "name": "MWP Digital Ring Bell"
+    },
+    {
+      "id": 1348,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "MWP XOR Grit Texture"
+    },
+    {
+      "id": 1349,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 6,
+      "name": "MWP Comparator Bass"
+    },
+    {
+      "id": 1350,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 7,
+      "name": "MWP Folded Saw Pad"
+    },
+    {
+      "id": 1351,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 0,
+      "name": "MWP Metallic Xmod"
+    },
+    {
+      "id": 1352,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 1,
+      "name": "MWP Soft Sine Blend"
+    },
+    {
+      "id": 1353,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "MWP Driven Ring Keys"
+    },
+    {
+      "id": 1354,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 3,
+      "name": "MWP Harmonic Fold Arp"
+    },
+    {
+      "id": 1355,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 4,
+      "name": "MWP Deep Sub Xmod"
+    },
+    {
+      "id": 1356,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 5,
+      "name": "MWP Crisp Pulse Ring"
+    },
+    {
+      "id": 1357,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 6,
+      "name": "MWP Liquid Morph Lead"
+    },
+    {
+      "id": 1358,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 7,
+      "name": "MWP Bitwise Buzz Drone"
+    },
+    {
+      "id": 1359,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 0,
+      "name": "MWP Amber Fold Pluck"
+    },
+    {
+      "id": 1360,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 1,
+      "name": "MWP Dual Carrier Wash"
+    },
+    {
+      "id": 1361,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "MWP Bright Xmod Stab"
+    },
+    {
+      "id": 1362,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 3,
+      "name": "MWP Hollow Ring Pad"
+    },
+    {
+      "id": 1363,
+      "engineId": 65,
+      "engineName": "MI-WARPS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 4,
+      "name": "MWP Rich Overdrive"
+    },
+    {
+      "id": 1364,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "MPL Macro VA Saw"
+    },
+    {
+      "id": 1365,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "MPL West Fold Pluck"
+    },
+    {
+      "id": 1366,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "MPL Crisp 2Op FM"
+    },
+    {
+      "id": 1367,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 5,
+      "name": "MPL Formant Pulse Vox"
+    },
+    {
+      "id": 1368,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 6,
+      "name": "MPL Harmonic Additive"
+    },
+    {
+      "id": 1369,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 7,
+      "name": "MPL Bright WT Sweep"
+    },
+    {
+      "id": 1370,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 0,
+      "name": "MPL Minor Chord Pad"
+    },
+    {
+      "id": 1371,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "MPL Vowel Speech Lead"
+    },
+    {
+      "id": 1372,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "MPL Granular Air Cloud"
+    },
+    {
+      "id": 1373,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "MPL Filtered Wind"
+    },
+    {
+      "id": 1374,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "MPL Particle Bell"
+    },
+    {
+      "id": 1375,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 5,
+      "name": "MPL Plucked String"
+    },
+    {
+      "id": 1376,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 6,
+      "name": "MPL Modal Resonator"
+    },
+    {
+      "id": 1377,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 7,
+      "name": "MPL Analog Kick Body"
+    },
+    {
+      "id": 1378,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 0,
+      "name": "MPL Snare Noise Body"
+    },
+    {
+      "id": 1379,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "MPL Metallic Hat Core"
+    },
+    {
+      "id": 1380,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "MPL Warm Tri Chord"
+    },
+    {
+      "id": 1381,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "MPL Soft Grain Mist"
+    },
+    {
+      "id": 1382,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "MPL Rich Saw Folder"
+    },
+    {
+      "id": 1383,
+      "engineId": 66,
+      "engineName": "MI-PLAITS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 5,
+      "name": "MPL Bright Modal Ping"
+    },
+    {
+      "id": 1384,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "MEL Blown Flute Tube"
+    },
+    {
+      "id": 1385,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 4,
+      "name": "MEL Bowed Viola Drone"
+    },
+    {
+      "id": 1386,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "MEL Mallet Marimba"
+    },
+    {
+      "id": 1387,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 6,
+      "name": "MEL Crystal Bell Hit"
+    },
+    {
+      "id": 1388,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 7,
+      "name": "MEL Breathing Glass"
+    },
+    {
+      "id": 1389,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "MEL Metallic Gong"
+    },
+    {
+      "id": 1390,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 1,
+      "name": "MEL Warm Bowed Brass"
+    },
+    {
+      "id": 1391,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 2,
+      "name": "MEL Sharp Wood Block"
+    },
+    {
+      "id": 1392,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "MEL Deep Cave Pipe"
+    },
+    {
+      "id": 1393,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 4,
+      "name": "MEL Soft Felt Strike"
+    },
+    {
+      "id": 1394,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "MEL Silver Chime Cloud"
+    },
+    {
+      "id": 1395,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 6,
+      "name": "MEL Resonant String"
+    },
+    {
+      "id": 1396,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 7,
+      "name": "MEL Airy Wind Chime"
+    },
+    {
+      "id": 1397,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 0,
+      "name": "MEL Hollow Clay Pot"
+    },
+    {
+      "id": 1398,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 1,
+      "name": "MEL Rich Bow Harm"
+    },
+    {
+      "id": 1399,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 2,
+      "name": "MEL Crisp Stick Hit"
+    },
+    {
+      "id": 1400,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "MEL Lush Sympathetic"
+    },
+    {
+      "id": 1401,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 4,
+      "name": "MEL Dark Bronze Bell"
+    },
+    {
+      "id": 1402,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "MEL Velvet Breath Pad"
+    },
+    {
+      "id": 1403,
+      "engineId": 67,
+      "engineName": "MI-ELEMENTS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 6,
+      "name": "MEL Bright Modal Harp"
     }
   ]
 }

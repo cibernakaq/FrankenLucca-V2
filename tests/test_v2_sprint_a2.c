@@ -32,7 +32,7 @@ static int test_new_engines_multirate(void)
         fl_engines_attach_config(&cfg);
         core = fl_core_create(&cfg);
         CHECK(core != NULL, "core create");
-        CHECK(fl_core_engine_count(core) == 57u, "57 engines registered");
+        CHECK(fl_core_engine_count(core) == FL_ENGINE_REGISTRY_COUNT, "all engines registered");
 
         for (e = 48u; e < 57u; ++e) {
             float l[256], r[256];

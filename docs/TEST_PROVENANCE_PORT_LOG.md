@@ -31,3 +31,4 @@
 | `W2` | `CLEAN_ROOM_V2` | `tests/test_audio_io_decoders.c` | WAV/MP3/FLAC/OGG detect, PCM16 encode/decode round-trip, corrupt guards | 2027-01-01 |
 | `W3` | `CLEAN_ROOM_V2` | `tests/test_mod_arp_w3.c` | MSEG16+BPM sync, LFO adv, SlopeGen quad, SMAT asymmetric slew, ARP 8-mode+FLA3 | 2027-01-01 |
 | `W4` | `CLEAN_ROOM_V2` | `tests/test_fx_sends_vocoder_w4.c` | 31 FX types, 24B Vocoder ext mod, WDF/NN/Stretch bridges, 3 Send buses + SMAT SEND1 | 2027-01-01 |
+| `W5` | `CLEAN_ROOM_V2` | `tests/test_engines_w5_expansion.c` | 11 new engines (57..67) RMS/peak/DC/multi-instance + DX7 128/155/4104B .syx parser | 2027-01-01 |

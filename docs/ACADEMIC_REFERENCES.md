@@ -1048,4 +1048,22 @@ This document records the peer-reviewed literature, governing equations, discret
 - **Granular Pitch Shifter (`FL_FX_PITCH_STR`):** Caller-owned 4096-sample circular buffer with dual Hann-windowed fractional read taps (`-12..+12` semitones) feeding `signalsmith::mix::Hadamard<float, 2>` orthogonal stereo diffusion.
 - **3 Global Send/Return Buses (`libs/fl_core/src/fl_send_bus.c`):** Each track carries atomic send levels `[0..1]` for 3 buses (defaults: `FDN8 REV`, `PING-PONG`, `SHIMMER`). Buses accumulate active non-muted track taps (+ `SMAT` `SEND1`/`SEND2`), silence-gate automatically after tail cooldown (`0%` CPU when all sends are `0`), and sum scaled returns ahead of the master BS.1770-4 limiter.
 
+---
+
+## 75. Wave W5: 11-Engine Synthesis Expansion (`57 → 68`)
+
+### Primary Citations
+1. X. Serra and J. O. Smith III, "Spectral Modeling Synthesis," *Computer Music Journal*, vol. 14, no. 4, pp. 12–24, 1990; A. Freed, X. Rodet, and P. Depalle, "Synthesis and Control of Hundreds of Sinusoidal Partials," *Proc. ICMC*, 1993 (`ADDITIVE-64`, Engine 57).
+2. V. Välimäki and A. Huovilainen, *IEEE SPM*, vol. 24, no. 2, pp. 116–125, Mar. 2007; V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, 2018; J. D. Parker et al., *Proc. DAFx-16* (`BS-MONO`, Engine 58; `PROPHET-R4`, Engine 62).
+3. J.-M. Jot and A. Chaigne, *Proc. 90th AES Conv.*, 1991; G. Fant, *Acoustic Theory of Speech Production*, 1960 (`GRIMM`, Engine 59).
+4. C. Roads, *Microsound*, MIT Press, 2001; W. Verhelst and M. Roelands, "An Overlap-Add Technique Based on Waveform Similarity (WSOLA)," *Proc. IEEE ICASSP*, 1993 (`GRNSM`, Engine 60).
+5. J. M. Chowning, "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation," *J. Audio Eng. Soc.*, vol. 21, no. 7, pp. 526–534, Sept. 1973 (`FM6-DX`, Engine 61; 32 DX7 algorithms + 128/155/4104-byte `.syx` parser).
+6. E. Gillet, *Mutable Instruments Eurorack DSP* (`MIT`, `third_party/mi`): `braids::MacroOscillator` (`MI-BRAIDS`, Engine 63), `rings::{Resonator,String,FMVoice}` (`MI-RINGS`, Engine 64), `warps::{Oscillator,Modulator}` (`MI-WARPS`, Engine 65), plus clean-room $f_s$-invariant macro engines `MI-PLAITS` (Engine 66, 16 paradigms) and `MI-ELEMENTS` (Engine 67, coupled blow/bow/strike exciter + 12-mode stereo modal/sympathetic resonator).
+
+### Governing Equations & Stability Guards
+- **Solo-authored kernels (`57..60`):** Ported cleanly from `fl_orig/kernels/` into zero-global, zero-heap multi-instance `fl_engine_vtable_t` TUs (`voice_state_size <= 24 KB`), with strict Nyquist muting, passive feedback bounds, and $f_s$-invariant damping/RC smoothing.
+- **`FM6-DX` (`61`) & `PROPHET-R4` (`62`):** Implemented 100% clean-room in C11 (`Apache-2.0`, zero V1 GPL `p5_dsp.c`). `FM6-DX` evaluates all 32 classic 6-operator topologies via immutable `.rodata` routing masks with self-feedback on Op 6; `PROPHET-R4` couples dual PolyBLEP/BLAMP VCOs with hard sync, Poly-Mod (Osc B + Env → Pitch/PW/Cutoff), and a soft-saturated 4-pole Curtis-style ZDF ladder.
+- **Mutable Instruments Adapters (`63..65`) & Clean-Room Macros (`66..67`):** Vendored pure `MIT` `braids`, `rings`, `warps` compile inside isolated `fl_mi_vendor` (`-DTEST=1`, zero warning leakage), wrapped with exact $f_s$ pitch compensation (`log2(96000/fs)*12*128`), 20 Hz DC blocking, and soft `tanh` headroom limiting.
+
+
 

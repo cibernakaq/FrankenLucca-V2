@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 #define FL_MAX_VOICES     32u
-#define FL_MAX_ENGINES    64u
+#define FL_MAX_ENGINES    128u
 #define FL_MAX_TRACKS     8u
 #define FL_MPE_CHANNELS   16u
 #define FL_VOICE_SUBBLOCK 64u

@@ -24,7 +24,7 @@
 #define MFCC_BINS   (MFCC_FFT_N / 2u + 1u)
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
-#define NUM_ENG     57u
+#define NUM_ENG     68u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -140,7 +140,7 @@ static int test_structural_and_tlv(void)
             fprintf(stderr, "FAIL: invalid preset header at %u\n", i);
             return 0;
         }
-        if (p->engine_id >= NUM_ENG || p->category >= FL_CAT_COUNT || p->fx_type >= 8u || p->osc_wave > 2u) {
+        if (p->engine_id >= NUM_ENG || p->category >= FL_CAT_COUNT || p->fx_type >= (uint8_t)FL_FX_TYPE_COUNT || p->osc_wave > 2u) {
             fprintf(stderr, "FAIL: enum out of range on preset %u (%s)\n", i, p->name);
             return 0;
         }
@@ -316,7 +316,10 @@ int main(int argc, char **argv)
 
     for (e = 0u; e < NUM_ENG; ++e) {
         uint32_t e_cnt = (e == (uint32_t)FL_ENGINE_TIDAL_DS) ? FL_TIDAL_DS_PRESET_COUNT : FL_PRESETS_PER_ENGINE;
-        uint32_t base_idx = (e == (uint32_t)FL_ENGINE_TIDAL_DS) ? FL_PRESET_BASE_COUNT : (e * FL_PRESETS_PER_ENGINE);
+        uint32_t base_idx = (e == (uint32_t)FL_ENGINE_TIDAL_DS) ? FL_PRESET_BASE_COUNT :
+                            (e > (uint32_t)FL_ENGINE_TIDAL_DS)
+                                ? (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + (e - ((uint32_t)FL_ENGINE_TIDAL_DS + 1u)) * FL_PRESETS_PER_ENGINE)
+                                : (e * FL_PRESETS_PER_ENGINE);
         uint32_t step = full_320 ? 1u : (e_cnt / 4u);
         uint32_t sub, n_sub = 0u;
         double mfcc_samples[4][MFCC_DIM];

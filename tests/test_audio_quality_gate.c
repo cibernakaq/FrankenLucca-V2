@@ -23,7 +23,7 @@
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
 #define SFDR_FFT_N  4096u
-#define NUM_ENG     57u
+#define NUM_ENG     68u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {

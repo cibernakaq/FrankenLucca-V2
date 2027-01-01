@@ -62,7 +62,18 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_symp_sitar,
     &fl_vtable_fbm_drone,
     &fl_vtable_chord_mem,
-    &fl_vtable_tidal_ds
+    &fl_vtable_tidal_ds,
+    &fl_vtable_add64,
+    &fl_vtable_bs2,
+    &fl_vtable_grimm,
+    &fl_vtable_grnsm,
+    &fl_vtable_fm6_dx,
+    &fl_vtable_prophet_r4,
+    &fl_vtable_mi_braids,
+    &fl_vtable_mi_rings,
+    &fl_vtable_mi_warps,
+    &fl_vtable_mi_plaits,
+    &fl_vtable_mi_elements
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)
