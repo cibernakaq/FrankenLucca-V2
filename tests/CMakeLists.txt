@@ -193,6 +193,15 @@ if(FL_V2_BUILD_SBC_HOST)
     add_test(NAME test_sbc_host_cli COMMAND $<TARGET_FILE:fl_sbc_host> --self-test)
 endif()
 
+add_executable(test_fuzz_parsers
+    test_fuzz_parsers.c
+)
+target_link_libraries(test_fuzz_parsers PRIVATE fl::core fl::seq fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_fuzz_parsers PRIVATE m)
+endif()
+add_test(NAME test_fuzz_parsers COMMAND test_fuzz_parsers)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

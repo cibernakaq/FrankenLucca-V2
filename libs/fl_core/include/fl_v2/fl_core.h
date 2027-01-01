@@ -180,6 +180,14 @@ void fl_core_process_with_input(fl_core_t *core,
                                 const float *in_l, const float *in_r,
                                 float *out_l, float *out_r, uint32_t frames);
 
+/**
+ * Lock-free off-RT seqlock latent vector injection for NPU-driven RAVE-AI morphing.
+ * Zero mutexes, zero heap allocations; safe to read from the audio thread.
+ */
+void fl_core_set_npu_latent(fl_core_t *core, float lx, float ly, float confidence);
+int  fl_core_get_npu_latent(const fl_core_t *core, float *out_lx, float *out_ly,
+                            float *out_confidence);
+
 #ifdef __cplusplus
 }
 #endif

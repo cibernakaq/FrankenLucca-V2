@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+name: macOS CLAP & AUv2
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - "libs/**"
+      - ".github/workflows/macos-auv2.yml"
+
+jobs:
+  macos-auv2:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure & build CLAP + AUv2 (Release, -Werror)
+        run: |
+          cmake -B build-mac -DCMAKE_BUILD_TYPE=Release -DFL_V2_BUILD_VST3=OFF -DFL_V2_BUILD_AUV2=ON
+          cmake --build build-mac --parallel
+      - name: Run CTest
+        run: ctest --test-dir build-mac --output-on-failure
+      - name: Validate AUv2 (if registered)
+        run: |
+          if [ -d "build-mac/plugins/fl_clap/FrankenLuccaV2.component" ]; then
+            auval -v aumu FLv2 FLuc || echo "auval requires installation into ~/Library/Audio/Plug-Ins/Components"
+          fi

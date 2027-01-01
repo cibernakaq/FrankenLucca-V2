@@ -696,3 +696,45 @@ void fl_core_process_with_input(fl_core_t *core,
     }
     fl_audio_ftz_leave(ftz);
 }
+
+void fl_core_set_npu_latent(fl_core_t *core, float lx, float ly, float confidence)
+{
+    uint32_t seq;
+    if (core == NULL) { return; }
+    if (!isfinite(lx)) { lx = 0.0f; }
+    if (!isfinite(ly)) { ly = 0.0f; }
+    if (!isfinite(confidence)) { confidence = 0.0f; }
+    if (lx < 0.0f) { lx = 0.0f; } else if (lx > 1.0f) { lx = 1.0f; }
+    if (ly < 0.0f) { ly = 0.0f; } else if (ly > 1.0f) { ly = 1.0f; }
+    if (confidence < 0.0f) { confidence = 0.0f; } else if (confidence > 1.0f) { confidence = 1.0f; }
+
+    seq = FL_ATOMIC_LOAD(&core->npu_seq, FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->npu_seq, seq + 1u, FL_MO_RELEASE);
+    FL_ATOMIC_STORE(&core->npu_lx, fl_f2u(lx), FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->npu_ly, fl_f2u(ly), FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->npu_conf, fl_f2u(confidence), FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->npu_seq, seq + 2u, FL_MO_RELEASE);
+}
+
+int fl_core_get_npu_latent(const fl_core_t *core, float *out_lx, float *out_ly,
+                           float *out_confidence)
+{
+    uint32_t s0, s1, lx, ly, cf;
+    uint32_t tries;
+    if (core == NULL) { return 0; }
+    for (tries = 0u; tries < 4u; ++tries) {
+        s0 = FL_ATOMIC_LOAD(&core->npu_seq, FL_MO_ACQUIRE);
+        if ((s0 & 1u) != 0u) { continue; }
+        lx = FL_ATOMIC_LOAD(&core->npu_lx, FL_MO_RELAXED);
+        ly = FL_ATOMIC_LOAD(&core->npu_ly, FL_MO_RELAXED);
+        cf = FL_ATOMIC_LOAD(&core->npu_conf, FL_MO_RELAXED);
+        s1 = FL_ATOMIC_LOAD(&core->npu_seq, FL_MO_ACQUIRE);
+        if (s0 == s1) {
+            if (out_lx != NULL) { *out_lx = fl_u2f(lx); }
+            if (out_ly != NULL) { *out_ly = fl_u2f(ly); }
+            if (out_confidence != NULL) { *out_confidence = fl_u2f(cf); }
+            return (s0 != 0u) ? 1 : 0;
+        }
+    }
+    return 0;
+}

@@ -75,6 +75,11 @@ struct fl_core {
     FL_ATOMIC(uint32_t)   scope_l[FL_SCOPE_RING_SIZE];
     FL_ATOMIC(uint32_t)   scope_r[FL_SCOPE_RING_SIZE];
     FL_ATOMIC(uint32_t)   scope_wpos;
+
+    FL_ATOMIC(uint32_t)   npu_seq;
+    FL_ATOMIC(uint32_t)   npu_lx;
+    FL_ATOMIC(uint32_t)   npu_ly;
+    FL_ATOMIC(uint32_t)   npu_conf;
 };
 
 static inline uint32_t fl_f2u(float v) { uint32_t b = 0u; memcpy(&b, &v, sizeof(b)); return b; }

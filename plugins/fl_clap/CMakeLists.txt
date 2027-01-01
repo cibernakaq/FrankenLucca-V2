@@ -71,3 +71,31 @@ if(FL_V2_BUILD_VST3)
         target_compile_definitions(base-sdk-vst3 PUBLIC NOMINMAX)
     endif()
 endif()
+
+# Optional macOS AUv2 wrapper via MIT clap-wrapper (OFF by default for offline builds).
+option(FL_V2_BUILD_AUV2 "Build macOS AUv2 wrapper via MIT clap-wrapper" OFF)
+option(FL_V2_DAW_AMBISONICS "Expose optional FOA 4ch / HOA2 9ch DAW bus metadata" OFF)
+if(FL_V2_DAW_AMBISONICS)
+    target_compile_definitions(fl_clap_obj PRIVATE FL_V2_DAW_AMBISONICS=1)
+endif()
+if(APPLE AND FL_V2_BUILD_AUV2)
+    set(CLAP_WRAPPER_DONT_ADD_TARGETS ON CACHE BOOL "" FORCE)
+    set(CLAP_WRAPPER_DOWNLOAD_DEPENDENCIES OFF CACHE BOOL "" FORCE)
+    set(CLAP_WRAPPER_OUTPUT_NAME "FrankenLuccaV2" CACHE STRING "" FORCE)
+    set(CLAP_SDK_ROOT "${CMAKE_SOURCE_DIR}/third_party/clap" CACHE PATH "" FORCE)
+    add_subdirectory("${CMAKE_SOURCE_DIR}/third_party/clap-wrapper" "${CMAKE_CURRENT_BINARY_DIR}/clap-wrapper-auv2" EXCLUDE_FROM_ALL)
+    add_library(FrankenLuccaV2_auv2 MODULE $<TARGET_OBJECTS:fl_clap_obj>)
+    target_link_libraries(FrankenLuccaV2_auv2 PRIVATE fl::core fl::hal fl::engines fl::ui_core fl::seq fl::presets clap)
+    if(COMMAND target_add_auv2_wrapper)
+        target_add_auv2_wrapper(
+            TARGET FrankenLuccaV2_auv2
+            OUTPUT_NAME "FrankenLuccaV2"
+            BUNDLE_IDENTIFIER "org.frankenlucca.v2.auv2"
+            BUNDLE_VERSION "2.0.0"
+            MANUFACTURER_NAME "FrankenLucca"
+            MANUFACTURER_CODE "FLuc"
+            SUBTYPE_CODE "FLv2"
+            INSTRUMENT_TYPE "aumu"
+        )
+    endif()
+endif()
