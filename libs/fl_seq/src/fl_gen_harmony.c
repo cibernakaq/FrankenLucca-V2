@@ -414,6 +414,21 @@ int fl_gen_run_tonnetz_ensemble(fl_seq_t *seq, const fl_gen_config_t *cfg)
             st.probability = s_prob;
             fl_seq_set_step(seq, 3u, s, &st);
         }
+        /* Tracks 4..7: upper octave doubling & rhythmic counterpoint for 8-track ensemble. */
+        if ((s % rate) == 0u) {
+            for (t = 4u; t < FL_SEQ_MAX_TRACKS; ++t) {
+                fl_seq_step_t st;
+                int32_t oct_off = ((t == 4u) ? -12 : ((t == 7u) ? 12 : 0));
+                fl_gen_step_clear(&st);
+                st.active = 1u;
+                st.note = fl_gen_clamp_u8((int32_t)voicing[t & 3u] + oct_off, 0u, 127u);
+                st.velocity = (uint8_t)(72u + (t & 3u) * 8u);
+                st.gate_pct = 70u;
+                st.ratchet = 1u;
+                st.probability = s_prob;
+                fl_seq_set_step(seq, t, s, &st);
+            }
+        }
     }
     return 1;
 }

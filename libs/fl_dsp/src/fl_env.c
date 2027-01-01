@@ -69,6 +69,31 @@ void fl_env_dadsr_set_params(fl_env_dadsr_t *env, const fl_env_dadsr_params_t *p
     env->release_coeff = fl_env_rc_coeff(env->sample_rate, env->params.release_ms);
 }
 
+void fl_env_dadsr_set_hold_and_curves(fl_env_dadsr_t *env, float hold_ms,
+                                       float atk_curve, float dec_curve, float rel_curve)
+{
+    if (env == NULL) {
+        return;
+    }
+    env->hold_ms = fl_env_clampf(hold_ms, 0.0f, 5000.0f);
+    env->attack_curve = fl_env_clampf(atk_curve, -1.0f, 1.0f);
+    env->decay_curve = fl_env_clampf(dec_curve, -1.0f, 1.0f);
+    env->release_curve = fl_env_clampf(rel_curve, -1.0f, 1.0f);
+}
+
+static float fl_env_curve_scale(float level, float curve)
+{
+    /* curve == 0.0f returns exact 1.0f (bit-identical legacy RC behavior). */
+    float s;
+    if (curve == 0.0f) {
+        return 1.0f;
+    }
+    s = 1.0f + curve * (level - 0.5f);
+    if (s < 0.25f) { s = 0.25f; }
+    if (s > 2.5f) { s = 2.5f; }
+    return s;
+}
+
 void fl_env_dadsr_gate_on(fl_env_dadsr_t *env)
 {
     if (env == NULL) {
@@ -131,16 +156,34 @@ float fl_env_dadsr_next(fl_env_dadsr_t *env)
         break;
     case FL_ENV_ATTACK: {
         const float target = (float)(1.0 + FL_ENV_OVERSHOOT_EPS);
-        env->level += (target - env->level) * env->attack_coeff;
+        float c = env->attack_coeff * fl_env_curve_scale(env->level, env->attack_curve);
+        if (c > 1.0f) { c = 1.0f; }
+        env->level += (target - env->level) * c;
         if (env->level >= 1.0f) {
             env->level = 1.0f;
-            env->stage = FL_ENV_DECAY;
+            if (env->hold_ms > 0.0f) {
+                env->hold_remaining = (uint32_t)((double)env->hold_ms * 0.001 * env->sample_rate);
+                env->stage = (env->hold_remaining > 0u) ? FL_ENV_HOLD : FL_ENV_DECAY;
+            } else {
+                env->stage = FL_ENV_DECAY;
+            }
         }
         break;
     }
+    case FL_ENV_HOLD:
+        env->level = 1.0f;
+        if (env->hold_remaining > 0u) {
+            env->hold_remaining--;
+        }
+        if (env->hold_remaining == 0u) {
+            env->stage = FL_ENV_DECAY;
+        }
+        break;
     case FL_ENV_DECAY: {
         float target = env->params.sustain - (float)FL_ENV_OVERSHOOT_EPS;
-        env->level += (target - env->level) * env->decay_coeff;
+        float c = env->decay_coeff * fl_env_curve_scale(env->level, env->decay_curve);
+        if (c > 1.0f) { c = 1.0f; }
+        env->level += (target - env->level) * c;
         if (env->level <= env->params.sustain + FL_ENV_SETTLE_TOL) {
             env->level = env->params.sustain;
             env->stage = FL_ENV_SUSTAIN;
@@ -152,7 +195,9 @@ float fl_env_dadsr_next(fl_env_dadsr_t *env)
         break;
     case FL_ENV_RELEASE: {
         const float target = (float)(-FL_ENV_OVERSHOOT_EPS);
-        env->level += (target - env->level) * env->release_coeff;
+        float c = env->release_coeff * fl_env_curve_scale(env->level, env->release_curve);
+        if (c > 1.0f) { c = 1.0f; }
+        env->level += (target - env->level) * c;
         if (env->level <= FL_ENV_SETTLE_TOL) {
             env->level = 0.0f;
             env->stage = FL_ENV_IDLE;

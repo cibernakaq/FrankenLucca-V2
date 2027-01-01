@@ -14,7 +14,7 @@
 extern "C" {
 #endif
 
-#define FL_SEQ_MAX_TRACKS         4u
+#define FL_SEQ_MAX_TRACKS         8u
 #define FL_SEQ_MAX_STEPS          1024u
 #define FL_SEQ_MAX_RATCHET        8u
 #define FL_SEQ_MAX_PENDING_OFFS   64u

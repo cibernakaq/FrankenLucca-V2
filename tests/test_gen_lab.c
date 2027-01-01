@@ -477,6 +477,29 @@ static void test_tlv_roundtrip_and_audio_render(void)
     fl_seq_destroy(dec);
 }
 
+static void test_wave5_priority_and_macro(void)
+{
+    static const uint8_t k_aksak[3] = { 2u, 2u, 3u };
+    fl_seq_t *seq = fl_seq_create(48000.0, 0x2026u);
+    uint64_t m64 = fl_gen_aksak64_mask(k_aksak, 3u, 64u);
+    fl_seq_step_t st;
+    uint32_t t;
+    CHECK(seq != NULL, "seq alloc wave5");
+    CHECK(m64 != 0u && (m64 & 1u) != 0u && ((m64 >> 2u) & 1u) != 0u && ((m64 >> 4u) & 1u) != 0u,
+          "aksak64 2+2+3 bit positions");
+    CHECK(fl_gen_parse_fl_pat_v2("X.x. | o r 3X -", seq, 7u, 60u, FL_GEN_SCALE_MINOR_NATURAL) == 1,
+          "FL-PAT v2 parse on track 7");
+    CHECK(seq->tracks[7].length == 8u, "FL-PAT v2 exact step length == 8");
+    CHECK(fl_seq_get_step(seq, 7u, 0u, &st) && st.active && st.velocity == 118u, "FL-PAT v2 accent");
+    CHECK(fl_seq_get_step(seq, 7u, 5u, &st) && st.active && st.ratchet == 2u, "FL-PAT v2 ratchet");
+    CHECK(fl_gen_macro_compose(seq, 0xABCDu, 60u, FL_GEN_SCALE_DORIAN, 16u) == 1,
+          "8-track macro compose");
+    for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
+        CHECK(seq->tracks[t].length == 16u, "macro compose track length");
+    }
+    fl_seq_destroy(seq);
+}
+
 int main(void)
 {
     test_bjorklund_invariants();
@@ -484,6 +507,7 @@ int main(void)
     test_all_algos_determinism_and_bounds();
     test_gen_editor_non_destructive();
     test_tlv_roundtrip_and_audio_render();
+    test_wave5_priority_and_macro();
 
     if (g_failures != 0) {
         fprintf(stderr, "test_gen_lab FAILED (%d failure(s))\n", g_failures);

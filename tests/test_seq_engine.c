@@ -425,13 +425,41 @@ static int test_micro_ticks_and_tempo_swing(void)
     return 1;
 }
 
+static int test_eight_track_tlv_roundtrip(void)
+{
+    fl_seq_t *src = fl_seq_create(SR, 0x8888u);
+    fl_seq_t *dst = fl_seq_create(SR, 0x9999u);
+    fl_seq_step_t st = make_step(72u, 118u, 2u, 0.9f);
+    fl_seq_step_t out;
+    uint8_t buf[2048];
+    size_t len;
+    if (src == NULL || dst == NULL) {
+        fl_seq_destroy(src); fl_seq_destroy(dst);
+        return 0;
+    }
+    (void)fl_seq_set_track_length(src, 7u, 12u);
+    (void)fl_seq_set_step(src, 7u, 11u, &st);
+    len = fl_seq_save_tlv(src, buf, sizeof(buf));
+    if (len == 0u || fl_seq_load_tlv(dst, buf, len) != FL_TLV_OK ||
+        dst->tracks[7].length != 12u || !fl_seq_get_step(dst, 7u, 11u, &out) ||
+        !out.active || out.note != 72u || out.ratchet != 2u) {
+        fprintf(stderr, "FAIL: 8-track FLS2 v3 round-trip\n");
+        fl_seq_destroy(src); fl_seq_destroy(dst);
+        return 0;
+    }
+    fl_seq_destroy(src);
+    fl_seq_destroy(dst);
+    return 1;
+}
+
 int main(void)
 {
     if (!test_multi_instance_and_1024_polymeter()) { return 1; }
     if (!test_ratchets_probability_and_plock()) { return 1; }
     if (!test_micro_ticks_and_tempo_swing()) { return 1; }
     if (!test_fls2_tlv_and_fuzz()) { return 1; }
+    if (!test_eight_track_tlv_roundtrip()) { return 1; }
     if (!test_microtuning_scl_and_mts()) { return 1; }
-    printf("PASS: test_seq_engine (multi-instance, 1024-step polymeter, ratchets, micro_ticks, swing, FLS2 fuzz, SCL/MTS-ESP)\n");
+    printf("PASS: test_seq_engine (multi-instance, 8-track 1024-step, ratchets, micro_ticks, swing, FLS2 v3 fuzz, SCL/MTS-ESP)\n");
     return 0;
 }

@@ -61,6 +61,7 @@ void fl_track_dsp_reset(fl_track_dsp_t *dsp)
     fl_zdf_reset(&dsp->zdf2_r);
     dsp->zdf1_was_enabled = 0u;
     dsp->zdf2_was_enabled = 0u;
+    dsp->tail_rem = 0u;
     for (i = 0u; i < FL_TRACK_INSERT_SLOTS; ++i) {
         fl_fx_insert_reset(&dsp->ins[i]);
     }
@@ -79,6 +80,27 @@ void fl_track_dsp_process(fl_track_dsp_t *dsp,
 
     if (dsp == NULL || params == NULL || io_l == NULL || io_r == NULL || frames == 0u) {
         return;
+    }
+
+    /* Per-track silence tail-gating: skip ZDF + 3 insert FX once block energy
+     * stays silent past tail cooldown (~500 ms) so idle tracks use 0% DSP. */
+    {
+        float peak = 0.0f;
+        for (s = 0u; s < frames; ++s) {
+            float al = fabsf(io_l[s]);
+            float ar = fabsf(io_r[s]);
+            if (al > peak) { peak = al; }
+            if (ar > peak) { peak = ar; }
+        }
+        if (peak > 1e-5f) {
+            dsp->tail_rem = 24000u;
+        } else if (dsp->tail_rem == 0u) {
+            return;
+        } else if (dsp->tail_rem > frames) {
+            dsp->tail_rem -= frames;
+        } else {
+            dsp->tail_rem = 0u;
+        }
     }
 
     mod_cut = (mod_dsts != NULL) ? mod_dsts[FL_MOD_DST_FILTER_CUTOFF] : 0.0f;

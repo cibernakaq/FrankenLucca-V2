@@ -124,7 +124,19 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         srcs[FL_MOD_SRC_FLAVOUR] = v->flavour_seed * flavour;
         srcs[FL_MOD_SRC_RANDOM] = v->rand_seed;
         fl_smat_eval(&trk->smat, srcs, dsts);
-        memcpy(trk->last_mod_dsts, dsts, sizeof(dsts));
+        /* 1-pole TPT slew smoothing on SMAT 40 destinations (~2 ms zip-free control). */
+        {
+            float sm_a = (float)(1.0 - exp(-1.0 / (mgr->sample_rate * 0.002 / (double)chunk)));
+            if (!isfinite(sm_a) || sm_a < 0.05f) { sm_a = 0.25f; }
+            if (sm_a > 1.0f) { sm_a = 1.0f; }
+            for (d = 0u; d < (uint32_t)FL_MOD_DST_COUNT; ++d) {
+                float prev = trk->last_mod_dsts[d];
+                float cur = isfinite(dsts[d]) ? dsts[d] : 0.0f;
+                float next = prev + sm_a * (cur - prev);
+                trk->last_mod_dsts[d] = next;
+                dsts[d] = next;
+            }
+        }
 
         if (dsts[FL_MOD_DST_LFO1_RATE] != 0.0f) {
             double mod_rate = (double)trk->params[FL_PARAM_LFO1_RATE_HZ] *

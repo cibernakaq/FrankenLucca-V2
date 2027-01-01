@@ -72,8 +72,11 @@ static void ph_render(void *state, const void *shared,
     float drive_dt = (fc * (1.0f + 0.008f * m6)) / (float)sr;
     float drive_amp = (ctx->gate ? (0.04f + 0.28f * m2) : 0.0f);
     float cutoff = 260.0f + m4 * 10500.0f;
+    /* 6 Port-Hamiltonian ODE topologies (mode 0 = Duffing default for m6 <= 0.35). */
+    uint32_t ode_mode = (m6 <= 0.35f) ? 0u : (uint32_t)((m6 - 0.35f) / 0.13f);
     uint32_t i, s;
     (void)shared;
+    if (ode_mode > 5u) { ode_mode = 5u; }
 
     if (sub < 2u) { sub = 2u; }
     if (sub > 8u) { sub = 8u; }
@@ -91,17 +94,31 @@ static void ph_render(void *state, const void *shared,
         float force = drive_amp * sinf(FL_PH_TAU * v->drive_phase);
         float q_out, p_out, sl, sr_sig;
 
-        /* Symplectic Stormer-Verlet step for H(q,p) = p^2/2 + q^2/2 + alpha*q^4/4 */
+        /* Symplectic Stormer-Verlet step across 6 Port-Hamiltonian potentials */
         for (s = 0u; s < sub; ++s) {
-            float fq = -(v->q + alpha * v->q * v->q * v->q) + force;
-            float p_half = (v->p + 0.5f * dt * fq) * damp;
-            float q_next = v->q + dt * p_half;
-            float fq_next;
-            float p_next;
+            float q_cur = v->q;
+            float fq, p_half, q_next, fq_next, p_next;
+            switch (ode_mode) {
+            case 1u: fq = -(q_cur + alpha * q_cur * q_cur * q_cur) + 0.18f * (1.0f - q_cur * q_cur) * v->p + force; break; /* Van der Pol-Duffing */
+            case 2u: fq = -(1.0f + 0.35f * alpha) * sinf(q_cur) + force; break;                                           /* Pendulum */
+            case 3u: { float em = expf(-0.6f * q_cur); fq = -1.6f * (1.0f - em) * em + force; break; }                    /* Morse */
+            case 4u: fq = 0.6f * q_cur - (0.6f + 0.7f * alpha) * q_cur * q_cur * q_cur + force; break;                    /* Double-Well */
+            case 5u: fq = -(expf(0.8f * q_cur) - expf(-0.8f * q_cur)) * 0.625f + force; break;                            /* Toda lattice */
+            default: fq = -(q_cur + alpha * q_cur * q_cur * q_cur) + force; break;                                        /* Duffing */
+            }
+            p_half = (v->p + 0.5f * dt * fq) * damp;
+            q_next = q_cur + dt * p_half;
 
             if (q_next > 3.0f) { q_next = 3.0f; }
             if (q_next < -3.0f) { q_next = -3.0f; }
-            fq_next = -(q_next + alpha * q_next * q_next * q_next) + force;
+            switch (ode_mode) {
+            case 1u: fq_next = -(q_next + alpha * q_next * q_next * q_next) + 0.18f * (1.0f - q_next * q_next) * p_half + force; break;
+            case 2u: fq_next = -(1.0f + 0.35f * alpha) * sinf(q_next) + force; break;
+            case 3u: { float em = expf(-0.6f * q_next); fq_next = -1.6f * (1.0f - em) * em + force; break; }
+            case 4u: fq_next = 0.6f * q_next - (0.6f + 0.7f * alpha) * q_next * q_next * q_next + force; break;
+            case 5u: fq_next = -(expf(0.8f * q_next) - expf(-0.8f * q_next)) * 0.625f + force; break;
+            default: fq_next = -(q_next + alpha * q_next * q_next * q_next) + force; break;
+            }
             p_next = (p_half + 0.5f * dt * fq_next) * damp;
             if (!isfinite(q_next) || !isfinite(p_next)) {
                 q_next = 0.0f;

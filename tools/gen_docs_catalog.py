@@ -92,8 +92,11 @@ def parse_meta() -> tuple[list[str], list[list[str]], list[dict]]:
         for row in re.findall(r"\{([^}]+)\}", mac_block.group(1)):
             macros.append(re.findall(r'"([^"]+)"', row))
 
-    fx_names = ["BYPASS", "DISPR", "DYNEQ", "TUBE RACK", "FEM 3D", "SPFRZ", "HTUNE", "AMBI-VBAP"]
-    fx_block = re.search(r"k_fx_param_names\[8\]\[3\]\s*=\s*\{(.*?)\};", text, re.S)
+    fx_names = [
+        "BYPASS", "DISPR", "DYNEQ", "TUBE RACK", "FEM 3D", "SPFRZ", "HTUNE", "AMBI-VBAP",
+        "FDN8 REV", "BBD MOD", "TAPE DLY", "OTT3B", "UPOLS CNV",
+    ]
+    fx_block = re.search(r"k_fx_param_names\[\d+\]\[3\]\s*=\s*\{(.*?)\};", text, re.S)
     fx_list: list[dict] = []
     if fx_block:
         for idx, row in enumerate(re.findall(r"\{([^}]+)\}", fx_block.group(1))):

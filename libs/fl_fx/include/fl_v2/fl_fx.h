@@ -19,8 +19,13 @@ typedef enum fl_fx_type {
     FL_FX_TUBE_RACK = 3,
     FL_FX_FEM_3D    = 4,
     FL_FX_SPFRZ     = 5,
-    FL_FX_HTUNE     = 6,
-    FL_FX_AMBI_VBAP = 7,
+    FL_FX_HTUNE       = 6,
+    FL_FX_AMBI_VBAP   = 7,
+    FL_FX_FDN8_REVERB = 8,
+    FL_FX_BBD_MOD     = 9,
+    FL_FX_TAPE_DELAY  = 10,
+    FL_FX_OTT3B       = 11,
+    FL_FX_UPOLS_CONV  = 12,
     FL_FX_TYPE_COUNT
 } fl_fx_type_t;
 
@@ -263,17 +268,97 @@ typedef struct fl_lufs_state {
 void fl_lufs_init(fl_lufs_state_t *st, uint32_t sr);
 void fl_lufs_process_stereo_f32(fl_lufs_state_t *st, const float *l, const float *r, uint32_t n);
 
+/* ------------------------------------ Wave 5 Studio FX Pack (8..12) --- */
+#define FL_FDN8_MAX_DLY  1536u
+#define FL_BBD_MAX_DLY   2048u
+#define FL_TDLY_MAX_SAMP 16384u
+#define FL_CONV_IR_TAPS  256u
+
+typedef struct fl_fdn8_st {
+    float    buf[8][FL_FDN8_MAX_DLY];
+    float    lp[8];
+    uint32_t wp[8];
+    float    lfo_ph;
+} fl_fdn8_st_t;
+
+typedef struct fl_bbd_mod_st {
+    float    buf[2][FL_BBD_MAX_DLY];
+    float    ap_z[2][6];
+    float    fb_l;
+    float    fb_r;
+    uint32_t wp;
+    float    lfo_ph;
+} fl_bbd_mod_st_t;
+
+typedef struct fl_tape_delay_st {
+    int16_t  buf[2][FL_TDLY_MAX_SAMP];
+    float    lp_l;
+    float    lp_r;
+    uint32_t wp;
+    float    wow_ph;
+} fl_tape_delay_st_t;
+
+typedef struct fl_ott3b_st {
+    float lp1_l, lp1_r;
+    float lp2_l, lp2_r;
+    float env[3];
+} fl_ott3b_st_t;
+
+typedef struct fl_upols_conv_st {
+    float    ir[FL_CONV_IR_TAPS];
+    float    hist[2][FL_CONV_IR_TAPS];
+    uint32_t wp;
+    uint32_t ir_id;
+    float    last_damp;
+    uint8_t  inited;
+    uint8_t  rsv[3];
+} fl_upols_conv_st_t;
+
+typedef union fl_fx_studio_mem {
+    fl_fdn8_st_t       fdn8;
+    fl_bbd_mod_st_t    bbd;
+    fl_tape_delay_st_t tdly;
+    fl_ott3b_st_t      ott;
+    fl_upols_conv_st_t conv;
+} fl_fx_studio_mem_t;
+
+void fl_fdn8_reset(fl_fdn8_st_t *st);
+void fl_fdn8_process_f32(fl_fdn8_st_t *st, float *io_l, float *io_r,
+                         uint32_t frames, float fs,
+                         float size01, float damp01, float mod01, float wet_mix);
+
+void fl_bbd_mod_reset(fl_bbd_mod_st_t *st);
+void fl_bbd_mod_process_f32(fl_bbd_mod_st_t *st, float *io_l, float *io_r,
+                            uint32_t frames, float fs,
+                            float mode01, float rate01, float depth01, float wet_mix);
+
+void fl_tape_delay_reset(fl_tape_delay_st_t *st);
+void fl_tape_delay_process_f32(fl_tape_delay_st_t *st, float *io_l, float *io_r,
+                               uint32_t frames, float fs,
+                               float time01, float fb01, float tone01, float wet_mix);
+
+void fl_ott3b_reset(fl_ott3b_st_t *st);
+void fl_ott3b_process_f32(fl_ott3b_st_t *st, float *io_l, float *io_r,
+                          uint32_t frames, float fs,
+                          float depth01, float time01, float tilt01, float wet_mix);
+
+void fl_upols_conv_reset(fl_upols_conv_st_t *st);
+void fl_upols_conv_process_f32(fl_upols_conv_st_t *st, float *io_l, float *io_r,
+                               uint32_t frames, float fs,
+                               float ir01, float damp01, float width01, float wet_mix);
+
 /* -------------------------------------------------- Unified Rack --- */
 typedef struct fl_fx_insert {
-    double           sample_rate;
-    uint32_t         active_type;
-    fl_dispr_st_t    dispr[2];
-    fl_dyneq_st_t    dyneq[2];
-    fl_tube_rack_t   tube;
-    fl_fem_trk_cfg_t fem;
-    fl_spfrz_st_t    spfrz[2];
-    fl_htune_state_t htune;
-    fl_magls_state_t ambi;
+    double             sample_rate;
+    uint32_t           active_type;
+    fl_dispr_st_t      dispr[2];
+    fl_dyneq_st_t      dyneq[2];
+    fl_tube_rack_t     tube;
+    fl_fem_trk_cfg_t   fem;
+    fl_spfrz_st_t      spfrz[2];
+    fl_htune_state_t   htune;
+    fl_magls_state_t   ambi;
+    fl_fx_studio_mem_t studio;
 } fl_fx_insert_t;
 
 typedef struct fl_tp_limiter {
@@ -286,16 +371,17 @@ typedef struct fl_tp_limiter {
 } fl_tp_limiter_t;
 
 typedef struct fl_fx_rack {
-    double           sample_rate;
-    uint32_t         active_type;
-    fl_dispr_st_t    dispr[2];
-    fl_dyneq_st_t    dyneq[2];
-    fl_tube_rack_t   tube;
-    fl_fem_trk_cfg_t fem;
-    fl_spfrz_st_t    spfrz[2];
-    fl_htune_state_t htune;
-    fl_magls_state_t ambi;
-    fl_lufs_state_t  lufs;
+    double             sample_rate;
+    uint32_t           active_type;
+    fl_dispr_st_t      dispr[2];
+    fl_dyneq_st_t      dyneq[2];
+    fl_tube_rack_t     tube;
+    fl_fem_trk_cfg_t   fem;
+    fl_spfrz_st_t      spfrz[2];
+    fl_htune_state_t   htune;
+    fl_magls_state_t   ambi;
+    fl_fx_studio_mem_t studio;
+    fl_lufs_state_t    lufs;
 } fl_fx_rack_t;
 
 const char *fl_fx_type_name(fl_fx_type_t type);

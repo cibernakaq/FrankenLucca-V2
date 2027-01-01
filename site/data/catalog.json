@@ -84,6 +84,51 @@
         "Elev",
         "Spread"
       ]
+    },
+    {
+      "id": 8,
+      "name": "FDN8 REV",
+      "params": [
+        "Size",
+        "Damp",
+        "Mod"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "BBD MOD",
+      "params": [
+        "Mode",
+        "Rate",
+        "Depth"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "TAPE DLY",
+      "params": [
+        "Time",
+        "Fdbk",
+        "Tone"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "OTT3B",
+      "params": [
+        "Depth",
+        "Time",
+        "Tilt"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "UPOLS CNV",
+      "params": [
+        "IR",
+        "Damp",
+        "Width"
+      ]
     }
   ],
   "engines": [
@@ -1315,7 +1360,7 @@
       "name": "FX Type",
       "unit": "enum",
       "min": 0.0,
-      "max": 7.0,
+      "max": 12.0,
       "default": 0.0
     },
     {
@@ -1515,7 +1560,7 @@
       "name": "FX2 Type",
       "unit": "enum",
       "min": 0.0,
-      "max": 7.0,
+      "max": 12.0,
       "default": 0.0
     },
     {
@@ -1565,7 +1610,7 @@
       "name": "FX3 Type",
       "unit": "enum",
       "min": 0.0,
-      "max": 7.0,
+      "max": 12.0,
       "default": 0.0
     },
     {

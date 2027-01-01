@@ -6,6 +6,7 @@ add_library(fl_seq STATIC
     src/fl_gen_rhythm.c
     src/fl_gen_harmony.c
     src/fl_gen_frontier.c
+    src/fl_gen_priority.c
 )
 add_library(fl::seq ALIAS fl_seq)
 

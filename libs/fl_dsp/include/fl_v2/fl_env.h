@@ -15,10 +15,11 @@ typedef enum fl_env_stage {
     FL_ENV_IDLE    = 0,
     FL_ENV_DELAY   = 1,
     FL_ENV_ATTACK  = 2,
-    FL_ENV_DECAY   = 3,
-    FL_ENV_SUSTAIN = 4,
-    FL_ENV_RELEASE = 5,
-    FL_ENV_STEAL   = 6
+    FL_ENV_HOLD    = 3,
+    FL_ENV_DECAY   = 4,
+    FL_ENV_SUSTAIN = 5,
+    FL_ENV_RELEASE = 6,
+    FL_ENV_STEAL   = 7
 } fl_env_stage_t;
 
 typedef struct fl_env_dadsr_params {
@@ -38,11 +39,18 @@ typedef struct fl_env_dadsr {
     float                 decay_coeff;
     float                 release_coeff;
     float                 steal_step;
+    float                 hold_ms;        /* DAHDSR optional hold (default 0.0f) */
+    float                 attack_curve;   /* [-1..+1] optional curve bias (default 0.0f) */
+    float                 decay_curve;
+    float                 release_curve;
     uint32_t              delay_remaining;
+    uint32_t              hold_remaining;
 } fl_env_dadsr_t;
 
 void  fl_env_dadsr_init(fl_env_dadsr_t *env, double sample_rate);
 void  fl_env_dadsr_set_params(fl_env_dadsr_t *env, const fl_env_dadsr_params_t *params);
+void  fl_env_dadsr_set_hold_and_curves(fl_env_dadsr_t *env, float hold_ms,
+                                       float atk_curve, float dec_curve, float rel_curve);
 void  fl_env_dadsr_gate_on(fl_env_dadsr_t *env);
 void  fl_env_dadsr_gate_off(fl_env_dadsr_t *env);
 void  fl_env_dadsr_steal(fl_env_dadsr_t *env);

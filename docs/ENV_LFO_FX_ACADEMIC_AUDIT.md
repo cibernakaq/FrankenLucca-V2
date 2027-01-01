@@ -46,7 +46,12 @@
 | 5 | `SPFRZ` | `fl_fx_spfrz.c` | Puckette (*Theory & Technique*, 2007) | 16-band log filterbank freeze + sinusoidal resynthesis, 1-pole DC blocker |
 | 6 | `HTUNE` | `fl_fx_htune.c` | de Cheveigné & Kawahara (*JASA* 2002 YIN) | CMND F0 estimator, 12-bit scale mask, dual-tap crossfaded shifter clamped `[0.5, 2.0]` |
 | 7 | `AMBI-VBAP` | `fl_fx_ambi_vbap.c` | Pulkki (*JAES* 1997); Schörkhuber et al. (*DAGA* 2018 MagLS) | ACN/SN3D FOA/HOA2, 1.5 kHz MagLS crossover + ITD, unit-norm VBAP |
+| 8 | `FDN8 REV` | `fl_fx_fdn8.c` | Jot & Chaigne (*AES* 1991); Smith (*PASP* 2010) | 8-line coprime Householder FDN ($I - \frac{2}{8}\mathbf{1}\mathbf{1}^T$), 1-pole HF damping, modulated taps, `tanh` passive guard |
+| 9 | `BBD MOD` | `fl_fx_mod_bbd.c` | Dattorro (*JAES* 1997); Smith (*PASP* 2010) | 3-mode Chorus / Flanger / 6-stage Allpass Phaser, quadrature LFO, bounded feedback |
+| 10 | `TAPE DLY` | `fl_fx_delay.c` | Chow (*DAFx-19*); Zölzer (*DAFX* 2011) | Q15 stereo ping-pong tape ring (`64 KB`), wow modulation, 1-pole tone, `tanh` saturation |
+| 11 | `OTT3B` | `fl_fx_ott.c` | Giannoulis et al. (*JAES* 2012) | 3-band upward + downward multiband compressor (`160 Hz / 2.6 kHz`), clamped gain `[0.15, 3.8]` |
+| 12 | `UPOLS CNV` | `fl_fx_conv.c` | Gardner (*JAES* 1995); Wefers (2015) | Zero-RT-malloc 256-tap stereo convolution across 4 procedural room/plate/spring/hall IRs |
 | Master | `EBU R128 4× TP` | `fl_fx_ebur128.c` + `fl_fx_limiter.c` | ITU-R BS.1770-4 (2015) | Double-precision K-weighting, dual-gate LUFS, 49-tap 4× FIR true-peak meter & limiter |
 
 - **Rack Output Guard:** Every active effect clamps non-finite values to `0.0f` and bounds peaks to `[-2.0, +2.0]` ahead of the master BS.1770-4 True-Peak limiter.
-- **Wave 5 Studio FX Queue:** `FDN8 Reverb` (Householder 8-line w/ FOA option), `BBD Chorus/Flanger/Phaser`, `Stereo/Tape Delay`, `3-Band OTT` (`OTT3B`), and `UPOLS Convolution`.
+- **Memory Guard:** Effects `8..12` share a `union fl_fx_studio_mem` (~64 KB) per rack/insert slot, re-zeroed on `active_type` transitions (zero heap allocation in RT).

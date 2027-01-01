@@ -67,12 +67,20 @@ void fl_lfo_set_rate(fl_lfo_t *lfo, double rate_hz)
     lfo->phase_inc = inc;
 }
 
+void fl_lfo_set_bpm_sync(fl_lfo_t *lfo, double bpm, double div_beats)
+{
+    double safe_bpm = (isfinite(bpm) && bpm >= 20.0 && bpm <= 300.0) ? bpm : 120.0;
+    double safe_div = (isfinite(div_beats) && div_beats > 0.015625 && div_beats <= 32.0) ? div_beats : 1.0;
+    double rate_hz = (safe_bpm / 60.0) / safe_div;
+    fl_lfo_set_rate(lfo, rate_hz);
+}
+
 void fl_lfo_set_shape(fl_lfo_t *lfo, fl_lfo_shape_t shape)
 {
     if (lfo == NULL) {
         return;
     }
-    if ((int)shape >= (int)FL_LFO_SINE && (int)shape <= (int)FL_LFO_SH) {
+    if ((int)shape >= (int)FL_LFO_SINE && (int)shape <= (int)FL_LFO_TIDE) {
         lfo->shape = shape;
     } else {
         lfo->shape = FL_LFO_SINE;
@@ -121,6 +129,18 @@ float fl_lfo_next(fl_lfo_t *lfo)
     case FL_LFO_SH:
         y = lfo->sh_value;
         break;
+    case FL_LFO_SWARM: {
+        double a = sin(t * FL_LFO_TAU);
+        double b = sin(t * FL_LFO_TAU * 1.41421356 + 1.1);
+        double c = sin(t * FL_LFO_TAU * 2.23606798 + 2.4);
+        y = (float)(0.50 * a + 0.30 * b + 0.20 * c);
+        break;
+    }
+    case FL_LFO_TIDE: {
+        double w = (t < 0.72) ? (t / 0.72) : ((1.0 - t) / 0.28);
+        y = (float)(sin(w * 3.14159265358979323846 - 1.57079632679489661923));
+        break;
+    }
     case FL_LFO_SINE:
     default:
         y = (float)sin(t * FL_LFO_TAU);

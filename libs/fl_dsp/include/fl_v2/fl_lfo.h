@@ -17,7 +17,9 @@ typedef enum fl_lfo_shape {
     FL_LFO_SAW_UP   = 2,
     FL_LFO_SAW_DOWN = 3,
     FL_LFO_SQUARE   = 4,
-    FL_LFO_SH       = 5
+    FL_LFO_SH       = 5,
+    FL_LFO_SWARM    = 6,  /* 3 detuned drifting sines */
+    FL_LFO_TIDE     = 7   /* asymmetric ocean-wave contour */
 } fl_lfo_shape_t;
 
 typedef struct fl_lfo {
@@ -33,6 +35,7 @@ typedef struct fl_lfo {
 void  fl_lfo_init(fl_lfo_t *lfo, double sample_rate, uint32_t seed);
 void  fl_lfo_reset(fl_lfo_t *lfo);
 void  fl_lfo_set_rate(fl_lfo_t *lfo, double rate_hz);
+void  fl_lfo_set_bpm_sync(fl_lfo_t *lfo, double bpm, double div_beats);
 void  fl_lfo_set_shape(fl_lfo_t *lfo, fl_lfo_shape_t shape);
 void  fl_lfo_set_unipolar(fl_lfo_t *lfo, uint8_t unipolar);
 float fl_lfo_next(fl_lfo_t *lfo);

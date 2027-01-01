@@ -47,6 +47,7 @@ void fl_fx_insert_reset(fl_fx_insert_t *ins)
     fl_spfrz_reset(&ins->spfrz[1]);
     fl_htune_reset(&ins->htune);
     fl_ambi_reset(&ins->ambi);
+    memset(&ins->studio, 0, sizeof(ins->studio));
 }
 
 void fl_fx_insert_process_stereo(fl_fx_insert_t *ins, fl_fx_type_t type,
@@ -69,6 +70,9 @@ void fl_fx_insert_process_stereo(fl_fx_insert_t *ins, fl_fx_type_t type,
     q0 = flm_clampf(isfinite(p0) ? p0 : 0.5f, 0.0f, 1.0f);
     q1 = flm_clampf(isfinite(p1) ? p1 : 0.5f, 0.0f, 1.0f);
     q2 = flm_clampf(isfinite(p2) ? p2 : 0.5f, 0.0f, 1.0f);
+    if (ins->active_type != (uint32_t)type && (uint32_t)type >= (uint32_t)FL_FX_FDN8_REVERB) {
+        memset(&ins->studio, 0, sizeof(ins->studio));
+    }
     ins->active_type = (uint32_t)type;
 
     switch (type) {
@@ -134,6 +138,21 @@ void fl_fx_insert_process_stereo(fl_fx_insert_t *ins, fl_fx_type_t type,
     }
     case FL_FX_AMBI_VBAP:
         fl_ambi_vbap_process_f32(&ins->ambi, io_l, io_r, frames, fs, q0, q1, q2, w);
+        break;
+    case FL_FX_FDN8_REVERB:
+        fl_fdn8_process_f32(&ins->studio.fdn8, io_l, io_r, frames, fs, q0, q1, q2, w);
+        break;
+    case FL_FX_BBD_MOD:
+        fl_bbd_mod_process_f32(&ins->studio.bbd, io_l, io_r, frames, fs, q0, q1, q2, w);
+        break;
+    case FL_FX_TAPE_DELAY:
+        fl_tape_delay_process_f32(&ins->studio.tdly, io_l, io_r, frames, fs, q0, q1, q2, w);
+        break;
+    case FL_FX_OTT3B:
+        fl_ott3b_process_f32(&ins->studio.ott, io_l, io_r, frames, fs, q0, q1, q2, w);
+        break;
+    case FL_FX_UPOLS_CONV:
+        fl_upols_conv_process_f32(&ins->studio.conv, io_l, io_r, frames, fs, q0, q1, q2, w);
         break;
     case FL_FX_BYPASS:
     default:

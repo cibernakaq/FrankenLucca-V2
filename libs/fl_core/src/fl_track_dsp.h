@@ -22,6 +22,7 @@ typedef struct fl_track_dsp {
     uint8_t         zdf1_was_enabled;
     uint8_t         zdf2_was_enabled;
     uint8_t         rsv[2];
+    uint32_t        tail_rem;
     fl_fx_insert_t  ins[FL_TRACK_INSERT_SLOTS];
 } fl_track_dsp_t;
 

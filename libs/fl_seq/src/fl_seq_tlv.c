@@ -8,10 +8,12 @@
 
 #define FLS2_HEADER_SIZE  16u
 #define FLS2_VERSION_V1   1u
-#define FLS2_VERSION      2u
+#define FLS2_VERSION_V2   2u
+#define FLS2_VERSION      3u
 #define FLS2_TRACK_META   8u
 #define FLS2_STEP_REC_V1  20u
 #define FLS2_STEP_REC     21u
+#define FLS2_V12_TRACKS   4u
 
 static uint32_t fls2_crc32(const uint8_t *data, size_t len)
 {
@@ -172,7 +174,7 @@ fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len)
         return FL_TLV_ERR_BAD_MAGIC;
     }
     ver = fls2_r32(buf + 4u);
-    if (ver != FLS2_VERSION_V1 && ver != FLS2_VERSION) {
+    if (ver != FLS2_VERSION_V1 && ver != FLS2_VERSION_V2 && ver != FLS2_VERSION) {
         return FL_TLV_ERR_UNSUPPORTED_VERSION;
     }
     payload_len = fls2_r32(buf + 8u);
@@ -185,87 +187,92 @@ fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len)
         return FL_TLV_ERR_BAD_CRC;
     }
 
-    min_payload = 16u + (size_t)FL_SEQ_MAX_TRACKS * FLS2_TRACK_META;
-    if ((size_t)payload_len < min_payload) {
-        return FL_TLV_ERR_TRUNCATED;
-    }
-
-    bpm = fls2_rf32(buf + off); off += 4u;
-    swing = fls2_rf32(buf + off); off += 4u;
-    seed = fls2_r32(buf + off); off += 4u;
-    rec_count = fls2_r32(buf + off); off += 4u;
-    if (!isfinite(bpm) || bpm < 20.0f || bpm > 300.0f ||
-        !isfinite(swing) || swing < 0.0f || swing > 0.45f) {
-        return FL_TLV_ERR_OUT_OF_RANGE;
-    }
     {
-        size_t rec_sz = (ver == FLS2_VERSION_V1) ? FLS2_STEP_REC_V1 : FLS2_STEP_REC;
-        if (rec_count > FL_SEQ_MAX_TRACKS * FL_SEQ_MAX_STEPS ||
-            min_payload + (size_t)rec_count * rec_sz != (size_t)payload_len) {
-            return FL_TLV_ERR_BAD_RECORD_LEN;
+        uint32_t file_tracks = (ver == FLS2_VERSION) ? FL_SEQ_MAX_TRACKS : FLS2_V12_TRACKS;
+        min_payload = 16u + (size_t)file_tracks * FLS2_TRACK_META;
+        if ((size_t)payload_len < min_payload) {
+            return FL_TLV_ERR_TRUNCATED;
         }
-    }
 
-    fl_seq_reset(seq, seed);
-    seq->bpm = bpm;
-    seq->swing = swing;
-
-    for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
-        uint16_t tlen = fls2_r16(buf + off);
-        uint8_t ch = buf[off + 2u];
-        uint8_t mul = buf[off + 3u];
-        uint8_t div = buf[off + 4u];
-        uint8_t muted = buf[off + 5u];
-        int8_t trans = (int8_t)buf[off + 6u];
-        off += FLS2_TRACK_META;
-        if (tlen == 0u || tlen > FL_SEQ_MAX_STEPS || ch >= 16u ||
-            mul == 0u || mul > 16u || div == 0u || div > 16u ||
-            trans < -48 || trans > 48) {
+        bpm = fls2_rf32(buf + off); off += 4u;
+        swing = fls2_rf32(buf + off); off += 4u;
+        seed = fls2_r32(buf + off); off += 4u;
+        rec_count = fls2_r32(buf + off); off += 4u;
+        if (!isfinite(bpm) || bpm < 20.0f || bpm > 300.0f ||
+            !isfinite(swing) || swing < 0.0f || swing > 0.45f) {
             return FL_TLV_ERR_OUT_OF_RANGE;
         }
-        fl_seq_clear_track(seq, t);
-        seq->tracks[t].length = (uint32_t)tlen;
-        seq->tracks[t].midi_channel = ch;
-        seq->tracks[t].clock_mul = mul;
-        seq->tracks[t].clock_div = div;
-        seq->tracks[t].muted = muted ? 1u : 0u;
-        seq->tracks[t].transpose = trans;
-    }
-
-    for (r = 0u; r < rec_count; ++r) {
-        uint16_t tr_idx = fls2_r16(buf + off);
-        uint16_t st_idx = fls2_r16(buf + off + 2u);
-        fl_seq_step_t st;
-        memset(&st, 0, sizeof(st));
-        st.active = buf[off + 4u] ? 1u : 0u;
-        st.note = buf[off + 5u];
-        st.velocity = buf[off + 6u];
-        st.gate_pct = buf[off + 7u];
-        st.ratchet = buf[off + 8u];
-        st.flags = buf[off + 9u];
-        st.micro_ticks = (int8_t)buf[off + 10u];
-        st.p_lock_param = buf[off + 11u];
-        st.probability = fls2_rf32(buf + off + 12u);
-        st.p_lock_value = fls2_rf32(buf + off + 16u);
-        if (ver == FLS2_VERSION) {
-            st.trig_cond = buf[off + 20u];
-            off += FLS2_STEP_REC;
-        } else {
-            st.trig_cond = 0u;
-            off += FLS2_STEP_REC_V1;
+        {
+            size_t rec_sz = (ver == FLS2_VERSION_V1) ? FLS2_STEP_REC_V1 : FLS2_STEP_REC;
+            if (rec_count > file_tracks * FL_SEQ_MAX_STEPS ||
+                min_payload + (size_t)rec_count * rec_sz != (size_t)payload_len) {
+                return FL_TLV_ERR_BAD_RECORD_LEN;
+            }
         }
 
-        if (tr_idx >= FL_SEQ_MAX_TRACKS || st_idx >= FL_SEQ_MAX_STEPS ||
-            st.note > 127u || st.velocity > 127u ||
-            st.gate_pct < 1u || st.gate_pct > 100u ||
-            st.ratchet < 1u || st.ratchet > FL_SEQ_MAX_RATCHET ||
-            st.micro_ticks < -48 || st.micro_ticks > 48 ||
-            st.trig_cond >= (uint8_t)FL_TRIG_COND_COUNT ||
-            !isfinite(st.probability) || st.probability < 0.0f || st.probability > 1.0f ||
-            !isfinite(st.p_lock_value)) {
-            return FL_TLV_ERR_OUT_OF_RANGE;
+        fl_seq_reset(seq, seed);
+        seq->bpm = bpm;
+        seq->swing = swing;
+        for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
+            fl_seq_clear_track(seq, t);
         }
-        seq->tracks[tr_idx].steps[st_idx] = st;
+
+        for (t = 0u; t < file_tracks; ++t) {
+            uint16_t tlen = fls2_r16(buf + off);
+            uint8_t ch = buf[off + 2u];
+            uint8_t mul = buf[off + 3u];
+            uint8_t div = buf[off + 4u];
+            uint8_t muted = buf[off + 5u];
+            int8_t trans = (int8_t)buf[off + 6u];
+            off += FLS2_TRACK_META;
+            if (tlen == 0u || tlen > FL_SEQ_MAX_STEPS || ch >= 16u ||
+                mul == 0u || mul > 16u || div == 0u || div > 16u ||
+                trans < -48 || trans > 48) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            seq->tracks[t].length = (uint32_t)tlen;
+            seq->tracks[t].midi_channel = ch;
+            seq->tracks[t].clock_mul = mul;
+            seq->tracks[t].clock_div = div;
+            seq->tracks[t].muted = muted ? 1u : 0u;
+            seq->tracks[t].transpose = trans;
+        }
+
+        for (r = 0u; r < rec_count; ++r) {
+            uint16_t tr_idx = fls2_r16(buf + off);
+            uint16_t st_idx = fls2_r16(buf + off + 2u);
+            fl_seq_step_t st;
+            memset(&st, 0, sizeof(st));
+            st.active = buf[off + 4u] ? 1u : 0u;
+            st.note = buf[off + 5u];
+            st.velocity = buf[off + 6u];
+            st.gate_pct = buf[off + 7u];
+            st.ratchet = buf[off + 8u];
+            st.flags = buf[off + 9u];
+            st.micro_ticks = (int8_t)buf[off + 10u];
+            st.p_lock_param = buf[off + 11u];
+            st.probability = fls2_rf32(buf + off + 12u);
+            st.p_lock_value = fls2_rf32(buf + off + 16u);
+            if (ver == FLS2_VERSION_V1) {
+                st.trig_cond = 0u;
+                off += FLS2_STEP_REC_V1;
+            } else {
+                st.trig_cond = buf[off + 20u];
+                off += FLS2_STEP_REC;
+            }
+
+            if (tr_idx >= file_tracks || st_idx >= FL_SEQ_MAX_STEPS ||
+                st.note > 127u || st.velocity > 127u ||
+                st.gate_pct < 1u || st.gate_pct > 100u ||
+                st.ratchet < 1u || st.ratchet > FL_SEQ_MAX_RATCHET ||
+                st.micro_ticks < -48 || st.micro_ticks > 48 ||
+                st.trig_cond >= (uint8_t)FL_TRIG_COND_COUNT ||
+                !isfinite(st.probability) || st.probability < 0.0f || st.probability > 1.0f ||
+                !isfinite(st.p_lock_value)) {
+                return FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            seq->tracks[tr_idx].steps[st_idx] = st;
+        }
     }
     return FL_TLV_OK;
 }

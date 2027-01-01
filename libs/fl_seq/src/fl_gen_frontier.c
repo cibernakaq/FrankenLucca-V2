@@ -414,7 +414,12 @@ static const fl_gen_fn_t s_gen_table[FL_GEN_ALGO_COUNT] = {
     fl_gen_run_tonnetz_macro,
     fl_gen_run_acad_markov,
     fl_gen_run_acad_lsystem,
-    fl_gen_run_frontier_chaos
+    fl_gen_run_frontier_chaos,
+    fl_gen_generate_priority,
+    fl_gen_generate_priority,
+    fl_gen_generate_priority,
+    fl_gen_generate_priority,
+    fl_gen_generate_priority
 };
 
 static const fl_edit_fn_t s_edit_table[FL_GEN_EDIT_COUNT] = {

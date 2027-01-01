@@ -7,6 +7,11 @@ add_library(fl_fx STATIC
     src/fl_fx_spfrz.c
     src/fl_fx_htune.c
     src/fl_fx_ambi_vbap.c
+    src/fl_fx_fdn8.c
+    src/fl_fx_mod_bbd.c
+    src/fl_fx_delay.c
+    src/fl_fx_ott.c
+    src/fl_fx_conv.c
     src/fl_fx_ebur128.c
     src/fl_fx_limiter.c
     src/fl_fx_rack.c

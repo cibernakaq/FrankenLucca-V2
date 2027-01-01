@@ -123,15 +123,20 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "SceneMix","OscShape","WT/Mod",  "Unison",  "Cutoff",  "Reso",    "Drive/WS","Width"   }  /* 56 TIDAL-DS */
 };
 
-static const char *const k_fx_param_names[8][3] = {
-    { "Gain",    "Tone",    "Spread"  }, /* 0 BYPASS    */
-    { "Freq",    "Pinch",   "Stages"  }, /* 1 DISPR     */
-    { "Depth",   "Freq",    "Sharp"   }, /* 2 DYNEQ     */
-    { "Model",   "Drive",   "Bias"    }, /* 3 TUBE RACK */
-    { "Size",    "Damp",    "Bright"  }, /* 4 FEM 3D    */
-    { "Freeze",  "Blur",    "Tilt"    }, /* 5 SPFRZ     */
-    { "Speed",   "Depth",   "Formant" }, /* 6 HTUNE     */
-    { "Azimuth", "Elev",    "Spread"  }  /* 7 AMBI-VBAP */
+static const char *const k_fx_param_names[13][3] = {
+    { "Gain",    "Tone",    "Spread"  }, /*  0 BYPASS    */
+    { "Freq",    "Pinch",   "Stages"  }, /*  1 DISPR     */
+    { "Depth",   "Freq",    "Sharp"   }, /*  2 DYNEQ     */
+    { "Model",   "Drive",   "Bias"    }, /*  3 TUBE RACK */
+    { "Size",    "Damp",    "Bright"  }, /*  4 FEM 3D    */
+    { "Freeze",  "Blur",    "Tilt"    }, /*  5 SPFRZ     */
+    { "Speed",   "Depth",   "Formant" }, /*  6 HTUNE     */
+    { "Azimuth", "Elev",    "Spread"  }, /*  7 AMBI-VBAP */
+    { "Size",    "Damp",    "Mod"     }, /*  8 FDN8 REV  */
+    { "Mode",    "Rate",    "Depth"   }, /*  9 BBD MOD   */
+    { "Time",    "Fdbk",    "Tone"    }, /* 10 TAPE DLY  */
+    { "Depth",   "Time",    "Tilt"    }, /* 11 OTT3B     */
+    { "IR",      "Damp",    "Width"   }  /* 12 UPOLS CNV */
 };
 
 const char *fl_engine_family_name(uint32_t engine_id)
@@ -152,7 +157,7 @@ const char *fl_engine_macro_name(uint32_t engine_id, uint32_t macro_idx)
 
 const char *fl_fx_param_name(uint32_t fx_type, uint32_t param_idx)
 {
-    if (fx_type >= 8u || param_idx >= 3u) {
+    if (fx_type >= 13u || param_idx >= 3u) {
         return "Param";
     }
     return k_fx_param_names[fx_type][param_idx];

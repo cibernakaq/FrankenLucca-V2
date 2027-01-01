@@ -56,14 +56,19 @@ static int test_bypass_bit_exact(void)
 static int test_all_fx_modules(void)
 {
     static const float k_p[FL_FX_TYPE_COUNT][3] = {
-        { 0.50f, 0.50f, 0.50f }, /* BYPASS */
-        { 0.55f, 0.72f, 0.65f }, /* DISPR */
-        { 0.85f, 0.42f, 0.60f }, /* DYNEQ */
-        { 0.45f, 0.78f, 0.55f }, /* TUBE RACK */
-        { 0.38f, 0.45f, 0.35f }, /* FEM 3D */
-        { 0.68f, 0.62f, 0.60f }, /* SPFRZ */
-        { 0.90f, 0.15f, 0.05f }, /* HTUNE */
-        { 0.25f, 0.60f, 0.75f }  /* AMBI-VBAP */
+        { 0.50f, 0.50f, 0.50f }, /*  0 BYPASS */
+        { 0.55f, 0.72f, 0.65f }, /*  1 DISPR */
+        { 0.85f, 0.42f, 0.60f }, /*  2 DYNEQ */
+        { 0.45f, 0.78f, 0.55f }, /*  3 TUBE RACK */
+        { 0.38f, 0.45f, 0.35f }, /*  4 FEM 3D */
+        { 0.68f, 0.62f, 0.60f }, /*  5 SPFRZ */
+        { 0.90f, 0.15f, 0.05f }, /*  6 HTUNE */
+        { 0.25f, 0.60f, 0.75f }, /*  7 AMBI-VBAP */
+        { 0.65f, 0.40f, 0.50f }, /*  8 FDN8 REV */
+        { 0.15f, 0.45f, 0.65f }, /*  9 BBD MOD */
+        { 0.45f, 0.55f, 0.60f }, /* 10 TAPE DLY */
+        { 0.65f, 0.40f, 0.55f }, /* 11 OTT3B */
+        { 0.25f, 0.40f, 0.60f }  /* 12 UPOLS CNV */
     };
     const uint32_t total = SR; /* 1 s */
     float *dry_l = (float *)malloc(total * sizeof(float));

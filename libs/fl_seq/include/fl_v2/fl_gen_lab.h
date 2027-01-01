@@ -39,6 +39,11 @@ typedef enum fl_gen_algo {
     FL_GEN_ALGO_ACAD_MARKOV     = 7,
     FL_GEN_ALGO_ACAD_LSYSTEM    = 8,
     FL_GEN_ALGO_FRONTIER_CHAOS  = 9,
+    FL_GEN_ALGO_ORACL           = 10, /* Factor Oracle recombination */
+    FL_GEN_ALGO_WITEK           = 11, /* Witek syncopation curve */
+    FL_GEN_ALGO_XRONO           = 12, /* Xronomorph / 64-bit Aksak */
+    FL_GEN_ALGO_SERIS           = 13, /* 12-tone Serial P/I/R/RI */
+    FL_GEN_ALGO_MORPH           = 14, /* 1D Optimal Transport rhythm morph */
     FL_GEN_ALGO_COUNT
 } fl_gen_algo_t;
 
@@ -125,10 +130,18 @@ fl_triad_t fl_gen_nr_apply(fl_triad_t triad, fl_nr_op_t op);
 void       fl_gen_triad_pitches(fl_triad_t triad, uint8_t base_octave_midi,
                                 uint8_t out_notes[3]);
 
-/* Table-driven track generation, 4-track ensemble harmony, and non-destructive editing. */
+/* Table-driven track generation, 4/8-track ensemble harmony, and non-destructive editing. */
 int fl_gen_generate_track(fl_seq_t *seq, uint32_t track, const fl_gen_config_t *cfg);
 int fl_gen_generate_ensemble(fl_seq_t *seq, const fl_gen_config_t *cfg);
 int fl_gen_edit_track(fl_seq_t *seq, uint32_t track, const fl_gen_edit_params_t *params);
+
+/* Wave 5 priority generators: 64-bit Aksak mask, FL-PAT v2 parser, 8-track macro composer. */
+uint64_t fl_gen_aksak64_mask(const uint8_t *group_lens, uint32_t group_count, uint32_t steps);
+int      fl_gen_parse_fl_pat_v2(const char *pat, fl_seq_t *seq, uint32_t track,
+                                uint8_t root_note, fl_gen_scale_t scale);
+int      fl_gen_generate_priority(fl_seq_t *seq, uint32_t track, const fl_gen_config_t *cfg);
+int      fl_gen_macro_compose(fl_seq_t *seq, uint32_t seed, uint8_t root_note,
+                              fl_gen_scale_t scale, uint32_t bar_steps);
 
 #ifdef __cplusplus
 }
