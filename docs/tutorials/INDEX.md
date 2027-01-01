@@ -1,0 +1,21 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# FrankenLucca V2 — Tutorials & Cookbook Hub
+
+Step-by-step hands-on guides progressing from 🌱 **Simple** first notes to 🎛️ **Moderate** workstation rigs and 🚀 **Complex** hybrid synthesis, scripting, and embedded hardware.
+
+## Guided Tutorials
+
+| # | Track | Level | Focus |
+|---:|---|---|---|
+| 01 | [Fundamentals](01_FUNDAMENTALS.md) | 🌱 Simple | Core signal flow, `T1..T8`, Dual ZDF, `fl_ui_core` navigation |
+| 02 | [`TIDAL-DS` Dual-Scene Synthesis](02_TIDAL_DS_DUAL_SCENE.md) | 🎛️ Moderate | 12-osc Dual-Scene `A/B/DUAL/SPLIT`, wavetables, ADAA2 & Thiran KS |
+| 03 | [`SEQ 1024`, `micro_ticks` & `GEN LAB`](03_SEQ_1024_AND_GEN_LAB.md) | 🎛️ Moderate | Polymeter, 17 Trig Conds, tempo-scaled swing & SMF `.mid` |
+| 04 | [`CLAP`/`VST3` & RPi 5 SBC Host](04_DAW_AND_SBC_RPI5.md) | 🚀 Complex | Multi-instance DAW routing, 12 encoders & `DRM/KMS+GLES3` |
+| 05 | [Sandboxed `UserDspWasm`](05_USER_DSP_WASM.md) | 🚀 Complex | Custom C→WASM voices with fuel metering & memory caps |
+
+## Recipe Cookbook
+
+- [Cookbook Hub](cookbook/INDEX.md) — Concise patch & groove recipes ordered 🌱 Simple → 🎛️ Moderate → 🚀 Complex.
+
+---
+**Navigation:** [Manual Hub](../manual/INDEX.md) | **Tutorials Hub** | [01 — Fundamentals →](01_FUNDAMENTALS.md)

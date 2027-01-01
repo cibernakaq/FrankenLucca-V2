@@ -177,7 +177,7 @@ static void r_text(uint8_t *rgba, uint32_t w, uint32_t h,
                    const char *s, uint16_t len, float fx, float fy,
                    float scale_px, uint8_t align, uint32_t col)
 {
-    int32_t sc = (int32_t)(scale_px / 7.0f + 0.5f);
+    int32_t sc = (int32_t)(scale_px / 8.5f + 0.5f);
     int32_t total_w, x, y, i, gy, gx, sy, sx;
     if (sc < 1) { sc = 1; }
     if (sc > 6) { sc = 6; }
