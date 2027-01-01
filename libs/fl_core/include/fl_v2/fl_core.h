@@ -172,6 +172,14 @@ uint32_t    fl_core_read_scope(const fl_core_t *core, float *out_l, float *out_r
  */
 void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frames);
 
+/**
+ * Real-time audio callback with optional stereo external/sidechain input buffers.
+ * Either `in_l`/`in_r` may be NULL.
+ */
+void fl_core_process_with_input(fl_core_t *core,
+                                const float *in_l, const float *in_r,
+                                float *out_l, float *out_r, uint32_t frames);
+
 #ifdef __cplusplus
 }
 #endif

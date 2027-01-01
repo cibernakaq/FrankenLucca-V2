@@ -14,6 +14,7 @@ add_library(fl_presets STATIC
     src/fl_presets_bank_l.c
     src/fl_presets_bank_m.c
     src/fl_presets_bank_n.c
+    src/fl_presets_bank_o.c
     src/fl_presets.c
     src/fl_meta_preset.c
 )

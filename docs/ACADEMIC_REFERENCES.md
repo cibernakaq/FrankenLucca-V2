@@ -938,3 +938,27 @@ This document records the peer-reviewed literature, governing equations, discret
 ### Governing Equations & Guarantees
 - **17 Conditional Trigger Rules (`FL_TRIG_ALWAYS` through `FL_TRIG_4_4`):** Evaluated deterministically in `fl_seq_process_block()` prior to probability roll using per-track `loop_count` (incremented on wrap to step `0`), `last_step_fired`, neighbor track `t-1` state, and global `fill_active` flag. Persisted in `FLS2` TLV **version 2** (`21 B` sparse records) with backward-compatible decoding of `FLS2` **version 1** (`20 B`).
 - **Standard MIDI File (Type 0 / Type 1) Parser & RT Player:** Parses `MThd` + `MTrk` chunks with bounds-checked 4-byte Variable-Length Quantities (VLQ), running status, Note On (`vel=0` -> Note Off), Note Off, CC1/CC123, Pitch Bend, Channel Pressure, SysEx skip, and Meta Tempo `0xFF 0x51`. Converts all ticks to sorted absolute `double time_sec` events during control-thread load (capped at `65,536` events) so audio-thread playback is strictly zero-malloc and lock-free.
+
+---
+
+## 71. Dual-Scene 12-Oscillator Hybrid Synthesizer (`TIDAL-DS`, Engine 56)
+
+### Primary Citations
+1. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, Native Instruments, 2018 (Ch. 4–5: TPT SVF, 4-pole Transistor Ladder, Ch. 5.3 Sallen-Key K35 with HPF feedback path, Ch. 5.5 coupled 4-pole Diode Ladder, passive SEM multimode SVF).
+2. F. Fontana and M. Civolani, "Modeling of the EMS VCS3 Voltage-Controlled Filter as a Nonlinear Filter Network," *IEEE Trans. Audio, Speech, and Language Processing*, vol. 18, no. 4, pp. 760–772, May 2010.
+3. W. C. Pirkle, *Designing Audio Effect Plugins in C++*, 2nd ed., Focal Press, 2019/2021 (ZDF K35 Sallen-Key topology).
+4. V. Välimäki and A. Huovilainen, "Antialiasing Oscillators in Subtractive Synthesis," *IEEE Signal Processing Magazine*, vol. 24, no. 2, pp. 116–125, Mar. 2007 (PolyBLEP/BLAMP, pulse DC cancellation $-(2\,\text{pw}-1)$, hard-sync reset correction).
+5. J. D. Parker, V. Zavalishin, and E. Le Bivic, "Reducing the Aliasing of Nonlinear Waveshaping Using Continuous-Time Convolution," *Proc. DAFx-16*, Brno, pp. 137–144, Sept. 2016 (double-precision ADAA2 waveshaping).
+6. L. de Soras, *HIIR — Oversampling and Hilbert Transform Library* (4-coefficient elliptic polyphase IIR halfband decimator, $-63.82\,\text{dB}$ stopband attenuation).
+7. K. Karplus and A. Strong, "Digital Synthesis of Plucked-String and Drum Timbres," *Computer Music Journal*, vol. 7, no. 2, pp. 43–55, Summer 1983.
+8. D. A. Jaffe and J. O. Smith, "Extensions of the Karplus-Strong Plucked-String Algorithm," *Computer Music Journal*, vol. 7, no. 2, pp. 56–69, Summer 1983 (first-order Thiran allpass fractional delay $a = (1 - \mu)/(1 + \mu)$ and pick-position comb).
+
+### Mathematical Upgrades Over V1 Prototype
+1. **Zero mutable process globals:** Per-voice Dual-Scene slab state (`voice_state_size`) and `sample_rate`-calibrated cutoff LUTs + 16 procedural band-limited wavetables (`shared_state_size`).
+2. **Strict $f_s$ invariance:** Double-precision prewarping $g = \tan(\pi f_c / f_s)$ clamped to $f_c \le 0.45 f_s$; exact RC envelope coefficient $\alpha = 1 - \exp(-\ln(1001) / (T f_s))$; $f_s$-scaled analog drift and $3.0\,\text{ms}$ steal fade.
+3. **Coupled 4-pole Diode Ladder (Zavalishin Ch. 5.5):** Replaces V1's heuristic feedback term with exact backward-coupled coefficients ($\gamma_1..\gamma_4, G_1..G_4, k \in [0, 17]$) and `tanh` stabilization.
+4. **Sallen-Key K35 LPF (Zavalishin Ch. 5.3 / Pirkle):** Restores the missing HPF stage in the resonance feedback path ($S_{35} = G(s_1 - s_2)$ with diode `tanh` clipping, $k \in [0, 1.98]$).
+5. **Ladder 4P & OB-Xd SEM:** Adds per-stage transistor `tanh` saturation, $k \in [0, 3.92]$ bound, and $(1 + 0.5k)$ passband compensation on Ladder; passive damping $R = 1/(2Q)$ continuous SEM multimode morph on OB-Xd.
+6. **Pulse DC cancellation & stereo HIIR 2×:** Applies exact $-(2\,\text{pw} - 1)$ correction on PolyBLEP pulse, PolyBLEP hard-sync discontinuity correction, and elliptic HIIR 2× decimation on **both** Mid and Side channels in `MODRN`.
+7. **Double-precision ADAA2 & DC blocker:** Uses `fl_orig_math.h` ADAA2 kernels plus an $f_s$-invariant stereo DC blocker ($f_c = 20\,\text{Hz}$) per scene and output stage.
+8. **2048-sample Thiran Allpass Karplus-Strong & 1024-sample Comb:** Removes V1's stride octaver hack and no-op loop; reaches $\sim 24\,\text{Hz}$ at $48\,\text{kHz}$ with flat-magnitude Thiran fractional delay, pick-position comb, and `tanh`-guarded feedback (`|fb| <= 0.92`).

@@ -24,7 +24,7 @@
 #define MFCC_BINS   (MFCC_FFT_N / 2u + 1u)
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
-#define NUM_ENG     56u
+#define NUM_ENG     57u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -169,9 +169,10 @@ static int test_structural_and_tlv(void)
     }
 
     for (e = 0u; e < NUM_ENG; ++e) {
-        if (eng_cnt[e] != FL_PRESETS_PER_ENGINE) {
+        uint32_t expected = (e == (uint32_t)FL_ENGINE_TIDAL_DS) ? FL_TIDAL_DS_PRESET_COUNT : FL_PRESETS_PER_ENGINE;
+        if (eng_cnt[e] != expected) {
             fprintf(stderr, "FAIL: engine %u has %u presets (expected %u)\n",
-                    e, eng_cnt[e], FL_PRESETS_PER_ENGINE);
+                    e, eng_cnt[e], expected);
             return 0;
         }
     }
@@ -293,7 +294,8 @@ int main(int argc, char **argv)
     uint32_t e, audited = 0u, failed = 0u;
     double min_lufs = 999.0, max_lufs = -999.0, max_tp = -999.0;
 
-    if (argc > 1 && (strcmp(argv[1], "--full-1120") == 0 ||
+    if (argc > 1 && (strcmp(argv[1], "--full-1184") == 0 ||
+                     strcmp(argv[1], "--full-1120") == 0 ||
                      strcmp(argv[1], "--full-960") == 0 ||
                      strcmp(argv[1], "--full-800") == 0 ||
                      strcmp(argv[1], "--full-640") == 0 ||
@@ -313,16 +315,18 @@ int main(int argc, char **argv)
     }
 
     for (e = 0u; e < NUM_ENG; ++e) {
-        uint32_t step = full_320 ? 1u : 5u;
+        uint32_t e_cnt = (e == (uint32_t)FL_ENGINE_TIDAL_DS) ? FL_TIDAL_DS_PRESET_COUNT : FL_PRESETS_PER_ENGINE;
+        uint32_t base_idx = (e == (uint32_t)FL_ENGINE_TIDAL_DS) ? FL_PRESET_BASE_COUNT : (e * FL_PRESETS_PER_ENGINE);
+        uint32_t step = full_320 ? 1u : (e_cnt / 4u);
         uint32_t sub, n_sub = 0u;
         double mfcc_samples[4][MFCC_DIM];
         uint32_t m_cnt = 0u;
 
-        for (sub = 0u; sub < FL_PRESETS_PER_ENGINE; sub += step) {
-            uint32_t idx = e * FL_PRESETS_PER_ENGINE + sub;
+        for (sub = 0u; sub < e_cnt; sub += step) {
+            uint32_t idx = base_idx + sub;
             const fl_preset_t *p = fl_preset_get(idx);
             double lufs_sus = 0.0, tp_sus = 0.0, lufs_stac = 0.0, tp_stac = 0.0;
-            int cap = (!full_320 || (sub % 5u == 0u)) && (m_cnt < 4u);
+            int cap = (!full_320 || (sub % (e_cnt / 4u) == 0u)) && (m_cnt < 4u);
 
             if (!render_preset_regime(idx, 0, &lufs_sus, &tp_sus, cap ? mono : NULL, cap ? RENDER_LEN : 0u)) {
                 free(mono);

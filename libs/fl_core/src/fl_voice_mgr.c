@@ -530,6 +530,8 @@ void fl_voice_mgr_note_on_track(fl_voice_mgr_t *mgr, uint32_t track_idx,
     rctx.active_voices = mgr->active_count + 1u;
     rctx.note = n;
     rctx.gate = 1u;
+    rctx.track_params = trk->params;
+    rctx.track_param_count = (uint32_t)FL_PARAM_COUNT;
     fl_vm_fill_macros(trk->params, &rctx);
 
     vt_a = mgr->engines[eng_a];

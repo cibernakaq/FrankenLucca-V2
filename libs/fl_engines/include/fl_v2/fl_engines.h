@@ -67,6 +67,7 @@ typedef enum fl_engine_index {
     FL_ENGINE_SYMP_SITAR = 53,
     FL_ENGINE_FBM_DRONE  = 54,
     FL_ENGINE_CHORD_MEM  = 55,
+    FL_ENGINE_TIDAL_DS   = 56,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -125,6 +126,7 @@ extern const fl_engine_vtable_t fl_vtable_membrane_dr;
 extern const fl_engine_vtable_t fl_vtable_symp_sitar;
 extern const fl_engine_vtable_t fl_vtable_fbm_drone;
 extern const fl_engine_vtable_t fl_vtable_chord_mem;
+extern const fl_engine_vtable_t fl_vtable_tidal_ds;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);
@@ -181,6 +183,7 @@ const fl_engine_vtable_t *fl_engine_membrane_dr_vtable(void);
 const fl_engine_vtable_t *fl_engine_symp_sitar_vtable(void);
 const fl_engine_vtable_t *fl_engine_fbm_drone_vtable(void);
 const fl_engine_vtable_t *fl_engine_chord_mem_vtable(void);
+const fl_engine_vtable_t *fl_engine_tidal_ds_vtable(void);
 
 uint32_t    fl_engines_get_registry(const fl_engine_vtable_t *const **out_list);
 void        fl_engines_attach_config(fl_core_config_t *cfg);

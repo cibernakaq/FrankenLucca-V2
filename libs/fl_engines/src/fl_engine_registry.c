@@ -61,7 +61,8 @@ static const fl_engine_vtable_t *const k_fl_engine_registry[FL_ENGINE_REGISTRY_C
     &fl_vtable_membrane_dr,
     &fl_vtable_symp_sitar,
     &fl_vtable_fbm_drone,
-    &fl_vtable_chord_mem
+    &fl_vtable_chord_mem,
+    &fl_vtable_tidal_ds
 };
 
 uint32_t fl_engines_get_registry(const fl_engine_vtable_t *const **out_list)

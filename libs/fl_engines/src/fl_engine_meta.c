@@ -59,7 +59,8 @@ static const char *const k_engine_families[FL_ENGINE_REGISTRY_COUNT] = {
     "Physical",        /* 52 MEMBRANE-DR */
     "Physical",        /* 53 SYMP-SITAR  */
     "Granular & Chaos",/* 54 FBM-DRONE   */
-    "VA & Acid"        /* 55 CHORD-MEM   */
+    "VA & Acid",       /* 55 CHORD-MEM   */
+    "Dual-Scene Hybrid"/* 56 TIDAL-DS    */
 };
 
 static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
@@ -118,7 +119,8 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "StrikeR", "Tension", "PitchEnv","Damp",    "Snare",   "Cavity",  "Rim",     "Width"   }, /* 52 MEMBRANE-DR */
     { "Jawari",  "PluckPos","Sustain", "SympMix", "Damp",    "Drone",   "Bright",  "Width"   }, /* 53 SYMP-SITAR */
     { "Slope",   "ResonQ",  "Chord",   "Drift",   "SubTone", "Breath",  "Tilt",    "Width"   }, /* 54 FBM-DRONE */
-    { "Voicing", "Invers",  "Wave",    "Cutoff",  "Reso",    "EnvMod",  "Detune",  "Width"   }  /* 55 CHORD-MEM */
+    { "Voicing", "Invers",  "Wave",    "Cutoff",  "Reso",    "EnvMod",  "Detune",  "Width"   }, /* 55 CHORD-MEM */
+    { "SceneMix","OscShape","WT/Mod",  "Unison",  "Cutoff",  "Reso",    "Drive/WS","Width"   }  /* 56 TIDAL-DS */
 };
 
 static const char *const k_fx_param_names[8][3] = {

@@ -23,7 +23,7 @@
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
 #define SFDR_FFT_N  4096u
-#define NUM_ENG     56u
+#define NUM_ENG     57u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -171,7 +171,8 @@ static void configure_engine_macros(fl_core_t *core, uint32_t eng, float macro_o
         [52] = { 0.36f, 0.62f, 0.52f, 0.38f, 0.34f, 0.58f, 0.32f, 0.60f }, /* 52: MEMBRANE-DR */
         [53] = { 0.68f, 0.32f, 0.82f, 0.62f, 0.30f, 0.48f, 0.58f, 0.76f }, /* 53: SYMP-SITAR */
         [54] = { 0.44f, 0.78f, 0.28f, 0.48f, 0.42f, 0.28f, 0.52f, 0.82f }, /* 54: FBM-DRONE */
-        [55] = { 0.28f, 0.14f, 0.46f, 0.52f, 0.32f, 0.42f, 0.36f, 0.74f }  /* 55: CHORD-MEM */
+        [55] = { 0.28f, 0.14f, 0.46f, 0.52f, 0.32f, 0.42f, 0.36f, 0.74f }, /* 55: CHORD-MEM */
+        [56] = { 0.50f, 0.25f, 0.35f, 0.65f, 0.68f, 0.28f, 0.30f, 0.72f }  /* 56: TIDAL-DS */
     };
     uint32_t m;
     fl_core_set_param(core, FL_PARAM_ENGINE_ID, (float)eng);
@@ -498,6 +499,6 @@ int main(void)
     }
 
     free(mono);
-    printf("PASS: test_audio_quality_gate (56 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
+    printf("PASS: test_audio_quality_gate (57 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
     return 0;
 }

@@ -174,6 +174,19 @@ void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     (void)snprintf(buf, sizeof(buf), "MORPH %d%%   ·   FLAVOUR %d%%   ·   %s",
                    (int)(morph * 100.0f + 0.5f), (int)(flav * 100.0f + 0.5f), fl_engine_family_name(ea));
     fl_ui_emit_text(l, 26.0f, 518.0f, 10.0f, FL_UI_ALIGN_LEFT, c->text_dim, buf);
+    if (ea == (uint32_t)FL_ENGINE_TIDAL_DS) {
+        static const char *const k_sc[4] = { "A", "B", "DUAL", "SPLIT" };
+        static const char *const k_os[12] = {
+            "CLSC", "MODRN", "WTBL", "WINDO", "SINE", "FM2",
+            "FM3", "SHNOI", "STRNG", "TWIST", "ALIAS", "AUDIN"
+        };
+        int sm = (int)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_DS_SCENE_MODE), 0.0f, 3.0f);
+        int o1 = (int)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_DS_OSC1_TYPE), 0.0f, 11.0f);
+        int o2 = (int)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_DS_OSC2_TYPE), 0.0f, 11.0f);
+        int o3 = (int)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_DS_OSC3_TYPE), 0.0f, 11.0f);
+        (void)snprintf(buf, sizeof(buf), "DS %s · %s/%s/%s", k_sc[sm], k_os[o1], k_os[o2], k_os[o3]);
+        fl_ui_emit_text(l, 460.0f, 518.0f, 9.5f, FL_UI_ALIGN_RIGHT, c->accent2, buf);
+    }
 
     /* Right top: 16-Band Harmonic Spectrum */
     fl_ui_emit_rect(l, 486.0f, 138.0f, 462.0f, 214.0f, 8.0f, c->card);
@@ -275,6 +288,18 @@ void fl_ui_render_flt(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     fl_ui_emit_rect(l, 632.0f, 180.0f, 316.0f, 368.0f, 8.0f, c->card);
     fl_ui_emit_outline(l, 632.0f, 180.0f, 316.0f, 368.0f, 8.0f, 1.0f, c->border);
     fl_ui_emit_text(l, 648.0f, 194.0f, 11.0f, FL_UI_ALIGN_LEFT, c->accent2, "FILTER TELEMETRY");
+    if ((uint32_t)fl_core_get_param(core, FL_PARAM_ENGINE_ID) == (uint32_t)FL_ENGINE_TIDAL_DS) {
+        static const char *const k_ds_rt[8] = {
+            "SER1", "SER2", "SER3", "DUAL1", "DUAL2", "STEREO", "RING", "WIDE"
+        };
+        static const char *const k_ds_ws[8] = {
+            "OFF", "TANH", "SOFT", "HARD", "ASYM", "FOLD", "FUZZ", "SINE"
+        };
+        int dr = (int)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_DS_FLT_ROUTE), 0.0f, 7.0f);
+        int dw = (int)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_DS_WS_TYPE), 0.0f, 7.0f);
+        (void)snprintf(buf, sizeof(buf), "DS %s/%s", k_ds_rt[dr], k_ds_ws[dw]);
+        fl_ui_emit_text(l, 932.0f, 194.0f, 9.5f, FL_UI_ALIGN_RIGHT, c->accent, buf);
+    }
     {
         const char *labels[6] = { "CUTOFF 1", "RESO 1", "DRIVE 1", "MORPH 1", "CUTOFF 2", "RESO 2" };
         float norms[6];

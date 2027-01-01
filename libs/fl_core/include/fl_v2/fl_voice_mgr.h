@@ -123,6 +123,9 @@ typedef struct fl_voice_mgr {
     uint8_t                   has_last_note;
     uint64_t                  note_counter;
     uint32_t                  active_count;
+    const float              *ext_in_l;
+    const float              *ext_in_r;
+    uint32_t                  ext_in_offset;
 } fl_voice_mgr_t;
 
 int      fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,

@@ -149,6 +149,14 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         rctx.active_voices = cur_active;
         rctx.note = v->note;
         rctx.gate = (v->state == FL_VOICE_ACTIVE) ? 1u : 0u;
+        rctx.track_params = trk->params;
+        rctx.track_param_count = (uint32_t)FL_PARAM_COUNT;
+        if (mgr->ext_in_l != NULL) {
+            rctx.audio_in_l = mgr->ext_in_l + mgr->ext_in_offset;
+        }
+        if (mgr->ext_in_r != NULL) {
+            rctx.audio_in_r = mgr->ext_in_r + mgr->ext_in_offset;
+        }
         fl_vr_fill_macros(trk->params, &rctx);
         for (d = 0u; d < 4u; ++d) {
             rctx.macro[d] = fl_vr_clampf(rctx.macro[d] + dsts[FL_MOD_DST_MACRO_0 + d] * 0.5f, 0.0f, 1.0f);

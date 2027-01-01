@@ -32,9 +32,9 @@ static int test_new_engines_multirate(void)
         fl_engines_attach_config(&cfg);
         core = fl_core_create(&cfg);
         CHECK(core != NULL, "core create");
-        CHECK(fl_core_engine_count(core) == 56u, "56 engines registered");
+        CHECK(fl_core_engine_count(core) == 57u, "57 engines registered");
 
-        for (e = 48u; e < 56u; ++e) {
+        for (e = 48u; e < 57u; ++e) {
             float l[256], r[256];
             double energy = 0.0;
             uint32_t b, i, m;
@@ -277,6 +277,6 @@ int main(void)
     CHECK(test_trig_conditions_and_tlv(), "17 trig conditions & FLS2 v2");
     CHECK(test_smf_midi_player(), "SMF Type 1 MIDI player");
     CHECK(test_meta_presets(), "FLM2 meta-presets");
-    printf("PASS: test_v2_sprint_a2 (56 engines, 17 trig conds, SMF .mid, 16 FLM2 meta-presets)\n");
+    printf("PASS: test_v2_sprint_a2 (57 engines, 17 trig conds, SMF .mid, 16 FLM2 meta-presets)\n");
     return 0;
 }

@@ -25,11 +25,15 @@ typedef struct fl_engine_render_ctx {
     float    aftertouch;
     float    velocity;
     float    macro[FL_ENGINE_MACRO_COUNT];
-    double   sample_rate;
-    uint32_t voice_index;
-    uint32_t active_voices;
-    uint8_t  note;
-    uint8_t  gate;
+    double       sample_rate;
+    uint32_t     voice_index;
+    uint32_t     active_voices;
+    uint8_t      note;
+    uint8_t      gate;
+    const float *track_params;      /* optional FL_PARAM_COUNT array */
+    uint32_t     track_param_count;
+    const float *audio_in_l;        /* optional sidechain/external audio L */
+    const float *audio_in_r;        /* optional sidechain/external audio R */
 } fl_engine_render_ctx_t;
 
 typedef struct fl_engine_vtable {

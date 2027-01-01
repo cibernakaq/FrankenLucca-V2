@@ -2,9 +2,9 @@
 
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
-- **Registered Engines:** `56`
-- **Typed Core Parameters (`fl_param_id_t`):** `58`
-- **Factory Presets (`.rodata`):** `1120`
+- **Registered Engines:** `57`
+- **Typed Core Parameters (`fl_param_id_t`):** `67`
+- **Factory Presets (`.rodata`):** `1184`
 
 ## Synthesis Engines
 
@@ -66,6 +66,7 @@
 | 53 | `symp_sitar` | **SYMP-SITAR** | Physical | 20 | Fractional-delay waveguide string with curved jawari bridge & 4 sympathetic drones. |
 | 54 | `fbm_drone` | **FBM-DRONE** | Granular & Chaos | 20 | Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands. |
 | 55 | `chord_mem` | **CHORD-MEM** | VA & Acid | 20 | 4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter). |
+| 56 | `tidal_ds` | **TIDAL-DS** | Dual-Scene Hybrid | 64 | Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN). |
 
 ## Typed Parameter Bus (`fl_param_id_t`)
 
@@ -87,7 +88,7 @@
 | 13 | `FL_PARAM_LFO2_RATE_HZ` | `0x0022` | LFO2 Rate | `0.01..40` | `0.5` | Hz |
 | 14 | `FL_PARAM_LFO2_SHAPE` | `0x0023` | LFO2 Shape | `0..5` | `1` | enum |
 | 15 | `FL_PARAM_MPE_PITCH_RANGE` | `0x0030` | MPE Pitch Range | `1..48` | `48` | semi |
-| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..55` | `0` | enum |
+| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..56` | `0` | enum |
 | 17 | `FL_PARAM_MACRO_0` | `0x0041` | Macro 1 | `0..1` | `0.5` | norm |
 | 18 | `FL_PARAM_MACRO_1` | `0x0042` | Macro 2 | `0..1` | `0.5` | norm |
 | 19 | `FL_PARAM_MACRO_2` | `0x0043` | Macro 3 | `0..1` | `0.5` | norm |
@@ -107,7 +108,7 @@
 | 33 | `FL_PARAM_FILTER_RESO` | `0x0063` | ZDF Resonance | `0..1` | `0.15` | norm |
 | 34 | `FL_PARAM_FILTER_DRIVE` | `0x0064` | ZDF Drive | `1..4` | `1` | x |
 | 35 | `FL_PARAM_FILTER_MORPH` | `0x0065` | ZDF Morph | `0..1` | `0` | norm |
-| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..55` | `0` | enum |
+| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..56` | `0` | enum |
 | 37 | `FL_PARAM_ENGINE_MORPH` | `0x0071` | Engine Morph | `0..1` | `0` | norm |
 | 38 | `FL_PARAM_FILTER2_ENABLED` | `0x0072` | ZDF2 Active | `0..1` | `0` | bool |
 | 39 | `FL_PARAM_FILTER2_MODE` | `0x0073` | ZDF2 Mode | `0..8` | `4` | enum |
@@ -129,16 +130,25 @@
 | 55 | `FL_PARAM_PRESET_FX_MODE` | `0x0090` | Preset FX Mode | `0..2` | `0` | enum |
 | 56 | `FL_PARAM_MASTER_LIMITER` | `0x0091` | Master Limiter | `0..1` | `1` | bool |
 | 57 | `FL_PARAM_BPM` | `0x0092` | BPM | `40..240` | `120` | BPM |
+| 58 | `FL_PARAM_DS_SCENE_MODE` | `0x00A0` | DS Scene Mode | `0..3` | `2` | enum |
+| 59 | `FL_PARAM_DS_OSC1_TYPE` | `0x00A1` | DS Osc1 Type | `0..11` | `0` | enum |
+| 60 | `FL_PARAM_DS_OSC2_TYPE` | `0x00A2` | DS Osc2 Type | `0..11` | `1` | enum |
+| 61 | `FL_PARAM_DS_OSC3_TYPE` | `0x00A3` | DS Osc3 Type | `0..11` | `4` | enum |
+| 62 | `FL_PARAM_DS_FLT_ROUTE` | `0x00A4` | DS Flt Route | `0..7` | `0` | enum |
+| 63 | `FL_PARAM_DS_FLT1_TYPE` | `0x00A5` | DS Flt1 Type | `0..10` | `0` | enum |
+| 64 | `FL_PARAM_DS_FLT2_TYPE` | `0x00A6` | DS Flt2 Type | `0..10` | `5` | enum |
+| 65 | `FL_PARAM_DS_WS_TYPE` | `0x00A7` | DS Waveshaper | `0..7` | `1` | enum |
+| 66 | `FL_PARAM_DS_CROSS_MOD` | `0x00A8` | DS Cross Mod | `0..1` | `0.15` | norm |
 
 ## Preset Distribution by Category
 
 | Category | Count |
 |---|---:|
-| Bass | 112 |
-| Lead | 112 |
-| Pad | 112 |
-| Keys | 168 |
-| Pluck | 112 |
-| Percussion | 112 |
-| Vocal/Organic | 112 |
-| FX/Texture | 280 |
+| Bass | 122 |
+| Lead | 121 |
+| Pad | 122 |
+| Keys | 182 |
+| Pluck | 120 |
+| Percussion | 116 |
+| Vocal/Organic | 117 |
+| FX/Texture | 284 |

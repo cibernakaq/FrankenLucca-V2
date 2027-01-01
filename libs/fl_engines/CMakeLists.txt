@@ -68,6 +68,9 @@ add_library(fl_engines STATIC
     src/fl_engine_symp_sitar.c
     src/fl_engine_fbm_drone.c
     src/fl_engine_chord_mem.c
+    src/fl_tidal_ds_osc.c
+    src/fl_tidal_ds_flt.c
+    src/fl_engine_tidal_ds.c
     src/fl_engine_meta.c
     src/fl_engine_registry.c
 )

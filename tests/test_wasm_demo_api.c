@@ -38,13 +38,14 @@ int main(void)
         return 1;
     }
 
-    CHECK(fl_demo_engine_count(a) == 56u, "56 engines exposed");
-    CHECK(fl_demo_preset_count() == 1120u, "1120 presets exposed");
+    CHECK(fl_demo_engine_count(a) == 57u, "57 engines exposed");
+    CHECK(fl_demo_preset_count() == 1184u, "1184 presets exposed");
     CHECK(strlen(fl_demo_engine_name(a, 16u)) > 0u, "TZFM-LPG name non-empty");
     CHECK(strlen(fl_demo_engine_name(a, 55u)) > 0u, "CHORD-MEM name non-empty");
     CHECK(strlen(fl_demo_engine_family(48u)) > 0u, "TERRAIN-2D family non-empty");
     CHECK(strlen(fl_demo_engine_macro_name(49u, 0u)) > 0u, "SUPERSAW-7 macro 0 non-empty");
-    CHECK(strlen(fl_demo_preset_name(1119u)) > 0u, "preset 1119 name non-empty");
+    CHECK(strlen(fl_demo_engine_name(a, 56u)) > 0u, "TIDAL-DS name non-empty");
+    CHECK(strlen(fl_demo_preset_name(1183u)) > 0u, "preset 1183 name non-empty");
     CHECK(fl_demo_meta_preset_count() == 16u, "16 meta-presets exposed");
     CHECK(strlen(fl_demo_meta_preset_name(0u)) > 0u, "meta-preset 0 name non-empty");
     CHECK(fl_demo_apply_meta_preset(a, 0u) == 1, "apply meta-preset 0");

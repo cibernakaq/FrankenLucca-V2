@@ -1,7 +1,7 @@
 {
-  "engineCount": 56,
-  "paramCount": 58,
-  "presetCount": 1120,
+  "engineCount": 57,
+  "paramCount": 67,
+  "presetCount": 1184,
   "categories": [
     "Bass",
     "Lead",
@@ -1038,6 +1038,23 @@
         "Width"
       ],
       "description": "4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter)."
+    },
+    {
+      "id": 56,
+      "slug": "tidal_ds",
+      "name": "TIDAL-DS",
+      "family": "Dual-Scene Hybrid",
+      "macros": [
+        "SceneMix",
+        "OscShape",
+        "WT/Mod",
+        "Unison",
+        "Cutoff",
+        "Reso",
+        "Drive/WS",
+        "Width"
+      ],
+      "description": "Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN)."
     }
   ],
   "params": [
@@ -1208,7 +1225,7 @@
       "name": "Engine",
       "unit": "enum",
       "min": 0.0,
-      "max": 55.0,
+      "max": 56.0,
       "default": 0.0
     },
     {
@@ -1408,7 +1425,7 @@
       "name": "Engine B",
       "unit": "enum",
       "min": 0.0,
-      "max": 55.0,
+      "max": 56.0,
       "default": 0.0
     },
     {
@@ -1620,6 +1637,96 @@
       "min": 40.0,
       "max": 240.0,
       "default": 120.0
+    },
+    {
+      "id": 58,
+      "enum": "FL_PARAM_DS_SCENE_MODE",
+      "tag": "0x00A0",
+      "name": "DS Scene Mode",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 3.0,
+      "default": 2.0
+    },
+    {
+      "id": 59,
+      "enum": "FL_PARAM_DS_OSC1_TYPE",
+      "tag": "0x00A1",
+      "name": "DS Osc1 Type",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 11.0,
+      "default": 0.0
+    },
+    {
+      "id": 60,
+      "enum": "FL_PARAM_DS_OSC2_TYPE",
+      "tag": "0x00A2",
+      "name": "DS Osc2 Type",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 11.0,
+      "default": 1.0
+    },
+    {
+      "id": 61,
+      "enum": "FL_PARAM_DS_OSC3_TYPE",
+      "tag": "0x00A3",
+      "name": "DS Osc3 Type",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 11.0,
+      "default": 4.0
+    },
+    {
+      "id": 62,
+      "enum": "FL_PARAM_DS_FLT_ROUTE",
+      "tag": "0x00A4",
+      "name": "DS Flt Route",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 7.0,
+      "default": 0.0
+    },
+    {
+      "id": 63,
+      "enum": "FL_PARAM_DS_FLT1_TYPE",
+      "tag": "0x00A5",
+      "name": "DS Flt1 Type",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 10.0,
+      "default": 0.0
+    },
+    {
+      "id": 64,
+      "enum": "FL_PARAM_DS_FLT2_TYPE",
+      "tag": "0x00A6",
+      "name": "DS Flt2 Type",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 10.0,
+      "default": 5.0
+    },
+    {
+      "id": 65,
+      "enum": "FL_PARAM_DS_WS_TYPE",
+      "tag": "0x00A7",
+      "name": "DS Waveshaper",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 7.0,
+      "default": 1.0
+    },
+    {
+      "id": 66,
+      "enum": "FL_PARAM_DS_CROSS_MOD",
+      "tag": "0x00A8",
+      "name": "DS Cross Mod",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.15
     }
   ],
   "presets": [
@@ -11702,6 +11809,582 @@
       "category": "FX/Texture",
       "fxType": 7,
       "name": "CM Poly Horizon"
+    },
+    {
+      "id": 1120,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD Sub Anchor"
+    },
+    {
+      "id": 1121,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD Ladder Punch"
+    },
+    {
+      "id": 1122,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD Diode Acid"
+    },
+    {
+      "id": 1123,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "TD K35 Growl"
+    },
+    {
+      "id": 1124,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD FM Rubber"
+    },
+    {
+      "id": 1125,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 1,
+      "name": "TD Reese Tide"
+    },
+    {
+      "id": 1126,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD Sync Monster"
+    },
+    {
+      "id": 1127,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "TD Twist Wobble"
+    },
+    {
+      "id": 1128,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD Neuro Fold"
+    },
+    {
+      "id": 1129,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "TD Moog Hollow"
+    },
+    {
+      "id": 1130,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "TD Solar Saw"
+    },
+    {
+      "id": 1131,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "TD HardSync Edge"
+    },
+    {
+      "id": 1132,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "TD Glass FM3"
+    },
+    {
+      "id": 1133,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "TD Velvet Square"
+    },
+    {
+      "id": 1134,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "TD Screamer K35"
+    },
+    {
+      "id": 1135,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "TD Prism Vector"
+    },
+    {
+      "id": 1136,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "TD Retro Alias"
+    },
+    {
+      "id": 1137,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "TD Horizon Mono"
+    },
+    {
+      "id": 1138,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 4,
+      "name": "TD Vocal Glide"
+    },
+    {
+      "id": 1139,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "TD Pelagic Warmth"
+    },
+    {
+      "id": 1140,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "TD Nebula Window"
+    },
+    {
+      "id": 1141,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "TD Abyssal Swell"
+    },
+    {
+      "id": 1142,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "TD Choir Mist"
+    },
+    {
+      "id": 1143,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "TD Glass Shimmer"
+    },
+    {
+      "id": 1144,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 1,
+      "name": "TD Amber String"
+    },
+    {
+      "id": 1145,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "TD Subterranean"
+    },
+    {
+      "id": 1146,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "TD Solar Drift"
+    },
+    {
+      "id": 1147,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 4,
+      "name": "TD Comb Cathedral"
+    },
+    {
+      "id": 1148,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 5,
+      "name": "TD Tape Horizon"
+    },
+    {
+      "id": 1149,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD OBX Polysynth"
+    },
+    {
+      "id": 1150,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD Imperial Brass"
+    },
+    {
+      "id": 1151,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD Juno Chorus"
+    },
+    {
+      "id": 1152,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD Analog Fanfare"
+    },
+    {
+      "id": 1153,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD Velvet Stab"
+    },
+    {
+      "id": 1154,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 4,
+      "name": "TD Glass Poly"
+    },
+    {
+      "id": 1155,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD Fifths Horizon"
+    },
+    {
+      "id": 1156,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD Split Brass/Sub"
+    },
+    {
+      "id": 1157,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD Tine Electric"
+    },
+    {
+      "id": 1158,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD Drawbar Dual"
+    },
+    {
+      "id": 1159,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 4,
+      "name": "TD Crystal Keys"
+    },
+    {
+      "id": 1160,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD Clav Bite"
+    },
+    {
+      "id": 1161,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD Pipe Ensemble"
+    },
+    {
+      "id": 1162,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 4,
+      "name": "TD Bell Marimba"
+    },
+    {
+      "id": 1163,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 4,
+      "name": "TD Acoustic Pluck"
+    },
+    {
+      "id": 1164,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 1,
+      "name": "TD Nylon Thiran"
+    },
+    {
+      "id": 1165,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 4,
+      "name": "TD Harp Shimmer"
+    },
+    {
+      "id": 1166,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 1,
+      "name": "TD Seq Arp Spike"
+    },
+    {
+      "id": 1167,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 3,
+      "name": "TD FM Kalimb"
+    },
+    {
+      "id": 1168,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 4,
+      "name": "TD Koto Steel"
+    },
+    {
+      "id": 1169,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 1,
+      "name": "TD Trance Pluck"
+    },
+    {
+      "id": 1170,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 2,
+      "name": "TD Split Plk/Pad"
+    },
+    {
+      "id": 1171,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 4,
+      "name": "TD Formant Ahh"
+    },
+    {
+      "id": 1172,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 5,
+      "name": "TD Vowel Drift"
+    },
+    {
+      "id": 1173,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 4,
+      "name": "TD Breath Reed"
+    },
+    {
+      "id": 1174,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 5,
+      "name": "TD Choir Halo"
+    },
+    {
+      "id": 1175,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 4,
+      "name": "TD Talkbox Bite"
+    },
+    {
+      "id": 1176,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "TD Kick Analog"
+    },
+    {
+      "id": 1177,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "TD Snare Burst"
+    },
+    {
+      "id": 1178,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 2,
+      "name": "TD Metal Hat"
+    },
+    {
+      "id": 1179,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 1,
+      "name": "TD Tom Reson"
+    },
+    {
+      "id": 1180,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 5,
+      "name": "TD Deep Sea Drone"
+    },
+    {
+      "id": 1181,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "TD Glitch Alias"
+    },
+    {
+      "id": 1182,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "TD Ring Sweep"
+    },
+    {
+      "id": 1183,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 4,
+      "name": "TD Ext AudIn FX"
     }
   ]
 }

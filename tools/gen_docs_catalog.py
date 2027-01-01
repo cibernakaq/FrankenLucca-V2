@@ -66,6 +66,7 @@ ENGINE_NOTES = {
     "symp_sitar": "Fractional-delay waveguide string with curved jawari bridge & 4 sympathetic drones.",
     "fbm_drone": "Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands.",
     "chord_mem": "4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter).",
+    "tidal_ds": "Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN).",
 }
 
 CATEGORIES = [

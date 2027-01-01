@@ -543,6 +543,13 @@ uint32_t fl_core_read_scope(const fl_core_t *core, float *out_l, float *out_r, u
 
 void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frames)
 {
+    fl_core_process_with_input(core, NULL, NULL, out_l, out_r, frames);
+}
+
+void fl_core_process_with_input(fl_core_t *core,
+                                const float *in_l, const float *in_r,
+                                float *out_l, float *out_r, uint32_t frames)
+{
     fl_audio_ftz_state_t ftz;
     uint32_t pos = 0u, t, i, d;
     uint8_t preset_fx_mode, any_solo = 0u;
@@ -558,6 +565,9 @@ void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frame
     }
 
     ftz = fl_audio_ftz_enter();
+    core->voice_mgr.ext_in_l = in_l;
+    core->voice_mgr.ext_in_r = in_r;
+    core->voice_mgr.ext_in_offset = 0u;
     {
         uint32_t s0 = FL_ATOMIC_LOAD(&core->tuning_seq, FL_MO_ACQUIRE);
         if ((s0 & 1u) == 0u && s0 != core->audio_tuning_seq) {
@@ -586,6 +596,7 @@ void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frame
 
         if (chunk > FL_VOICE_SUBBLOCK) { chunk = FL_VOICE_SUBBLOCK; }
         for (t = 0u; t < FL_MAX_TRACKS; ++t) { ptrs_l[t] = buf_l[t]; ptrs_r[t] = buf_r[t]; }
+        core->voice_mgr.ext_in_offset = pos;
         fl_voice_mgr_render_tracks(&core->voice_mgr, ptrs_l, ptrs_r, active, voices, chunk);
 
         memset(out_l + pos, 0, chunk * sizeof(float));
@@ -614,6 +625,9 @@ void fl_core_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frame
         }
         pos += chunk;
     }
+    core->voice_mgr.ext_in_l = NULL;
+    core->voice_mgr.ext_in_r = NULL;
+    core->voice_mgr.ext_in_offset = 0u;
 
     if (core->voice_mgr.tracks[0].params[FL_PARAM_MASTER_LIMITER] >= 0.5f) {
         fl_tp_limiter_process_stereo(&core->master_limiter, out_l, out_r, frames);

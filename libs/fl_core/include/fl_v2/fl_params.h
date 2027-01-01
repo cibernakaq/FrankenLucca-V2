@@ -69,6 +69,15 @@ typedef enum fl_param_id {
     FL_PARAM_PRESET_FX_MODE   = 55,
     FL_PARAM_MASTER_LIMITER   = 56,
     FL_PARAM_BPM              = 57,
+    FL_PARAM_DS_SCENE_MODE    = 58,
+    FL_PARAM_DS_OSC1_TYPE     = 59,
+    FL_PARAM_DS_OSC2_TYPE     = 60,
+    FL_PARAM_DS_OSC3_TYPE     = 61,
+    FL_PARAM_DS_FLT_ROUTE     = 62,
+    FL_PARAM_DS_FLT1_TYPE     = 63,
+    FL_PARAM_DS_FLT2_TYPE     = 64,
+    FL_PARAM_DS_WS_TYPE       = 65,
+    FL_PARAM_DS_CROSS_MOD     = 66,
     FL_PARAM_COUNT
 } fl_param_id_t;
 

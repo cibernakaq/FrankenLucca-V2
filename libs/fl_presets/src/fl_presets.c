@@ -67,7 +67,10 @@ const fl_preset_t *fl_preset_get(uint32_t index)
     if (index < FL_PRESET_BANK_SIZE * 13u) {
         return &k_fl_presets_bank_m[index - FL_PRESET_BANK_SIZE * 12u];
     }
-    return &k_fl_presets_bank_n[index - FL_PRESET_BANK_SIZE * 13u];
+    if (index < FL_PRESET_BANK_SIZE * 14u) {
+        return &k_fl_presets_bank_n[index - FL_PRESET_BANK_SIZE * 13u];
+    }
+    return &k_fl_presets_bank_o[index - FL_PRESET_BASE_COUNT];
 }
 
 const fl_preset_t *fl_preset_find_by_name(const char *name)
@@ -118,6 +121,22 @@ int fl_preset_apply(fl_core_t *core, uint32_t index)
     fl_core_set_param(core, FL_PARAM_FX_P1, p->fx_p1);
     fl_core_set_param(core, FL_PARAM_FX_P2, p->fx_p2);
     fl_core_set_param(core, FL_PARAM_FILTER_ENABLED, 0.0f);
+
+    if (p->engine_id == (uint8_t)FL_ENGINE_TIDAL_DS && index >= FL_PRESET_BASE_COUNT) {
+        uint32_t ti = index - FL_PRESET_BASE_COUNT;
+        if (ti < FL_TIDAL_DS_PRESET_COUNT) {
+            const fl_tidal_ds_preset_cfg_t *dc = &k_fl_tidal_ds_preset_cfg[ti];
+            fl_core_set_param(core, FL_PARAM_DS_SCENE_MODE, (float)dc->scene_mode);
+            fl_core_set_param(core, FL_PARAM_DS_OSC1_TYPE, (float)dc->osc1_type);
+            fl_core_set_param(core, FL_PARAM_DS_OSC2_TYPE, (float)dc->osc2_type);
+            fl_core_set_param(core, FL_PARAM_DS_OSC3_TYPE, (float)dc->osc3_type);
+            fl_core_set_param(core, FL_PARAM_DS_FLT_ROUTE, (float)dc->flt_route);
+            fl_core_set_param(core, FL_PARAM_DS_FLT1_TYPE, (float)dc->flt1_type);
+            fl_core_set_param(core, FL_PARAM_DS_FLT2_TYPE, (float)dc->flt2_type);
+            fl_core_set_param(core, FL_PARAM_DS_WS_TYPE, (float)dc->ws_type);
+            fl_core_set_param(core, FL_PARAM_DS_CROSS_MOD, dc->cross_mod);
+        }
+    }
 
     for (m = 0u; m < 8u; ++m) {
         fl_core_set_param(core, (fl_param_id_t)(FL_PARAM_MACRO_0 + m), p->macro[m]);

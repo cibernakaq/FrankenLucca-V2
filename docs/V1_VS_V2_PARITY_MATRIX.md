@@ -8,8 +8,8 @@ Our primary benchmark for **FrankenLucca V2** and **FrankenLucca Studio Pro** is
 |---|---|---|---|---|
 | **License & Clean-Room** | `GPL-3.0-only` | `GPL-3.0-only` | **`Apache-2.0` · `0%` GPL** | **Commercial · `0%` GPL** |
 | **Process Model** | Legacy global MCU/core state | SysEx remote client | **Multi-instance `fl_core_t*` (0 globals)** | Typed opaque JNI over `fl_core_t*` |
-| **Synthesis Engines** | ~73 engines (includes overlaps) | Remote patch editor | **56 orthogonal engines** (7 families, 70 citations) | Shared 56 engines + real macro names |
-| **Factory Presets** | Legacy bank | Remote bank browser | **1,120 BS.1770-4 audited presets** | Shared 1,120 + live TLV verify |
+| **Synthesis Engines** | ~73 engines (includes overlaps) | Remote patch editor | **57 orthogonal engines** (8 families, 71 citations) | Shared 57 engines + real macro names |
+| **Factory Presets** | Legacy bank | Remote bank browser | **1,184 BS.1770-4 audited presets** (incl. 64 `TIDAL-DS`) | Shared 1,184 + live TLV verify |
 | **Meta-Presets / Kits** | Coupled patch+seq | Remote recall | **`FLM2` CRC-32 bundles + 16 factory kits** | **16 `FLM2` kits + live `FLM2` verify** |
 | **Multitimbral & Morph** | Multi-track workstation | Remote layer views | **8T (`T1..T8`, `0%` idle), `SSS`, `ENG A+B`, `FLAVOUR`** | Direct `T1..T8` wing + morph controls |
 | **Filters, FX & Limiter** | ZDF + FX chain | Remote parameter panels | **Dual ZDF (`9` modes) + `INS 1..3` (`8` FX) + `BS.1770-4` `4×` FIR TP** | Live ZDF curve + FX/Limiter readouts |
@@ -17,7 +17,7 @@ Our primary benchmark for **FrankenLucca V2** and **FrankenLucca Studio Pro** is
 | **Sound Exploration** | Patch randomize / A-B | Remote utility buttons | **Smart `MUTATE` (`8` groups + guardrails) + 4-step `UNDO` + `A/B`** | 1-tap `MUTATE`, `UNDO`, `CMP`, `SNAP` |
 | **Sequencer & Triggers** | 1024-step + GEN LAB | Remote step editor | **`1024` steps, `17` Trig Conds, `FILL`, `FLS2` v2 (`21 B`)** | **`FILL`, `17` Trig Conds inspector, `SKIFF`** |
 | **Linear MIDI (`.mid`)** | Linear MIDI playback | Remote control | **SMF Type 0/1 parser (65k ev), tempo map, loop, seek & export** | **Export `.mid` + live RT player + Loop** |
-| **Preset Browser** | Single-list bank browser | Legacy list browser | **`1,120` presets + `16` `FLM2` kits** | **Surge-style 3-col, Favs, Keep Open** |
+| **Preset Browser** | Single-list bank browser | Legacy list browser | **`1,184` presets + `16` `FLM2` kits** | **Multi-col, Favs, Keep Open** |
 | **Core Display** | GPL `800×600` framebuffer | `ED_CRV` SysEx bridge | **`libs/fl_ui_core` `16:10` (`960×600`) vector + RGBA8888** | **GPU-native Compose renderer** |
 | **Hardware Control Surface** | MCU/SBC host | Touch + USB/BLE MIDI | **`12` encoders (`E1..E8` + Live Quad `Q1..Q4`) · `DRM/KMS+GLES3`** | **`WS` + `DECK`, `14` themes, `4×4` pads, `8` MIDI profiles, `LIVE LOCK`** |
 | **Desktop DAW Plugins** | Legacy plugin path | N/A | **`CLAP 1.2.9` + `CLAP_EXT_GUI` (`16:10`) + `VST3`** | N/A |
@@ -29,6 +29,6 @@ Our primary benchmark for **FrankenLucca V2** and **FrankenLucca Studio Pro** is
 ## What V2 Deliberately Improves Over V1
 1. **Zero GPL & True Open-Core Freedom:** Every line is `Apache-2.0` (Core) or Commercial (Studio Pro), audited automatically on every commit (`tools/audit_zero_gpl.py`).
 2. **Eliminates `800×600` Framebuffer & `ED_CRV` SysEx:** Replaced by one zero-malloc `16:10` vector display list (`libs/fl_ui_core`) shared natively across RPi 5, `CLAP_EXT_GUI`, Android GPU Canvas, and WebAssembly.
-3. **Curated Depth Over Redundancy:** 56 mathematically verified, measurably distinct engines (`1,540` `MFCC-20` pairs all `> 0.5`) rather than overlapping variants.
+3. **Curated Depth Over Redundancy:** 57 mathematically verified, measurably distinct engines (including Dual-Scene `TIDAL-DS` with 12 osc modes, 11 ZDF filters, 8 ADAA2 shapers, 8 filter routes, and 64 original presets) rather than overlapping variants.
 4. **Native Multi-Instance Safety:** Zero mutable process globals so multiple DAW plugin or browser instances never cross-talk.
 5. **Hardware-Accelerated Android NPU:** Sub-200 ms QNN Hexagon HTP compilation running live on `OPD2514` (`SM8850P`) with graceful GPU/CPU fallback.

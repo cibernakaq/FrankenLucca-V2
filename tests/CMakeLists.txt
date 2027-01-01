@@ -169,6 +169,15 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_dsp_cpu_bench COMMAND test_dsp_cpu_bench)
 
+add_executable(test_tidal_ds_engine
+    test_tidal_ds_engine.c
+)
+target_link_libraries(test_tidal_ds_engine PRIVATE fl::core fl::engines fl::presets fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_tidal_ds_engine PRIVATE m)
+endif()
+add_test(NAME test_tidal_ds_engine COMMAND test_tidal_ds_engine)
+
 if(FL_V2_BUILD_WASM_DEMO)
     add_executable(test_wasm_demo_api
         test_wasm_demo_api.c

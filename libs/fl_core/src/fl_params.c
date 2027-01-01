@@ -21,7 +21,7 @@ static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
     { FL_PARAM_LFO2_RATE_HZ,     0x0022u, "LFO2 Rate",       "Hz",    0.01f,   40.0f,    0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE },
     { FL_PARAM_LFO2_SHAPE,       0x0023u, "LFO2 Shape",      "enum",  0.0f,    5.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_MPE_PITCH_RANGE,  0x0030u, "MPE Pitch Range", "semi",  1.0f,    48.0f,    48.0f,  48.0f,  FL_PARAM_FLAG_AUTOMATABLE },
-    { FL_PARAM_ENGINE_ID,        0x0040u, "Engine",          "enum",  0.0f,    55.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_ENGINE_ID,        0x0040u, "Engine",          "enum",  0.0f,    56.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_MACRO_0,          0x0041u, "Macro 1",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_MACRO_1,          0x0042u, "Macro 2",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_MACRO_2,          0x0043u, "Macro 3",         "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
@@ -41,7 +41,7 @@ static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
     { FL_PARAM_FILTER_RESO,      0x0063u, "ZDF Resonance",   "norm",  0.0f,    1.0f,     0.15f,  0.15f,  FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_FILTER_DRIVE,     0x0064u, "ZDF Drive",       "x",     1.0f,    4.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_FILTER_MORPH,     0x0065u, "ZDF Morph",       "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
-    { FL_PARAM_ENGINE_B_ID,      0x0070u, "Engine B",        "enum",  0.0f,    55.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_ENGINE_B_ID,      0x0070u, "Engine B",        "enum",  0.0f,    56.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_ENGINE_MORPH,     0x0071u, "Engine Morph",    "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_FILTER2_ENABLED,  0x0072u, "ZDF2 Active",     "bool",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_FILTER2_MODE,     0x0073u, "ZDF2 Mode",       "enum",  0.0f,    8.0f,     4.0f,   4.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
@@ -62,7 +62,16 @@ static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
     { FL_PARAM_FX3_P2,           0x0089u, "FX3 Param 3",     "norm",  0.0f,    1.0f,     0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_PRESET_FX_MODE,   0x0090u, "Preset FX Mode",  "enum",  0.0f,    2.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_MASTER_LIMITER,   0x0091u, "Master Limiter",  "bool",  0.0f,    1.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
-    { FL_PARAM_BPM,              0x0092u, "BPM",             "BPM",   40.0f,   240.0f,   120.0f, 120.0f, FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED }
+    { FL_PARAM_BPM,              0x0092u, "BPM",             "BPM",   40.0f,   240.0f,   120.0f, 120.0f, FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_DS_SCENE_MODE,    0x00A0u, "DS Scene Mode",   "enum",  0.0f,    3.0f,     2.0f,   2.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_DS_OSC1_TYPE,     0x00A1u, "DS Osc1 Type",    "enum",  0.0f,    11.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_DS_OSC2_TYPE,     0x00A2u, "DS Osc2 Type",    "enum",  0.0f,    11.0f,    1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_DS_OSC3_TYPE,     0x00A3u, "DS Osc3 Type",    "enum",  0.0f,    11.0f,    4.0f,   4.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_DS_FLT_ROUTE,     0x00A4u, "DS Flt Route",    "enum",  0.0f,    7.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_DS_FLT1_TYPE,     0x00A5u, "DS Flt1 Type",    "enum",  0.0f,    10.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_DS_FLT2_TYPE,     0x00A6u, "DS Flt2 Type",    "enum",  0.0f,    10.0f,    5.0f,   5.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_DS_WS_TYPE,       0x00A7u, "DS Waveshaper",   "enum",  0.0f,    7.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_DS_CROSS_MOD,     0x00A8u, "DS Cross Mod",    "norm",  0.0f,    1.0f,     0.15f,  0.15f,  FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED }
 };
 
 uint32_t fl_param_count(void)
