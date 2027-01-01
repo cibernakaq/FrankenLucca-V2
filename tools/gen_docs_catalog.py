@@ -114,8 +114,12 @@ def parse_meta() -> tuple[list[str], list[list[str]], list[dict]]:
         "EQ 4-BAND", "BUS COMP", "BITCRUSH", "RING/HILB", "TRANSIENT", "ROTARY", "M-S WIDTH",
         "PHASER 8P", "TZ-FLANGE", "DIM CHORUS", "PING-PONG", "SHIMMER", "AIR-VERB", "VOCODER 24",
         "WDF CLIP", "NN-PREAMP", "STRETCH", "GRAN CLOUD",
+        "OVERDRIVE", "FUZZ", "WAVEFOLD", "AMP / CAB", "EXCITER", "SUB-BASS", "ADAA CLIP", "TAPE+",
+        "AUTO-WAH", "FORMANT", "COMB FLT", "PAN / TREM", "VIBRATO", "STEP GATE", "FREQ SHFT", "VINYL LOFI",
+        "DE-ESSER", "NOISE GATE", "MB SAT", "PAR COMP", "TRANS PRO", "STEREO IMG",
+        "SPRING REV", "PLATE DATT", "REV DELAY", "JUNO CHOR", "SPACE ECHO", "DUB DELAY",
     ]
-    fx_block = re.search(r"k_fx_param_names\[\d+\]\[3\]\s*=\s*\{(.*?)\};", text, re.S)
+    fx_block = re.search(r"k_fx_param_names\[\w+\]\[3\]\s*=\s*\{(.*?)\};", text, re.S)
     fx_list: list[dict] = []
     if fx_block:
         for idx, row in enumerate(re.findall(r"\{([^}]+)\}", fx_block.group(1))):

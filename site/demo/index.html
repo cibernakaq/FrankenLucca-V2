@@ -23,11 +23,18 @@
     .macro-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
     .macro-item label { font-size: 11px; color: var(--mut); display: flex; justify-content: space-between; margin-bottom: 4px; }
     .macro-item input { width: 100%; }
-    .keys { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; }
-    .keys button { padding: 16px 0; font-size: 11px; }
+    .keys { display: grid; grid-template-columns: repeat(13, minmax(36px, 1fr)); gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .keys button { padding: 18px 0; font-size: 11px; touch-action: manipulation; }
     .keys button.sharp { background: #0f141c; border-color: #3a465c; }
     .mut { color: var(--mut); font-size: 12px; }
     .badge { font-family: ui-monospace, monospace; font-size: 11px; padding: 3px 7px; border-radius: 5px; background: var(--card); border: 1px solid var(--border); color: var(--accent2); }
+    @media (max-width: 640px) {
+      body { padding: 8px; }
+      .row { gap: 6px; }
+      .row > label { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+      .row > label select { flex: 1; margin-left: 8px; min-width: 0; }
+      .macros { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -36,7 +43,7 @@
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <h2 style="margin:0;font-size:18px">FrankenLucca V2 <span style="color:var(--accent)">WASM Workstation</span></h2>
-          <span class="badge" id="badgeStats">Apache-2.0 · 56 Engines · 1120 Presets</span>
+          <span class="badge" id="badgeStats">Apache-2.0 · 73 Engines · 1,504 Presets · 59 FX</span>
         </div>
         <div id="status" class="mut">Initializing real C11 WebAssembly Core Display &amp; Engine…</div>
       </div>

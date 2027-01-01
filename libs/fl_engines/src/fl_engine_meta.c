@@ -155,7 +155,7 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "Param1",  "Param2",  "Param3",  "Param4",  "Ratio",   "Fold",    "Tone",    "Width"   }  /* 72 USER-DSP */
 };
 
-static const char *const k_fx_param_names[31][3] = {
+static const char *const k_fx_param_names[FL_FX_TYPE_COUNT][3] = {
     { "Gain",    "Tone",    "Spread"  }, /*  0 BYPASS     */
     { "Freq",    "Pinch",   "Stages"  }, /*  1 DISPR      */
     { "Depth",   "Freq",    "Sharp"   }, /*  2 DYNEQ      */
@@ -186,7 +186,35 @@ static const char *const k_fx_param_names[31][3] = {
     { "Drive",   "Tone",    "Bias"    }, /* 27 WDF CLIP   */
     { "Model",   "Drive",   "Bias"    }, /* 28 NN-PREAMP  */
     { "Pitch",   "Grain",   "Diffuse" }, /* 29 STRETCH    */
-    { "Density", "Pitch",   "Size"    }  /* 30 GRAN CLOUD */
+    { "Density", "Pitch",   "Size"    }, /* 30 GRAN CLOUD */
+    { "Drive",   "Tone",    "Asym"    }, /* 31 OVERDRIVE  */
+    { "Gain",    "Bias",    "Tone"    }, /* 32 FUZZ       */
+    { "Folds",   "Sym",     "Tone"    }, /* 33 WAVEFOLD   */
+    { "Gain",    "Cab",     "LowCut"  }, /* 34 AMP / CAB  */
+    { "Freq",    "Harm",    "Even"    }, /* 35 EXCITER    */
+    { "Freq",    "Level",   "Sat"     }, /* 36 SUB-BASS   */
+    { "Knee",    "Drive",   "Trim"    }, /* 37 ADAA CLIP  */
+    { "Drive",   "Hyst",    "Wow"     }, /* 38 TAPE+      */
+    { "Sens",    "Reso",    "BaseHz"  }, /* 39 AUTO-WAH   */
+    { "Vowel",   "Shift",   "Reso"    }, /* 40 FORMANT    */
+    { "Delay",   "Fdbk",    "Damp"    }, /* 41 COMB FLT   */
+    { "Rate",    "Depth",   "Spread"  }, /* 42 PAN / TREM */
+    { "Rate",    "Depth",   "Stereo"  }, /* 43 VIBRATO    */
+    { "Pattern", "Rate",    "Smooth"  }, /* 44 STEP GATE  */
+    { "ShiftHz", "Side",    "Fdbk"    }, /* 45 FREQ SHFT  */
+    { "Wow",     "Crackle", "Tone"    }, /* 46 VINYL LOFI */
+    { "Freq",    "Thresh",  "Amount"  }, /* 47 DE-ESSER   */
+    { "Thresh",  "Release", "Floor"   }, /* 48 NOISE GATE */
+    { "LowDrv",  "MidDrv",  "HiDrv"   }, /* 49 MB SAT     */
+    { "Thresh",  "Ratio",   "Makeup"  }, /* 50 PAR COMP   */
+    { "Attack",  "Sustain", "Clip"    }, /* 51 TRANS PRO  */
+    { "Width",   "Haas",    "SubMono" }, /* 52 STEREO IMG */
+    { "Decay",   "Boing",   "Damp"    }, /* 53 SPRING REV */
+    { "Decay",   "Damp",    "Mod"     }, /* 54 PLATE DATT */
+    { "Time",    "Fdbk",    "Tone"    }, /* 55 REV DELAY  */
+    { "Mode",    "Depth",   "Warmth"  }, /* 56 JUNO CHOR  */
+    { "Time",    "Fdbk",    "Tone"    }, /* 57 SPACE ECHO */
+    { "Time",    "Fdbk",    "Filter"  }  /* 58 DUB DELAY  */
 };
 
 const char *fl_engine_family_name(uint32_t engine_id)

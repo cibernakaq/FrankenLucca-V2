@@ -10,7 +10,7 @@
     zdf: "Master Stereo ZDF Bus — Interactive TPT frequency response (Ladder 4P NR2, Diode 303, Sallen-Key, SEM Morph) & live scope.",
     seq: "1024-Step Seq & G3:GEN LAB — 4 polymetric tracks, Euclidean/Tonnetz/Markov/L-System generators & Scala .scl microtuning.",
     daw: "Multi-Instance CLAP & VST3 — Zero-global fl_core_t* instances verified under MSVC /W4 /WX, Clang -Werror & ASan.",
-    wasm: "WebAssembly /demo/ V2 — Real 809 KB AudioWorklet + WASM core running all 56 engines, 1,120 presets, 16 FLM2 kits & live 16:10 fl_ui_core."
+    wasm: "WebAssembly /demo/ V2 — Real AudioWorklet + WASM core running all 73 engines, 1,504 presets, 59 FX, 72 phrases & live 16:10 fl_ui_core."
   };
 
   const GALLERY_ITEMS = [
@@ -25,15 +25,15 @@
   const DOC_ITEMS = [
     { cat: "manual", badge: "Manual", title: "User Manual Hub", path: "docs/manual/INDEX.md", desc: "System map and chapter index across Desktop, Android, Web & SBC." },
     { cat: "manual", badge: "Quick Start", title: "01 — Quick Start", path: "docs/manual/01_QUICK_START.md", desc: "Build CLAP/VST3, launch Studio Pro, run WASM /demo/, or flash RPi5." },
-    { cat: "manual", badge: "Synthesis", title: "02 — Synthesis & Master ZDF", path: "docs/manual/02_SYNTHESIS_AND_ZDF.md", desc: "All 56 engines by family, 8T multitimbral, Dual ZDF, SMAT 40 & BS.1770-4 limiter." },
+    { cat: "manual", badge: "Synthesis", title: "02 — Synthesis & Master ZDF", path: "docs/manual/02_SYNTHESIS_AND_ZDF.md", desc: "All 73 engines by family, 8T multitimbral, Dual ZDF, 59 FX, SMAT 40 & BS.1770-4 limiter." },
     { cat: "manual", badge: "Sequencer", title: "03 — Seq, GEN LAB & Tuning", path: "docs/manual/03_SEQUENCER_GENLAB_TUNING.md", desc: "1024-step sequencer, 17 trig conditions, SMF .mid, FLM2 kits & Scala .scl." },
     { cat: "manual", badge: "Cookbook", title: "06 — Cookbook & Recipes", path: "docs/manual/06_COOKBOOK_AND_RECIPES.md", desc: "5 hands-on recipes: morph pads, 17-trig techno, sitar raga, RPi5 & FLM2." },
     { cat: "pro", badge: "Studio Pro", title: "04 — Studio Pro & Active NPU", path: "docs/manual/04_STUDIO_PRO_AND_NPU.md", desc: "WS + DECK faceplate, GPU-native 16:10 Core Display, 5 themes & Hexagon HTP." },
     { cat: "pro", badge: "Benchmark", title: "V1 vs V2 Parity Matrix", path: "docs/V1_VS_V2_PARITY_MATRIX.md", desc: "Direct benchmark vs. Felucca Unleashed V1 & FrankenLucca Studio V1." },
     { cat: "hw", badge: "RPi5 / CM5", title: "Hardware SBC Architecture", path: "docs/HARDWARE_SBC_ARCHITECTURE.md", desc: "PREEMPT_RT, SCHED_FIFO, 12 encoders, DRM/KMS+GLES3 & fl_hw_panel_t." },
     { cat: "hw", badge: "Embedded", title: "05 — UserDspWasm & Dev Gates", path: "docs/manual/05_USER_DSP_WASM_AND_DEV.md", desc: "Sandboxed wasm3 authoring, sanitizers, Zero-GPL & CI workflows." },
-    { cat: "audit", badge: "Reference", title: "Auto-Generated Engine Catalog", path: "docs/reference/ENGINES_AND_PARAMS.md", desc: "Exact IDs, families, TLV tags, 58 params & 1,120 preset counts." },
-    { cat: "audit", badge: "70 Citations", title: "Academic DSP References", path: "docs/ACADEMIC_REFERENCES.md", desc: "Peer-reviewed equations, stability proofs & CFL bounds for all 56 engines." },
+    { cat: "audit", badge: "Reference", title: "Auto-Generated Engine Catalog", path: "docs/reference/ENGINES_AND_PARAMS.md", desc: "Exact IDs, families, TLV tags, 67 params, 59 FX & 1,504 preset counts." },
+    { cat: "audit", badge: "78 Sections", title: "Academic DSP References", path: "docs/ACADEMIC_REFERENCES.md", desc: "Peer-reviewed equations, stability proofs & CFL bounds for all 73 engines & 59 FX." },
     { cat: "pro", badge: "Roadmap", title: "V2 Master Plan & Separation", path: "docs/V2_MASTER_PLAN.md", desc: "Open-Core product boundary, 56-engine strategy & quality gates." }
   ];
 
@@ -44,7 +44,7 @@
   let animPhase = 0;
   let audioCtx = null;
 
-  /* ---------- Theme Toggle ---------- */
+  /* ---------- Theme & Mobile Nav Toggle ---------- */
   const root = document.documentElement;
   const themeBtn = document.getElementById("themeToggle");
   themeBtn.addEventListener("click", function () {
@@ -52,6 +52,16 @@
     root.setAttribute("data-theme", next);
     themeBtn.textContent = next === "dark" ? "Light" : "Dark";
   });
+  const menuBtn = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener("click", function () {
+      navLinks.classList.toggle("open");
+    });
+    navLinks.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { navLinks.classList.remove("open"); });
+    });
+  }
 
   /* ---------- Interactive Canvas Renderer (Zero External Images) ---------- */
   function drawSurface(canvas, mode, phase) {

@@ -22,7 +22,8 @@ static void fill_test_signal(float *l, float *r, uint32_t frames)
         double t = (double)i / (double)SR;
         double s = 0.28 * sin(TAU_D * 226.0 * t)
                  + 0.16 * sin(TAU_D * 452.0 * t)
-                 + 0.10 * sin(TAU_D * 1180.0 * t);
+                 + 0.10 * sin(TAU_D * 1180.0 * t)
+                 + 0.08 * sin(TAU_D * 5400.0 * t);
         if ((i % 12000u) < 4u) {
             s += 0.35;
         }
@@ -86,7 +87,35 @@ static int test_all_fx_modules(void)
         { 0.75f, 0.55f, 0.60f }, /* 27 WDF CLIP */
         { 0.25f, 0.70f, 0.55f }, /* 28 NN-PREAMP */
         { 0.75f, 0.50f, 0.45f }, /* 29 STRETCH */
-        { 0.55f, 0.60f, 0.55f }  /* 30 GRAN CLOUD */
+        { 0.55f, 0.60f, 0.55f }, /* 30 GRAN CLOUD */
+        { 0.55f, 0.60f, 0.50f }, /* 31 OVERDRIVE */
+        { 0.60f, 0.50f, 0.60f }, /* 32 FUZZ */
+        { 0.60f, 0.55f, 0.70f }, /* 33 WAVEFOLD */
+        { 0.55f, 0.60f, 0.35f }, /* 34 AMP / CAB */
+        { 0.45f, 0.65f, 0.55f }, /* 35 EXCITER */
+        { 0.55f, 0.70f, 0.50f }, /* 36 SUB-BASS */
+        { 0.50f, 0.60f, 0.65f }, /* 37 ADAA CLIP */
+        { 0.55f, 0.45f, 0.50f }, /* 38 TAPE+ */
+        { 0.70f, 0.60f, 0.35f }, /* 39 AUTO-WAH */
+        { 0.35f, 0.50f, 0.65f }, /* 40 FORMANT */
+        { 0.40f, 0.75f, 0.35f }, /* 41 COMB FLT */
+        { 0.50f, 0.75f, 0.65f }, /* 42 PAN / TREM */
+        { 0.45f, 0.65f, 0.50f }, /* 43 VIBRATO */
+        { 0.35f, 0.55f, 0.35f }, /* 44 STEP GATE */
+        { 0.62f, 0.25f, 0.30f }, /* 45 FREQ SHFT */
+        { 0.55f, 0.50f, 0.45f }, /* 46 VINYL LOFI */
+        { 0.35f, 0.80f, 0.80f }, /* 47 DE-ESSER */
+        { 0.55f, 0.40f, 0.85f }, /* 48 NOISE GATE */
+        { 0.55f, 0.60f, 0.65f }, /* 49 MB SAT */
+        { 0.35f, 0.70f, 0.60f }, /* 50 PAR COMP */
+        { 0.75f, 0.35f, 0.50f }, /* 51 TRANS PRO */
+        { 0.85f, 0.45f, 0.35f }, /* 52 STEREO IMG */
+        { 0.65f, 0.55f, 0.45f }, /* 53 SPRING REV */
+        { 0.70f, 0.45f, 0.55f }, /* 54 PLATE DATT */
+        { 0.35f, 0.60f, 0.40f }, /* 55 REV DELAY */
+        { 0.65f, 0.75f, 0.35f }, /* 56 JUNO CHOR */
+        { 0.45f, 0.65f, 0.40f }, /* 57 SPACE ECHO */
+        { 0.40f, 0.65f, 0.45f }  /* 58 DUB DELAY */
     };
     const uint32_t total = SR; /* 1 s */
     float *dry_l = (float *)malloc(total * sizeof(float));

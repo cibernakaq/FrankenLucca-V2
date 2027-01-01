@@ -35,6 +35,10 @@ add_library(fl_fx STATIC
     src/fl_fx_reverb_gran.c
     src/fl_fx_vocoder.c
     src/fl_fx_nn_preamp.c
+    src/fl_fx_drive_suite.c
+    src/fl_fx_filter_mod.c
+    src/fl_fx_dynamics_ext.c
+    src/fl_fx_space_ext.c
     src/fl_fx_ebur128.c
     src/fl_fx_limiter.c
     src/fl_fx_rack.c

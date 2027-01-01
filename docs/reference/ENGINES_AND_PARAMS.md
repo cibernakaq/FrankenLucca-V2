@@ -113,7 +113,7 @@
 | 22 | `FL_PARAM_MACRO_5` | `0x0046` | Macro 6 | `0..1` | `0.5` | norm |
 | 23 | `FL_PARAM_MACRO_6` | `0x0047` | Macro 7 | `0..1` | `0.5` | norm |
 | 24 | `FL_PARAM_MACRO_7` | `0x0048` | Macro 8 | `0..1` | `0.5` | norm |
-| 25 | `FL_PARAM_FX_TYPE` | `0x0050` | FX Type | `0..30` | `0` | enum |
+| 25 | `FL_PARAM_FX_TYPE` | `0x0050` | FX Type | `0..58` | `0` | enum |
 | 26 | `FL_PARAM_FX_MIX` | `0x0051` | FX Mix | `0..1` | `0.5` | norm |
 | 27 | `FL_PARAM_FX_P0` | `0x0052` | FX Param 1 | `0..1` | `0.5` | norm |
 | 28 | `FL_PARAM_FX_P1` | `0x0053` | FX Param 2 | `0..1` | `0.5` | norm |
@@ -133,12 +133,12 @@
 | 42 | `FL_PARAM_FILTER2_DRIVE` | `0x0076` | ZDF2 Drive | `1..4` | `1` | x |
 | 43 | `FL_PARAM_FILTER_ROUTING` | `0x0077` | Filter Route | `0..3` | `0` | enum |
 | 44 | `FL_PARAM_VOICE_FLAVOUR` | `0x0078` | Voice Flavour | `0..1` | `0` | norm |
-| 45 | `FL_PARAM_FX2_TYPE` | `0x0080` | FX2 Type | `0..30` | `0` | enum |
+| 45 | `FL_PARAM_FX2_TYPE` | `0x0080` | FX2 Type | `0..58` | `0` | enum |
 | 46 | `FL_PARAM_FX2_MIX` | `0x0081` | FX2 Mix | `0..1` | `0.5` | norm |
 | 47 | `FL_PARAM_FX2_P0` | `0x0082` | FX2 Param 1 | `0..1` | `0.5` | norm |
 | 48 | `FL_PARAM_FX2_P1` | `0x0083` | FX2 Param 2 | `0..1` | `0.5` | norm |
 | 49 | `FL_PARAM_FX2_P2` | `0x0084` | FX2 Param 3 | `0..1` | `0.5` | norm |
-| 50 | `FL_PARAM_FX3_TYPE` | `0x0085` | FX3 Type | `0..30` | `0` | enum |
+| 50 | `FL_PARAM_FX3_TYPE` | `0x0085` | FX3 Type | `0..58` | `0` | enum |
 | 51 | `FL_PARAM_FX3_MIX` | `0x0086` | FX3 Mix | `0..1` | `0.5` | norm |
 | 52 | `FL_PARAM_FX3_P0` | `0x0087` | FX3 Param 1 | `0..1` | `0.5` | norm |
 | 53 | `FL_PARAM_FX3_P1` | `0x0088` | FX3 Param 2 | `0..1` | `0.5` | norm |

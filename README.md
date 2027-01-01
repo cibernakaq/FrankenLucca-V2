@@ -1,65 +1,111 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2
+# FrankenLucca V2 Core (`v2.0.0 Gold`)
 
-**Clean-room, multi-instance Open-Core synthesizer workstation (`Apache-2.0`, `0%` GPL/AGPL/LGPL).**
+**Clean-room, multi-instance C11/C++17 synthesizer workstation core — `Apache-2.0`, `0%` GPL/AGPL/LGPL.**
 
-`FrankenLucca V2` is a portable C11/C++17 DSP core engineered from the ground up with explicit instance contexts (`fl_core_t*`), zero mutable globals, strict real-time audio isolation, and a shared `16:10` (`960×600`) vector Core Screen (`libs/fl_ui_core`). It drives desktop DAW plugins (`CLAP` / `VST3`), WebAssembly AudioWorklet (`/demo/`), dedicated Linux ARM64 SBC hardware (`Raspberry Pi 5 / CM5`), and the commercial Android + NPU host **`FrankenLucca Studio Pro`**.
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Engines](https://img.shields.io/badge/Engines-73-00b894.svg)](docs/reference/ENGINES_AND_PARAMS.md)
+[![Presets](https://img.shields.io/badge/Presets-1%2C504-0984e3.svg)](docs/reference/ENGINES_AND_PARAMS.md)
+[![Studio FX](https://img.shields.io/badge/Studio%20FX-59%20%2B%2016%20Punch--In-fdcb6e.svg)](docs/ACADEMIC_REFERENCES.md)
+[![Zero GPL](https://img.shields.io/badge/Zero--GPL%20Audit-0%20Violations-2ecc71.svg)](tools/audit_zero_gpl.py)
 
-## Key Capabilities
+🌐 **Website & Live Interactive Browser Demo:** [cibernakaq.github.io/FrankenLucca-V2](https://cibernakaq.github.io/FrankenLucca-V2/) · [Try WASM `/demo/`](https://cibernakaq.github.io/FrankenLucca-V2/demo/)  
+📱 **Commercial Android + Hexagon NPU Host:** `FrankenLucca Studio Pro` (`org.frankenlucca.studiopro`, sibling repo)
 
-| Area | Current State |
-|---|---|
-| **Synthesis Engines** | **`69` orthogonal clean-room engines**, incl. Dual-Scene 12-osc hybrid **`TIDAL-DS` (#56)**, `ADDITIVE-64`, `BS-MONO`, `GRIMM`, `GRNSM`, `FM6-DX`, `PROPHET-R4`, `MI-BRAIDS/RINGS/WARPS/PLAITS/ELEMENTS`, `ROMPLER-SF` (#68 w/ CC0 SF2/SFZ), `VA PRO`, `HYPER8`, `VITALIS`, `ADDITIVE-512`, `MODULAR-X`, `VOX PRO`, `MOSAIC`, `RAVE-AI` (latent-style DSP), `PIANO-PM`, `PLATE-2D`, `WIND-BOW` |
-| **Parameter Bus** | **`67` typed parameters** (`fl_param_id_t`) with bounds-checked little-endian TLV serialization (`FLS2`/`FLM2` + CRC-32) |
-| **Factory Presets** | **`1,424` audited presets** (`.rodata`, incl. 64 original `TIDAL-DS` presets `1120..1183` + 220 W5 presets `1184..1403` + 20 `ROMPLER-SF` `1404..1423`) + **`16` `FLM2` Meta-Preset Kits** |
-| **Workstation Engine** | **`8` tracks** (`0%` idle DSP), Seamless Sound Switching (`SSS`), Engine Cross-Morph (`A+B`), Voice `FLAVOUR`, `SMAT 40`, Smart `MUTATE` + 4 Undo, Compare `A/B` |
-| **Filters & FX** | **Dual ZDF** (`SERIES`/`PARALLEL`/`FLT1`/`SPLIT`), **31 stereo FX types** (`BYPASS` + 30 active incl. 24B `VOCODER`, `WDF CLIP`, `NN-PREAMP`, `STRETCH`, `AIR-VERB`), **3 Global Send/Return buses**, **ITU-R BS.1770-4 `4×` FIR True-Peak Limiter** |
-| **Sequencer & Tuning** | **`SEQ 1024`** polymetric engine with **17 Trig Conditions**, sample-accurate `micro_ticks`, Friberg–Sundström (2002) tempo-dependent swing, **SMF Type 0/1 `.mid`** player/exporter, **Scala `.scl`**, optional **MTS-ESP** client |
-| **Core Display & Themes** | Portable **`16:10` `960×600`** vector display list (`libs/fl_ui_core`) across **14 themes** synced with Studio Pro |
-| **Sandboxed User DSP** | Fuel-metered `wasm3` engine slot with capped memory growth |
+---
 
-## Quick Build & Verification
+## Executive Summary
 
-```bash
-# 1. Zero-GPL & catalog sync audits
-python tools/audit_zero_gpl.py
-python tools/check_v2_sync.py
+**FrankenLucca V2** is a portable, hardware-ready synthesizer workstation engine designed from the ground up around **12 Clean-Room Day-1 Laws**: zero mutable process globals, zero heap/locks on real-time audio threads, formal C11 `_Atomic` acquire/release concurrency, modular TUs (`< 800 LOC`), strict `-Wall -Wextra -Wpedantic -Werror` / `/W4 /WX`, and `0%` copyleft dependencies.
 
-# 2. Configure & build Release (-Werror / /W4 /WX)
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DFL_V2_BUILD_VST3=OFF
-cmake --build build --parallel
+One shared core (`libs/fl_*`) + portable `16:10` `960×600` vector Core Display (`libs/fl_ui_core`) powers:
+- **Desktop DAW Plugins:** Multi-instance `CLAP 1.2.9` (+ native resizable `CLAP_EXT_GUI` `16:10`) & `VST3` via `clap-wrapper`.
+- **Android Flagship Workstation:** `FrankenLucca Studio Pro` (thin Kotlin/Compose host over typed JNI + **Qualcomm QNN Hexagon HTP NPU**).
+- **Web Browser Workstation:** WebAssembly + AudioWorklet `/demo/` (`site/demo/`).
+- **Dedicated Hardware / SBC:** Linux ARM64 host (`apps/sbc_host`, Raspberry Pi 5 / CM5, `PREEMPT_RT`, `DRM/KMS + GLES3`, 12 physical encoders).
 
-# 3. Full CTest suite & objective audio gates
-ctest --test-dir build --output-on-failure
-python tools/run_qa.py --build-dir build
+---
+
+## Natural Signal Flow Architecture
+
+Every subsystem, UI page, and manual chapter follows the acoustic signal flow:
+
+```text
+MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, WORK/FORM)
+  → OSC / ENGINE A+B (73 clean-room engines, cross-morph, ROMPLER-SF 19 CC0 .sf2)
+  → FILTERS (Dual ZDF 1–2, 9 topologies, audio-rate FM)
+  → AMP & ENVS (ADSR, ENV3, MSEG)
+  → MOD (LFO1–3, Motion Lanes x2, Quad SlopeGen, SMAT 40, NPU Latent XY)
+  → INS FX 1–3 (59 Studio FX) & 3 Global Send/Return Buses + 16 HOLD=FX Punch-In
+  → MIXER (T1–T8, SSS tail preservation, Smart Mutate / Undo / Compare A/B)
+  → MASTER BUS (EQ, Comp, ITU-R BS.1770-4 4× FIR True-Peak Limiter)
 ```
 
-> Enable `-DFL_V2_BUILD_VST3=ON` when online so CMake fetches the Steinberg VST3 SDK.
+---
 
-## Repository Layout
+## Key Specifications (`v2.0.0 Gold`)
 
-- `libs/fl_hal/` — Single context-bearing host HAL (`fl_hal_host_t`) and thread pool.
-- `libs/fl_simd/` — Portable ARM64 NEON / x86 SSE2 / scalar SIMD primitives.
-- `libs/fl_core/` — Instance context, typed parameter bus, TLV, voice manager, `SMAT 40`, `MUTATE`, tuning.
-- `libs/fl_dsp/` — Envelopes, LFOs, PolyBLEP, standalone Zavalishin ZDF filter suite.
-- `libs/fl_engines/` — All `69` modular synthesis engines + registry & metadata.
-- `libs/fl_fx/` — Stereo FX rack, Ambisonics/VBAP, EBU R128 `4×` TP meter & limiter.
-- `libs/fl_seq/` — `SEQ 1024` polymetric engine, `FLS2` TLV, SMF `.mid` player/exporter.
-- `libs/fl_presets/` — `1,424` `.rodata` factory presets + `16` `FLM2` meta-kits.
-- `libs/fl_ui_core/` — Zero-malloc `960×600` vector Core Display (`16:10`).
-- `plugins/fl_clap/` — Multi-instance `CLAP 1.2.9` plugin (`CLAP_EXT_GUI`) & VST3 wrapper.
-- `apps/sbc_host/` — Standalone WAV renderer, 12-encoder hardware panel & `DRM/KMS + GLES3` host.
-- `docs/` & `site/` — Manuals, academic references, parity matrix, interactive catalog & WASM `/demo/`.
+| Subsystem | V2 Gold Spec |
+|---|---|
+| **Synthesis Engines** | **73** orthogonal engines (incl. `TIDAL-DS` Dual-Scene 12-osc, `WSEQ`, `SLICE`, `MI-BEADS`, `USER-DSP` WASM3, `FM6-DX`, `PROPHET-R4`, `MI-BRAIDS/RINGS/WARPS/PLAITS/ELEMENTS`, `ROMPLER-SF`) |
+| **Factory Presets** | **1,504** audited presets + **16** `FLM2` multi-track meta-presets |
+| **CC0 Acoustic Assets** | **19** CC0 `.sf2` SoundFonts (`assets/soundpacks/sf2_cc0/`) + CC0 WAV samples (`PIANO`, `FLUTE`, `SAX`) |
+| **Studio FX & Live Perf** | **59** stereo FX processors + **3** Send/Return buses + **16** momentary `HOLD=FX` Punch-In FX |
+| **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **25** `GEN LAB` algos, **72** engine/preset-agnostic Pattern Phrases (8 genres), `fl_macro_arranger` (`WORK/FORM`), SMF `.mid` In/Out |
+| **Arpeggiator & Mod** | **30** RT ARP modes (`FLA3 v2` TLV, Strum, Humanize, Oct Spread, 12 Chord Mem), `LFO1–3`, `ENV3`, 2× 16-step `Motion Lanes`, `SMAT 40`, audio-rate ZDF FM |
+| **MIDI & Persistence** | 24-PPQN MIDI Clock Sync (`0xF8/FA/FB/FC` PLL In/Out), `MPE` + Poly/Channel AT, `FLC1` MIDI CC Learn TLV, `FLZ1` lossless LZSS+RLE compression (IEEE 802.3 CRC-32) |
+| **Core Display** | Portable `16:10` `960×600` vector Display List (`libs/fl_ui_core`), **9** pages, **27** palettes (**16 Dark / 11 Light**, default `DAYLIGHT`) |
+| **Audio QA & Bench** | Worst CPU = **`20.83% RT`** (`TIDAL-DS` < `35%` budget); BS.1770-4 parity within `0.04 LU` of `libebur128`; MFCC-20 diversity & no-click verified |
 
-## Documentation
+---
 
-- [User Manual Hub](docs/manual/INDEX.md)
-- [Engines, Parameters & Preset Catalog](docs/reference/ENGINES_AND_PARAMS.md)
-- [Academic Mathematical References (72 entries)](docs/ACADEMIC_REFERENCES.md)
-- [Env, LFO, Filter & FX Academic Audit](docs/ENV_LFO_FX_ACADEMIC_AUDIT.md)
-- [V1 vs. V2 Parity Matrix](docs/V1_VS_V2_PARITY_MATRIX.md)
-- [Hardware SBC Architecture (RPi 5 / CM5)](docs/HARDWARE_SBC_ARCHITECTURE.md)
+## Documentation Hub
+
+- 📘 **User Manual:** [INDEX](docs/manual/INDEX.md) · [01 Quick Start](docs/manual/01_QUICK_START.md) · [02 Synthesis & ZDF](docs/manual/02_SYNTHESIS_AND_ZDF.md) · [03 Sequencer & Tuning](docs/manual/03_SEQUENCER_GENLAB_TUNING.md) · [04 Studio Pro & NPU](docs/manual/04_STUDIO_PRO_AND_NPU.md) · [05 UserDspWasm & Dev](docs/manual/05_USER_DSP_WASM_AND_DEV.md) · [06 Cookbook](docs/manual/06_COOKBOOK_AND_RECIPES.md)
+- 📊 **Catalog & Parity:** [Engines & Params Reference](docs/reference/ENGINES_AND_PARAMS.md) · [V1 vs V2 Parity Matrix](docs/V1_VS_V2_PARITY_MATRIX.md)
+- 🔬 **Academic & Legal Audits:** [Academic References (Sections 1–78)](docs/ACADEMIC_REFERENCES.md) · [Env/LFO/FX Audit](docs/ENV_LFO_FX_ACADEMIC_AUDIT.md) · [V1 Solo-Authored Asset Catalog](docs/V1_SOLO_AUTHORED_ASSET_CATALOG.md) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)
+- 🛠 **Hardware & Port Logs:** [Hardware SBC Architecture](docs/HARDWARE_SBC_ARCHITECTURE.md) · [Core Provenance Port Log](docs/CORE_PROVENANCE_PORT_LOG.md)
+
+---
+
+## Build, Test & Verify
+
+```bash
+# Configure & build Release with strict warnings (-Werror / /W4 /WX)
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFL_V2_BUILD_VST3=OFF
+cmake --build build --parallel
+
+# Run full CTest QA battery (multi-instance, BS.1770-4, MFCC-20, CPU bench, 59 FX, SEQ, MIDI Clock, FLZ1)
+ctest --test-dir build --output-on-failure
+
+# Mandatory compliance & modularity gates
+python tools/audit_zero_gpl.py
+python tools/audit_static_invariants.py
+python tools/gen_docs_catalog.py
+python tools/check_v2_sync.py
+```
+
+### WebAssembly `/demo/` Build (`emsdk`)
+```bash
+emcmake cmake -S apps/wasm_demo -B build-wasm -DCMAKE_BUILD_TYPE=Release
+cmake --build build-wasm --parallel
+```
+
+---
+
+## Roadmap & Status
+
+- [x] **Fase 0–1:** Clean-room C11 core, `fl_hal_host_t`, `fl_simd.h`, CLAP/VST3, `wasm3`, BS.1770-4 harness
+- [x] **Wave G0:** 27 LCD palettes (`DAYLIGHT` default), SEQ LCD overlap fix, Policies `(a)–(f)`, exhaustive SEQ QA
+- [x] **Wave G1:** 72 Pattern Phrases, 4 new engines (`73` / `1,504`), ZDF FM, `LFO3`/`ENV3`/`Motion Lanes`, 30-mode ARP
+- [x] **Wave G2:** Complete 59-FX studio suite + 16 momentary Live Punch-In FX + academic refs (Section 78)
+- [x] **Wave G3:** 24-PPQN MIDI Clock Sync (`0xF8/FA/FB/FC`), `FLC1` CC Learn TLV, CLAP Poly AT / CC 120
+- [x] **Wave G4:** 19 CC0 `.sf2` SoundFonts + `FLZ1` lossless state/pack compression
+- [x] **Wave G5–G6:** READMEs, mobile-responsive `site/`, WASM `/demo/` rebuild, automated GitHub Releases (`v2.0.0 Gold`)
+- [ ] **Post-2.0:** Hardware enclosure & `PREEMPT_RT` field kit on Raspberry Pi 5 / CM5, community WASM chip hub
+
+---
 
 ## License
 
-`FrankenLucca V2` is licensed under the **`Apache-2.0`** License (`0%` GPL/AGPL/LGPL). The companion Android + NPU host **`FrankenLucca Studio Pro`** lives in its own repository under `LicenseRef-FrankenLucca-Commercial`.
+Licensed under the [Apache License, Version 2.0](LICENSE). All third-party permissive components (`MIT`, `BSD-3-Clause`, `0BSD`, `CC0-1.0`, `OFL-1.1`) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). **0% GPL/AGPL/LGPL.**

@@ -196,12 +196,20 @@ static void fl_clap_handle_event(fl_clap_inst_t *inst, const clap_event_header_t
         case 0xD0u:
             fl_core_mpe_pressure(inst->core, ch, (float)d1 / 127.0f);
             break;
+        case 0xA0u:
+            fl_core_mpe_pressure(inst->core, ch, (float)d2 / 127.0f);
+            break;
+        case 0xF0u:
+            if (ev->data[0] == 0xFCu) {
+                fl_core_all_notes_off(inst->core);
+            }
+            break;
         case 0xB0u:
             if (d1 == 1u) {
                 fl_core_mod_wheel(inst->core, ch, (float)d2 / 127.0f);
             } else if (d1 == 74u) {
                 fl_core_mpe_slide(inst->core, ch, (float)d2 / 127.0f);
-            } else if (d1 == 123u) {
+            } else if (d1 == 120u || d1 == 123u) {
                 fl_core_all_notes_off(inst->core);
             }
             break;

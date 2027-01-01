@@ -40,7 +40,35 @@ static const char *const k_fx_names[FL_FX_TYPE_COUNT] = {
     "WDF CLIP",
     "NN-PREAMP",
     "STRETCH",
-    "GRAN CLOUD"
+    "GRAN CLOUD",
+    "OVERDRIVE",
+    "FUZZ",
+    "WAVEFOLD",
+    "AMP / CAB",
+    "EXCITER",
+    "SUB-BASS",
+    "ADAA CLIP",
+    "TAPE+",
+    "AUTO-WAH",
+    "FORMANT",
+    "COMB FLT",
+    "PAN / TREM",
+    "VIBRATO",
+    "STEP GATE",
+    "FREQ SHFT",
+    "VINYL LOFI",
+    "DE-ESSER",
+    "NOISE GATE",
+    "MB SAT",
+    "PAR COMP",
+    "TRANS PRO",
+    "STEREO IMG",
+    "SPRING REV",
+    "PLATE DATT",
+    "REV DELAY",
+    "JUNO CHOR",
+    "SPACE ECHO",
+    "DUB DELAY"
 };
 
 const char *fl_fx_type_name(fl_fx_type_t type)
@@ -166,6 +194,34 @@ void fl_fx_dispatch_common(double sample_rate, uint32_t *active_type,
     case FL_FX_NN_PREAMP:   fl_nn_preamp_process_f32(&studio->nnp, io_l, io_r, frames, fs, q0, q1, q2, w); break;
     case FL_FX_PITCH_STR:   fl_pitch_str_process_f32(&studio->pstr, io_l, io_r, frames, fs, q0, q1, q2, w); break;
     case FL_FX_GRAN_CLOUD:  fl_gran_cloud_process_f32(&studio->gcld, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_OVERDRIVE:   fl_fx_overdrive_process_f32(&studio->drv, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_FUZZ:        fl_fx_fuzz_process_f32(&studio->drv, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_WAVEFOLDER:  fl_fx_wavefolder_process_f32(&studio->drv, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_AMP_CAB:     fl_fx_amp_cab_process_f32(&studio->drv, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_EXCITER:     fl_fx_exciter_process_f32(&studio->drv, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_SUB_BASS:    fl_fx_sub_bass_process_f32(&studio->drv, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_ADAA_CLIP:   fl_fx_adaa_clip_process_f32(&studio->drv, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_TAPE_PLUS:   fl_fx_tape_plus_process_f32(&studio->drv, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_AUTO_WAH:    fl_fx_auto_wah_process_f32(&studio->fmod, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_FORMANT:     fl_fx_formant_process_f32(&studio->fmod, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_COMB:        fl_fx_comb_process_f32(&studio->fmod, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_AUTOPAN_TREM:fl_fx_autopan_trem_process_f32(&studio->fmod, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_VIBRATO:     fl_fx_vibrato_process_f32(&studio->fmod, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_STEP_GATE:   fl_fx_step_gate_process_f32(&studio->fmod, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_FREQ_SHIFT:  fl_fx_freq_shift_process_f32(&studio->fmod, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_LOFI_VINYL:  fl_fx_lofi_vinyl_process_f32(&studio->fmod, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_DE_ESSER:    fl_fx_de_esser_process_f32(&studio->dyne, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_NOISE_GATE:  fl_fx_noise_gate_process_f32(&studio->dyne, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_MB_SAT:      fl_fx_mb_sat_process_f32(&studio->dyne, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_PAR_COMP:    fl_fx_par_comp_process_f32(&studio->dyne, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_TRANSIENT_PRO:fl_fx_transient_pro_process_f32(&studio->dyne, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_STEREO_IMG:  fl_fx_stereo_img_process_f32(&studio->dyne, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_SPRING_REV:  fl_fx_spring_rev_process_f32(&studio->spc, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_PLATE_DATT:  fl_fx_plate_datt_process_f32(&studio->spc, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_REV_DELAY:   fl_fx_rev_delay_process_f32(&studio->spc, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_JUNO_CHORUS: fl_fx_juno_chorus_process_f32(&studio->spc, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_SPACE_ECHO:  fl_fx_space_echo_process_f32(&studio->spc, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_DUB_DELAY:   fl_fx_dub_delay_process_f32(&studio->spc, io_l, io_r, frames, fs, q0, q1, q2, w); break;
     case FL_FX_BYPASS:
     default:
         break;

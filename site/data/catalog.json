@@ -291,6 +291,258 @@
         "Pitch",
         "Size"
       ]
+    },
+    {
+      "id": 31,
+      "name": "OVERDRIVE",
+      "params": [
+        "Drive",
+        "Tone",
+        "Asym"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "FUZZ",
+      "params": [
+        "Gain",
+        "Bias",
+        "Tone"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "WAVEFOLD",
+      "params": [
+        "Folds",
+        "Sym",
+        "Tone"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "AMP / CAB",
+      "params": [
+        "Gain",
+        "Cab",
+        "LowCut"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "EXCITER",
+      "params": [
+        "Freq",
+        "Harm",
+        "Even"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "SUB-BASS",
+      "params": [
+        "Freq",
+        "Level",
+        "Sat"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "ADAA CLIP",
+      "params": [
+        "Knee",
+        "Drive",
+        "Trim"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "TAPE+",
+      "params": [
+        "Drive",
+        "Hyst",
+        "Wow"
+      ]
+    },
+    {
+      "id": 39,
+      "name": "AUTO-WAH",
+      "params": [
+        "Sens",
+        "Reso",
+        "BaseHz"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "FORMANT",
+      "params": [
+        "Vowel",
+        "Shift",
+        "Reso"
+      ]
+    },
+    {
+      "id": 41,
+      "name": "COMB FLT",
+      "params": [
+        "Delay",
+        "Fdbk",
+        "Damp"
+      ]
+    },
+    {
+      "id": 42,
+      "name": "PAN / TREM",
+      "params": [
+        "Rate",
+        "Depth",
+        "Spread"
+      ]
+    },
+    {
+      "id": 43,
+      "name": "VIBRATO",
+      "params": [
+        "Rate",
+        "Depth",
+        "Stereo"
+      ]
+    },
+    {
+      "id": 44,
+      "name": "STEP GATE",
+      "params": [
+        "Pattern",
+        "Rate",
+        "Smooth"
+      ]
+    },
+    {
+      "id": 45,
+      "name": "FREQ SHFT",
+      "params": [
+        "ShiftHz",
+        "Side",
+        "Fdbk"
+      ]
+    },
+    {
+      "id": 46,
+      "name": "VINYL LOFI",
+      "params": [
+        "Wow",
+        "Crackle",
+        "Tone"
+      ]
+    },
+    {
+      "id": 47,
+      "name": "DE-ESSER",
+      "params": [
+        "Freq",
+        "Thresh",
+        "Amount"
+      ]
+    },
+    {
+      "id": 48,
+      "name": "NOISE GATE",
+      "params": [
+        "Thresh",
+        "Release",
+        "Floor"
+      ]
+    },
+    {
+      "id": 49,
+      "name": "MB SAT",
+      "params": [
+        "LowDrv",
+        "MidDrv",
+        "HiDrv"
+      ]
+    },
+    {
+      "id": 50,
+      "name": "PAR COMP",
+      "params": [
+        "Thresh",
+        "Ratio",
+        "Makeup"
+      ]
+    },
+    {
+      "id": 51,
+      "name": "TRANS PRO",
+      "params": [
+        "Attack",
+        "Sustain",
+        "Clip"
+      ]
+    },
+    {
+      "id": 52,
+      "name": "STEREO IMG",
+      "params": [
+        "Width",
+        "Haas",
+        "SubMono"
+      ]
+    },
+    {
+      "id": 53,
+      "name": "SPRING REV",
+      "params": [
+        "Decay",
+        "Boing",
+        "Damp"
+      ]
+    },
+    {
+      "id": 54,
+      "name": "PLATE DATT",
+      "params": [
+        "Decay",
+        "Damp",
+        "Mod"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "REV DELAY",
+      "params": [
+        "Time",
+        "Fdbk",
+        "Tone"
+      ]
+    },
+    {
+      "id": 56,
+      "name": "JUNO CHOR",
+      "params": [
+        "Mode",
+        "Depth",
+        "Warmth"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "SPACE ECHO",
+      "params": [
+        "Time",
+        "Fdbk",
+        "Tone"
+      ]
+    },
+    {
+      "id": 58,
+      "name": "DUB DELAY",
+      "params": [
+        "Time",
+        "Fdbk",
+        "Filter"
+      ]
     }
   ],
   "engines": [
@@ -1794,7 +2046,7 @@
       "name": "FX Type",
       "unit": "enum",
       "min": 0.0,
-      "max": 30.0,
+      "max": 58.0,
       "default": 0.0
     },
     {
@@ -1994,7 +2246,7 @@
       "name": "FX2 Type",
       "unit": "enum",
       "min": 0.0,
-      "max": 30.0,
+      "max": 58.0,
       "default": 0.0
     },
     {
@@ -2044,7 +2296,7 @@
       "name": "FX3 Type",
       "unit": "enum",
       "min": 0.0,
-      "max": 30.0,
+      "max": 58.0,
       "default": 0.0
     },
     {

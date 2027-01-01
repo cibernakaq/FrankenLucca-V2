@@ -355,3 +355,20 @@ if(FL_V2_BUILD_PLUGINS)
                      $<TARGET_FILE:FrankenLuccaV2_clap>)
     endif()
 endif()
+
+# Wave G3: 24-PPQN MIDI Clock Sync (0xF8/FA/FB/FC) & FLC1 CC Learn TLV.
+add_executable(test_midi_clock_and_cc_learn
+    test_midi_clock_and_cc_learn.c
+)
+target_link_libraries(test_midi_clock_and_cc_learn PRIVATE fl::core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_midi_clock_and_cc_learn PRIVATE m)
+endif()
+add_test(NAME test_midi_clock_and_cc_learn COMMAND test_midi_clock_and_cc_learn)
+
+# Wave G4: FLZ1 lossless state/pack compression (CRC-32, bounds-checked).
+add_executable(test_compress_flz1
+    test_compress_flz1.c
+)
+target_link_libraries(test_compress_flz1 PRIVATE fl::core fl_v2_warnings)
+add_test(NAME test_compress_flz1 COMMAND test_compress_flz1)
