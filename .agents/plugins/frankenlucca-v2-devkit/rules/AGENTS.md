@@ -1,0 +1,16 @@
+# FrankenLucca V2 & Studio Pro — Shared DevKit Rules
+
+These rules govern the clean-room Open-Core ecosystem:
+- **`FrankenLucca V2`** (`Apache-2.0`): portable multi-instance C11/C++17 core (`libs/fl_*`), `16:10` `960×600` vector Core Screen (`libs/fl_ui_core`), DAW plugins (`CLAP`/`VST3`/`AUv2`), WebAssembly `/demo/`, and ARM64 SBC host (`apps/sbc_host`).
+- **`FrankenLucca Studio Pro`** (`LicenseRef-FrankenLucca-Commercial`, `org.frankenlucca.studiopro`): thin commercial Android + Jetpack Compose + NPU host (Qualcomm QNN Hexagon HTP / MediaTek NeuroPilot) calling typed C ABI `fl_core_*` / `fl_ui_*` over JNI.
+
+## Mandatory Engineering Laws & Process Gates
+1. **12 Clean-Room Day-1 Laws:** Explicit `fl_core_t*` (zero mutable process globals), modular TUs `< 800 LOC`, single context-bearing `fl_hal_host_t`, RT audio isolation (zero malloc/locks/IO + FTZ/DAZ), formal C11 `_Atomic` acquire/release, strict thin-host boundary (zero synthesis DSP in Kotlin, zero legacy SysEx bridge), TLV schema validation + fuel-metered WASM sandbox, MVVM + `SavedStateHandle`, Compose `@Immutable`/`derivedStateOf`/`drawWithCache`, hardened JNI handles, `/W4 /WX` & `-Wall -Wextra -Wpedantic -Werror`, and continuous sanitizers/fuzzers.
+2. **Zero Copyleft Gate:** Run `python tools/audit_zero_gpl.py` (Core) and `python tools/audit_zero_gpl.py --commercial` (Studio Pro) before every commit (`0` violations). Every source file requires a valid `SPDX-License-Identifier` within the first 5 lines.
+3. **Plan Completeness & End-to-End Wiring Gate:** Verify every new DSP engine, parameter, or FX end-to-end across `fl_params` → `fl_tlv` → `fl_engine_registry` / `fl_engine_meta` → `fl_presets` → `fl_ui_core` → Kotlin `FlParamId` / `ViewModel` / `DECK` → tests → catalog.
+4. **Academic Mathematical Verification Rule:** Verify governing equations, stability/CFL bounds, `FS` invariance, and published critiques against peer-reviewed literature before coding DSP changes. Record citations and deviations in `docs/ACADEMIC_REFERENCES.md`.
+5. **Ask-User Docs Gate & Visual Parity:** Ask before rewriting user-facing manuals unless requested; verify UI changes with real tablet captures against V1 flagship ergonomics (`0` scroll, `>= 10–12 sp`, zero label clipping).
+
+## Included Specialists & Skills
+- **Subagents:** `dsp-neon-architect`, `audio-qa-verifier`, `sbc-portability-auditor`, `studio-pro-compose-designer`.
+- **Skills:** `dsp-neon-engineering`, `sbc-portability-gate`, `studio-pro-flagship-ui`, `tablet-release-deploy`, `dual-repo-release`, `promo-flyers-bilingual`.

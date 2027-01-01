@@ -1,0 +1,15 @@
+{
+  "name": "frankenlucca-v2-devkit",
+  "displayName": "FrankenLucca V2 DevKit",
+  "version": "2.0.0",
+  "description": "Clean-room Antigravity skills, subagents, rules, and Zero-GPL guard hooks for FrankenLucca V2 (Apache-2.0 multi-instance C11 core) and FrankenLucca Studio Pro (Commercial Kotlin/Compose + QNN Hexagon HTP NPU host).",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cibernakaq/FrankenLucca-V2"
+  },
+  "suggestedPrompts": [
+    "Audit the heaviest DSP engines with test_dsp_cpu_bench and optimize hot loops using fl_simd.h",
+    "Run the Zero-GPL, SBC portability, and C11 -Werror gates across Core V2 and Studio Pro",
+    "Refine a Studio Pro Workstation or DECK surface against V1 flagship hardware ergonomics"
+  ]
+}
