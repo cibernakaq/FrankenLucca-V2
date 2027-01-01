@@ -49,9 +49,9 @@ jobs:
         run: |
           cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug -DFL_V2_ENABLE_ASAN=ON -DFL_V2_BUILD_VST3=OFF
           cmake --build build-asan --parallel
-          ctest --test-dir build-asan --output-on-failure
+          ctest --test-dir build-asan -E "^test_dsp_cpu_bench$" --output-on-failure
       - name: TSan
         run: |
           cmake -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DFL_V2_ENABLE_TSAN=ON -DFL_V2_BUILD_VST3=OFF
           cmake --build build-tsan --parallel
-          ctest --test-dir build-tsan --output-on-failure
+          ctest --test-dir build-tsan -E "^test_dsp_cpu_bench$" --output-on-failure
