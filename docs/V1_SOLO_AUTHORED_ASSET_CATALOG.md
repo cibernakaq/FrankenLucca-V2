@@ -157,3 +157,11 @@ Keep license texts and notices in `THIRD_PARTY_NOTICES.md`:
 5. Pass `python tools/audit_zero_gpl.py` (Core) / `--commercial` (Studio Pro) with **`0 violations`**.
 6. Pass strict compiler flags (`-Werror` / `/W4 /WX`), sanitizers (`ASan+UBSan+TSan`), `detekt 2.0`, `lintDebug`, `R8`, and audio QA gates (`BS.1770-4`, 20-dim MFCC, SFDR/THD/IMD).
 7. Confirm final commercial relicensing / EULA / vendor SDK redistribution terms with an IP attorney prior to public commercial release.
+
+---
+
+## 8. W0 `git log` Forensic Audit Addendum (2026-12-31)
+
+- **Verified solo-authored kernels pending port (`fl_orig/kernels/` → W5):** `grnsm_kernel.h`, `bs2_kernel.h`, `grimm_kernel.h`, `add64_kernel.h` (plus `neural_kernel.h`, `voxsing_g2p_kernel.h`, `voxsing_kernel.h` mapped to existing V2 engines or W5 expansions).
+- **Verified solo-authored `unleashed/` files (`cibernakaq` sole git author, excl. Red List):** `lote06/eng_grnsm.c`, `lote20/{eng_bs2,eng_grimm,ul_wheel_b3}.c`, `lote22/eng_userdsp.c`, `lote23/eng_neural.c`, `gen/eng_hex.c`, `eng_{acid,cs80,cz,drone,dwave,juno,plaits,prophet,sid,stretch,strings,super,terrain,tone,vector,vps,wave,wseq}.c`, `x0x_drums.c`, `juno_dsp.h`, `p5_dsp.{h,c}`, `p600/eng_p600.c` — note: third-party `Bucket A` DSP inside `mi/`, `p5_saadet/`, and `Felucca-Engines` wrappers stays under its original permissive license (`MIT` / `MPL-2.0` / `Apache-2.0`) with full attribution in `THIRD_PARTY_NOTICES.md`.
+- **Mandatory Signal Flow Law (added W0):** `MIDI / ARP / SEQ / WORK` → `OSC / ENGINE (A+B)` → `FILTERS (ZDF 1–2)` → `AMP & ENVS` → `MOD (LFO / SMAT / NPU)` → `INS FX 1–3 & SENDS` → `MIXER (T1–T8)` → `MASTER BUS (EQ / Comp / BS.1770-4 TP)`.

@@ -1,0 +1,79 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 23,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "win-msvc-release",
+      "displayName": "Windows x64 MSVC (Release)",
+      "description": "Native Windows x64 Release build with Ninja and /W4 /WX strict warnings",
+      "binaryDir": "${sourceDir}/build/win-msvc-release",
+      "generator": "Ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "FL_V2_BUILD_VST3": "OFF",
+        "CMAKE_POLICY_DEFAULT_CMP0141": "NEW",
+        "CMAKE_MSVC_DEBUG_INFORMATION_FORMAT": "Embedded"
+      }
+    },
+    {
+      "name": "linux-x64",
+      "displayName": "Linux x64 (Release)",
+      "description": "Native Linux x86_64 Release build with POSIX futex multi-core worker pool",
+      "binaryDir": "${sourceDir}/build/linux-x64",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-arm64-sbc",
+      "displayName": "Linux ARM64 SBC (Raspberry Pi 5 / Cortex-A76 NEON)",
+      "description": "Cross-compile aarch64-linux-gnu with ARMv8-A NEON SIMD, DRM/KMS+GLES3 and ALSA",
+      "binaryDir": "${sourceDir}/build/linux-arm64-sbc",
+      "generator": "Ninja",
+      "toolchainFile": "${fileDir}/cmake/toolchains/aarch64-linux-gnu.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "FL_V2_SBC_PI5": "ON",
+        "FL_V2_SBC_ALSA": "ON",
+        "FL_V2_SBC_DRM_GLES": "ON",
+        "FL_V2_BUILD_VST3": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "win-msvc-release",
+      "configurePreset": "win-msvc-release"
+    },
+    {
+      "name": "linux-x64",
+      "configurePreset": "linux-x64"
+    },
+    {
+      "name": "linux-arm64-sbc",
+      "configurePreset": "linux-arm64-sbc"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "win-msvc-release",
+      "configurePreset": "win-msvc-release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux-x64",
+      "configurePreset": "linux-x64",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}
