@@ -1,11 +1,12 @@
 # 02 — Synthesis, 8-Track Workstation & Master ZDF
 
-**FrankenLucca V2** delivers **56 orthogonal clean-room synthesis engines** and **1,120 audited factory presets** inside an **8-track multitimbral (`T1..T8`)** engine with `0%` idle DSP overhead. Every engine publishes its exact family and 8 macro labels from `.rodata` (`fl_engine_meta.c`).
+**FrankenLucca V2** delivers **57 orthogonal clean-room synthesis engines** and **1,184 audited factory presets** inside an **8-track multitimbral (`T1..T8`)** engine with `0%` idle DSP overhead. Every engine publishes its exact family and 8 macro labels from `.rodata` (`fl_engine_meta.c`).
 
-## 1. The 56 Engines by Family
+## 1. The 57 Engines by Family
 
 | Family | Count | Engines |
 |---|---:|---|
+| **Dual-Scene Hybrid** | 1 | `TIDAL-DS` (12-osc Dual-Scene, 16 procedural wavetables, stereo HIIR 2×, 11 ZDF filters, 8 ADAA2 shapers, Thiran KS, clean `AUDIN`) |
 | **VA & Acid** | 6 | `POLYBLEP`, `VA PRO`, `SUBHARM`, `ACID-303`, `SUPERSAW-7`, `CHORD-MEM` |
 | **FM & Wavefold** | 6 | `HYPER8` (8-op DAG), `MODULAR-X`, `TZFM-LPG`, `CHEBYSHEV`, `PHASE-DIST`, `WAVEFOLD-W` |
 | **Spectral & OT** | 9 | `VITALIS` (PADsynth), `ADDITIVE-512`, `QUANTUM`, `WAVELET`, `PHASE-VOC`, `SPECTRA-SMS`, `WASSERSTEIN`, `TERRAIN-2D`, `VECTOR-4P` |

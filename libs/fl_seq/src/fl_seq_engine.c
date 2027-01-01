@@ -98,6 +98,32 @@ static void fl_queue_ratchet(fl_seq_t *seq, uint8_t ch, uint8_t note, uint8_t ve
     }
 }
 
+static void fl_queue_micro(fl_seq_t *seq, uint32_t track_idx, uint32_t step_idx,
+                           uint64_t fire_sample, double step_samples)
+{
+    uint32_t i;
+    uint32_t oldest_idx = 0u;
+    uint64_t earliest = UINT64_MAX;
+    for (i = 0u; i < FL_SEQ_MAX_PENDING_OFFS; ++i) {
+        if (!seq->pending_micro[i].active) {
+            seq->pending_micro[i].active = 1u;
+            seq->pending_micro[i].track_idx = track_idx;
+            seq->pending_micro[i].step_idx = step_idx;
+            seq->pending_micro[i].fire_sample = fire_sample;
+            seq->pending_micro[i].step_samples = step_samples;
+            return;
+        }
+        if (seq->pending_micro[i].fire_sample < earliest) {
+            earliest = seq->pending_micro[i].fire_sample;
+            oldest_idx = i;
+        }
+    }
+    seq->pending_micro[oldest_idx].track_idx = track_idx;
+    seq->pending_micro[oldest_idx].step_idx = step_idx;
+    seq->pending_micro[oldest_idx].fire_sample = fire_sample;
+    seq->pending_micro[oldest_idx].step_samples = step_samples;
+}
+
 static void fl_flush_pending(fl_seq_t *seq, fl_core_t *core)
 {
     uint32_t i;
@@ -109,10 +135,25 @@ static void fl_flush_pending(fl_seq_t *seq, fl_core_t *core)
             }
             seq->pending_offs[i].active = 0u;
         }
+        seq->pending_micro[i].active = 0u;
     }
     for (i = 0u; i < FL_SEQ_MAX_PENDING_RATCH; ++i) {
         seq->pending_ratchets[i].active = 0u;
     }
+}
+
+/* Friberg & Sundstrom (2002) tempo-dependent swing scaling:
+ * swing depth compresses smoothly above 100 BPM toward fast-tempo straightness. */
+static double fl_seq_effective_swing(const fl_seq_t *seq)
+{
+    double bpm = (double)fl_seq_clampf(seq->bpm, 20.0f, 300.0f, 120.0f);
+    double tempo_scale = 1.0;
+    if (bpm > 100.0) {
+        tempo_scale = 1.0 - 0.55 * (bpm - 100.0) / 200.0;
+        if (tempo_scale < 0.45) { tempo_scale = 0.45; }
+        if (tempo_scale > 1.0) { tempo_scale = 1.0; }
+    }
+    return (double)seq->swing * tempo_scale;
 }
 
 static double fl_track_step_samples(const fl_seq_t *seq, const fl_seq_track_t *tr)
@@ -244,6 +285,7 @@ void fl_seq_reset(fl_seq_t *seq, uint32_t seed)
     seq->notes_triggered = 0u;
     memset(seq->pending_offs, 0, sizeof(seq->pending_offs));
     memset(seq->pending_ratchets, 0, sizeof(seq->pending_ratchets));
+    memset(seq->pending_micro, 0, sizeof(seq->pending_micro));
     for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
         fl_seq_track_t *tr = &seq->tracks[t];
         if (tr->length == 0u || tr->length > FL_SEQ_MAX_STEPS) {
@@ -257,6 +299,7 @@ void fl_seq_reset(fl_seq_t *seq, uint32_t seed)
         }
         tr->midi_channel = (uint8_t)(t & 0x0Fu);
         tr->cur_step = 0u;
+        tr->early_fired_step = -1;
         tr->loop_count = 0u;
         tr->last_step_fired = 0u;
         tr->step_accum_samples = 0.0;
@@ -411,6 +454,7 @@ void fl_seq_clear_track(fl_seq_t *seq, uint32_t track)
     }
     memset(seq->tracks[track].steps, 0, sizeof(seq->tracks[track].steps));
     seq->tracks[track].cur_step = 0u;
+    seq->tracks[track].early_fired_step = -1;
     seq->tracks[track].loop_count = 0u;
     seq->tracks[track].last_step_fired = 0u;
     seq->tracks[track].step_accum_samples = 0.0;
@@ -461,36 +505,87 @@ void fl_seq_process_block(fl_seq_t *seq, fl_core_t *core, uint32_t frames)
         }
     }
 
-    /* 3. Advance polymetric tracks with sample-accurate accumulators + odd-step swing. */
-    for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
-        fl_seq_track_t *tr = &seq->tracks[t];
-        double base_step = fl_track_step_samples(seq, tr);
-        uint32_t guard = 0u;
-        while (tr->step_accum_samples < (double)frames && guard < 16u) {
-            uint64_t fire_sample = seq->sample_pos + (uint64_t)(tr->step_accum_samples + 0.5);
-            uint32_t step_idx = tr->cur_step % tr->length;
-            double next_dur = base_step;
-            if ((step_idx & 1u) == 0u) {
-                next_dur += (double)seq->swing * base_step;
-            } else {
-                next_dur -= (double)seq->swing * base_step;
+    /* 2b. Dispatch due positive micro_ticks delayed steps. */
+    for (i = 0u; i < FL_SEQ_MAX_PENDING_OFFS; ++i) {
+        if (seq->pending_micro[i].active && seq->pending_micro[i].fire_sample < block_end) {
+            fl_seq_pending_micro_t *m = &seq->pending_micro[i];
+            if (m->track_idx < FL_SEQ_MAX_TRACKS && m->step_idx < FL_SEQ_MAX_STEPS) {
+                fl_seq_track_t *mtr = &seq->tracks[m->track_idx];
+                fl_fire_step(seq, core, m->track_idx, mtr,
+                             &mtr->steps[m->step_idx], m->fire_sample, m->step_samples);
             }
-            if (next_dur < 16.0) { next_dur = 16.0; }
-
-            fl_fire_step(seq, core, t, tr, &tr->steps[step_idx], fire_sample, next_dur);
-            {
-                uint32_t next_step = (step_idx + 1u) % tr->length;
-                if (next_step == 0u) {
-                    tr->loop_count++;
-                }
-                tr->cur_step = next_step;
-            }
-            tr->step_accum_samples += next_dur;
-            guard++;
+            m->active = 0u;
         }
-        tr->step_accum_samples -= (double)frames;
-        if (tr->step_accum_samples < 0.0) {
-            tr->step_accum_samples = 0.0;
+    }
+
+    /* 3. Advance polymetric tracks with sample-accurate accumulators,
+     *    Friberg-Sundstrom (2002) tempo-dependent swing, and micro_ticks. */
+    {
+        double eff_swing = fl_seq_effective_swing(seq);
+        for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
+            fl_seq_track_t *tr = &seq->tracks[t];
+            double base_step = fl_track_step_samples(seq, tr);
+            uint32_t guard = 0u;
+            while (tr->step_accum_samples < (double)frames && guard < 16u) {
+                uint64_t fire_sample = seq->sample_pos + (uint64_t)(tr->step_accum_samples + 0.5);
+                uint32_t step_idx = tr->cur_step % tr->length;
+                const fl_seq_step_t *st = &tr->steps[step_idx];
+                double next_dur = base_step;
+                if ((step_idx & 1u) == 0u) {
+                    next_dur += eff_swing * base_step;
+                } else {
+                    next_dur -= eff_swing * base_step;
+                }
+                if (next_dur < 16.0) { next_dur = 16.0; }
+
+                if (tr->early_fired_step == (int32_t)step_idx) {
+                    tr->early_fired_step = -1;
+                } else if (st->active && st->micro_ticks > 0) {
+                    uint64_t delay = (uint64_t)(base_step * (double)st->micro_ticks / 96.0 + 0.5);
+                    uint64_t delayed_at = fire_sample + delay;
+                    if (delayed_at < block_end) {
+                        fl_fire_step(seq, core, t, tr, st, delayed_at, next_dur);
+                    } else {
+                        fl_queue_micro(seq, t, step_idx, delayed_at, next_dur);
+                    }
+                } else {
+                    fl_fire_step(seq, core, t, tr, st, fire_sample, next_dur);
+                }
+
+                {
+                    uint32_t next_step = (step_idx + 1u) % tr->length;
+                    if (next_step == 0u) {
+                        tr->loop_count++;
+                    }
+                    tr->cur_step = next_step;
+                }
+                tr->step_accum_samples += next_dur;
+                guard++;
+            }
+
+            /* Negative micro_ticks lookahead: fire upcoming step early when its
+             * shifted timestamp falls inside the current block. */
+            if (tr->length > 0u) {
+                uint32_t next_idx = tr->cur_step % tr->length;
+                const fl_seq_step_t *nst = &tr->steps[next_idx];
+                if (nst->active && nst->micro_ticks < 0 &&
+                    tr->early_fired_step != (int32_t)next_idx) {
+                    double lead = base_step * (double)(-nst->micro_ticks) / 96.0;
+                    uint64_t lead_s = (uint64_t)(lead + 0.5);
+                    uint64_t grid_at = seq->sample_pos + (uint64_t)(tr->step_accum_samples + 0.5);
+                    uint64_t early_at = (grid_at > lead_s) ? (grid_at - lead_s) : seq->sample_pos;
+                    if (early_at < seq->sample_pos) { early_at = seq->sample_pos; }
+                    if (early_at < block_end) {
+                        fl_fire_step(seq, core, t, tr, nst, early_at, base_step);
+                        tr->early_fired_step = (int32_t)next_idx;
+                    }
+                }
+            }
+
+            tr->step_accum_samples -= (double)frames;
+            if (tr->step_accum_samples < 0.0) {
+                tr->step_accum_samples = 0.0;
+            }
         }
     }
 

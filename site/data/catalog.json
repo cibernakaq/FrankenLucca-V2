@@ -102,7 +102,7 @@
         "Drive",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Band-limited PolyBLEP VA reference oscillator (Saw/Pulse/Tri)."
     },
     {
       "id": 1,
@@ -119,7 +119,7 @@
         "Drive",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Classic dual-oscillator virtual analog synthesizer with zero-delay feedback feel."
     },
     {
       "id": 2,
@@ -136,7 +136,7 @@
         "Body",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Nonlinear coupled-oscillator percussion and metallic resonator."
     },
     {
       "id": 3,
@@ -153,7 +153,7 @@
         "Flutter",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Organic physical seed-grain and resonant excitation engine."
     },
     {
       "id": 4,
@@ -170,7 +170,7 @@
         "Bright",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "8-operator configurable DAG FM/PM synthesizer."
     },
     {
       "id": 5,
@@ -187,7 +187,7 @@
         "Shift",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "FFT-driven spectral wavetable and harmonic morphing engine."
     },
     {
       "id": 6,
@@ -204,7 +204,7 @@
         "Age",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Vintage tape-loop replay and pitch-flutter character engine."
     },
     {
       "id": 7,
@@ -221,7 +221,7 @@
         "Noise",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "512-partial additive harmonic synthesizer."
     },
     {
       "id": 8,
@@ -238,7 +238,7 @@
         "Drive",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Semi-modular West-Coast / patchable DSP voice engine."
     },
     {
       "id": 9,
@@ -255,7 +255,7 @@
         "Tilt",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Formant and glottal vocal tract synthesizer."
     },
     {
       "id": 10,
@@ -272,7 +272,7 @@
         "Tone",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Concatenative kNN descriptor-space granular engine."
     },
     {
       "id": 11,
@@ -289,7 +289,7 @@
         "Smooth",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Latent-space neural-style harmonic/noise spectral morph engine."
     },
     {
       "id": 12,
@@ -306,7 +306,7 @@
         "Symm",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Xenakis stochastic breakpoint random-walk synthesizer."
     },
     {
       "id": 13,
@@ -323,7 +323,7 @@
         "Felts",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "3-string unison physical-modeling piano with dispersion & felt hammer."
     },
     {
       "id": 14,
@@ -340,7 +340,7 @@
         "Bright",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "2D Kirchhoff-Love FDTD vibrating plate + modal hybrid."
     },
     {
       "id": 15,
@@ -357,7 +357,7 @@
         "Noise",
         "Width"
       ],
-      "description": "Clean-room Apache-2.0 synthesis engine."
+      "description": "Unified flute/reed/brass/bowed-string waveguide physical model."
     },
     {
       "id": 16,

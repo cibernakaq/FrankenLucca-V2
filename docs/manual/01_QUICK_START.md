@@ -12,7 +12,7 @@ python -m http.server 8080 --directory site
 
 1. Open `http://localhost:8080/demo/index.html`.
 2. Wait for `Core Display LIVE` — the real C11 `16:10` Core Screen renders inside the browser from the `809 KB` WebAssembly build.
-3. Click **Start Audio**, choose any of the **56 engines**, **1,120 presets**, or **16 FLM2 meta-presets**, and play using the on-screen keys or QWERTY row (`Z S X D C V G B H N J M ,`).
+3. Click **Start Audio**, choose any of the **57 engines**, **1,184 presets**, or **16 FLM2 meta-presets**, and play using the on-screen keys or QWERTY row (`Z S X D C V G B H N J M ,`).
 
 ## 2. Build Desktop CLAP Plugin (with Native `16:10` GUI) & CLI Host
 

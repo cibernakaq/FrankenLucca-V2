@@ -256,9 +256,12 @@ This document records the peer-reviewed literature, governing equations, discret
 
 ## 16. Neural-Style Latent Spectral & DDSP Synthesis (`RAVE-AI`)
 
+> [!IMPORTANT]
+> **Honest Architectural Disclosure:** `RAVE-AI` is **NOT** a trained IRCAM RAVE variational autoencoder checkpoint or runtime neural network inference graph. It is a clean-room, CPU-light deterministic **latent-style DSP synthesizer** inspired by the *ergonomics* of neural latent-space navigation: a compact `10→12→21` tanh-MLP prototype decoder blends 12 hand-designed harmonic/formant timbre prototypes in `(lx, ly)` space, driving a 16-harmonic additive bank + 4 parallel SVF formant filters and stochastic noise residual. True on-device neural inference (when enabled) lives strictly off-RT inside `FrankenLucca Studio Pro` (`LiteRtRuntimeManager` on Hexagon HTP / NeuroPilot).
+
 ### Primary Citations
-1. A. Caillon and P. Esling, "RAVE: A Variational Autoencoder for Fast and High-Quality Neural Audio Synthesis," *arXiv:2111.05011*, 2021.
-2. J. Engel, L. Hantrakul, C. Gu, and A. Roberts, "DDSP: Differentiable Digital Signal Processing," *Proc. ICLR*, 2020.
+1. A. Caillon and P. Esling, "RAVE: A Variational Autoencoder for Fast and High-Quality Neural Audio Synthesis," *arXiv:2111.05011*, 2021 (conceptual inspiration for latent `(lx, ly)` timbre control only).
+2. J. Engel, L. Hantrakul, C. Gu, and A. Roberts, "DDSP: Differentiable Digital Signal Processing," *Proc. ICLR*, 2020 (harmonic-plus-noise decomposition).
 
 ### Governing Equations & Stability Guards
 - **Latent prototype interpolation:** Twelve learned-style timbre prototypes embedded in `(lx, ly)` latent coordinates interpolate harmonic spectral envelopes, inharmonicity, formant shifts, and stochastic noise profiles.
@@ -320,7 +323,7 @@ This document records the peer-reviewed literature, governing equations, discret
   - *Single Reed (Clarinet/Sax)*: Pressure-difference reflection function saturating with reed-channel closure.
   - *Brass (Lip Reed)*: Second-order resonant lip oscillator modulated by bore pressure feedback.
   - *Bowed String (Helmholtz Stick-Slip)*: Hyperbolic/ADAA1 friction curve coupling bow velocity and force to string velocity.
-- **Fractional bore waveguide:** Cubic Hermite interpolation (`flm_hermite4`) provides continuous pitch tracking; loop gain clamped strictly passive with allpass dispersion, tone low-pass, and body resonance shaping.
+- **Fractional bore waveguide:** **2nd-order Thiran allpass fractional delay** (`fl_wb_thiran2_step`, unit-magnitude maximally flat group delay) provides continuous pitch tracking across the coupled bore delay rings; loop gain clamped strictly passive with allpass dispersion, tone low-pass, and body resonance shaping. (Note: earlier documentation incorrectly cited `flm_hermite4`.)
 
 ---
 
@@ -536,10 +539,10 @@ This document records the peer-reviewed literature, governing equations, discret
 - **Stationary eigenstate superposition ($n = 0..11$):**
   $$\Psi(x_0, t) = \sum_{n=0}^{11} c_n \psi_n(x_0)\, e^{-i\,\omega_n t}$$
   across 4 selectable potential-well dispersion laws:
-  1. *Harmonic oscillator:* $E_n / E_0 = n + 1$ (integer harmonic series).
-  2. *Morse anharmonic well:* $E_n / E_0 = (n + 0.5) - \chi(n + 0.5)^2$ clamped strictly positive.
-  3. *Infinite square well:* $E_n / E_0 = (n + 1)^2$ (metallic bell/plate overtones).
-  4. *Double-well tunneling split:* paired symmetric/antisymmetric doublets $(n + 1) \pm \Delta_n$ producing organic chorus/beating.
+  1. *Harmonic oscillator:* $r_n = n + 1$ (integer harmonic series; $n = 0..11$).
+  2. *Morse anharmonic well:* $r_n = \max(0.5,\; (n + 1) - \chi n(n + 1))$ with $\chi = 0.015 + 0.065\,m_1$.
+  3. *Infinite square well (musically compressed):* $r_n = 1 + n + 0.14(0.2 + 0.8\,m_1)n^2$ (note: deviates from pure textbook $(n+1)^2$ to keep 12 partials audible and melodic below Nyquist).
+  4. *Double-well tunneling split:* paired symmetric/antisymmetric doublets $r_n = (\lfloor n/2 \rfloor + 1) \pm (0.004 + 0.032\,m_1)$ producing organic chorus/beating.
 - **Unitary normalization & stereo conjugate readout:** Weights satisfy $\sum |c_n|^2 = 1$; modes with $\omega_n / (2\pi) \ge 0.45 f_s$ mute smoothly. Real and imaginary quadratures ($\text{Re}\,\Psi$, $\text{Im}\,\Psi$) feed stereo `FL_ZDF_SVF_LP` filters with optional decoherence drift.
 
 ---
@@ -962,3 +965,36 @@ This document records the peer-reviewed literature, governing equations, discret
 6. **Pulse DC cancellation & stereo HIIR 2×:** Applies exact $-(2\,\text{pw} - 1)$ correction on PolyBLEP pulse, PolyBLEP hard-sync discontinuity correction, and elliptic HIIR 2× decimation on **both** Mid and Side channels in `MODRN`.
 7. **Double-precision ADAA2 & DC blocker:** Uses `fl_orig_math.h` ADAA2 kernels plus an $f_s$-invariant stereo DC blocker ($f_c = 20\,\text{Hz}$) per scene and output stage.
 8. **2048-sample Thiran Allpass Karplus-Strong & 1024-sample Comb:** Removes V1's stride octaver hack and no-op loop; reaches $\sim 24\,\text{Hz}$ at $48\,\text{kHz}$ with flat-magnitude Thiran fractional delay, pick-position comb, and `tanh`-guarded feedback (`|fb| <= 0.92`).
+
+---
+
+## 72. Missing Core Engine, Workstation & Wave 3 (`D-2`) Corrections
+
+### 72.1 `VA PRO` (Engine 1 — `fl_engine_vapro.c`)
+- **Citations:** V. Välimäki and A. Huovilainen, *IEEE SPM* 2007 (PolyBLEP); F. Esqueda et al., *DAFx-16* (PolyBLAMP); V. Zavalishin, *The Art of VA Filter Design*, 2018 (NR2 ZDF); J. D. Parker et al., *DAFx-16* (ADAA2); L. de Soras, *HIIR* 2× elliptic halfband.
+- **Implementation:** 3 PolyBLEP/PolyBLAMP VCOs + Sub + Paul Kellet pink/white noise + slow thermal pitch/cutoff drift + 2× HIIR elliptic oversampling + NR2 nonlinear ZDF filters + cubic ADAA2 output saturation + DC blocker.
+
+### 72.2 `SEEDS` (Engine 3 — `fl_engine_seeds.c`)
+- **Citations:** X. Serra and J. O. Smith III, *CMJ* 1990 (additive/partials); J. D. Parker et al., *DAFx-16* (ADAA2); V. Zavalishin, 2018 (ZDF SVF).
+- **Implementation:** 4-seed waypoint morphing synthesizer (`ADD`/`RM`/`FM`/`HYBRD`) with auto-trajectory (`loop`/`ping-pong`), per-seed envelope (`PLUCK`/`SWELL`/`SPARK`), 2× oversampled nonlinear ZDF SVF, ADAA2 saturation, HIIR decimation, and stereo grain side.
+
+### 72.3 `HYPER8` (Engine 4 — `fl_engine_hyper8.c` + `fl_hyper8_*.c`)
+- **Citations:** J. M. Chowning, "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation," *J. Audio Eng. Soc.*, vol. 21, no. 7, pp. 526–534, Sept. 1973; M. Ishibashi, *U.S. Pat. 4,658,691* (PD).
+- **Implementation:** 8-operator morphed DAG FM/PM/PW/Sync/PD synthesizer with 8-slot algorithm morphing, 8 wave tables, group envelopes, 3 LFOs, and dual filter stage.
+
+### 72.4 `SMAT 40`, Voice `FLAVOUR` & Seamless Sound Switching (`SSS`)
+- **Sources:** `libs/fl_core/src/fl_smat.c`, `fl_voice_mgr.c`, `fl_voice_render.c`, `fl_track_dsp.c`.
+- **`SMAT 40`:** 40-slot modulation matrix per track with `via` secondary source scaling, selectable curves (linear, exp, S-curve, quantize), unipolar/bipolar polarity, and bypass flag (all finite/bounds guarded).
+- **Voice `FLAVOUR` & `SSS`:** Deterministic per-voice analog spread (pitch/cutoff/pan variance seeded per voice) and seamless track-switching tail preservation so releasing notes complete naturally across preset/track changes.
+
+### 72.5 Sequencer `micro_ticks` & Tempo-Dependent Swing (`fl_seq_engine.c`)
+- **Primary Citation:** A. Friberg and A. Sundström, "Swing ratios and ensemble timing in jazz performance: Evidence for a common rhythmic pattern," *Music Perception*, vol. 19, no. 3, pp. 333–349, Spring 2002.
+- **Equations Implemented (Wave 3 `D-2`):**
+  - Positive `micro_ticks` (`+1..+48`): RT-safe static delayed queue (`pending_micro[64]`), $\Delta = T_{\text{step}} \cdot \text{micro\_ticks} / 96$.
+  - Negative `micro_ticks` (`-48..-1`): per-track 1-step lookahead firing at $t_{\text{grid}} - T_{\text{step}} \cdot |\text{micro\_ticks}| / 96$, guarded by `early_fired_step[t]` to prevent double-triggers.
+  - Tempo-compressed swing ratio: $s_{\text{eff}} = s \cdot \mathrm{clamp}(1 - 0.55 \cdot \max(0, \text{BPM} - 100) / 200,\; 0.45,\; 1.0)$.
+
+### 72.6 Wave 3 (`D-2`) `FS`-Invariance Fixes & Deviations
+- **`PHISEM` (Engine 22, `fl_engine_phisem.c`):** Converted `sys_decay`, `snd_decay` (added Cook 1997 secondary sound-decay envelope), `gate_smooth`, cavity pole radius $r = \exp(-\pi\,\text{BW}/f_s)$, Poisson collision probability ($\times 48000 / f_s$), and stereo DC blocker (now applied to **both** L & R) to strictly $f_s$-invariant formulas.
+- **`PORT-HAM` (Engine 27, `fl_engine_portham.c`):** Replaced pitch-dependent damping `1 - (...)/sub` with $f_s$- and $f_0$-invariant resistive damping $\exp(-0.5\,\gamma / (f_s \cdot \text{sub}))$ yielding constant physical decay time in seconds.
+- **`BRASS-LIP` (Engine 18, `fl_engine_brass_lip.c`):** Replaced fixed `0.985f` DC blocker with $\exp(-2\pi \cdot 35 / f_s)$ and upgraded bore fractional delay read from linear interpolation to 4-point cubic Hermite (Catmull-Rom) interpolation.

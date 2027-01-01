@@ -6,7 +6,7 @@ Welcome to **FrankenLucca V2**, a clean-room, multi-instance synthesizer worksta
 
 ```mermaid
 flowchart LR
-    CORE["FrankenLucca V2 Core (Apache-2.0)\n56 Engines · 1,120 Presets · 16 FLM2 Kits\n8T · Dual ZDF · SEQ 1024 · fl_ui_core"]
+    CORE["FrankenLucca V2 Core (Apache-2.0)\n57 Engines · 1,184 Presets · 16 FLM2 Kits\n8T · Dual ZDF · SEQ 1024 · fl_ui_core"]
     DAW["Desktop DAW Plugins\nCLAP 1.2.9 + CLAP_EXT_GUI + VST3"]
     PRO["FrankenLucca Studio Pro\nAndroid WS+DECK + Hexagon HTP NPU"]
     WEB["WebAssembly /demo/ V2\nReal 809 KB AudioWorklet + Core LCD"]
@@ -23,18 +23,19 @@ flowchart LR
 | Chapter | What You Learn | Read Time |
 |---|---|---:|
 | [01 — Quick Start](01_QUICK_START.md) | Build, launch, and play your first sound on Desktop, Android, Web, or RPi 5 | 4 min |
-| [02 — Synthesis & Master ZDF](02_SYNTHESIS_AND_ZDF.md) | Explore all 56 engines, 8 tracks, Engine Cross-Morph, Dual ZDF, SMAT 40 & Limiter | 6 min |
+| [02 — Synthesis & Master ZDF](02_SYNTHESIS_AND_ZDF.md) | Explore all 57 engines (incl. `TIDAL-DS`), 8 tracks, Engine Cross-Morph, Dual ZDF, SMAT 40 & Limiter | 6 min |
 | [03 — Sequencer, G3:GEN LAB & Tuning](03_SEQUENCER_GENLAB_TUNING.md) | Program 1024 steps, 17 Trig Conditions, `.mid` playback, FLM2 kits & Scala `.scl` | 6 min |
-| [04 — Studio Pro & On-Device NPU](04_STUDIO_PRO_AND_NPU.md) | Master the `WS` & `DECK` faceplate, 5 chassis themes, PlayBay & Hexagon HTP NPU | 5 min |
+| [04 — Studio Pro & On-Device NPU](04_STUDIO_PRO_AND_NPU.md) | Master the `WS` & `DECK` faceplate, 14 chassis themes, PlayBay & Hexagon HTP NPU | 5 min |
 | [05 — UserDspWasm & Development](05_USER_DSP_WASM_AND_DEV.md) | Write sandboxed WASM DSP modules, run sanitizers & verify audio quality gates | 5 min |
 | [06 — Cookbook & Recipes](06_COOKBOOK_AND_RECIPES.md) | Build 5 real-world sounds, grooves, and live performance rigs step by step | 6 min |
 
 ## Reference Sheets & Benchmarks
 
 - [V1 vs. V2 Parity Matrix](../V1_VS_V2_PARITY_MATRIX.md) — Direct benchmark against **Felucca Unleashed V1** and **FrankenLucca Studio V1**.
-- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, families, TLV tags, 58 parameters, and all 56 engines.
+- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, families, TLV tags, 67 parameters, and all 57 engines.
 - [Hardware SBC Architecture](../HARDWARE_SBC_ARCHITECTURE.md) — Raspberry Pi 5 / CM5 `PREEMPT_RT`, 12 encoders & `DRM/KMS + GLES3`.
-- [Academic References](../ACADEMIC_REFERENCES.md) — 70 peer-reviewed DSP verification entries and stability guards.
+- [Academic References](../ACADEMIC_REFERENCES.md) — 72 peer-reviewed DSP verification entries and stability guards.
+- [Env, LFO, Filter & FX Academic Audit](../ENV_LFO_FX_ACADEMIC_AUDIT.md) — Verification of `fl_env`, `fl_lfo`, `fl_zdf_filter` & all `fl_fx` processors.
 
 ## Try This Right Now
 

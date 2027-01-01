@@ -1,6 +1,6 @@
 # 04 — Studio Pro (`WS` + `DECK`) & Active On-Device NPU
 
-**FrankenLucca Studio Pro** (`org.frankenlucca.studiopro`, **`2.0.0-beta3`**) is the commercial Android tablet cockpit driving the exact same `Apache-2.0` `FrankenLucca V2` core over a hardened typed JNI boundary—zero DSP logic in Kotlin, zero legacy `800×600` framebuffer, and zero `ED_CRV` SysEx bridge.
+**FrankenLucca Studio Pro** (`org.frankenlucca.studiopro`, **`2.0.0-beta8`**) is the commercial Android tablet cockpit driving the exact same `Apache-2.0` `FrankenLucca V2` core over a hardened typed JNI boundary—zero DSP logic in Kotlin, zero legacy `800×600` framebuffer, and zero `ED_CRV` SysEx bridge.
 
 ![FrankenLucca Studio Pro WS Faceplate on OPD2514](assets/studio_pro_ws.png)
 
@@ -15,11 +15,11 @@ On tablets (`>= 720 dp` wide), the **Perform** tab presents a single non-clippin
 - **Right Wing:** `< ENGINE >` selector, `T1..T8` multitimbral buttons, **`PLAY` + `FILL`**, `PRESET BROWSER`, `NPU ACTIVE` indicator, and red **`● PANIC`** key.
 - **`STUDIO DECK` Mode:** Tap **DECK** on the right rail to split the live `16:10` screen alongside deep contextual consoles (`1·OSC` through `6·SEQ`).
 
-## 2. Expressive PlayBay, Sequencer & Surge-Style Browser
+## 2. Expressive PlayBay, Sequencer & 3-Column Browser
 
 - **6 Play Surfaces:** `PADS` (isomorphic grid), `KEYS` (1-row keyboard), `2ROW` (dual-octave stacked keys), **`4x4`** (RGB velocity pads), `SKIFF` (16-step live strip), and `XYZ` (3D morph pad), paired with the **`PITCH | MOD | MORPH | SPICE`** RibbonStrip and Wheels.
 - **`Seq & Gen` Tab:** Global **`FILL`** button, **Step Trig Condition Inspector** covering all **`17` Trig Conds** (`ALL`, `FILL`, `!FIL`, `PRE`, `!PRE`, `NEI`, `!NEI`, `1ST`, `!1ST`, `1:2..4:4`), and **Linear SMF `.mid` Bar** (`Export .mid`, `Play/Stop .mid`, `Loop`, live position/note telemetry).
-- **Surge-Style 3-Column Browser (`Presets` tab):** Engines column + Categories column + Presets / **`16` `FLM2` Meta-Kits** column, with `★ Favs` filter, `Keep Open` toggle, and live `Verify TLV` / `Verify FLM2` round-trip checks.
+- **3-Column Preset Browser (`Presets` tab):** Engines column + Categories column + Presets / **`16` `FLM2` Meta-Kits** column, with `★ Favs` filter, `Keep Open` toggle, and live `Verify TLV` / `Verify FLM2` round-trip checks.
 - **14 Hardware Chassis Themes:** Synced Light & Dark themes (`Stellar Freak`, `Leviathan Teal`, `Titanium MK2`, `Moog Walnut`, `Prophet Wood`, `Buchla Blue`, `Juno Midnight`, `Elektron Carbon`, `Amber CRT`, `High Contrast`, `Studio Daylight`, `OP-Field White`, `Warm Parchment`, `Silver Rack`). Selection persists across rotation via `SavedStateHandle`.
 - **8 Hardware MIDI Controller Profiles:** Auto-detects Arturia KeyStep/MiniLab, Novation Launch, Akai MPK/APC, Ableton Push, Korg Control, NI Komplete, MPE Surface, and Generic MIDI on USB/BLE plug-in.
 

@@ -17,7 +17,7 @@
       </a>
       <nav class="nav-links">
         <a href="#architecture">Architecture</a>
-        <a href="#explorer">56 Engines</a>
+        <a href="#explorer">57 Engines</a>
         <a href="#gallery">Visual Tour</a>
         <a href="#compare">V1 vs V2</a>
         <a href="#hardware">RPi5 SBC</a>
@@ -49,13 +49,13 @@
         </p>
         <div class="cta-row">
           <a href="demo/index.html" class="btn primary">Launch Live WASM /demo/ (809 KB)</a>
-          <a href="#explorer" class="btn teal">Explore 56 Engines</a>
+          <a href="#explorer" class="btn teal">Explore 57 Engines</a>
           <a href="#compare" class="btn">V1 vs V2 Parity</a>
           <a href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/manual/INDEX.md" class="btn">User Manuals</a>
         </div>
         <div class="metrics">
-          <div class="metric"><strong id="statEngines">56</strong><span>Orthogonal Engines</span></div>
-          <div class="metric"><strong id="statPresets">1,120</strong><span>Audited Presets</span></div>
+          <div class="metric"><strong id="statEngines">57</strong><span>Orthogonal Engines</span></div>
+          <div class="metric"><strong id="statPresets">1,184</strong><span>Audited Presets</span></div>
           <div class="metric"><strong>16 FLM2</strong><span>Meta-Preset Kits</span></div>
           <div class="metric"><strong>0% GPL</strong><span>Verified SPDX Audit</span></div>
         </div>
@@ -113,7 +113,7 @@
             <h3>FrankenLucca Studio Pro (Tablet Workstation)</h3>
             <p>Dedicated flagship Android Jetpack Compose hardware faceplate (<code>WS</code> + <code>STUDIO DECK</code>) with 14 chassis themes synced with <code>libs/fl_ui_core</code>—zero legacy <code>800×600</code> framebuffer or <code>ED_CRV</code> SysEx.</p>
             <ul>
-              <li><strong>GPU-Native 16:10 Core Display:</strong> Live <code>960×600</code> vector display, Live Quad <code>2×2</code>, OLED side rails, <code>JOIN</code> pickup encoders, <code>4×4</code> velocity pads, Surge 3-col browser, and <code>LIVE LOCK</code>.</li>
+              <li><strong>GPU-Native 16:10 Core Display:</strong> Live <code>960×600</code> vector display, Live Quad <code>2×2</code>, OLED side rails, <code>JOIN</code> pickup encoders, <code>4×4</code> velocity pads, 3-column browser, and <code>LIVE LOCK</code>.</li>
               <li><strong>Active Hardware NPU:</strong> Single <code>LiteRtRuntimeManager</code> targeting <strong>Qualcomm QNN Hexagon HTP</strong> (~185 ms load) &amp; <strong>MediaTek NeuroPilot</strong> with 8 auto-detected MIDI profiles.</li>
               <li><strong>Side-by-Side Install:</strong> Distinct <code>org.frankenlucca.studiopro</code> ID coexists safely with V1 Studio.</li>
             </ul>
@@ -122,8 +122,8 @@
 
         <div class="grid-3">
           <article class="card">
-            <h3>56 Orthogonal Engines</h3>
-            <p>Curated clean-room lineup spanning VA, Supersaw-7, Chord-Mem, Acid-303, 8-op DAG FM, ADAA1 Wavefolder, Terrain-2D, Vector-4P, Modal-Bar, Membrane-DR, Symp-Sitar, FBM-Drone, Wasserstein OT, 2D FDTD Plate, Frodhes EP &amp; RAVE-AI.</p>
+            <h3>57 Orthogonal Engines</h3>
+            <p>Curated clean-room lineup spanning Dual-Scene 12-osc <code>TIDAL-DS</code>, VA, Supersaw-7, Chord-Mem, Acid-303, 8-op DAG FM, ADAA1 Wavefolder, Terrain-2D, Vector-4P, Modal-Bar, Membrane-DR, Symp-Sitar, FBM-Drone, Wasserstein OT, 2D FDTD Plate, Frodhes EP &amp; RAVE-AI.</p>
           </article>
           <article class="card">
             <h3>8-Track Workstation + Dual ZDF</h3>
@@ -137,12 +137,12 @@
       </div>
     </section>
 
-    <!-- 3. Interactive 56-Engine & 1,120-Preset Explorer -->
+    <!-- 3. Interactive 57-Engine & 1,184-Preset Explorer -->
     <section id="explorer" class="band">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>Interactive 56-Engine &amp; 1,120-Preset Explorer</h2>
+            <h2>Interactive 57-Engine &amp; 1,184-Preset Explorer</h2>
             <p>Generated straight from <code>fl_engine_registry.c</code> &amp; <code>fl_engine_meta.c</code>. Click any engine to inspect its 8 real macro names, browse its 20 audited presets, or trigger an instant browser WebAudio preview.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -190,7 +190,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
             <div>
               <span class="tag emerald">Live Hardware Capture · OPD2514</span>
-              <strong style="margin-left:8px">FrankenLucca Studio Pro 2.0.0-beta3 (<code>WS</code> Faceplate)</strong>
+              <strong style="margin-left:8px">FrankenLucca Studio Pro 2.0.0-beta8 (<code>WS</code> Faceplate)</strong>
             </div>
             <span class="mut">QNN Hexagon HTP NPU Active (185 ms) · 14 Themes · 8 MIDI Profiles · <code>FILL</code> + 17 Trigs · <code>FLM2</code> &amp; <code>.mid</code></span>
           </div>
@@ -239,8 +239,8 @@
                 <td><strong>Engines, Presets &amp; Kits</strong></td>
                 <td>~73 engines (some overlap)</td>
                 <td>Remote browser via SysEx</td>
-                <td><strong>56 orthogonal engines · 1,120 presets · 16 FLM2 kits</strong></td>
-                <td>Shared 56 / 1,120 / 16 via typed JNI + TLV</td>
+                <td><strong>57 orthogonal engines · 1,184 presets · 16 FLM2 kits</strong></td>
+                <td>Shared 57 / 1,184 / 16 via typed JNI + TLV</td>
               </tr>
               <tr>
                 <td><strong>Workstation DSP</strong></td>
@@ -346,7 +346,7 @@ cmake --build build-rpi5 --target fl_sbc_host -j
           <div>
             <span class="tag amber">Zero-Install Audition</span>
             <h3 style="margin-top:6px;font-size:1.25rem">Test FrankenLucca V2 Live in Your Browser</h3>
-            <p class="mut" style="margin:2px 0 0">Real compiled <strong>809 KB</strong> Emscripten WebAssembly + AudioWorklet demo running all <strong>56 engines</strong>, <strong>1,120 presets</strong>, 16 FLM2 kits, and the live <code>16:10</code> <code>fl_ui_core</code> screen.</p>
+            <p class="mut" style="margin:2px 0 0">Real compiled <strong>809 KB</strong> Emscripten WebAssembly + AudioWorklet demo running all <strong>57 engines</strong>, <strong>1,184 presets</strong>, 16 FLM2 kits, and the live <code>16:10</code> <code>fl_ui_core</code> screen.</p>
           </div>
           <a href="demo/index.html" class="btn primary">Open /demo/ Workstation →</a>
         </div>

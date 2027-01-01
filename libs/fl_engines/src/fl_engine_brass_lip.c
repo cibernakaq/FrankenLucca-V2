@@ -48,15 +48,23 @@ static float bl_read_delay(const float *dl, uint32_t wp, float delay_samples)
 {
     float d = delay_samples;
     int32_t i0;
-    float frac;
-    uint32_t idx0, idx1;
-    if (d < 2.0f) { d = 2.0f; }
-    if (d > (float)(FL_BL_DL_MAX - 4u)) { d = (float)(FL_BL_DL_MAX - 4u); }
+    float t, y0, y1, y2, y3, c0, c1, c2, c3;
+    uint32_t base;
+    if (d < 3.0f) { d = 3.0f; }
+    if (d > (float)(FL_BL_DL_MAX - 5u)) { d = (float)(FL_BL_DL_MAX - 5u); }
     i0 = (int32_t)d;
-    frac = d - (float)i0;
-    idx0 = (wp + FL_BL_DL_MAX - (uint32_t)i0) & (FL_BL_DL_MAX - 1u);
-    idx1 = (idx0 + FL_BL_DL_MAX - 1u) & (FL_BL_DL_MAX - 1u);
-    return dl[idx0] * (1.0f - frac) + dl[idx1] * frac;
+    t = d - (float)i0;
+    base = (wp + FL_BL_DL_MAX - (uint32_t)i0) & (FL_BL_DL_MAX - 1u);
+    /* 4-point cubic Hermite (Catmull-Rom) fractional delay interpolation */
+    y0 = dl[(base + 1u) & (FL_BL_DL_MAX - 1u)];
+    y1 = dl[base];
+    y2 = dl[(base + FL_BL_DL_MAX - 1u) & (FL_BL_DL_MAX - 1u)];
+    y3 = dl[(base + FL_BL_DL_MAX - 2u) & (FL_BL_DL_MAX - 1u)];
+    c0 = y1;
+    c1 = 0.5f * (y2 - y0);
+    c2 = y0 - 2.5f * y1 + 2.0f * y2 - 0.5f * y3;
+    c3 = 0.5f * (y3 - y0) + 1.5f * (y1 - y2);
+    return ((c3 * t + c2) * t + c1) * t + c0;
 }
 
 static void bl_voice_init(void *state, const void *shared, double sample_rate)
@@ -110,6 +118,7 @@ static void bl_render(void *state, const void *shared,
     float warmth_cut = 420.0f + m5 * 9500.0f;
     float atk_decay = expf(-1.0f / (0.045f * (float)sr));
     float lp_coeff = 1.0f - expf(-FL_BL_TAU * bell_cut / (float)sr);
+    float dc_r = expf(-FL_BL_TAU * 35.0f / (float)sr);
     uint32_t i;
     (void)shared;
 
@@ -157,8 +166,8 @@ static void bl_render(void *state, const void *shared,
         v->refl_lp += lp_coeff * (bore_ret - v->refl_lp);
         v->atk_env *= atk_decay;
 
-        /* DC blocker / bell radiation highpass */
-        bell = bore_in - v->dc_x1 + 0.985f * v->dc_y1;
+        /* FS-invariant DC blocker / bell radiation highpass */
+        bell = bore_in - v->dc_x1 + dc_r * v->dc_y1;
         v->dc_x1 = bore_in;
         v->dc_y1 = bell;
 

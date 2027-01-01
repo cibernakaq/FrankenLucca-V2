@@ -10,22 +10,22 @@
 
 | ID | Slug | Display Name | Family | Presets | Architecture |
 |---:|---|---|---|---:|---|
-| 0 | `fl.polyblep.smoke` | **PolyBLEP Smoke** | VA & Acid | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 1 | `fl.vapro` | **VA PRO** | VA & Acid | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 2 | `fl.collide_nl` | **COLLIDE-NL** | Physical | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 3 | `fl.seeds` | **SEEDS** | Granular & Chaos | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 4 | `fl.hyper8` | **HYPER8** | FM & Wavefold | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 5 | `fl.vitalis` | **VITALIS** | Spectral & OT | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 6 | `fl.tapetron` | **TAPE-TRON** | Granular & Chaos | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 7 | `fl.add512` | **ADDITIVE-512** | Spectral & OT | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 8 | `fl.modularx` | **MODULAR-X** | FM & Wavefold | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 9 | `fl.voxpro` | **VOX PRO** | Vocal & Bio | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 10 | `fl.mosaic` | **MOSAIC** | Granular & Chaos | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 11 | `fl.rave_ai` | **RAVE-AI** | Vocal & Bio | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 12 | `fl.gendyn` | **GENDYN** | Granular & Chaos | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 13 | `fl.piano_pm` | **PIANO-PM** | Physical | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 14 | `fl.plate_2d` | **PLATE-2D** | Physical | 20 | Clean-room Apache-2.0 synthesis engine. |
-| 15 | `fl.wind_bow` | **WIND-BOW** | Physical | 20 | Clean-room Apache-2.0 synthesis engine. |
+| 0 | `fl.polyblep.smoke` | **PolyBLEP Smoke** | VA & Acid | 20 | Band-limited PolyBLEP VA reference oscillator (Saw/Pulse/Tri). |
+| 1 | `fl.vapro` | **VA PRO** | VA & Acid | 20 | Classic dual-oscillator virtual analog synthesizer with zero-delay feedback feel. |
+| 2 | `fl.collide_nl` | **COLLIDE-NL** | Physical | 20 | Nonlinear coupled-oscillator percussion and metallic resonator. |
+| 3 | `fl.seeds` | **SEEDS** | Granular & Chaos | 20 | Organic physical seed-grain and resonant excitation engine. |
+| 4 | `fl.hyper8` | **HYPER8** | FM & Wavefold | 20 | 8-operator configurable DAG FM/PM synthesizer. |
+| 5 | `fl.vitalis` | **VITALIS** | Spectral & OT | 20 | FFT-driven spectral wavetable and harmonic morphing engine. |
+| 6 | `fl.tapetron` | **TAPE-TRON** | Granular & Chaos | 20 | Vintage tape-loop replay and pitch-flutter character engine. |
+| 7 | `fl.add512` | **ADDITIVE-512** | Spectral & OT | 20 | 512-partial additive harmonic synthesizer. |
+| 8 | `fl.modularx` | **MODULAR-X** | FM & Wavefold | 20 | Semi-modular West-Coast / patchable DSP voice engine. |
+| 9 | `fl.voxpro` | **VOX PRO** | Vocal & Bio | 20 | Formant and glottal vocal tract synthesizer. |
+| 10 | `fl.mosaic` | **MOSAIC** | Granular & Chaos | 20 | Concatenative kNN descriptor-space granular engine. |
+| 11 | `fl.rave_ai` | **RAVE-AI** | Vocal & Bio | 20 | Latent-space neural-style harmonic/noise spectral morph engine. |
+| 12 | `fl.gendyn` | **GENDYN** | Granular & Chaos | 20 | Xenakis stochastic breakpoint random-walk synthesizer. |
+| 13 | `fl.piano_pm` | **PIANO-PM** | Physical | 20 | 3-string unison physical-modeling piano with dispersion & felt hammer. |
+| 14 | `fl.plate_2d` | **PLATE-2D** | Physical | 20 | 2D Kirchhoff-Love FDTD vibrating plate + modal hybrid. |
+| 15 | `fl.wind_bow` | **WIND-BOW** | Physical | 20 | Unified flute/reed/brass/bowed-string waveguide physical model. |
 | 16 | `tzfm_lpg` | **TZFM-LPG** | FM & Wavefold | 20 | Through-zero linear FM with dual-RC vactrol Sallen-Key lowpass gate. |
 | 17 | `pulsar` | **PULSAR** | Granular & Chaos | 20 | Roads pulsar formant synthesis with burst masking and stereo alternation. |
 | 18 | `brass_lip` | **BRASS-LIP** | Physical | 20 | Coupled 2D lip-reed brass waveguide with bore reflection & mute filter. |

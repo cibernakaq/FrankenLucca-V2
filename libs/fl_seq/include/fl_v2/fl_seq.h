@@ -76,6 +76,15 @@ typedef struct fl_seq_pending_ratchet {
     uint8_t  active;
 } fl_seq_pending_ratchet_t;
 
+typedef struct fl_seq_pending_micro {
+    uint64_t fire_sample;
+    double   step_samples;
+    uint32_t track_idx;
+    uint32_t step_idx;
+    uint8_t  active;
+    uint8_t  rsv[3];
+} fl_seq_pending_micro_t;
+
 typedef struct fl_seq_track {
     uint32_t      length;             /* [1..1024] */
     uint8_t       midi_channel;       /* [0..15] */
@@ -87,6 +96,7 @@ typedef struct fl_seq_track {
     uint8_t       rsv[2];
     uint32_t      loop_count;
     uint32_t      cur_step;
+    int32_t       early_fired_step;   /* -1 if none, else step idx fired early via micro_ticks < 0 */
     double        step_accum_samples;
     fl_seq_step_t steps[FL_SEQ_MAX_STEPS];
 } fl_seq_track_t;
@@ -105,6 +115,7 @@ typedef struct fl_seq {
     fl_seq_track_t           tracks[FL_SEQ_MAX_TRACKS];
     fl_seq_pending_off_t     pending_offs[FL_SEQ_MAX_PENDING_OFFS];
     fl_seq_pending_ratchet_t pending_ratchets[FL_SEQ_MAX_PENDING_RATCH];
+    fl_seq_pending_micro_t   pending_micro[FL_SEQ_MAX_PENDING_OFFS];
 } fl_seq_t;
 
 fl_seq_t *fl_seq_create(double sample_rate, uint32_t seed);

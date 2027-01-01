@@ -125,6 +125,7 @@ def parse_engines() -> list[dict]:
     engines = []
     for idx, sym in enumerate(order):
         slug, label = vtable_names.get(sym, (sym, sym.upper()))
+        key = slug.removeprefix("fl.").replace("polyblep.smoke", "polyblep").replace("plate_2d", "plate2d")
         engines.append(
             {
                 "id": idx,
@@ -132,7 +133,7 @@ def parse_engines() -> list[dict]:
                 "name": label,
                 "family": families[idx] if idx < len(families) else "Other",
                 "macros": macros[idx] if idx < len(macros) else [f"M{i+1}" for i in range(8)],
-                "description": ENGINE_NOTES.get(slug, "Clean-room Apache-2.0 synthesis engine."),
+                "description": ENGINE_NOTES.get(key, ENGINE_NOTES.get(slug, "Clean-room Apache-2.0 synthesis engine.")),
             }
         )
     return engines

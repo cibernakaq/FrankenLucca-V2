@@ -13,10 +13,12 @@ typedef struct fl_phisem_voice {
     float    y1[FL_PHISEM_MODES];
     float    y2[FL_PHISEM_MODES];
     float    sys_energy;
+    float    snd_energy;   /* Cook (1997) secondary acoustic sound-decay envelope */
     float    core_phase;
     float    shake_phase;
     uint32_t rng;
-    float    dc_x1, dc_y1;
+    float    dc_xl, dc_yl;
+    float    dc_xr, dc_yr;
 } fl_phisem_voice_t;
 
 static float phisem_clamp01(float v, float fb)
@@ -54,6 +56,7 @@ static void phisem_note_on(void *state, const void *shared,
     (void)shared;
     v->rng = (seed != 0u) ? seed : 0x2468ACE1u;
     v->sys_energy = 0.45f + 0.55f * phisem_clamp01(ctx->velocity, 0.85f);
+    v->snd_energy = 0.0f;
     v->shake_phase = 0.0f;
 }
 
@@ -86,23 +89,34 @@ static void phisem_render(void *state, const void *shared,
     uint32_t mat = (uint32_t)(m0 * 7.0f + 0.5f) & 7u;
     float a1[FL_PHISEM_MODES];
     float a2[FL_PHISEM_MODES];
-    float prob = 0.004f + 0.095f * m1 * m1;
-    float sys_decay = 0.992f + 0.00795f * m3;
-    float dt_core = fc / (float)sr;
-    float dt_shake = (0.8f + 9.0f * m4) / (float)sr;
-    float max_f = 0.45f * (float)sr;
+    float fs_f = (float)sr;
+    float prob = (0.004f + 0.095f * m1 * m1) * (48000.0f / fs_f);
+    /* FS-invariant Cook (1997) dual-envelope decay rates (anchored to 48 kHz behavior) */
+    float sys_tau_s = 0.0026f + 0.42f * m3 * m3;
+    float sys_decay = expf(-1.0f / (sys_tau_s * fs_f));
+    float snd_tau_s = 0.0018f + 0.018f * (0.25f + 0.75f * m2);
+    float snd_decay = expf(-1.0f / (snd_tau_s * fs_f));
+    float gate_smooth = expf(-1.0f / (0.026f * fs_f));
+    float dc_r = expf(-FL_PHISEM_TAU * 38.0f / fs_f);
+    float bw_hz = 20.0f + (1.0f - m2) * 440.0f;
+    float dt_core = fc / fs_f;
+    float dt_shake = (0.8f + 9.0f * m4) / fs_f;
+    float max_f = 0.45f * fs_f;
     uint32_t m, i;
     (void)shared;
+
+    if (prob > 0.45f) { prob = 0.45f; }
 
     for (m = 0u; m < FL_PHISEM_MODES; ++m) {
         float fm = fc * k_ratios[mat][m] * (1.0f + 0.9f * m6);
         float r;
         float w;
         if (fm > max_f) { fm = max_f; }
-        /* Strict passive pole radius clamp r <= 0.9992 */
-        r = 0.945f + 0.0542f * m2;
-        if (r > 0.9992f) { r = 0.9992f; }
-        w = FL_PHISEM_TAU * fm / (float)sr;
+        /* Strict FS-invariant passive pole radius clamp r <= 0.9996 */
+        r = expf(-3.14159265f * bw_hz / fs_f);
+        if (r > 0.9996f) { r = 0.9996f; }
+        if (r < 0.50f) { r = 0.50f; }
+        w = FL_PHISEM_TAU * fm / fs_f;
         a1[m] = 2.0f * r * cosf(w);
         a2[m] = -r * r;
     }
@@ -116,17 +130,20 @@ static void phisem_render(void *state, const void *shared,
         float sum_l = 0.0f;
         float sum_r = 0.0f;
         float core;
-        float dc;
+        float dcl, dcr;
 
         if (ctx->gate) {
             float target_e = 0.22f + 0.55f * shake;
-            v->sys_energy = 0.9992f * v->sys_energy + 0.0008f * target_e;
+            v->sys_energy = gate_smooth * v->sys_energy + (1.0f - gate_smooth) * target_e;
         } else {
             v->sys_energy *= sys_decay;
         }
+        v->snd_energy *= snd_decay;
         if (u01 < prob * (0.4f + 0.8f * v->sys_energy)) {
-            imp = bi * (0.55f + 1.45f * v->sys_energy);
+            v->snd_energy += v->sys_energy;
+            if (v->snd_energy > 2.5f) { v->snd_energy = 2.5f; }
         }
+        imp = bi * v->snd_energy * 0.45f;
 
         for (m = 0u; m < FL_PHISEM_MODES; ++m) {
             float y = a1[m] * v->y1[m] + a2[m] * v->y2[m] + imp * 0.14f;
@@ -151,12 +168,16 @@ static void phisem_render(void *state, const void *shared,
         sum_l = sum_l * 0.45f + core;
         sum_r = sum_r * 0.45f + core * (0.94f + 0.06f * cosf(FL_PHISEM_TAU * v->shake_phase));
 
-        dc = sum_l - v->dc_x1 + 0.995f * v->dc_y1;
-        v->dc_x1 = sum_l;
-        v->dc_y1 = dc;
+        /* FS-invariant DC blocker on BOTH stereo channels */
+        dcl = sum_l - v->dc_xl + dc_r * v->dc_yl;
+        v->dc_xl = sum_l;
+        v->dc_yl = dcl;
+        dcr = sum_r - v->dc_xr + dc_r * v->dc_yr;
+        v->dc_xr = sum_r;
+        v->dc_yr = dcr;
 
-        sum_l = tanhf(dc * 1.1f) * 0.72f;
-        sum_r = tanhf(sum_r * 1.1f) * 0.72f;
+        sum_l = tanhf(dcl * 1.1f) * 0.72f;
+        sum_r = tanhf(dcr * 1.1f) * 0.72f;
         out_l[i] = isfinite(sum_l) ? sum_l : 0.0f;
         out_r[i] = isfinite(sum_r) ? sum_r : 0.0f;
 

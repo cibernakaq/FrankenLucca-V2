@@ -78,7 +78,11 @@ static void ph_render(void *state, const void *shared,
     if (sub < 2u) { sub = 2u; }
     if (sub > 8u) { sub = 8u; }
     dt = w0 / (float)sub;
-    damp = 1.0f - (0.0015f + 0.045f * m1) / (float)sub;
+    /* FS- and f0-invariant resistive damping (constant physical decay time in seconds) */
+    {
+        float gamma_s = 0.8f + 28.0f * m1 * m1;
+        damp = expf(-0.5f * gamma_s / ((float)sr * (float)sub));
+    }
 
     fl_zdf_set_params(&v->filt_l, cutoff, m5 * 0.85f, 1.0f + 0.8f * m5, 0.0f);
     fl_zdf_set_params(&v->filt_r, cutoff * (1.0f + 0.08f * m7), m5 * 0.85f, 1.0f + 0.8f * m5, 0.0f);

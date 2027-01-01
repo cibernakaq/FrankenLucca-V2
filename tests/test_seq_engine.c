@@ -357,12 +357,81 @@ static int test_microtuning_scl_and_mts(void)
     return 1;
 }
 
+static uint64_t find_trigger_sample(float bpm, float swing, uint32_t step_idx,
+                                      int8_t micro_ticks, uint32_t track_len)
+{
+    const uint32_t step_blk = 64u;
+    fl_core_config_t cfg = fl_core_default_config(SR, step_blk);
+    fl_core_t *c = fl_core_create(&cfg);
+    fl_seq_t *s = fl_seq_create(SR, 0x7777u);
+    fl_seq_step_t st = make_step(60u, 110u, 1u, 1.0f);
+    uint32_t pos = 0u;
+    uint64_t found = UINT64_MAX;
+    st.micro_ticks = micro_ticks;
+    if (c == NULL || s == NULL) {
+        fl_seq_destroy(s);
+        fl_core_destroy(c);
+        return UINT64_MAX;
+    }
+    fl_seq_set_bpm(s, bpm);
+    fl_seq_set_swing(s, swing);
+    (void)fl_seq_set_track_length(s, 0u, track_len);
+    (void)fl_seq_set_step(s, 0u, step_idx, &st);
+    fl_seq_set_playing(s, 1, c);
+    while (pos < 48000u) {
+        fl_seq_process_block(s, c, step_blk);
+        if (fl_seq_notes_triggered(s) > 0u) {
+            found = (uint64_t)pos;
+            break;
+        }
+        pos += step_blk;
+    }
+    fl_seq_destroy(s);
+    fl_core_destroy(c);
+    return found;
+}
+
+static int test_micro_ticks_and_tempo_swing(void)
+{
+    /* 120 BPM @ 48 kHz -> 16th step = 6000 samples. */
+    uint64_t t_zero = find_trigger_sample(120.0f, 0.0f, 1u, 0, 4u);
+    uint64_t t_late = find_trigger_sample(120.0f, 0.0f, 1u, 24, 4u);
+    uint64_t t_early = find_trigger_sample(120.0f, 0.0f, 1u, -24, 4u);
+
+    /* Friberg & Sundstrom (2002): 240 BPM must have strictly smaller relative swing than 90 BPM. */
+    uint64_t s90_off = find_trigger_sample(90.0f, 0.35f, 1u, 0, 4u);
+    uint64_t s90_on = find_trigger_sample(90.0f, 0.35f, 1u, 0, 4u);
+    uint64_t s90_str = find_trigger_sample(90.0f, 0.0f, 1u, 0, 4u);
+    uint64_t s240_on = find_trigger_sample(240.0f, 0.35f, 1u, 0, 4u);
+    uint64_t s240_str = find_trigger_sample(240.0f, 0.0f, 1u, 0, 4u);
+    double r90 = (s90_str > 0u) ? ((double)s90_on / (double)s90_str) : 1.0;
+    double r240 = (s240_str > 0u) ? ((double)s240_on / (double)s240_str) : 1.0;
+    (void)s90_off;
+
+    if (t_zero == UINT64_MAX || t_late == UINT64_MAX || t_early == UINT64_MAX) {
+        fprintf(stderr, "FAIL: micro_ticks trigger missing\n");
+        return 0;
+    }
+    if (!(t_early < t_zero && t_zero < t_late)) {
+        fprintf(stderr, "FAIL: micro_ticks ordering early=%llu zero=%llu late=%llu\n",
+                (unsigned long long)t_early, (unsigned long long)t_zero,
+                (unsigned long long)t_late);
+        return 0;
+    }
+    if (!(r90 > 1.20 && r240 < r90)) {
+        fprintf(stderr, "FAIL: Friberg-Sundstrom swing ratio r90=%.3f r240=%.3f\n", r90, r240);
+        return 0;
+    }
+    return 1;
+}
+
 int main(void)
 {
     if (!test_multi_instance_and_1024_polymeter()) { return 1; }
     if (!test_ratchets_probability_and_plock()) { return 1; }
+    if (!test_micro_ticks_and_tempo_swing()) { return 1; }
     if (!test_fls2_tlv_and_fuzz()) { return 1; }
     if (!test_microtuning_scl_and_mts()) { return 1; }
-    printf("PASS: test_seq_engine (multi-instance, 1024-step polymeter, ratchets, FLS2 fuzz, SCL/MTS-ESP)\n");
+    printf("PASS: test_seq_engine (multi-instance, 1024-step polymeter, ratchets, micro_ticks, swing, FLS2 fuzz, SCL/MTS-ESP)\n");
     return 0;
 }
