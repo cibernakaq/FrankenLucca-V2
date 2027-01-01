@@ -82,3 +82,13 @@
   - J. Pressing, *"Nonlinear Maps as Generators of Musical Design,"* *Computer Music Journal*, vol. 12, no. 2, pp. 35–46, 1988.
 - **Model:** One-dimensional logistic map $x_{n+1} = r x_n (1 - x_n)$ with $r \in [3.57, 3.999]$, 32-step transient warm-up, mapping $x_n$ and velocity $|x_n - x_{n-1}|$ to density-gated pitch, velocity, probability, ratchet, and optional sanitized parameter lock.
 - **Stability / Guards:** Extinction/fixed-point guard perturbs $x_n$ out of `(0, 0.001)` or `(0.999, 1.0)`; all parameter locks validated finite via `fl_param_from_normalized`.
+
+## 11. Wave M1–M3 Clean-Room Macro Arranger (`fl_macro_arranger`) & Extended Kernels
+- **Strict Clean-Room Boundary:** Zero code from any third-party GPL sequencer shell. Only the 9 `ORIGINAL_SOLO_AUTHORED` `fl_orig/seq/*.h` kernels (relicensed to `Apache-2.0`) plus peer-reviewed literature below:
+  - **Hierarchical Musical Form (`WORK/FORM`):** F. Lerdahl & R. Jackendoff, *A Generative Theory of Tonal Music (GTTM)*, MIT Press, 1983 (`AB`, `ABA`, `AABA`, `ABAC`, `Rondo ABACA`, `Sonata`, `Progressive Build`, custom `FORM` blueprints up to `16` sections × `64` bars).
+  - **Recursive Tonal Harmony (`PCFG`):** M. Rohrmeier, *"Towards a Generative Syntax of Tonal Harmony,"* *J. Math. & Music*, vol. 5, no. 1, 2011 (`T → T D`, `D → S D`, secondary dominants with bounded recursion depth `3`).
+  - **Tension Arcs (`SPEAC`):** D. Cope, *Experiments in Musical Intelligence*, A-R Editions, 1987–2005 (`STMT`, `EXT`, `ANT`, `CLMX`, `CONS` mapped onto continuous tension curves `LINEAR`, `ARCH`, `RAMP_UP`, `RAMP_DOWN`, `WAVE`).
+  - **Cadential Anticipation Fill (`ITPRA`):** D. Huron, *Sweet Anticipation*, MIT Press, 2006 (automatic cadential `FILL` flag asserted on final bar `bars - 1` of each section when enabled).
+  - **Multi-Agent Density Allocation:** A. Eigenfeldt & P. Pasquier, *"Negotiated Content: Generative Soundscape Composition by Autonomous Musical Agents,"* *Proc. ICCC*, 2010–2013 (role-aware 8-track mask invariant ensuring `>= 1` active track).
+  - **Temporal Canons & Live Polymetry:** K. Gann, *The Music of Conlon Nancarrow*, 1995; S. Reich, *Music as a Gradual Process*, 1968 (`4` independent Q16 playheads with `10` ratios incl. `4:5`, `5:4`, `√2`, `φ` and `drift_pct`).
+  - **Academic & Frontier Generators (`15..24`):** Assayag & Dubnov (2004) Factor Oracle, Raphael & Stoddard (2004) HMM Viterbi, Schillinger (1941), Hawkes (1971, stability `α/β < 1`), Xenakis (1992) Weibull/Cauchy, Voss & Clarke (1975) `1/f`, Mouret & Clune (2015) MAP-Elites `6×6`, Abrams & Strogatz (2004) Kuramoto Chimera + Izhikevich (2003), Hilbert (1891) `d2xy`, Haus & Sametti (1991) Petri Net.

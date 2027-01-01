@@ -40,4 +40,10 @@ int fl_gen_run_acad_markov(fl_seq_t *seq, uint32_t track, const fl_gen_config_t 
 int fl_gen_run_acad_lsystem(fl_seq_t *seq, uint32_t track, const fl_gen_config_t *cfg);
 int fl_gen_run_frontier_chaos(fl_seq_t *seq, uint32_t track, const fl_gen_config_t *cfg);
 
+/* Wave M1 ported academic & frontier extensions */
+int  fl_gen_run_acad_ext(fl_seq_t *seq, uint32_t track, const fl_gen_config_t *cfg);
+int  fl_gen_run_frontier_ext(fl_seq_t *seq, uint32_t track, const fl_gen_config_t *cfg);
+void fl_pcfg_expand(uint8_t sym, uint8_t depth, uint8_t sec_dom_pct, uint32_t *rng,
+                    uint8_t *out, uint32_t *cnt, uint32_t max_out);
+
 #endif /* FL_V2_GEN_INTERNAL_H */

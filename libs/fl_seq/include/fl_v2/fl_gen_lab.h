@@ -44,6 +44,16 @@ typedef enum fl_gen_algo {
     FL_GEN_ALGO_XRONO           = 12, /* Xronomorph / 64-bit Aksak */
     FL_GEN_ALGO_SERIS           = 13, /* 12-tone Serial P/I/R/RI */
     FL_GEN_ALGO_MORPH           = 14, /* 1D Optimal Transport rhythm morph */
+    FL_GEN_ALGO_VITER           = 15, /* HMM Viterbi harmonic decoding */
+    FL_GEN_ALGO_PCFG            = 16, /* Rohrmeier (2011) PCFG tonal syntax */
+    FL_GEN_ALGO_SCHIL           = 17, /* Schillinger interference resultants */
+    FL_GEN_ALGO_HAWKS           = 18, /* Hawkes self-exciting point process */
+    FL_GEN_ALGO_XENAK           = 19, /* Xenakis Weibull IOI + Cauchy cloud */
+    FL_GEN_ALGO_VOSS1F          = 20, /* Voss-McCartney 1/f melodic contour */
+    FL_GEN_ALGO_MAPEL           = 21, /* MAP-Elites 6x6 quality-diversity */
+    FL_GEN_ALGO_CHIMR           = 22, /* Kuramoto Chimera + Izhikevich SNN */
+    FL_GEN_ALGO_HILBR           = 23, /* Hilbert curve d2xy Tonnetz walk */
+    FL_GEN_ALGO_PETRI           = 24, /* Concurrent 12-place Petri Net */
     FL_GEN_ALGO_COUNT
 } fl_gen_algo_t;
 

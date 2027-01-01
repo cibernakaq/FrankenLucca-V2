@@ -128,13 +128,39 @@ static int test_touch_interactions(void)
         fprintf(stderr, "FAIL: FX DRY mode tap\n"); ok = 0; goto done;
     }
 
-    /* SEQ tab: toggle Step 0 & PLAY */
+    /* SEQ tab: toggle Step 0 & PLAY (moved to x=130..212 after PAT/WORK toggle) */
     fl_ui_set_page(ui, FL_UI_PAGE_SEQ);
     fl_ui_build_frame(ui, core, seq, list);
     (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 60.0f, 260.0f);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 80.0f, 158.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 171.0f, 158.0f);
     if (!fl_seq_get_step(seq, 0u, 0u, &st) || !st.active || !fl_seq_is_playing(seq)) {
         fprintf(stderr, "FAIL: SEQ step/play tap\n"); ok = 0; goto done;
+    }
+
+    /* SEQ tab -> WORK/FORM Macro Arranger sub-view coverage */
+    {
+        fl_macro_arranger_t *arr = fl_macro_arranger_create(UI_SR, 0x4242u);
+        if (arr != NULL) {
+            (void)fl_macro_arranger_load_form_preset(
+                arr, FL_ARR_FORM_ABA, 120.0f, 0u, FL_GEN_SCALE_MINOR_NATURAL, 0x4242u);
+            (void)fl_macro_arranger_compose(arr);
+            fl_ui_attach_arranger(ui, arr);
+            if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 96.0f, 158.0f)) {
+                fprintf(stderr, "FAIL: WORK sub-view toggle tap\n");
+                fl_ui_attach_arranger(ui, NULL);
+                fl_macro_arranger_destroy(arr);
+                ok = 0; goto done;
+            }
+            fl_ui_build_frame(ui, core, seq, list);
+            if (!check_list_valid(list)) {
+                fprintf(stderr, "FAIL: WORK sub-view invalid cmd list\n");
+                fl_ui_attach_arranger(ui, NULL);
+                fl_macro_arranger_destroy(arr);
+                ok = 0; goto done;
+            }
+            fl_ui_attach_arranger(ui, NULL);
+            fl_macro_arranger_destroy(arr);
+        }
     }
 
     /* SYS tab: pick DAYLIGHT palette (index 3) */

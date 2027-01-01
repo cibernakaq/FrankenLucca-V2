@@ -9,8 +9,10 @@
 #define FLS2_HEADER_SIZE  16u
 #define FLS2_VERSION_V1   1u
 #define FLS2_VERSION_V2   2u
-#define FLS2_VERSION      3u
+#define FLS2_VERSION_V3   3u
+#define FLS2_VERSION      4u
 #define FLS2_TRACK_META   8u
+#define FLS2_TRACK_META4  16u
 #define FLS2_STEP_REC_V1  20u
 #define FLS2_STEP_REC     21u
 #define FLS2_V12_TRACKS   4u
@@ -100,7 +102,7 @@ size_t fl_seq_save_tlv(const fl_seq_t *seq, uint8_t *buf, size_t capacity)
         }
     }
 
-    payload_len = 16u + (size_t)FL_SEQ_MAX_TRACKS * FLS2_TRACK_META +
+    payload_len = 16u + (size_t)FL_SEQ_MAX_TRACKS * FLS2_TRACK_META4 +
                   (size_t)active_records * FLS2_STEP_REC;
     total_len = FLS2_HEADER_SIZE + payload_len;
     if (buf == NULL || capacity < total_len) {
@@ -113,7 +115,7 @@ size_t fl_seq_save_tlv(const fl_seq_t *seq, uint8_t *buf, size_t capacity)
     fls2_w32(buf + off, seq->rng_seed); off += 4u;
     fls2_w32(buf + off, active_records); off += 4u;
 
-    /* Track metadata (4 x 8 B) */
+    /* Track metadata (8 x 16 B in FLS2 v4) */
     for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
         const fl_seq_track_t *tr = &seq->tracks[t];
         fls2_w16(buf + off, (uint16_t)tr->length); off += 2u;
@@ -122,6 +124,12 @@ size_t fl_seq_save_tlv(const fl_seq_t *seq, uint8_t *buf, size_t capacity)
         buf[off++] = tr->clock_div;
         buf[off++] = tr->muted;
         buf[off++] = (uint8_t)tr->transpose;
+        buf[off++] = tr->direction;
+        buf[off++] = tr->aksak_mode;
+        buf[off++] = (uint8_t)tr->vel_bias;
+        fls2_w16(buf + off, tr->loop_start); off += 2u;
+        fls2_w16(buf + off, tr->loop_len); off += 2u;
+        buf[off++] = 0u;
         buf[off++] = 0u;
     }
 
@@ -174,7 +182,8 @@ fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len)
         return FL_TLV_ERR_BAD_MAGIC;
     }
     ver = fls2_r32(buf + 4u);
-    if (ver != FLS2_VERSION_V1 && ver != FLS2_VERSION_V2 && ver != FLS2_VERSION) {
+    if (ver != FLS2_VERSION_V1 && ver != FLS2_VERSION_V2 &&
+        ver != FLS2_VERSION_V3 && ver != FLS2_VERSION) {
         return FL_TLV_ERR_UNSUPPORTED_VERSION;
     }
     payload_len = fls2_r32(buf + 8u);
@@ -188,8 +197,9 @@ fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len)
     }
 
     {
-        uint32_t file_tracks = (ver == FLS2_VERSION) ? FL_SEQ_MAX_TRACKS : FLS2_V12_TRACKS;
-        min_payload = 16u + (size_t)file_tracks * FLS2_TRACK_META;
+        uint32_t file_tracks = (ver >= FLS2_VERSION_V3) ? FL_SEQ_MAX_TRACKS : FLS2_V12_TRACKS;
+        size_t trk_meta_sz = (ver >= FLS2_VERSION) ? FLS2_TRACK_META4 : FLS2_TRACK_META;
+        min_payload = 16u + (size_t)file_tracks * trk_meta_sz;
         if ((size_t)payload_len < min_payload) {
             return FL_TLV_ERR_TRUNCATED;
         }
@@ -224,10 +234,26 @@ fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len)
             uint8_t div = buf[off + 4u];
             uint8_t muted = buf[off + 5u];
             int8_t trans = (int8_t)buf[off + 6u];
-            off += FLS2_TRACK_META;
+            uint8_t dir = 0u, aksak = 0u;
+            int8_t vbias = 0;
+            uint16_t lstart = 0u, llen = 0u;
+            if (ver >= FLS2_VERSION) {
+                dir = buf[off + 7u];
+                aksak = buf[off + 8u];
+                vbias = (int8_t)buf[off + 9u];
+                lstart = fls2_r16(buf + off + 10u);
+                llen = fls2_r16(buf + off + 12u);
+                off += FLS2_TRACK_META4;
+            } else {
+                off += FLS2_TRACK_META;
+            }
             if (tlen == 0u || tlen > FL_SEQ_MAX_STEPS || ch >= 16u ||
                 mul == 0u || mul > 16u || div == 0u || div > 16u ||
-                trans < -48 || trans > 48) {
+                trans < -48 || trans > 48 ||
+                dir >= (uint8_t)FL_SEQ_DIR_COUNT ||
+                aksak >= (uint8_t)FL_AKSAK_COUNT ||
+                vbias < -64 || vbias > 64 ||
+                lstart >= FL_SEQ_MAX_STEPS || llen > FL_SEQ_MAX_STEPS) {
                 return FL_TLV_ERR_OUT_OF_RANGE;
             }
             seq->tracks[t].length = (uint32_t)tlen;
@@ -236,6 +262,11 @@ fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len)
             seq->tracks[t].clock_div = div;
             seq->tracks[t].muted = muted ? 1u : 0u;
             seq->tracks[t].transpose = trans;
+            seq->tracks[t].direction = dir;
+            seq->tracks[t].aksak_mode = aksak;
+            seq->tracks[t].vel_bias = vbias;
+            seq->tracks[t].loop_start = lstart;
+            seq->tracks[t].loop_len = llen;
         }
 
         for (r = 0u; r < rec_count; ++r) {

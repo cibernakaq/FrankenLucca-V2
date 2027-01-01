@@ -419,7 +419,17 @@ static const fl_gen_fn_t s_gen_table[FL_GEN_ALGO_COUNT] = {
     fl_gen_generate_priority,
     fl_gen_generate_priority,
     fl_gen_generate_priority,
-    fl_gen_generate_priority
+    fl_gen_generate_priority,
+    fl_gen_run_acad_ext,     /* 15: VITER */
+    fl_gen_run_acad_ext,     /* 16: PCFG */
+    fl_gen_run_acad_ext,     /* 17: SCHIL */
+    fl_gen_run_acad_ext,     /* 18: HAWKS */
+    fl_gen_run_acad_ext,     /* 19: XENAK */
+    fl_gen_run_acad_ext,     /* 20: VOSS1F */
+    fl_gen_run_frontier_ext, /* 21: MAPEL */
+    fl_gen_run_frontier_ext, /* 22: CHIMR */
+    fl_gen_run_frontier_ext, /* 23: HILBR */
+    fl_gen_run_frontier_ext  /* 24: PETRI */
 };
 
 static const fl_edit_fn_t s_edit_table[FL_GEN_EDIT_COUNT] = {

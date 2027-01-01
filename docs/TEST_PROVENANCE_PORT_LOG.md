@@ -26,3 +26,5 @@
 | `P2` | `tests/test_userdsp_3abi.cpp` | `tests/test_userdsp_3abi.cpp` | `fl_dsp_common.h` zero-libm math & safety bounds test | 2026-12-31 |
 | `QA-3` | `tests/test_engines_*.c` (consolidated clean-room harness) | `tests/test_engines_qa3_regression.c` | All 57 non-Red-List engines + Dual-Engine Morph + Mutate/Undo/A-B + 8-track scaling | 2026-12-31 |
 | `QA-3` | `tools/calibrate_preset_loudness.py` | `tools/calibrate_preset_loudness.py` | ITU-R BS.1770-4 loudness trim calculator & audit wrapper | 2026-12-31 |
+| `M5` | `tests/` clean-room harness | `tests/test_seq_live_polymetric.c` | All 9 ported seq kernels, 25 GEN LAB algos, live modes & FLS2 v4 round-trip | 2026-12-31 |
+| `M5` | `tests/` clean-room harness | `tests/test_macro_arranger.c` | Macro Arranger WORK/FORM 7 forms, blueprint, RT, 1024-step, SMF & FLA2 TLV | 2026-12-31 |

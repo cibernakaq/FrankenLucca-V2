@@ -197,6 +197,11 @@ void fl_ui_set_palette(fl_ui_t *ui, fl_ui_palette_t pal)
 }
 fl_ui_palette_t fl_ui_get_palette(const fl_ui_t *ui) { return ui ? ui->palette : FL_UI_PAL_FREAK; }
 
+void fl_ui_attach_arranger(fl_ui_t *ui, fl_macro_arranger_t *arr)
+{
+    if (ui != NULL) { ui->arr = arr; }
+}
+
 void fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode)
 {
     if (ui != NULL && (int)mode >= 0 && mode < FL_UI_VIS_COUNT) { ui->vis_mode = mode; }
@@ -575,6 +580,33 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
         case FL_HIT_SYS_FOLLOW:
             ui->route_follow = ui->route_follow ? 0u : 1u;
             fl_core_set_route_follow(core, ui->route_follow);
+            return 1;
+        case FL_HIT_SEQ_SUBVIEW:
+            ui->seq_subview = (uint8_t)(h->arg0 ? 1u : 0u);
+            return 1;
+        case FL_HIT_ARR_FORM:
+            ui->arr_form_idx = (uint8_t)(h->arg0 % 7u);
+            if (ui->arr != NULL) {
+                float bpm = (seq != NULL) ? fl_seq_get_bpm(seq) : fl_core_get_param(core, FL_PARAM_BPM);
+                (void)fl_macro_arranger_load_form_preset(
+                    ui->arr, (fl_arr_form_preset_t)ui->arr_form_idx, bpm, 0u, FL_GEN_SCALE_MINOR_NATURAL, 0x464C5632u);
+                (void)fl_macro_arranger_compose(ui->arr);
+            }
+            return 1;
+        case FL_HIT_ARR_PLAY:
+            if (ui->arr != NULL) {
+                fl_macro_arranger_set_playing(ui->arr, fl_macro_arranger_is_playing(ui->arr) ? 0 : 1, core);
+            }
+            return 1;
+        case FL_HIT_ARR_TO1024:
+            if (ui->arr != NULL && seq != NULL) {
+                (void)fl_macro_arranger_render_to_seq(ui->arr, seq);
+            }
+            return 1;
+        case FL_HIT_ARR_SEC:
+            if (ui->arr != NULL) {
+                (void)fl_macro_arranger_jump_section(ui->arr, h->arg0, core);
+            }
             return 1;
         case FL_HIT_KNOB_CARD: {
             fl_param_id_t pid = fl_ui_knob_param(ui, h->arg0);

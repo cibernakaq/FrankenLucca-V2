@@ -247,6 +247,25 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_engines_qa3_regression COMMAND test_engines_qa3_regression)
 
+# Wave M5: 9 ported solo-authored seq kernels + 25 algos + live modes + Macro Arranger (WORK/FORM).
+add_executable(test_seq_live_polymetric
+    test_seq_live_polymetric.c
+)
+target_link_libraries(test_seq_live_polymetric PRIVATE fl::seq fl::core fl::hal fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_seq_live_polymetric PRIVATE m)
+endif()
+add_test(NAME test_seq_live_polymetric COMMAND test_seq_live_polymetric)
+
+add_executable(test_macro_arranger
+    test_macro_arranger.c
+)
+target_link_libraries(test_macro_arranger PRIVATE fl::seq fl::core fl::hal fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_macro_arranger PRIVATE m)
+endif()
+add_test(NAME test_macro_arranger COMMAND test_macro_arranger)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

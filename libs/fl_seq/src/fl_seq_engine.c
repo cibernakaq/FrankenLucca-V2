@@ -30,7 +30,9 @@ static void fl_rng_seed(fl_seq_t *seq, uint32_t seed)
     seq->rng_state[3] = fl_splitmix32(&sm);
 }
 
-static float fl_rng_unit_f(fl_seq_t *seq)
+extern uint32_t fl_seq_live_advance_step(fl_seq_track_t *tr, uint32_t rand_u32, int *wrapped);
+
+static uint32_t fl_rng_next_u32(fl_seq_t *seq)
 {
     uint32_t *s = seq->rng_state;
     uint32_t result = s[0] + s[3];
@@ -41,7 +43,12 @@ static float fl_rng_unit_f(fl_seq_t *seq)
     s[0] ^= s[3];
     s[2] ^= t;
     s[3] = fl_rotl32(s[3], 11u);
-    return (float)(result >> 8u) * (1.0f / 16777216.0f);
+    return result;
+}
+
+static float fl_rng_unit_f(fl_seq_t *seq)
+{
+    return (float)(fl_rng_next_u32(seq) >> 8u) * (1.0f / 16777216.0f);
 }
 
 static float fl_seq_clampf(float v, float lo, float hi, float fallback)
@@ -221,9 +228,18 @@ static void fl_fire_step(fl_seq_t *seq, fl_core_t *core, uint32_t track_idx,
         tr->last_step_fired = 0u;
         return;
     }
-    if (st->probability < 1.0f && fl_rng_unit_f(seq) > st->probability) {
-        tr->last_step_fired = 0u;
-        return;
+    {
+        float ps = (tr->prob_scale > 0.0f || tr->prob_scale == 0.0f) && isfinite(tr->prob_scale)
+            ? tr->prob_scale : 1.0f;
+        float eff_prob = st->probability * ps;
+        if (eff_prob <= 0.0f) {
+            tr->last_step_fired = 0u;
+            return;
+        }
+        if (eff_prob < 1.0f && fl_rng_unit_f(seq) > eff_prob) {
+            tr->last_step_fired = 0u;
+            return;
+        }
     }
     tr->last_step_fired = 1u;
 
@@ -234,12 +250,24 @@ static void fl_fire_step(fl_seq_t *seq, fl_core_t *core, uint32_t track_idx,
     }
 
     note_i = (int)st->note + (int)tr->transpose;
+    if (seq->chord_cond.enabled) {
+        note_i = fl_ccond_apply(&seq->chord_cond, track_idx, note_i);
+    }
     if (note_i < 0) { note_i = 0; }
     if (note_i > 127) { note_i = 127; }
     note = (uint8_t)note_i;
-    vel = (st->velocity > 0u) ? (uint8_t)(st->velocity & 0x7Fu) : 100u;
+    {
+        int vel_i = (st->velocity > 0u ? (int)st->velocity : 100) + (int)tr->vel_bias;
+        if (vel_i < 1) { vel_i = 1; }
+        if (vel_i > 127) { vel_i = 127; }
+        vel = (uint8_t)vel_i;
+    }
     ratch = (st->ratchet >= 1u && st->ratchet <= FL_SEQ_MAX_RATCHET) ? st->ratchet : 1u;
-    gate_frac = (double)(st->gate_pct >= 1u && st->gate_pct <= 100u ? st->gate_pct : 50u) * 0.01;
+    {
+        float gs = (isfinite(tr->gate_scale) && tr->gate_scale >= 0.25f) ? tr->gate_scale : 1.0f;
+        gate_frac = (double)(st->gate_pct >= 1u && st->gate_pct <= 100u ? st->gate_pct : 50u) * 0.01 * (double)gs;
+        if (gate_frac > 1.95) { gate_frac = 1.95; }
+    }
     sub_len = (uint64_t)(step_samples / (double)ratch);
     if (sub_len < 8u) { sub_len = 8u; }
     gate_len = (uint64_t)((double)sub_len * gate_frac);
@@ -281,6 +309,8 @@ void fl_seq_reset(fl_seq_t *seq, uint32_t seed)
         return;
     }
     fl_rng_seed(seq, seed);
+    fl_canon_lane_reset(&seq->canon);
+    fl_ccond_reset(&seq->chord_cond);
     seq->sample_pos = 0u;
     seq->notes_triggered = 0u;
     memset(seq->pending_offs, 0, sizeof(seq->pending_offs));
@@ -298,6 +328,9 @@ void fl_seq_reset(fl_seq_t *seq, uint32_t seed)
             tr->clock_div = 1u;
         }
         tr->midi_channel = (uint8_t)(t & 0x0Fu);
+        tr->prob_scale = 1.0f;
+        tr->gate_scale = 1.0f;
+        tr->ping_rev = 0u;
         tr->cur_step = 0u;
         tr->early_fired_step = -1;
         tr->loop_count = 0u;
@@ -331,6 +364,7 @@ void fl_seq_set_playing(fl_seq_t *seq, int playing, fl_core_t *core)
     }
     if (!playing && seq->playing) {
         fl_flush_pending(seq, core);
+        fl_canon_lane_reset_rt(&seq->canon);
         if (core != NULL) {
             fl_core_all_notes_off(core);
         }
@@ -530,11 +564,15 @@ void fl_seq_process_block(fl_seq_t *seq, fl_core_t *core, uint32_t frames)
                 uint64_t fire_sample = seq->sample_pos + (uint64_t)(tr->step_accum_samples + 0.5);
                 uint32_t step_idx = tr->cur_step % tr->length;
                 const fl_seq_step_t *st = &tr->steps[step_idx];
-                double next_dur = base_step;
-                if ((step_idx & 1u) == 0u) {
-                    next_dur += eff_swing * base_step;
-                } else {
-                    next_dur -= eff_swing * base_step;
+                double next_dur = (tr->aksak_mode != FL_AKSAK_OFF)
+                    ? (double)fl_aksak_step_len_for_mode(tr->aksak_mode, step_idx, (uint32_t)base_step)
+                    : base_step;
+                if (tr->aksak_mode == FL_AKSAK_OFF) {
+                    if ((step_idx & 1u) == 0u) {
+                        next_dur += eff_swing * base_step;
+                    } else {
+                        next_dur -= eff_swing * base_step;
+                    }
                 }
                 if (next_dur < 16.0) { next_dur = 16.0; }
 
@@ -553,9 +591,13 @@ void fl_seq_process_block(fl_seq_t *seq, fl_core_t *core, uint32_t frames)
                 }
 
                 {
-                    uint32_t next_step = (step_idx + 1u) % tr->length;
-                    if (next_step == 0u) {
+                    int wrapped = 0;
+                    uint32_t next_step = fl_seq_live_advance_step(tr, fl_rng_next_u32(seq), &wrapped);
+                    if (wrapped) {
                         tr->loop_count++;
+                        if (t == 0u && seq->chord_cond.enabled) {
+                            fl_ccond_eval_bar(&seq->chord_cond, tr->loop_count);
+                        }
                     }
                     tr->cur_step = next_step;
                 }

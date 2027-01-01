@@ -47,7 +47,12 @@ typedef enum fl_ui_hit_kind {
     FL_HIT_SYS_PAL     = 20,
     FL_HIT_SYS_TUNING  = 21,
     FL_HIT_SYS_FOLLOW  = 22,
-    FL_HIT_KNOB_CARD   = 23
+    FL_HIT_KNOB_CARD   = 23,
+    FL_HIT_SEQ_SUBVIEW = 24,
+    FL_HIT_ARR_FORM    = 25,
+    FL_HIT_ARR_PLAY    = 26,
+    FL_HIT_ARR_TO1024  = 27,
+    FL_HIT_ARR_SEC     = 28
 } fl_ui_hit_kind_t;
 
 typedef struct fl_ui_hit {
@@ -69,7 +74,10 @@ struct fl_ui {
     uint8_t          prst_family;
     uint8_t          tuning_preset;
     uint8_t          route_follow;
-    uint8_t          rsv;
+    uint8_t          seq_subview;     /* 0 = PAT, 1 = WORK/FORM */
+    uint8_t          arr_form_idx;
+    uint8_t          rsv[3];
+    fl_macro_arranger_t *arr;
     uint32_t         prst_scroll;
     uint32_t         active_preset_id;
     uint16_t         active_drag_kind;
@@ -122,6 +130,8 @@ void fl_ui_render_fx(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                      const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 void fl_ui_render_seq(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                       const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_render_arranger(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 void fl_ui_render_presets(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,

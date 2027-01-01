@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_macro_arranger.h"
 #include "fl_v2/fl_seq.h"
 
 #ifdef __cplusplus
@@ -115,6 +116,9 @@ int  fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
 /* enc_idx 0..7 = E1..E8 under-screen encoders; 8..11 = Q1..Q4 Live Quad. */
 void fl_ui_encoder(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
                    uint32_t enc_idx, int32_t detents, int fine_mode);
+
+/* Optional non-owning pointer to Macro Arranger for PG 6 WORK/FORM sub-view. */
+void fl_ui_attach_arranger(fl_ui_t *ui, fl_macro_arranger_t *arr);
 
 /* Optional clean-room software RGBA8888 fallback rasterizer (zero malloc). */
 void fl_ui_rasterize_rgba8888(const fl_ui_cmd_list_t *list, uint8_t *rgba_out,

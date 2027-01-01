@@ -1,12 +1,20 @@
 # SPDX-License-Identifier: Apache-2.0
 add_library(fl_seq STATIC
     src/fl_seq_engine.c
+    src/fl_seq_live.c
     src/fl_seq_tlv.c
+    src/fl_seq_kernels.c
     src/fl_midi_player.c
     src/fl_gen_rhythm.c
     src/fl_gen_harmony.c
     src/fl_gen_frontier.c
     src/fl_gen_priority.c
+    src/fl_gen_editor.c
+    src/fl_gen_acad_ext.c
+    src/fl_gen_frontier_ext.c
+    src/fl_macro_arranger.c
+    src/fl_macro_arranger_render.c
+    src/fl_macro_arranger_tlv.c
 )
 add_library(fl::seq ALIAS fl_seq)
 

@@ -156,24 +156,36 @@ void fl_ui_render_seq(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     int playing = (seq != NULL) && fl_seq_is_playing(seq);
     int fill_on = (seq != NULL) && fl_seq_get_fill(seq);
     uint32_t s, a;
+    if (ui->seq_subview != 0u) {
+        fl_ui_render_arranger(ui, core, seq, c, l);
+        return;
+    }
     (void)core;
 
-    fl_ui_emit_rect(l, 12.0f, 140.0f, 134.0f, 36.0f, 6.0f, playing ? c->warn : c->accent);
-    fl_ui_emit_text(l, 79.0f, 152.0f, 12.0f, FL_UI_ALIGN_CENTER, c->bg, playing ? "STOP" : "PLAY");
-    fl_ui_add_hit(ui, 12.0f, 140.0f, 134.0f, 36.0f, FL_HIT_SEQ_PLAY, 0u, 0u);
+    fl_ui_emit_rect(l, 12.0f, 140.0f, 52.0f, 36.0f, 5.0f, c->accent);
+    fl_ui_emit_text(l, 38.0f, 152.0f, 10.0f, FL_UI_ALIGN_CENTER, c->bg, "PAT");
+    fl_ui_add_hit(ui, 12.0f, 140.0f, 52.0f, 36.0f, FL_HIT_SEQ_SUBVIEW, 0u, 0u);
+
+    fl_ui_emit_rect(l, 68.0f, 140.0f, 56.0f, 36.0f, 5.0f, c->card);
+    fl_ui_emit_text(l, 96.0f, 152.0f, 10.0f, FL_UI_ALIGN_CENTER, c->text, "WORK");
+    fl_ui_add_hit(ui, 68.0f, 140.0f, 56.0f, 36.0f, FL_HIT_SEQ_SUBVIEW, 1u, 0u);
+
+    fl_ui_emit_rect(l, 130.0f, 140.0f, 82.0f, 36.0f, 6.0f, playing ? c->warn : c->accent);
+    fl_ui_emit_text(l, 171.0f, 152.0f, 11.0f, FL_UI_ALIGN_CENTER, c->bg, playing ? "STOP" : "PLAY");
+    fl_ui_add_hit(ui, 130.0f, 140.0f, 82.0f, 36.0f, FL_HIT_SEQ_PLAY, 0u, 0u);
 
     for (a = 0u; a < 5u; ++a) {
-        float ax = 158.0f + (float)a * 116.0f;
+        float ax = 220.0f + (float)a * 102.0f;
         int act = (ui->gen_algo == a);
-        fl_ui_emit_rect(l, ax, 142.0f, 108.0f, 32.0f, 5.0f, act ? c->accent : c->card);
-        fl_ui_emit_text(l, ax + 54.0f, 153.0f, 10.0f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text,
+        fl_ui_emit_rect(l, ax, 142.0f, 94.0f, 32.0f, 5.0f, act ? c->accent : c->card);
+        fl_ui_emit_text(l, ax + 47.0f, 153.0f, 9.5f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text,
                         k_gen_labels[a]);
-        fl_ui_add_hit(ui, ax, 142.0f, 108.0f, 32.0f, FL_HIT_GEN_ALGO, (uint16_t)a, 0u);
+        fl_ui_add_hit(ui, ax, 142.0f, 94.0f, 32.0f, FL_HIT_GEN_ALGO, (uint16_t)a, 0u);
     }
 
     fl_ui_emit_rect(l, 742.0f, 140.0f, 70.0f, 36.0f, 6.0f, fill_on ? c->warn : c->card);
     fl_ui_emit_text(l, 777.0f, 152.0f, 10.0f, FL_UI_ALIGN_CENTER, fill_on ? c->bg : c->text, "FILL");
-    fl_ui_emit_text(l, 728.0f, 153.0f, 9.0f, FL_UI_ALIGN_RIGHT, c->text_dim, "8T/15G");
+    fl_ui_emit_text(l, 736.0f, 153.0f, 8.5f, FL_UI_ALIGN_RIGHT, c->text_dim, "8T/25G");
 
     fl_ui_emit_rect(l, 822.0f, 140.0f, 126.0f, 36.0f, 6.0f, c->accent2);
     fl_ui_emit_text(l, 885.0f, 152.0f, 11.0f, FL_UI_ALIGN_CENTER, c->bg, "GEN LAB");

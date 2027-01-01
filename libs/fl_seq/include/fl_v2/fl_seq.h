@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_seq_kernels.h"
 #include "fl_v2/fl_tlv.h"
 
 #ifdef __cplusplus
@@ -85,6 +86,14 @@ typedef struct fl_seq_pending_micro {
     uint8_t  rsv[3];
 } fl_seq_pending_micro_t;
 
+typedef enum fl_seq_dir {
+    FL_SEQ_DIR_FWD      = 0,
+    FL_SEQ_DIR_REV      = 1,
+    FL_SEQ_DIR_PINGPONG = 2,
+    FL_SEQ_DIR_RANDOM   = 3,
+    FL_SEQ_DIR_COUNT    = 4
+} fl_seq_dir_t;
+
 typedef struct fl_seq_track {
     uint32_t      length;             /* [1..1024] */
     uint8_t       midi_channel;       /* [0..15] */
@@ -93,7 +102,14 @@ typedef struct fl_seq_track {
     uint8_t       muted;              /* 0 or 1 */
     int8_t        transpose;          /* [-48..+48] */
     uint8_t       last_step_fired;
-    uint8_t       rsv[2];
+    uint8_t       direction;          /* fl_seq_dir_t [0..3] */
+    uint8_t       aksak_mode;         /* FL_AKSAK_* [0..7] */
+    uint8_t       ping_rev;           /* ping-pong bounce state */
+    int8_t        vel_bias;           /* live velocity offset [-64..+64] */
+    uint16_t      loop_start;         /* live stutter window start [0..1023] */
+    uint16_t      loop_len;           /* live stutter window len (0 = full track) */
+    float         prob_scale;         /* live probability multiplier [0..2], default 1.0 */
+    float         gate_scale;         /* live gate multiplier [0.25..2.0], default 1.0 */
     uint32_t      loop_count;
     uint32_t      cur_step;
     int32_t       early_fired_step;   /* -1 if none, else step idx fired early via micro_ticks < 0 */
@@ -112,6 +128,8 @@ typedef struct fl_seq {
     uint32_t                 rng_state[4];     /* per-instance xoshiro128+ */
     uint64_t                 sample_pos;
     uint64_t                 notes_triggered;
+    fl_canon_lane_t          canon;
+    fl_chord_cond_t          chord_cond;
     fl_seq_track_t           tracks[FL_SEQ_MAX_TRACKS];
     fl_seq_pending_off_t     pending_offs[FL_SEQ_MAX_PENDING_OFFS];
     fl_seq_pending_ratchet_t pending_ratchets[FL_SEQ_MAX_PENDING_RATCH];
@@ -137,6 +155,14 @@ int       fl_seq_set_track_length(fl_seq_t *seq, uint32_t track, uint32_t length
 int       fl_seq_set_track_clock(fl_seq_t *seq, uint32_t track, uint8_t mul, uint8_t div);
 int       fl_seq_set_track_mute(fl_seq_t *seq, uint32_t track, int muted);
 int       fl_seq_set_track_transpose(fl_seq_t *seq, uint32_t track, int8_t semitones);
+int       fl_seq_set_track_dir(fl_seq_t *seq, uint32_t track, fl_seq_dir_t dir);
+int       fl_seq_set_track_aksak(fl_seq_t *seq, uint32_t track, uint8_t aksak_mode);
+int       fl_seq_set_track_loop(fl_seq_t *seq, uint32_t track, uint16_t start, uint16_t len);
+int       fl_seq_set_track_live_bias(fl_seq_t *seq, uint32_t track, int8_t vel_bias,
+                                     float prob_scale, float gate_scale);
+int       fl_seq_set_chord_cond(fl_seq_t *seq, const fl_chord_cond_t *cc);
+int       fl_seq_set_canon_lane(fl_seq_t *seq, const fl_canon_lane_t *canon);
+const char *fl_seq_dir_name(fl_seq_dir_t dir);
 int       fl_seq_set_step(fl_seq_t *seq, uint32_t track, uint32_t step, const fl_seq_step_t *data);
 int       fl_seq_get_step(const fl_seq_t *seq, uint32_t track, uint32_t step, fl_seq_step_t *out);
 void      fl_seq_clear_track(fl_seq_t *seq, uint32_t track);
