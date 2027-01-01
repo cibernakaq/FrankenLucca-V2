@@ -103,7 +103,7 @@ def main() -> int:
         if not path.is_file():
             continue
         rel = path.relative_to(root)
-        if any(part in SKIP_DIRS for part in rel.parts):
+        if any(part in SKIP_DIRS or part.startswith("build-") for part in rel.parts):
             continue
         if path.suffix.lower() not in SCANNED_EXTS:
             continue

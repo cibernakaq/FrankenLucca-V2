@@ -19,6 +19,8 @@ typedef struct fl_symp_sitar_voice {
     float symp_y2[4];
     float drone_ph;
     float exc_env;
+    float out_dc_x[2];
+    float out_dc_y[2];
     uint32_t rng;
 } fl_symp_sitar_voice_t;
 
@@ -165,10 +167,16 @@ static void sit_render(void *state, const void *shared,
         }
 
         {
-            float sl = tanhf((dc * 0.85f + symp_l * m3 + drone) * vel * 1.35f) * 0.72f;
-            float sr_out = tanhf((dc * 0.85f + symp_r * m3 + drone) * vel * 1.35f) * 0.72f;
-            out_l[i] = isfinite(sl) ? sl : 0.0f;
-            out_r[i] = isfinite(sr_out) ? sr_out : 0.0f;
+            float raw_l = tanhf((dc * 0.85f + symp_l * m3 + drone) * vel * 1.35f) * 0.72f;
+            float raw_r = tanhf((dc * 0.85f + symp_r * m3 + drone) * vel * 1.35f) * 0.72f;
+            float sl = raw_l - v->out_dc_x[0] + 0.997f * v->out_dc_y[0];
+            float sr_out = raw_r - v->out_dc_x[1] + 0.997f * v->out_dc_y[1];
+            v->out_dc_x[0] = raw_l;
+            v->out_dc_y[0] = isfinite(sl) ? sl : 0.0f;
+            v->out_dc_x[1] = raw_r;
+            v->out_dc_y[1] = isfinite(sr_out) ? sr_out : 0.0f;
+            out_l[i] = v->out_dc_y[0];
+            out_r[i] = v->out_dc_y[1];
         }
 
         v->drone_ph += (fc * 0.5f) * inv_sr;

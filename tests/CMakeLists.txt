@@ -142,6 +142,33 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_v2_sprint_a2 COMMAND test_v2_sprint_a2)
 
+add_executable(test_engine_clarity_distortion_qa
+    test_engine_clarity_distortion_qa.c
+)
+target_link_libraries(test_engine_clarity_distortion_qa PRIVATE fl::core fl::engines fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_engine_clarity_distortion_qa PRIVATE m)
+endif()
+add_test(NAME test_engine_clarity_distortion_qa COMMAND test_engine_clarity_distortion_qa)
+
+add_executable(test_preset_diversity_matrix
+    test_preset_diversity_matrix.c
+)
+target_link_libraries(test_preset_diversity_matrix PRIVATE fl::core fl::engines fl::presets fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_preset_diversity_matrix PRIVATE m)
+endif()
+add_test(NAME test_preset_diversity_matrix COMMAND test_preset_diversity_matrix)
+
+add_executable(test_dsp_cpu_bench
+    test_dsp_cpu_bench.c
+)
+target_link_libraries(test_dsp_cpu_bench PRIVATE fl::core fl::engines fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_dsp_cpu_bench PRIVATE m)
+endif()
+add_test(NAME test_dsp_cpu_bench COMMAND test_dsp_cpu_bench)
+
 if(FL_V2_BUILD_WASM_DEMO)
     add_executable(test_wasm_demo_api
         test_wasm_demo_api.c
