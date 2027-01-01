@@ -1,7 +1,7 @@
 {
-  "engineCount": 69,
+  "engineCount": 73,
   "paramCount": 67,
-  "presetCount": 1424,
+  "presetCount": 1504,
   "categories": [
     "Bass",
     "Lead",
@@ -1466,6 +1466,74 @@
         "Warmth"
       ],
       "description": "Clean-room 8-instrument multi-zone Hermite rompler with CC0/SF2/SFZ control-thread loader via fl_audio_io."
+    },
+    {
+      "id": 69,
+      "slug": "wseq",
+      "name": "WSEQ WaveSeq",
+      "family": "Dual-Scene Hybrid",
+      "macros": [
+        "Rate",
+        "XFade",
+        "Wave",
+        "Timbre",
+        "PitchAmt",
+        "Scale",
+        "Steps",
+        "Width"
+      ],
+      "description": "Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre."
+    },
+    {
+      "id": 70,
+      "slug": "slice",
+      "name": "SLICE BeatChop",
+      "family": "Sample & Acoustic",
+      "macros": [
+        "Offset",
+        "Speed",
+        "Decay",
+        "Punch",
+        "Grit",
+        "Reverse",
+        "Repeat",
+        "Width"
+      ],
+      "description": "Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop."
+    },
+    {
+      "id": 71,
+      "slug": "mi_beads",
+      "name": "MI-BEADS Cloud",
+      "family": "Granular & Chaos",
+      "macros": [
+        "Density",
+        "SizeMs",
+        "Texture",
+        "PitchRnd",
+        "Feedbk",
+        "Color",
+        "SeedLock",
+        "Width"
+      ],
+      "description": "Clean-room Roads 2001 polyphonic granular texture cloud with seed lock, pitch drift, freeze, and stereo scatter."
+    },
+    {
+      "id": 72,
+      "slug": "user_dsp",
+      "name": "USER-DSP WASM",
+      "family": "Macro & Modular",
+      "macros": [
+        "Param1",
+        "Param2",
+        "Param3",
+        "Param4",
+        "Ratio",
+        "Fold",
+        "Tone",
+        "Width"
+      ],
+      "description": "Sandboxed fuel-metered WebAssembly (wasm3) user DSP oscillator host with fallback clean FM carrier."
     }
   ],
   "params": [
@@ -1636,7 +1704,7 @@
       "name": "Engine",
       "unit": "enum",
       "min": 0.0,
-      "max": 68.0,
+      "max": 72.0,
       "default": 0.0
     },
     {
@@ -1836,7 +1904,7 @@
       "name": "Engine B",
       "unit": "enum",
       "min": 0.0,
-      "max": 68.0,
+      "max": 72.0,
       "default": 0.0
     },
     {
@@ -14956,6 +15024,726 @@
       "category": "FX/Texture",
       "fxType": 29,
       "name": "RSF Shimmering Memory"
+    },
+    {
+      "id": 1424,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "WSQ Aurora Morph Pad"
+    },
+    {
+      "id": 1425,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "WSQ Berlin Arpeggio"
+    },
+    {
+      "id": 1426,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "WSQ Sub Wave Pulse"
+    },
+    {
+      "id": 1427,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 9,
+      "name": "WSQ Glassy Bell Cycle"
+    },
+    {
+      "id": 1428,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "WSQ Fifth Step Pluck"
+    },
+    {
+      "id": 1429,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "WSQ Cathedral Drift"
+    },
+    {
+      "id": 1430,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 16,
+      "name": "WSQ Metal Sequence FX"
+    },
+    {
+      "id": 1431,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 22,
+      "name": "WSQ Retro Fusion Lead"
+    },
+    {
+      "id": 1432,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "WSQ Electric Organ Seq"
+    },
+    {
+      "id": 1433,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 20,
+      "name": "WSQ Staccato Marimba"
+    },
+    {
+      "id": 1434,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 11,
+      "name": "WSQ Slow Orbit Horizon"
+    },
+    {
+      "id": 1435,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 15,
+      "name": "WSQ Grit Electro Bass"
+    },
+    {
+      "id": 1436,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 25,
+      "name": "WSQ Choir Vowel Cycle"
+    },
+    {
+      "id": 1437,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 21,
+      "name": "WSQ Glitch Pulse Loop"
+    },
+    {
+      "id": 1438,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 10,
+      "name": "WSQ Warm Analog Keys"
+    },
+    {
+      "id": 1439,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 23,
+      "name": "WSQ Bright Trance Riff"
+    },
+    {
+      "id": 1440,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "WSQ Shimmering Wave Bed"
+    },
+    {
+      "id": 1441,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "WSQ Harp Arpeggiation"
+    },
+    {
+      "id": 1442,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 19,
+      "name": "WSQ Stereo Phase Sweeper"
+    },
+    {
+      "id": 1443,
+      "engineId": 69,
+      "engineName": "WSEQ WaveSeq",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 14,
+      "name": "WSQ Punchy Octave Stack"
+    },
+    {
+      "id": 1444,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 14,
+      "name": "SLC Tight Breakbeat 1"
+    },
+    {
+      "id": 1445,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 15,
+      "name": "SLC Crispy LoFi Chop"
+    },
+    {
+      "id": 1446,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 10,
+      "name": "SLC Reverse Transient"
+    },
+    {
+      "id": 1447,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 17,
+      "name": "SLC Stutter Ratchet 2x"
+    },
+    {
+      "id": 1448,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 23,
+      "name": "SLC Jungle Roll 4x"
+    },
+    {
+      "id": 1449,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "SLC Sub Kick Slicer"
+    },
+    {
+      "id": 1450,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "SLC Chord Chop Stab"
+    },
+    {
+      "id": 1451,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "SLC Backwards Wash"
+    },
+    {
+      "id": 1452,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 11,
+      "name": "SLC Heavy Electro Kit"
+    },
+    {
+      "id": 1453,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 20,
+      "name": "SLC Shimmering Hats"
+    },
+    {
+      "id": 1454,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 14,
+      "name": "SLC Snare Snap Groove"
+    },
+    {
+      "id": 1455,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 16,
+      "name": "SLC Industrial Grind"
+    },
+    {
+      "id": 1456,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "SLC Micro House Chop"
+    },
+    {
+      "id": 1457,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 10,
+      "name": "SLC Dub Echo Skank"
+    },
+    {
+      "id": 1458,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 22,
+      "name": "SLC Wide Perc Loop"
+    },
+    {
+      "id": 1459,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 9,
+      "name": "SLC Melodic Slice Pluck"
+    },
+    {
+      "id": 1460,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 15,
+      "name": "SLC Bitrate Break 8bit"
+    },
+    {
+      "id": 1461,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 25,
+      "name": "SLC Cinematic Hit Tail"
+    },
+    {
+      "id": 1462,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 17,
+      "name": "SLC Snappy 3x Roll"
+    },
+    {
+      "id": 1463,
+      "engineId": 70,
+      "engineName": "SLICE BeatChop",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 14,
+      "name": "SLC Boom Sub Chop"
+    },
+    {
+      "id": 1464,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "MBD Velvet Grain Mist"
+    },
+    {
+      "id": 1465,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "MBD Frozen Glass Cloud"
+    },
+    {
+      "id": 1466,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "MBD Plucked Dewdrops"
+    },
+    {
+      "id": 1467,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "MBD Tape Scorched Wash"
+    },
+    {
+      "id": 1468,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 10,
+      "name": "MBD Scatter Micro Rain"
+    },
+    {
+      "id": 1469,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "MBD Locked Seed Keys"
+    },
+    {
+      "id": 1470,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 22,
+      "name": "MBD Harmonic Cloud Lead"
+    },
+    {
+      "id": 1471,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "MBD Granular Sub Drone"
+    },
+    {
+      "id": 1472,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 24,
+      "name": "MBD Spectral Choir Halo"
+    },
+    {
+      "id": 1473,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 19,
+      "name": "MBD Pitch Drift Swarm"
+    },
+    {
+      "id": 1474,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 9,
+      "name": "MBD Shimmer Bell Grains"
+    },
+    {
+      "id": 1475,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "MBD Deep Ambient Fog"
+    },
+    {
+      "id": 1476,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 15,
+      "name": "MBD Metallic Grain Pop"
+    },
+    {
+      "id": 1477,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 22,
+      "name": "MBD Warm Electric Dust"
+    },
+    {
+      "id": 1478,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 20,
+      "name": "MBD Liquid Phase Drift"
+    },
+    {
+      "id": 1479,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "MBD Nordic Air Blanket"
+    },
+    {
+      "id": 1480,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "MBD Shattered Lead"
+    },
+    {
+      "id": 1481,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "MBD Soft Rain Harp"
+    },
+    {
+      "id": 1482,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 14,
+      "name": "MBD Dense Texture Bass"
+    },
+    {
+      "id": 1483,
+      "engineId": 71,
+      "engineName": "MI-BEADS Cloud",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 24,
+      "name": "MBD Astral Bloom"
+    },
+    {
+      "id": 1484,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "UDS Pure Carrier Init"
+    },
+    {
+      "id": 1485,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "UDS Deep Sub Sine"
+    },
+    {
+      "id": 1486,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 10,
+      "name": "UDS Folded FM Lead"
+    },
+    {
+      "id": 1487,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 23,
+      "name": "UDS Crisp Bell Pluck"
+    },
+    {
+      "id": 1488,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "UDS Soft Harmonic Pad"
+    },
+    {
+      "id": 1489,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 16,
+      "name": "UDS Metallic Ratio FX"
+    },
+    {
+      "id": 1490,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 15,
+      "name": "UDS Acid Fold Bass"
+    },
+    {
+      "id": 1491,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "UDS Glass Electric EP"
+    },
+    {
+      "id": 1492,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 22,
+      "name": "UDS Stereo FM Saw"
+    },
+    {
+      "id": 1493,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 14,
+      "name": "UDS Short Ratio Ping"
+    },
+    {
+      "id": 1494,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 25,
+      "name": "UDS Warm Sine Horizon"
+    },
+    {
+      "id": 1495,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 9,
+      "name": "UDS Hollow Reed Tone"
+    },
+    {
+      "id": 1496,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 20,
+      "name": "UDS Bright Mod Keys"
+    },
+    {
+      "id": 1497,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 19,
+      "name": "UDS Wavefold Screech"
+    },
+    {
+      "id": 1498,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "UDS Heavy Sub Growl"
+    },
+    {
+      "id": 1499,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "UDS Soft Octave Organ"
+    },
+    {
+      "id": 1500,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 23,
+      "name": "UDS Liquid FM Arp"
+    },
+    {
+      "id": 1501,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 24,
+      "name": "UDS Shimmer Carrier"
+    },
+    {
+      "id": 1502,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 10,
+      "name": "UDS Punchy Synth Key"
+    },
+    {
+      "id": 1503,
+      "engineId": 72,
+      "engineName": "USER-DSP WASM",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 21,
+      "name": "UDS WASM Sandbox Test"
     }
   ]
 }

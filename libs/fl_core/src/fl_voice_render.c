@@ -78,7 +78,8 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         float amp_env[FL_VOICE_SUBBLOCK];
         float srcs[FL_MOD_SRC_COUNT], dsts[FL_MOD_DST_COUNT];
         fl_engine_render_ctx_t rctx;
-        float lfo1_val = 0.0f, lfo2_val = 0.0f, env_mod_val = 0.0f, mseg_val = 0.0f;
+        float lfo1_val = 0.0f, lfo2_val = 0.0f, lfo3_val = 0.0f;
+        float env_mod_val = 0.0f, env_aux_val = 0.0f, mseg_val = 0.0f;
         float slope4[FL_SLOPE_GEN_OUTS] = { 0.0f, 0.0f, 0.0f, 0.0f };
         float porta_ms, porta_coeff, flavour, pitch_midi, pan, theta, gain_l, gain_r, amp_mod, morph;
 
@@ -103,11 +104,36 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         for (s = 0u; s < chunk; ++s) {
             amp_env[s] = fl_env_dadsr_next(&v->env_amp);
             env_mod_val = fl_env_dadsr_next(&v->env_mod);
+            env_aux_val = fl_env_dadsr_next(&v->env_aux);
             mseg_val = fl_env_mseg_next(&v->mseg);
             lfo1_val = fl_lfo_next(&v->lfo1);
             lfo2_val = fl_lfo_next(&v->lfo2);
+            lfo3_val = fl_lfo_next(&v->lfo3);
             fl_slope_gen_process(&v->slope_gen, slope4);
             v->current_midi += (v->target_midi - v->current_midi) * porta_coeff;
+        }
+        /* Advance 16-step Motion Lanes 1-2 (per-track BPM-synced Step-LFO) */
+        {
+            uint32_t ml;
+            double bpm = (double)fl_vr_clampf(trk->params[FL_PARAM_BPM], 40.0f, 240.0f);
+            for (ml = 0u; ml < 2u; ++ml) {
+                fl_motion_lane_t *ln = &trk->motion[ml];
+                if (ln->enabled && ln->length >= 1u) {
+                    uint32_t len = (ln->length <= FL_MOTION_STEPS) ? ln->length : FL_MOTION_STEPS;
+                    double beats = (ln->div_beats > 0.05f) ? (double)ln->div_beats : 0.25;
+                    double inc = ((double)chunk / mgr->sample_rate) * (bpm / 60.0) / beats;
+                    uint32_t idx;
+                    float target, sm;
+                    ln->phase += inc;
+                    if (ln->phase >= (double)len) { ln->phase = fmod(ln->phase, (double)len); }
+                    idx = (uint32_t)ln->phase % len;
+                    target = fl_vr_clampf(ln->steps[idx], -1.0f, 1.0f);
+                    sm = 1.0f - fl_vr_clampf(ln->smooth, 0.0f, 0.96f);
+                    ln->cur_val += sm * (target - ln->cur_val);
+                } else {
+                    ln->cur_val = 0.0f;
+                }
+            }
         }
 
         flavour = trk->params[FL_PARAM_VOICE_FLAVOUR];
@@ -129,6 +155,10 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         srcs[FL_MOD_SRC_SLOPE_GEN] = slope4[0];
         srcs[FL_MOD_SRC_NPU_X] = mgr->npu_x;
         srcs[FL_MOD_SRC_NPU_Y] = mgr->npu_y;
+        srcs[FL_MOD_SRC_LFO3] = lfo3_val;
+        srcs[FL_MOD_SRC_ENV_AUX] = env_aux_val;
+        srcs[FL_MOD_SRC_MOTION_1] = trk->motion[0].cur_val;
+        srcs[FL_MOD_SRC_MOTION_2] = trk->motion[1].cur_val;
         fl_smat_eval_rt(&trk->smat, srcs, dsts, (double)chunk / mgr->sample_rate);
         /* 1-pole TPT slew smoothing on SMAT 40 destinations (~2 ms zip-free control). */
         {

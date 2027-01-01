@@ -2,9 +2,9 @@
 
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
-- **Registered Engines:** `69`
+- **Registered Engines:** `73`
 - **Typed Core Parameters (`fl_param_id_t`):** `67`
-- **Factory Presets (`.rodata`):** `1424`
+- **Factory Presets (`.rodata`):** `1504`
 
 ## Synthesis Engines
 
@@ -79,6 +79,10 @@
 | 66 | `mi_plaits` | **MI-PLAITS** | Macro & Modular | 20 | Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc). |
 | 67 | `mi_elements` | **MI-ELEMENTS** | Physical | 20 | Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank. |
 | 68 | `rompler_sf` | **ROMPLER-SF** | Sample & Acoustic | 20 | Clean-room 8-instrument multi-zone Hermite rompler with CC0/SF2/SFZ control-thread loader via fl_audio_io. |
+| 69 | `wseq` | **WSEQ WaveSeq** | Dual-Scene Hybrid | 20 | Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre. |
+| 70 | `slice` | **SLICE BeatChop** | Sample & Acoustic | 20 | Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop. |
+| 71 | `mi_beads` | **MI-BEADS Cloud** | Granular & Chaos | 20 | Clean-room Roads 2001 polyphonic granular texture cloud with seed lock, pitch drift, freeze, and stereo scatter. |
+| 72 | `user_dsp` | **USER-DSP WASM** | Macro & Modular | 20 | Sandboxed fuel-metered WebAssembly (wasm3) user DSP oscillator host with fallback clean FM carrier. |
 
 ## Typed Parameter Bus (`fl_param_id_t`)
 
@@ -100,7 +104,7 @@
 | 13 | `FL_PARAM_LFO2_RATE_HZ` | `0x0022` | LFO2 Rate | `0.01..40` | `0.5` | Hz |
 | 14 | `FL_PARAM_LFO2_SHAPE` | `0x0023` | LFO2 Shape | `0..5` | `1` | enum |
 | 15 | `FL_PARAM_MPE_PITCH_RANGE` | `0x0030` | MPE Pitch Range | `1..48` | `48` | semi |
-| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..68` | `0` | enum |
+| 16 | `FL_PARAM_ENGINE_ID` | `0x0040` | Engine | `0..72` | `0` | enum |
 | 17 | `FL_PARAM_MACRO_0` | `0x0041` | Macro 1 | `0..1` | `0.5` | norm |
 | 18 | `FL_PARAM_MACRO_1` | `0x0042` | Macro 2 | `0..1` | `0.5` | norm |
 | 19 | `FL_PARAM_MACRO_2` | `0x0043` | Macro 3 | `0..1` | `0.5` | norm |
@@ -120,7 +124,7 @@
 | 33 | `FL_PARAM_FILTER_RESO` | `0x0063` | ZDF Resonance | `0..1` | `0.15` | norm |
 | 34 | `FL_PARAM_FILTER_DRIVE` | `0x0064` | ZDF Drive | `1..4` | `1` | x |
 | 35 | `FL_PARAM_FILTER_MORPH` | `0x0065` | ZDF Morph | `0..1` | `0` | norm |
-| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..68` | `0` | enum |
+| 36 | `FL_PARAM_ENGINE_B_ID` | `0x0070` | Engine B | `0..72` | `0` | enum |
 | 37 | `FL_PARAM_ENGINE_MORPH` | `0x0071` | Engine Morph | `0..1` | `0` | norm |
 | 38 | `FL_PARAM_FILTER2_ENABLED` | `0x0072` | ZDF2 Active | `0..1` | `0` | bool |
 | 39 | `FL_PARAM_FILTER2_MODE` | `0x0073` | ZDF2 Mode | `0..8` | `4` | enum |
@@ -156,11 +160,11 @@
 
 | Category | Count |
 |---|---:|
-| Bass | 156 |
-| Lead | 156 |
-| Pad | 158 |
-| Keys | 222 |
-| Pluck | 146 |
-| Percussion | 138 |
-| Vocal/Organic | 141 |
-| FX/Texture | 307 |
+| Bass | 165 |
+| Lead | 165 |
+| Pad | 169 |
+| Keys | 231 |
+| Pluck | 157 |
+| Percussion | 153 |
+| Vocal/Organic | 144 |
+| FX/Texture | 320 |

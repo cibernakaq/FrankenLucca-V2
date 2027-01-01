@@ -37,3 +37,8 @@
 
 ## Wave W7 — Law #3 Native X11 GUI Backend
 - `libs/fl_hal/src/fl_gui_x11.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): zero-global multi-instance X11 `XCreateSimpleWindow` + `XPutImage` BGRA/RGBA blit + pointer/wheel bridge to `fl_hal_gui_callbacks_t` (selected automatically via `find_package(X11 QUIET)` in `libs/fl_hal/CMakeLists.txt`).
+
+## Wave G1 — 72 Pattern Phrases, 4 New Engines (`69 → 73`), Deep Mod & 30-Mode ARP
+- `libs/fl_seq/include/fl_v2/fl_seq_phrases.h` + `libs/fl_seq/src/fl_seq_phrases.c` + `fl_seq_phrases_data_{a,b,c}.c` — `Apache-2.0` (`ORIGINAL_SOLO_AUTHORED`, relicensed from V1 `Felucca Unleashed/firmware/src/unleashed/ul_seq_phrases.h` by sole author `cibernakaq`): 72 multi-bar phrases across 8 genres (32..128 steps), strictly engine/preset-agnostic.
+- `libs/fl_engines/src/fl_engine_{wseq,slice,userdsp}.c` + `fl_engine_mi_beads.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): Engines `#69 WSEQ`, `#70 SLICE`, `#71 MI-BEADS`, `#72 USER-DSP` (+80 original presets in `libs/fl_presets/src/fl_presets_bank_s.c`, total `1,504`).
+- `libs/fl_dsp/src/fl_zdf_filter.c`, `libs/fl_core/include/fl_v2/fl_smat.h`, `libs/fl_core/src/fl_voice_{mgr,render}.c`, `libs/fl_core/src/fl_arp.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): `LFO3`, `ENV3`, 2× 16-step Motion Lanes, audio-rate ZDF filter FM, and 30-mode ARP (`FLA3 v2` accepting `v1`).

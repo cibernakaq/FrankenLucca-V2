@@ -111,6 +111,10 @@ add_library(fl_engines STATIC
     src/fl_engine_mi_plaits.c
     src/fl_engine_mi_elements.c
     src/fl_engine_rompler_sf.c
+    src/fl_engine_wseq.c
+    src/fl_engine_slice.c
+    src/fl_engine_mi_beads.c
+    src/fl_engine_userdsp.c
     src/fl_engine_meta.c
     src/fl_engine_registry.c
 )

@@ -154,13 +154,13 @@ static int test_rompler_engine_zones(void)
         fprintf(stderr, "FAIL: fl_core_create failed\n");
         return 1;
     }
-    if (fl_core_engine_count(core) != 69u) {
+    if (fl_core_engine_count(core) != FL_ENGINE_REGISTRY_COUNT) {
         fprintf(stderr, "FAIL: expected 69 engines, got %u\n", fl_core_engine_count(core));
         fl_core_destroy(core);
         return 1;
     }
-    if (fl_preset_count() != 1424u) {
-        fprintf(stderr, "FAIL: expected 1424 presets, got %u\n", fl_preset_count());
+    if (fl_preset_count() != FL_PRESET_COUNT) {
+        fprintf(stderr, "FAIL: expected %u presets, got %u\n", FL_PRESET_COUNT, fl_preset_count());
         fl_core_destroy(core);
         return 1;
     }

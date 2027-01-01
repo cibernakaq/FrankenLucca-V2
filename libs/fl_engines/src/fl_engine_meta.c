@@ -72,7 +72,11 @@ static const char *const k_engine_families[FL_ENGINE_REGISTRY_COUNT] = {
     "FM & Wavefold",   /* 65 MI-WARPS    */
     "Macro & Modular", /* 66 MI-PLAITS   */
     "Physical",        /* 67 MI-ELEMENTS */
-    "Sample & Acoustic"/* 68 ROMPLER-SF  */
+    "Sample & Acoustic",/* 68 ROMPLER-SF  */
+    "Dual-Scene Hybrid",/* 69 WSEQ        */
+    "Sample & Acoustic",/* 70 SLICE       */
+    "Granular & Chaos",/* 71 MI-BEADS    */
+    "Macro & Modular"  /* 72 USER-DSP    */
 };
 
 static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
@@ -144,7 +148,11 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "Algo",    "Timbre",  "Ratio",   "Carrier", "Drive1",  "Drive2",  "Bias",    "Width"   }, /* 65 MI-WARPS */
     { "Model16", "Harm",    "Timbre",  "Morph",   "Damp",    "Color",   "Drive",   "Width"   }, /* 66 MI-PLAITS */
     { "Blow",    "Bow",     "Strike",  "Geom",    "Bright",  "Damp",    "Space",   "Width"   }, /* 67 MI-ELEMENTS */
-    { "Inst",    "Tone",    "Attack",  "Ens",     "Shift",   "Body",    "Width",   "Warmth"  }  /* 68 ROMPLER-SF */
+    { "Inst",    "Tone",    "Attack",  "Ens",     "Shift",   "Body",    "Width",   "Warmth"  }, /* 68 ROMPLER-SF */
+    { "Rate",    "XFade",   "Wave",    "Timbre",  "PitchAmt","Scale",   "Steps",   "Width"   }, /* 69 WSEQ */
+    { "Offset",  "Speed",   "Decay",   "Punch",   "Grit",    "Reverse", "Repeat",  "Width"   }, /* 70 SLICE */
+    { "Density", "SizeMs",  "Texture", "PitchRnd","Feedbk",  "Color",   "SeedLock","Width"   }, /* 71 MI-BEADS */
+    { "Param1",  "Param2",  "Param3",  "Param4",  "Ratio",   "Fold",    "Tone",    "Width"   }  /* 72 USER-DSP */
 };
 
 static const char *const k_fx_param_names[31][3] = {

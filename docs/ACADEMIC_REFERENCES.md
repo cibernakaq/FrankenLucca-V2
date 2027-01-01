@@ -1083,3 +1083,71 @@ This document records the peer-reviewed literature, governing equations, discret
   Implemented with Horner's rule across 256-sample power-of-two tables (`3` band-limited octave zones: 24, 14, and 7 harmonics) for alias-free playback and `FS` invariance across `8 kHz`–`384 kHz`.
 - **Bounds & Security Guards (`fl_sf2_load_memory`, `fl_sfz_parse_text`):** All RIFF chunk sizes, padded odd-byte lengths, `shdr` offsets, and `ibag`/`igen` index slices are strictly checked against input buffer length, capped at `128` zones and `16M` total frames, zero mutable globals, zero memory leaks on error.
 - **Post-Saturation DC Blocker:** `45 Hz` 1-pole high-pass placed strictly *after* `tanh()` to cancel asymmetric harmonic DC offset across all 8 instrument zones.
+
+---
+
+## 77. Wave G1: `WSEQ`, `SLICE`, `MI-BEADS`, `USER-DSP`, Deep Modulation & 30-Mode ARP
+
+### Primary Citations
+1. J. P. Bello, L. Daudet, S. Abdallah, C. Duxbury, M. Davies, and M. B. Sandler, "A Tutorial on Onset Detection in Music Signals," *IEEE Trans. Speech Audio Process.*, vol. 13, no. 5, pp. 1035–1047, Sept. 2005 (`SLICE` spectral-flux / High-Frequency Content transient detector).
+2. C. Roads, *Microsound*, MIT Press, 2001 (`MI-BEADS` polyphonic granular density/size/pitch/attenurandomizer cloud synthesis).
+3. D. Phillips and Korg Wavestation Architecture (1990); U. Zölzer, *DAFX: Digital Audio Effects*, 2nd ed., Wiley, 2011 (`WSEQ` equal-power cosine/sine crossfade wave sequencing).
+4. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, 2018 (audio-rate filter FM: instantaneous bilinear prewarped gain $g[n] = \tan(\pi \operatorname{clamp}(f_c \cdot 2^{\beta x_{\text{fm}}[n]}, 20, 0.45 f_s) / f_s)$).
+
+### Governing Equations & Stability Guards
+- **`WSEQ` (#69):** 8-stage wave table cycle (Saw, Pulse, Tri, Sine, Organ, Bell, Vocal, Metallic) advancing by $f_{\text{step}} \in [0.25, 16]\,\text{Hz}$ with equal-power crossfade $a(u) = \cos(\tfrac{\pi}{2} u)$, $b(u) = \sin(\tfrac{\pi}{2} u)$ so RMS stays flat across transitions.
+- **`SLICE` (#70):** Deterministic internal multi-transient 16-slice rhythmic/harmonic loop buffer indexed by $\text{slice} = (\text{midi\_note} + \lfloor 15 \cdot \text{offset}\rfloor) \bmod 16$; Hann-windowed edges prevent clicks on jump/reverse, plus stereo bit/rate-agnostic pitch shift.
+- **`MI-BEADS` (#71):** Dual-buffer granular cloud engine with up to 4 overlapping Hann-windowed micro-grains inside a caller-owned ring buffer (no heap allocation, zero globals), deterministic xorshift32 attenurandomizer for grain start/pitch/pan, and soft-`tanh` scorched/tape feedback.
+- **`USER-DSP` (#72):** First-class synthesis engine slot in `fl_engine_registry.c` providing clean-room sine/overtone carrier output on standalone voices and routing seamlessly to the per-track sandboxed `wasm3` slot when loaded in `fl_core_t`.
+- **Audio-Rate ZDF Filter FM:** `fl_zdf_process_sample_fm(f, x, fm_oct)` clamps `fm_oct` to `[-4.0, +4.0]` and effective cutoff strictly below `0.45 * fs` before evaluating `tan()`.
+
+---
+
+## 78. Wave G2: Complete 59-FX Studio Suite (`31 → 59`) & Momentary Live Punch-In FX
+
+### Primary Citations
+1. J. D. Parker, V. Zavalishin, and E. Le Bivic, "Reducing the Aliasing of Nonlinear Waveshaping Using Continuous-Time Convolution," *Proc. DAFx-16*, Brno, pp. 137–144, Sept. 2016 (`ADAA_CLIP`, `WAVEFOLDER`, `OVERDRIVE`, `FUZZ`).
+2. D. T. Yeh, J. S. Abel, and J. O. Smith III, "Automated Physical Modeling of Nonlinear Audio Circuits for Real-Time Audio Effects — Part I: Theoretical Development," *IEEE Trans. Audio, Speech, and Language Processing*, vol. 18, no. 4, pp. 728–737, May 2010 (`AMP_CAB`, asymmetric soft clipping + speaker cab EQ).
+3. J. Chowdhury, "Real-Time Physical Modelling for Analog Tape Machines," *Proc. DAFx-19*, Birmingham, pp. 1–8, Sept. 2019; D. C. Jiles and D. L. Atherton, "Theory of Ferromagnetic Hysteresis," *J. Magnetism and Magnetic Materials*, vol. 61, pp. 48–60, 1986 (`TAPE_PLUS` magnetic hysteresis + wow/flutter).
+4. J. Dattorro, "Effect Design, Part 1: Reverberator and Other Filters," *J. Audio Eng. Soc.*, vol. 45, no. 9, pp. 660–684, Sept. 1997 (`PLATE_DATT` figure-eight tank topology).
+5. J. Parker and S. Bilbao, "Spring Reverberation: A Physical Perspective," *Proc. DAFx-09*, Como, 2009 (`SPRING_REV` cascaded dispersive allpass chirp chain).
+6. S. H. Linkwitz, "Active Crossover Networks for Noncoincident Drivers," *J. Audio Eng. Soc.*, vol. 24, no. 1, pp. 2–8, Jan. 1976 (`MB_SAT` 3-band phase-coherent crossover).
+7. D. Giannoulis, M. Massberg, and J. D. Reiss, "Digital Dynamic Range Compressor Design — A Tutorial and Analysis," *J. Audio Eng. Soc.*, vol. 60, no. 6, pp. 399–408, June 2012 (`DE_ESSER`, `NOISE_GATE`, `PAR_COMP`, `TRANSIENT_PRO`).
+8. D. K. Weaver, "A Third Method of Generation and Detection of Single-Sideband Signals," *Proc. IRE*, vol. 44, no. 12, pp. 1703–1705, Dec. 1956 (`FREQ_SHIFT`).
+9. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, Native Instruments, 2018 (`AUTO_WAH`, `FORMANT`, `COMB`).
+10. U. Zölzer, *DAFX: Digital Audio Effects*, 2nd ed., Wiley, 2011 (`EXCITER`, `SUB_BASS`, `AUTOPAN_TREM`, `VIBRATO`, `STEP_GATE`, `LOFI_VINYL`, `STEREO_IMG`, `REV_DELAY`, `JUNO_CHORUS`, `SPACE_ECHO`, `DUB_DELAY`).
+
+### Governing Equations & Stability Guards
+- **Drive & Nonlinear Suite (`31..38`):**
+  - `OVERDRIVE`: pre-emphasized soft asymmetric `tanh` + tone lowpass.
+  - `FUZZ`: high-gain octave/hard-knee diode saturation with bias Sag clamp.
+  - `WAVEFOLDER`: ADAA1 sine fold $F_1(u) = -\cos(g u)/g$ with ill-conditioned midpoint fallback $|x - x_1| < 10^{-4}$ plus DC blocker.
+  - `AMP_CAB`: two-stage triode clip + 3-pole cabinet lowpass/presence/highpass voicing.
+  - `EXCITER`: high-pass sidechain odd/even harmonic generator blended cleanly above cutoff.
+  - `SUB_BASS`: zero-crossing polarity flip-flop / 1-pole smoothed sub-octave divider mixed below $140\,\text{Hz}$.
+  - `ADAA_CLIP`: ADAA1 hard/soft cubic clipper with continuous knee morph.
+  - `TAPE_PLUS`: compact Jiles-Atherton differential hysteresis state ($M_{n+1} = M_n + \Delta H \cdot (M_{\text{an}} - M_n) / (k(1-c) - \alpha(M_{\text{an}} - M_n))$) clamped to $[-1.5, 1.5]$ with slow sine wow/flutter delay modulation and head bump.
+- **Filter & Modulation Suite (`39..46`):**
+  - `AUTO_WAH`: envelope follower driving TPT SVF bandpass/lowpass center ($160\,\text{Hz}..4.2\,\text{kHz}$).
+  - `FORMANT`: 3 parallel TPT SVF bandpass formants morphing continuously across vowels A–E–I–O–U.
+  - `COMB`: pitch/time circular comb delay (`fb` clamped to `[-0.92, +0.92]`) with damping LPF.
+  - `AUTOPAN_TREM`: quadrature sinusoidal/triangle LFO amplitude & equal-power stereo panning.
+  - `VIBRATO`: pure-wet fractional linear delay line modulated by sine LFO (`0.5..12 Hz`).
+  - `STEP_GATE`: 16-step rhythmic trance gate envelope with configurable pattern mask & edge smoothing (`>= 1 ms`).
+  - `FREQ_SHIFT`: 6-pole allpass Hilbert quadrature pair modulated by $(\cos\omega_s t, \sin\omega_s t)$ for true linear Hz shifting.
+  - `LOFI_VINYL`: wow/flutter pitch drift, dust crackle impulse generator (seeded PRNG), and vintage RIAA bandpass roll-off.
+- **Dynamics & Imaging Suite (`47..52`):**
+  - `DE_ESSER`: split-band 4–9 kHz TPT bandpass sibilance detector applying fast soft gain reduction only to upper band.
+  - `NOISE_GATE`: hysteresis open/close threshold envelope follower with attack/hold/release smoothing.
+  - `MB_SAT`: 2-band/3-band crossover with independent low/mid/high soft `tanh` saturation.
+  - `PAR_COMP`: New York parallel fast-attack log-domain compressor blended cleanly against dry path.
+  - `TRANSIENT_PRO`: dual fast/slow envelope differential boosting or taming attack & sustain separately.
+  - `STEREO_IMG`: Haas micro-delay stereo widener + Mid/Side balance + sub-bass mono compatibility filter.
+- **Space & Time Suite (`53..58`):**
+  - `SPRING_REV`: cascaded 8-stage dispersive allpass chain inside damped feedback loop with metallic boing shimmer.
+  - `PLATE_DATT`: compact Dattorro figure-eight tank (input diffusion allpasses, dual modulated delay loops, LP damping).
+  - `REV_DELAY`: dual crossfading Hann-windowed reverse circular buffer taps synced to delay time.
+  - `JUNO_CHORUS`: classic dual-phase BBD triangle-modulated stereo chorus (Modes I/II/I+II) with mild analog warmth.
+  - `SPACE_ECHO`: multi-tap 3-head tape echo with head selector, bandpass feedback damping, wow, and soft saturation.
+  - `DUB_DELAY`: stereo ping-pong delay with resonant TPT filter inside the feedback path and bounded `tanh` self-oscillation.
+- **Memory & RT Guarantees:** Every new FX state is caller-owned inside `fl_fx_studio_mem_t`, zero mutable globals, zero heap allocation in `process()`, finite/bounded output clamp (`[-2.0, +2.0]`), and all 16 momentary Punch-In FX in `libs/fl_core/src/fl_perf_layer.c` (covering the 9 core live Punch-In FX + 7 extras) stay click-free and finite.

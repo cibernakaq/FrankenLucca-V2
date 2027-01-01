@@ -284,6 +284,31 @@ float fl_zdf_process_sample(fl_zdf_filter_t *f, float x)
     }
 }
 
+float fl_zdf_process_sample_fm(fl_zdf_filter_t *f, float x, float fm_octaves)
+{
+    double old_g, old_G, fc_mod, max_fc;
+    float y;
+    if (f == NULL) { return 0.0f; }
+    if (!isfinite(fm_octaves) || fabsf(fm_octaves) < 1e-4f) {
+        return fl_zdf_process_sample(f, x);
+    }
+    if (fm_octaves > 4.0f) { fm_octaves = 4.0f; }
+    if (fm_octaves < -4.0f) { fm_octaves = -4.0f; }
+    old_g = f->g;
+    old_G = f->G;
+    max_fc = 0.45 * f->sample_rate;
+    fc_mod = (double)f->cutoff_hz * pow(2.0, (double)fm_octaves);
+    if (!isfinite(fc_mod) || fc_mod < 20.0) { fc_mod = 20.0; }
+    if (fc_mod > max_fc) { fc_mod = max_fc; }
+    f->g = tan(FL_ZDF_PI * fc_mod / f->sample_rate);
+    if (!isfinite(f->g) || f->g < 1e-6) { f->g = 1e-6; }
+    f->G = f->g / (1.0 + f->g);
+    y = fl_zdf_process_sample(f, x);
+    f->g = old_g;
+    f->G = old_G;
+    return y;
+}
+
 void fl_zdf_process_block(fl_zdf_filter_t *f, const float *in,
                           float *out, uint32_t frames)
 {

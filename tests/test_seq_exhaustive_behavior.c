@@ -11,6 +11,8 @@
 #include "fl_v2/fl_gen_lab.h"
 #include "fl_v2/fl_macro_arranger.h"
 #include "fl_v2/fl_seq.h"
+#include "fl_v2/fl_seq_phrases.h"
+#include "fl_v2/fl_zdf_filter.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -284,12 +286,93 @@ static int test_concurrent_rt_stress(void)
     return 0;
 }
 
+static int test_72_phrases_strict_invariance(void)
+{
+    fl_core_config_t cfg = fl_core_default_config(SEQ_SR, 256u);
+    fl_core_t *core = fl_core_create(&cfg);
+    fl_seq_t *seq = fl_seq_create(SEQ_SR, 0x72727272u);
+    uint8_t snap_before[4096], snap_after[4096];
+    size_t len_before, len_after;
+    uint32_t i;
+    CHECK(core && seq, "alloc");
+    CHECK(fl_seq_phrase_count() == 72u && fl_seq_phrase_genre_count() == 8u, "72 phrases / 8 genres");
+
+    fl_core_set_param(core, FL_PARAM_FILTER_CUTOFF, 1420.0f);
+    fl_core_set_param(core, FL_PARAM_MACRO_0, 0.37f);
+    fl_core_set_param(core, FL_PARAM_FX_MIX, 0.42f);
+    len_before = fl_core_save_state(core, snap_before, sizeof(snap_before));
+    CHECK(len_before > 0u, "save core state snapshot");
+
+    for (i = 0u; i < fl_seq_phrase_count(); ++i) {
+        CHECK(fl_seq_phrase_name(i) != NULL && fl_seq_phrase_name(i)[0] != '\0', "phrase name");
+        CHECK(fl_seq_phrase_genre(i) < 8u, "phrase genre bounds");
+        CHECK(fl_seq_load_phrase(seq, 0u, i) != 0, "load phrase");
+        CHECK(seq->tracks[0].length >= 32u && seq->tracks[0].length <= 128u, "phrase length 32..128");
+    }
+    len_after = fl_core_save_state(core, snap_after, sizeof(snap_after));
+    CHECK(len_after == len_before && memcmp(snap_before, snap_after, len_before) == 0,
+          "72 phrases leave core engine/preset/FX/ENV/LFO/SMAT bit-for-bit untouched");
+
+    fl_seq_destroy(seq);
+    fl_core_destroy(core);
+    return 0;
+}
+
+static int test_arp_30_modes_and_mod_extensions(void)
+{
+    fl_arp_t arp;
+    uint8_t tlv[256];
+    uint32_t m;
+    fl_zdf_filter_t zdf;
+    float y;
+    fl_arp_init(&arp, SEQ_SR, 0x3030u);
+    CHECK(FL_ARP_MODE_COUNT == 30, "30 ARP modes");
+    for (m = 0u; m < (uint32_t)FL_ARP_MODE_COUNT; ++m) {
+        fl_arp_config_t ac = arp.cfg;
+        ac.enabled = 1u;
+        ac.mode = (uint8_t)m;
+        ac.octaves = 2u;
+        ac.strum_ms = 12.0f;
+        ac.humanize_vel = 0.25f;
+        ac.chord_mem_mode = (uint8_t)(m % 12u);
+        ac.oct_spread = (int8_t)((m % 3u) - 1);
+        fl_arp_set_config(&arp, &ac);
+        CHECK(fl_arp_mode_name(m) != NULL && fl_arp_mode_name(m)[0] != '\0', "arp mode name");
+        fl_arp_note_on(&arp, 60u, 100u);
+        fl_arp_note_on(&arp, 64u, 100u);
+        fl_arp_note_on(&arp, 67u, 100u);
+        fl_arp_process_block(&arp, NULL, 0u, 256u);
+        fl_arp_clear_notes(&arp, NULL, 0u);
+    }
+    {
+        fl_arp_config_t ac = arp.cfg;
+        size_t sz;
+        fl_arp_t dst;
+        ac.mode = FL_ARP_MODE_ACID_303;
+        ac.strum_ms = 24.5f;
+        ac.chord_mem_mode = 3u;
+        fl_arp_set_config(&arp, &ac);
+        sz = fl_arp_save_tlv(&arp, tlv, sizeof(tlv));
+        CHECK(sz > 32u, "FLA3 v2 save");
+        fl_arp_init(&dst, SEQ_SR, 1u);
+        CHECK(fl_arp_load_tlv(&dst, tlv, sz) == FL_ARP_TLV_OK, "FLA3 v2 load");
+        CHECK(dst.cfg.mode == FL_ARP_MODE_ACID_303 && dst.cfg.chord_mem_mode == 3u, "FLA3 v2 roundtrip");
+    }
+    fl_zdf_init(&zdf, SEQ_SR, FL_ZDF_LADDER_4P);
+    fl_zdf_set_params(&zdf, 1200.0f, 0.55f, 1.2f, 0.0f);
+    y = fl_zdf_process_sample_fm(&zdf, 0.5f, 1.5f);
+    CHECK(isfinite(y), "audio-rate ZDF FM finite");
+    return 0;
+}
+
 int main(void)
 {
     if (test_all_17_trig_conditions_rt() != 0) { return 1; }
     if (test_microticks_and_polymetric_clocks() != 0) { return 1; }
     if (test_25_gen_lab_musical_audit() != 0) { return 1; }
+    if (test_72_phrases_strict_invariance() != 0) { return 1; }
+    if (test_arp_30_modes_and_mod_extensions() != 0) { return 1; }
     if (test_concurrent_rt_stress() != 0) { return 1; }
-    printf("PASS: test_seq_exhaustive_behavior (17 trig conds RT, micro_ticks, 25 GEN audit, concurrent stress)\n");
+    printf("PASS: test_seq_exhaustive_behavior (17 trig conds RT, micro_ticks, 25 GEN, 72 phrases inv, 30 ARP, stress)\n");
     return 0;
 }

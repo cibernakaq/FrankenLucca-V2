@@ -45,6 +45,19 @@ typedef struct fl_mpe_channel {
     float mod_wheel;
 } fl_mpe_channel_t;
 
+#define FL_MOTION_STEPS 16u
+
+typedef struct fl_motion_lane {
+    uint8_t enabled;
+    uint8_t length;   /* [1..16] */
+    uint8_t rsv[2];
+    float   div_beats;
+    float   smooth;   /* [0..1] */
+    float   steps[FL_MOTION_STEPS]; /* [-1..+1] */
+    float   cur_val;
+    double  phase;
+} fl_motion_lane_t;
+
 typedef struct fl_track_cfg {
     uint8_t  enabled;
     uint8_t  muted;
@@ -77,14 +90,20 @@ typedef struct fl_track_cfg {
     float    slope_shift;
     uint8_t  mseg_bpm_sync;
     float    mseg_div_beats;
+    fl_motion_lane_t motion[2];
+    float    lfo3_rate_hz;
+    uint8_t  lfo3_shape;
+    uint8_t  rsv_m[3];
 } fl_track_cfg_t;
 
 typedef struct fl_voice {
     fl_env_dadsr_t   env_amp;
     fl_env_dadsr_t   env_mod;
+    fl_env_dadsr_t   env_aux;
     fl_env_mseg_t    mseg;
     fl_lfo_t         lfo1;
     fl_lfo_t         lfo2;
+    fl_lfo_t         lfo3;
     fl_slope_gen_t   slope_gen;
     float            velocity;
     float            bend_semitones;

@@ -15,6 +15,10 @@ add_library(fl_seq STATIC
     src/fl_macro_arranger.c
     src/fl_macro_arranger_render.c
     src/fl_macro_arranger_tlv.c
+    src/fl_seq_phrases.c
+    src/fl_seq_phrases_data_a.c
+    src/fl_seq_phrases_data_b.c
+    src/fl_seq_phrases_data_c.c
 )
 add_library(fl::seq ALIAS fl_seq)
 

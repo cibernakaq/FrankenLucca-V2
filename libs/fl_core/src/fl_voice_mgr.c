@@ -199,6 +199,14 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
         trk->pan = 0.0f;
         trk->active_engine_idx = 0u;
         trk->engine_b_idx = 0u;
+        trk->lfo3_rate_hz = 1.2f;
+        trk->lfo3_shape = (uint8_t)FL_LFO_TRI;
+        trk->motion[0].length = 16u;
+        trk->motion[0].div_beats = 0.25f;
+        trk->motion[0].smooth = 0.25f;
+        trk->motion[1].length = 16u;
+        trk->motion[1].div_beats = 0.5f;
+        trk->motion[1].smooth = 0.35f;
         fl_smat_init(&trk->smat);
         for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
             const fl_param_desc_t *desc = fl_param_get_desc((fl_param_id_t)i);
@@ -213,9 +221,13 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
         fl_voice_t *v = &mgr->voices[i];
         fl_env_dadsr_init(&v->env_amp, mgr->sample_rate);
         fl_env_dadsr_init(&v->env_mod, mgr->sample_rate);
+        fl_env_dadsr_init(&v->env_aux, mgr->sample_rate);
         fl_env_mseg_init(&v->mseg, mgr->sample_rate);
         fl_lfo_init(&v->lfo1, mgr->sample_rate, 0xA341316Cu + i * 0x9E3779B9u);
         fl_lfo_init(&v->lfo2, mgr->sample_rate, 0xC8013EA4u + i * 0x7F4A7C15u);
+        fl_lfo_init(&v->lfo3, mgr->sample_rate, 0x6D2B79F5u + i * 0x85EBCA6Bu);
+        fl_lfo_set_rate(&v->lfo3, 1.2);
+        fl_lfo_set_shape(&v->lfo3, FL_LFO_TRI);
         if (mgr->engine->voice_init != NULL) {
             mgr->engine->voice_init(fl_vm_voice_state(mgr, i), mgr->engine_shared[0], mgr->sample_rate);
         }
@@ -579,6 +591,7 @@ void fl_voice_mgr_note_on_track(fl_voice_mgr_t *mgr, uint32_t track_idx,
 
     fl_env_dadsr_gate_on(&v->env_amp);
     fl_env_dadsr_gate_on(&v->env_mod);
+    fl_env_dadsr_gate_on(&v->env_aux);
     fl_env_mseg_gate_on(&v->mseg);
     fl_slope_gen_gate_on(&v->slope_gen);
 }
@@ -666,6 +679,7 @@ void fl_voice_mgr_note_off(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note)
             v->state = FL_VOICE_RELEASING;
             fl_env_dadsr_gate_off(&v->env_amp);
             fl_env_dadsr_gate_off(&v->env_mod);
+            fl_env_dadsr_gate_off(&v->env_aux);
             fl_env_mseg_gate_off(&v->mseg);
             fl_slope_gen_gate_off(&v->slope_gen);
         }
@@ -684,6 +698,7 @@ void fl_voice_mgr_all_notes_off(fl_voice_mgr_t *mgr)
             v->state = FL_VOICE_RELEASING;
             fl_env_dadsr_gate_off(&v->env_amp);
             fl_env_dadsr_gate_off(&v->env_mod);
+            fl_env_dadsr_gate_off(&v->env_aux);
             fl_env_mseg_gate_off(&v->mseg);
             fl_slope_gen_gate_off(&v->slope_gen);
         }

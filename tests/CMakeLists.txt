@@ -314,7 +314,7 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_engines_w5_expansion COMMAND test_engines_w5_expansion)
 
-# Wave W6: CC0 WAV + real SF2/SFZ parse + 8-zone ROMPLER-SF engine (69 eng / 1424 presets).
+# Wave W6: CC0 WAV + real SF2/SFZ parse + 8-zone ROMPLER-SF engine (73 eng / 1504 presets).
 add_executable(test_rompler_sf2_sfz_w6
     test_rompler_sf2_sfz_w6.c
 )
@@ -322,7 +322,7 @@ target_link_libraries(test_rompler_sf2_sfz_w6 PRIVATE fl::core fl::engines fl::p
 if(NOT MSVC)
     target_link_libraries(test_rompler_sf2_sfz_w6 PRIVATE m)
 endif()
-add_test(NAME test_rompler_sf2_sfz_w6 COMMAND test_rompler_sf2_sfz_w6)
+add_test(NAME test_rompler_sf2_sfz_w6 COMMAND test_rompler_sf2_sfz_w6 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 # Wave INT-2/3/5: End-to-end integration (ARP, SlopeGen/NPU, TLV ext, loaders, PerfLayer, 9x23 subpages).
 add_executable(test_end_to_end_integration_int2

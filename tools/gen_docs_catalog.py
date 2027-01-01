@@ -79,6 +79,10 @@ ENGINE_NOTES = {
     "mi_plaits": "Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc).",
     "mi_elements": "Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank.",
     "rompler_sf": "Clean-room 8-instrument multi-zone Hermite rompler with CC0/SF2/SFZ control-thread loader via fl_audio_io.",
+    "wseq": "Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre.",
+    "slice": "Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop.",
+    "mi_beads": "Clean-room Roads 2001 polyphonic granular texture cloud with seed lock, pitch drift, freeze, and stereo scatter.",
+    "user_dsp": "Sandboxed fuel-metered WebAssembly (wasm3) user DSP oscillator host with fallback clean FM carrier.",
 }
 
 CATEGORIES = [

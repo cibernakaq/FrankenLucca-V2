@@ -80,6 +80,10 @@ typedef enum fl_engine_index {
     FL_ENGINE_MI_PLAITS  = 66,
     FL_ENGINE_MI_ELEMENTS= 67,
     FL_ENGINE_ROMPLER_SF = 68,
+    FL_ENGINE_WSEQ       = 69,
+    FL_ENGINE_SLICE      = 70,
+    FL_ENGINE_MI_BEADS   = 71,
+    FL_ENGINE_USER_DSP   = 72,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -164,6 +168,10 @@ extern const fl_engine_vtable_t fl_vtable_mi_warps;
 extern const fl_engine_vtable_t fl_vtable_mi_plaits;
 extern const fl_engine_vtable_t fl_vtable_mi_elements;
 extern const fl_engine_vtable_t fl_vtable_rompler_sf;
+extern const fl_engine_vtable_t fl_vtable_wseq;
+extern const fl_engine_vtable_t fl_vtable_slice;
+extern const fl_engine_vtable_t fl_vtable_mi_beads;
+extern const fl_engine_vtable_t fl_vtable_userdsp;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);

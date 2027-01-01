@@ -40,6 +40,7 @@ void  fl_zdf_reset(fl_zdf_filter_t *f);
 void  fl_zdf_set_params(fl_zdf_filter_t *f, float cutoff_hz, float reso_01,
                         float drive, float morph_01);
 float fl_zdf_process_sample(fl_zdf_filter_t *f, float x);
+float fl_zdf_process_sample_fm(fl_zdf_filter_t *f, float x, float fm_octaves);
 void  fl_zdf_process_block(fl_zdf_filter_t *f, const float *in,
                            float *out, uint32_t frames);
 

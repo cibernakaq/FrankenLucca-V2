@@ -47,6 +47,10 @@ typedef enum fl_mod_src {
     FL_MOD_SRC_SLOPE_GEN    = 14,
     FL_MOD_SRC_NPU_X        = 15,
     FL_MOD_SRC_NPU_Y        = 16,
+    FL_MOD_SRC_LFO3         = 17,
+    FL_MOD_SRC_ENV_AUX      = 18,
+    FL_MOD_SRC_MOTION_1     = 19,
+    FL_MOD_SRC_MOTION_2     = 20,
     FL_MOD_SRC_COUNT
 } fl_mod_src_t;
 

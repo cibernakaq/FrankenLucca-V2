@@ -13,7 +13,7 @@
 static const char *const k_src_names[FL_MOD_SRC_COUNT] = {
     "OFF", "ENV_A", "ENV_M", "MSEG", "LFO1", "LFO2", "VEL",
     "PRESS", "SLIDE", "PITCH", "KEY", "MW", "FLAV", "RND",
-    "SLOPE", "NPU_X", "NPU_Y"
+    "SLOPE", "NPU_X", "NPU_Y", "LFO3", "ENV3", "MOT1", "MOT2"
 };
 
 static const char *const k_dst_names[FL_MOD_DST_COUNT] = {
