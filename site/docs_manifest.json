@@ -1,0 +1,43 @@
+{
+  "project": "FrankenLucca V2",
+  "version": "2.0.0-beta9",
+  "engines": 57,
+  "params": 67,
+  "presets": 1184,
+  "fxModules": 13,
+  "tracks": 8,
+  "coreDisplay": "960x600 (16:10 HiDPI vector)",
+  "screenshotsCopied": 9,
+  "docs": [
+    {
+      "id": "manual",
+      "title": "Workstation Manual",
+      "exists": false,
+      "lines": 0
+    },
+    {
+      "id": "design",
+      "title": "Design Guidelines",
+      "exists": true,
+      "lines": 34
+    },
+    {
+      "id": "engine-spec",
+      "title": "Engine Spec Guide",
+      "exists": true,
+      "lines": 37
+    },
+    {
+      "id": "academic",
+      "title": "Academic References",
+      "exists": true,
+      "lines": 1006
+    },
+    {
+      "id": "env-lfo-fx",
+      "title": "Env / LFO / FX Audit",
+      "exists": true,
+      "lines": 57
+    }
+  ]
+}

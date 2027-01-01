@@ -15,3 +15,4 @@
 | `P2` | `tools/dsp2felucca.py` | `tools/dsp2v2.py` | Clean-room V2 UserDSP C→WASM compiler helper | 2026-12-31 |
 | `P2` | `tools/forge_packs/*.py` (7 files) | `tools/forge_packs/*.py` | Offline `.tflite` Forge pack builders & validator relicensed to `Apache-2.0` | 2026-12-31 |
 | `P2` | `ul_smat_ui.c` + `ui_gen.c` (Bucket B layouts) | `libs/fl_ui_core/src/fl_ui_pages_deep.c` | `SMAT` curve/polarity badges & `8T/15G` GEN LAB indicator | 2026-12-31 |
+| `P5` | `tools/sync_website_docs.py` + `site/docs_config.json` + `docs/assets/frankenlucca-studio-icon.svg` | `tools/sync_website_docs.py` + `site/docs_config.json` + `site/assets/frankenlucca-studio-icon.svg` | Website doc/asset sync automation (`9` 960×600 PNGs) & solo-authored branding icon | 2026-12-31 |

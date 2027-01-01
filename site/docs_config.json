@@ -1,0 +1,29 @@
+{
+  "project": "FrankenLucca V2",
+  "version": "2.0.0-beta9",
+  "license": "Apache-2.0",
+  "companionApp": "FrankenLucca Studio Pro",
+  "companionPackage": "org.frankenlucca.studiopro",
+  "engines": 57,
+  "params": 67,
+  "presets": 1184,
+  "fxModules": 13,
+  "tracks": 8,
+  "coreDisplay": "960x600 (16:10 HiDPI vector)",
+  "docs": [
+    { "id": "manual", "title": "Workstation Manual", "path": "../docs/WORKSTATION_MANUAL.md" },
+    { "id": "design", "title": "Design Guidelines", "path": "../docs/DESIGN_GUIDELINES.md" },
+    { "id": "engine-spec", "title": "Engine Spec Guide", "path": "../docs/ENGINE_SPEC_GUIDE.md" },
+    { "id": "academic", "title": "Academic References", "path": "../docs/ACADEMIC_REFERENCES.md" },
+    { "id": "env-lfo-fx", "title": "Env / LFO / FX Audit", "path": "../docs/ENV_LFO_FX_ACADEMIC_AUDIT.md" }
+  ],
+  "screenshots": [
+    "assets/core_pages/00_home.png",
+    "assets/core_pages/01_osc.png",
+    "assets/core_pages/02_filter.png",
+    "assets/core_pages/03_env.png",
+    "assets/core_pages/04_mod.png",
+    "assets/core_pages/05_fx.png",
+    "assets/core_pages/06_seq.png"
+  ]
+}

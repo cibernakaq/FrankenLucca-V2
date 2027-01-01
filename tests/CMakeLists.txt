@@ -237,6 +237,16 @@ add_executable(test_userdsp_3abi
 target_link_libraries(test_userdsp_3abi PRIVATE fl_v2_warnings)
 add_test(NAME test_userdsp_3abi COMMAND test_userdsp_3abi)
 
+# Wave P5 QA-3 comprehensive 57-engine + morph + mutate/undo/AB + 8-track regression.
+add_executable(test_engines_qa3_regression
+    test_engines_qa3_regression.c
+)
+target_link_libraries(test_engines_qa3_regression PRIVATE fl::core fl::engines fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_engines_qa3_regression PRIVATE m)
+endif()
+add_test(NAME test_engines_qa3_regression COMMAND test_engines_qa3_regression)
+
 if(FL_V2_BUILD_PLUGINS)
     add_executable(test_clap_multi_instance
         test_clap_multi_instance.c

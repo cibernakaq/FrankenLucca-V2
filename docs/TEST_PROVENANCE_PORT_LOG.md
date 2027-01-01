@@ -24,3 +24,5 @@
 | `QA-2` | `tools/audit_static_invariants.py` | `tools/audit_static_invariants.py` | Clean-room modularity (`#include *.c` & TU LOC) audit | 2026-12-31 |
 | `P2` | `daw/tests/test_daw_plugins.c` | `tests/test_daw_plugins.c` | Clean-room `fl_daw_gui_ctx` + `fl_ui_core` 16:10 frame test | 2026-12-31 |
 | `P2` | `tests/test_userdsp_3abi.cpp` | `tests/test_userdsp_3abi.cpp` | `fl_dsp_common.h` zero-libm math & safety bounds test | 2026-12-31 |
+| `QA-3` | `tests/test_engines_*.c` (consolidated clean-room harness) | `tests/test_engines_qa3_regression.c` | All 57 non-Red-List engines + Dual-Engine Morph + Mutate/Undo/A-B + 8-track scaling | 2026-12-31 |
+| `QA-3` | `tools/calibrate_preset_loudness.py` | `tools/calibrate_preset_loudness.py` | ITU-R BS.1770-4 loudness trim calculator & audit wrapper | 2026-12-31 |
