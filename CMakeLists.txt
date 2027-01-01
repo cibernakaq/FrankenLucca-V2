@@ -45,10 +45,7 @@ if(MSVC)
     target_compile_options(fl_v2_warnings INTERFACE /W4 /WX)
     target_compile_definitions(fl_v2_warnings INTERFACE _CRT_SECURE_NO_WARNINGS)
     if(MSVC_VERSION GREATER_EQUAL 1936)
-        target_compile_options(fl_v2_warnings INTERFACE
-            $<$<COMPILE_LANGUAGE:C>:/std:c11>
-            $<$<COMPILE_LANGUAGE:C>:/experimental:c11atomics>
-        )
+        string(APPEND CMAKE_C_FLAGS " /std:c11 /experimental:c11atomics")
     else()
         set(CMAKE_REQUIRED_FLAGS "/std:c11")
         check_c_compiler_flag("/experimental:c11atomics" FL_MSVC_HAS_C11_ATOMICS)

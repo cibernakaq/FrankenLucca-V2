@@ -18,7 +18,7 @@
 int main(void)
 {
     fl_fx_insert_t *ins = (fl_fx_insert_t *)calloc(1u, sizeof(*ins));
-    float l[BLOCK], r[BLOCK], dry_l[BLOCK];
+    float l[BLOCK], r[BLOCK];
     uint32_t t, i;
     if (ins == NULL) { return 1; }
     if ((uint32_t)FL_FX_TYPE_COUNT != 59u) {
@@ -57,7 +57,7 @@ int main(void)
                     float ph = (float)(b * BLOCK + i) / (float)SR;
                     float s = 0.4f * sinf(6.2831853f * 220.0f * ph)
                             + 0.2f * sinf(6.2831853f * 3300.0f * ph);
-                    l[i] = s; r[i] = s; dry_l[i] = s;
+                    l[i] = s; r[i] = s;
                 }
                 fl_fx_insert_process_stereo(ins, (fl_fx_type_t)t, 1.0f, 0.25f, 0.55f, 0.5f, l, r, BLOCK);
                 for (i = 0u; i < BLOCK; ++i) {
