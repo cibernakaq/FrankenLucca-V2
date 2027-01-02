@@ -101,7 +101,8 @@ const fl_preset_t *fl_preset_get(uint32_t index)
         if (index < 450u) { return &k_fl_presets_bank_x[index - 300u]; }
         if (index < 600u) { return &k_fl_presets_bank_y[index - 450u]; }
         if (index < 750u) { return &k_fl_presets_bank_z[index - 600u]; }
-        return &k_fl_presets_bank_z2[index - 750u];
+        if (index < FL_PRESET_V24_COUNT) { return &k_fl_presets_bank_z2[index - 750u]; }
+        return &k_fl_presets_bank_v27[index - FL_PRESET_V24_COUNT];
     }
 }
 
@@ -160,6 +161,9 @@ int fl_preset_apply(fl_core_t *core, uint32_t index)
 
     if (p->engine_id == (uint8_t)FL_ENGINE_TIDAL_DS && index >= FL_PRESET_BASE_COUNT) {
         uint32_t ti = index - FL_PRESET_BASE_COUNT;
+        if (ti >= FL_TIDAL_DS_PRESET_COUNT && index >= (FL_PRESET_COUNT - FL_PRESET_V27_COUNT)) {
+            ti = (index - (FL_PRESET_COUNT - FL_PRESET_V27_COUNT)) % FL_TIDAL_DS_PRESET_COUNT;
+        }
         if (ti < FL_TIDAL_DS_PRESET_COUNT) {
             const fl_tidal_ds_preset_cfg_t *dc = &k_fl_tidal_ds_preset_cfg[ti];
             fl_core_set_param(core, FL_PARAM_DS_SCENE_MODE, (float)dc->scene_mode);

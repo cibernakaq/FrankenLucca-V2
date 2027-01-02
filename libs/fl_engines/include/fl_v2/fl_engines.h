@@ -89,6 +89,7 @@ typedef enum fl_engine_index {
     FL_ENGINE_SID8580       = 75,
     FL_ENGINE_STRING_BBD    = 76,
     FL_ENGINE_STRETCH_RESYN = 77,
+    FL_ENGINE_LABYRINTH     = 78,
     FL_ENGINE_REGISTRY_COUNT
 } fl_engine_index_t;
 
@@ -183,6 +184,7 @@ extern const fl_engine_vtable_t fl_vtable_x0x_kit;
 extern const fl_engine_vtable_t fl_vtable_sid8580;
 extern const fl_engine_vtable_t fl_vtable_string_bbd;
 extern const fl_engine_vtable_t fl_vtable_stretch_resyn;
+extern const fl_engine_vtable_t fl_vtable_labyrinth;
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void);
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void);

@@ -122,6 +122,7 @@ add_library(fl_engines STATIC
     src/fl_engine_sid8580.c
     src/fl_engine_string_bbd.c
     src/fl_engine_stretch_resyn.c
+    src/fl_engine_labyrinth.c
     src/fl_engine_meta.c
     src/fl_engine_registry.c
 )

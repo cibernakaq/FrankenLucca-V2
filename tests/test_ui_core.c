@@ -284,12 +284,71 @@ done:
     return ok;
 }
 
+static int test_v27_visualizers_and_track_colors(void)
+{
+    static const uint32_t k_engs[5] = { 69u, 78u, 9u, 22u, 56u };
+    fl_core_t *core = make_core();
+    fl_seq_t *seq = fl_seq_create(UI_SR, 8u);
+    fl_ui_t *ui = fl_ui_create();
+    fl_ui_cmd_list_t *list = (fl_ui_cmd_list_t *)calloc(1u, sizeof(*list));
+    uint32_t i, pal, sub;
+    int ok = 1;
+
+    if (!core || !seq || !ui || !list) { ok = 0; goto done; }
+
+    /* Contextual engine canvases (WSEQ, LABYRINTH, VOXPRO, DRAWBAR, TIDAL-DS) */
+    fl_ui_set_group_page(ui, FL_UI_GRP_EDIT, 0u);
+    for (i = 0u; i < 5u; ++i) {
+        fl_core_set_param(core, FL_PARAM_ENGINE_ID, (float)k_engs[i]);
+        fl_ui_build_frame(ui, core, seq, list);
+        if (!check_list_valid(list)) {
+            fprintf(stderr, "FAIL: EDIT vis eng=%u\n", k_engs[i]); ok = 0; goto done;
+        }
+    }
+
+    /* MICRO-LOOP ring on FX rack */
+    fl_core_set_param(core, FL_PARAM_FX_TYPE, 61.0f);
+    fl_ui_set_group_page(ui, FL_UI_GRP_FX, 0u);
+    fl_ui_build_frame(ui, core, seq, list);
+    if (!check_list_valid(list)) {
+        fprintf(stderr, "FAIL: FX MICRO-LOOP ring\n"); ok = 0; goto done;
+    }
+
+    /* SEQ subpage 10 (GEN EDIT + live generative canvas) & 11 (LIVEGEN) */
+    fl_ui_set_group_page(ui, FL_UI_GRP_SEQ, 10u);
+    fl_ui_build_frame(ui, core, seq, list);
+    if (!check_list_valid(list)) {
+        fprintf(stderr, "FAIL: SEQ GEN EDIT vis\n"); ok = 0; goto done;
+    }
+    fl_ui_set_group_page(ui, FL_UI_GRP_SEQ, 11u);
+    fl_ui_build_frame(ui, core, seq, list);
+    if (!check_list_valid(list)) {
+        fprintf(stderr, "FAIL: SEQ LIVEGEN\n"); ok = 0; goto done;
+    }
+
+    /* All 33 palettes x HOME sub 0..2 (console, mixer, parts) */
+    for (pal = 0u; pal < (uint32_t)FL_UI_PAL_COUNT; ++pal) {
+        fl_ui_set_palette(ui, (fl_ui_palette_t)pal);
+        for (sub = 0u; sub < 3u; ++sub) {
+            fl_ui_set_group_page(ui, FL_UI_GRP_HOME, sub);
+            fl_ui_build_frame(ui, core, seq, list);
+            if (!check_list_valid(list)) {
+                fprintf(stderr, "FAIL: HOME pal=%u sub=%u\n", pal, sub); ok = 0; goto done;
+            }
+        }
+    }
+done:
+    free(list); fl_ui_destroy(ui); fl_seq_destroy(seq); fl_core_destroy(core);
+    return ok;
+}
+
 int main(void)
 {
-    if (!test_all_pages_and_palettes()) { return 1; }
-    if (!test_touch_interactions())     { return 1; }
-    if (!test_encoders_and_isolation()) { return 1; }
-    if (!test_rgba_rasterizer())        { return 1; }
-    printf("test_ui_core: PASS (9 pages x 33 palettes, nav tabs, touch, 12 enc, isolation, RGBA8888)\n");
+    if (!test_all_pages_and_palettes())            { return 1; }
+    if (!test_touch_interactions())                { return 1; }
+    if (!test_encoders_and_isolation())            { return 1; }
+    if (!test_rgba_rasterizer())                   { return 1; }
+    if (!test_v27_visualizers_and_track_colors())  { return 1; }
+    printf("test_ui_core: PASS (9 pages x 33 palettes, v2.7 vis + track colors, touch, 12 enc, isolation, RGBA8888)\n");
     return 0;
 }

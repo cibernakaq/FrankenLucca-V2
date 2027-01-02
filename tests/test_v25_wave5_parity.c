@@ -161,7 +161,7 @@ int main(void)
     {
         fl_core_config_t cfg = fl_core_default_config(48000.0, 256u);
         fl_core_t *core;
-        CHECK(fl_preset_count() == 2501u, "preset count == 2501");
+        CHECK(fl_preset_count() == 2597u, "preset count == 2597");
         CHECK(fl_preset_get(2500u) != NULL && fl_preset_get(2500u)->id == 2500u, "last preset id == 2500");
         fl_engines_attach_config(&cfg);
         core = fl_core_create(&cfg);

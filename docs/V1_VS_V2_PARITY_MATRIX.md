@@ -1,21 +1,21 @@
 # FrankenLucca V1 vs. V2 — Primary Reference Parity Matrix
 
-Our primary benchmark for **FrankenLucca V2** and **FrankenLucca Studio Pro** is our own sealed V1 ecosystem: **`Felucca Unleashed` V1** and **`FrankenLucca Studio` V1**. V2 rebuilds the entire architecture clean-room under **`Apache-2.0` + Commercial (`0%` GPL)** while matching and surpassing V1 across sound depth, sequencing, portability, UI craft, and engineering verification.
+Our primary benchmark for **FrankenLucca V2** and **FrankenLucca Studio Pro** is our own sealed V1 ecosystem: **`Felucca Unleashed` V1** and **`FrankenLucca Studio` V1**. V2 rebuilds the entire architecture clean-room under **`Apache-2.0` (Permissive Open-Core)** while sharing the exact same goals, musical philosophy, and ambition as V1—free from restrictive copyleft barriers so it integrates smoothly with commercial DAWs, dedicated hardware, and modern NPU SDKs.
 
 ## Ecosystem Comparison
 
 | Area | `Felucca Unleashed` V1 (Ref) | `FrankenLucca Studio` V1 (Ref) | **`FrankenLucca V2` Core + SBC** | **`FrankenLucca Studio Pro`** |
 |---|---|---|---|---|
-| **License & Clean-Room** | `GPL-3.0-only` | `GPL-3.0-only` | **`Apache-2.0` · `0%` GPL** | **Commercial · `0%` GPL** |
+| **License & Clean-Room** | `GPL-3.0-only` | `GPL-3.0-only` | **`Apache-2.0` · Open-Core** | **`Apache-2.0` + Trademark** |
 | **Process Model** | Legacy global MCU/core state | SysEx remote client | **Multi-instance `fl_core_t*` (0 globals)** | Typed opaque JNI over `fl_core_t*` |
-| **Synthesis Engines** | ~73 engines (includes overlaps) | Remote patch editor | **78 orthogonal engines** (9 families, 83 citations, incl. `TIDAL-DS`, `VOXSING-G2P`, `X0X-KIT`, `SID-8580`, `STRING-BBD`, `STRETCH-RESYN`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`) | Shared 78 engines + real macro names |
-| **Factory Presets** | Legacy bank | Remote bank browser | **2,501 BS.1770-4 audited presets** (+860 v2.4.0 bank across 78 engines, +37 MIT Hügelton, 100 H4, 64 `TIDAL-DS`, 220 W5, 20 `ROMPLER-SF`) | Shared 2,501 + live TLV verify |
+| **Synthesis Engines** | ~73 engines (includes overlaps) | Remote patch editor | **79 orthogonal engines** (9 families, 88 citations, incl. `LABYRINTH` #78, `TIDAL-DS` 64-WT, `WSEQ 2.0`, `VOX PRO` clean-calibrated, `VOXSING-G2P`, `X0X-KIT`, `SID-8580`, `STRING-BBD`, `STRETCH-RESYN`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`) | Shared 79 engines + real macro names |
+| **Factory Presets** | Legacy bank | Remote bank browser | **2,597 BS.1770-4 audited presets** (+96 v2.7.0, +860 v2.4.0, +37 MIT Hügelton, 100 H4, 128 `TIDAL-DS`, 32 `WSEQ 2.0`, 20 `LABYRINTH`, 220 W5, 20 `ROMPLER-SF`) | Shared 2,597 + live TLV verify |
 | **Meta-Presets / Kits** | Coupled patch+seq | Remote recall | **`FLM2` CRC-32 bundles + 16 factory kits** | **16 `FLM2` kits + live `FLM2` verify** |
 | **Multitimbral & Morph** | Multi-track workstation | Remote layer views | **8T (`T1..T8`, `0%` idle), `SSS`, `ENG A+B`, `FLAVOUR`** | Direct `T1..T8` wing + morph controls |
-| **Filters, FX & Limiter** | ZDF + FX chain | Remote parameter panels | **Dual ZDF (`9` modes) + `INS 1..3` (`61` FX incl. `914FB`, `MB-SPLT` + `16` Punch-In) + `3` Send Buses + `BS.1770-4` `4×` FIR TP** | Live ZDF + DISPR/DYNEQ + 61 FX + `S1..S3` |
+| **Filters, FX & Limiter** | ZDF + FX chain | Remote parameter panels | **Dual ZDF (`9` modes) + `INS 1..3` (`62` FX incl. `914FB`, `MB-SPLT`, `MICRO-LOOP` + `16` Punch-In) + `3` Send Buses + `BS.1770-4` `4×` FIR TP** | Live ZDF + DISPR/DYNEQ + 62 FX + `S1..S3` |
 | **Modulation Matrix** | Legacy cord matrix | Remote mod editor | **`SMAT 32×64` (`40` slots, curves, polarities, bypass, `VIA`) + `32` Live Cords** | Live mod rings + `STEP-1` / 2-finger drag |
 | **Sound Exploration** | Patch randomize / A-B | Remote utility buttons | **Smart `MUTATE` (`8` groups + guardrails) + 4-step `UNDO` + `A/B`** | 1-tap `MUTATE`, `UNDO`, `CMP`, `SNAP` |
-| **Sequencer & Triggers** | 1024-step + GEN LAB | Remote step editor | **`1024` steps, `17` Trig Conds, `72` Phrases w/ preview, `31` GEN LAB, `4×4` Scene Matrix, `30`-mode `ARP`, `WORK/FORM`** | **`Scene Matrix`, `GEN 31`, `72 PHR`, `WORK/FORM`, `FILL`** |
+| **Sequencer & Triggers** | 1024-step + GEN LAB | Remote step editor | **`1024` steps, `17` Trig Conds, `72` Phrases w/ preview, `54` GEN LAB PRO, `FL-ARCHITECT`, `8×8` Scene Matrix, `30`-mode `ARP`, `WORK/FORM`** | **`Scene Matrix 8×8`, `GEN 54`, `ARCHITECT`, `72 PHR`, `WORK/FORM`, `FILL`** |
 | **Linear MIDI (`.mid`)** | Linear MIDI playback | Remote control | **SMF Type 0/1 parser (65k ev), tempo map, loop, seek & export** | **Export `.mid` + live RT player + Loop** |
 | **Preset Browser** | Single-list bank browser | Legacy list browser | **`1,641` presets + `16` `FLM2` kits + `19` CC0 SF2 banks** | **Multi-col, Favs, Keep Open, live `#XXXX · Name`** |
 | **Core Display** | GPL `800×600` framebuffer | `ED_CRV` SysEx bridge | **`libs/fl_ui_core` `16:10` (`960×600`), `11 Groups × 53 Pages`, `PARTS+PARTS 2`, `MICRO 77`, 16B Draw-EQ** | **GPU-native Compose + `3-tab CONTEXT|DEEP|MACROS` + `56dp` rails** |
@@ -27,7 +27,7 @@ Our primary benchmark for **FrankenLucca V2** and **FrankenLucca Studio Pro** is
 | **Automated Quality Gates** | POSIX TSan + detekt | detekt + device tests | **`/W4 /WX`, `-Werror`, `51/51` CTest, ASan/TSan, `MFCC-20`, `SFDR`, `FL-SCRIPT`, `SYNTH-DSL`, `v2.4.0`** | **R8, `detekt 2.0`, Lint (`0`), 80/80 unit, Law #8 (`v2.4.0`)** |
 
 ## What V2 Deliberately Improves Over V1
-1. **Zero GPL & True Open-Core Freedom:** Every line is `Apache-2.0` (Core) or Commercial (Studio Pro), audited automatically on every commit (`tools/audit_zero_gpl.py`).
+1. **Permissive Open-Core Freedom:** Every line is `Apache-2.0` (Core & Studio Pro + Trademark Notice), removing copyleft friction for DAWs, embedded hardware, and proprietary NPU SDKs while audited automatically on every commit (`tools/audit_zero_gpl.py`).
 2. **Eliminates `800×600` Framebuffer & `ED_CRV` SysEx:** Replaced by one zero-malloc `16:10` vector display list (`libs/fl_ui_core`) shared natively across RPi 5, `CLAP_EXT_GUI`, Android GPU Canvas, and WebAssembly.
 3. **Curated Depth Over Redundancy:** 78 mathematically verified, measurably distinct engines (see [ENGINE_GUIDE.md](reference/ENGINE_GUIDE.md)) plus 59 studio FX, 16 Punch-In FX, 3 global send buses, and a Wotja-inspired live generative core (`flmix://`).
 4. **Native Multi-Instance Safety:** Zero mutable process globals so multiple DAW plugin or browser instances never cross-talk.

@@ -127,3 +127,37 @@ const char *fl_ui_palette_name(fl_ui_palette_t pal)
     if ((int)pal < 0 || pal >= FL_UI_PAL_COUNT) { return "DUSK SLAT"; }
     return k_palette_names[pal];
 }
+
+/* 8 distinct semantic track colors (T1..T8) adapted per palette luminance family:
+ * T1 Coral, T2 Cyan, T3 Amber, T4 Emerald, T5 Violet, T6 Magenta, T7 Lime, T8 Cobalt. */
+uint32_t fl_ui_track_color(fl_ui_palette_t pal, uint32_t track)
+{
+    static const uint32_t k_trk_dark[8] = {
+        0xFF6B57FFu, 0x2DD4E8FFu, 0xFFB84DFFu, 0x34D399FFu,
+        0xA78BFAFFu, 0xF472B6FFu, 0xA3E635FFu, 0x60A5FAFFu
+    };
+    static const uint32_t k_trk_dusk[8] = {
+        0xE88A78FFu, 0x62C4D4FFu, 0xE6B86AFFu, 0x68C39EFFu,
+        0x9E96E0FFu, 0xD984B0FFu, 0x9FC76AFFu, 0x74A8E0FFu
+    };
+    static const uint32_t k_trk_light[8] = {
+        0xC83E2BFFu, 0x007B8FFFu, 0xB86A00FFu, 0x0F7A52FFu,
+        0x5B3FB8FFu, 0xB3286DFFu, 0x4D7C0FFFu, 0x1D4ED8FFu
+    };
+    static const uint32_t k_trk_hc[8] = {
+        0xFF5533FFu, 0x00FFFFFFu, 0xFFFF00FFu, 0x00FF77FFu,
+        0xCC88FFFFu, 0xFF44CCFFu, 0xAAFF00FFu, 0x55AAFFFFu
+    };
+    uint32_t t = track & 7u;
+    int p = (int)pal;
+    if (p == (int)FL_UI_PAL_HICONTRAST) { return k_trk_hc[t]; }
+    if ((p >= (int)FL_UI_PAL_DAYLIGHT && p <= (int)FL_UI_PAL_SILVER) ||
+        p == (int)FL_UI_PAL_CREAM_STUDIO ||
+        (p >= (int)FL_UI_PAL_ICE_LAB && p <= (int)FL_UI_PAL_SAGE_MONO)) {
+        return k_trk_light[t];
+    }
+    if (p >= (int)FL_UI_PAL_DUSK_SLATE && p <= (int)FL_UI_PAL_STUDIO_INDIGO) {
+        return k_trk_dusk[t];
+    }
+    return k_trk_dark[t];
+}

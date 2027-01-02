@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* FL-Provenance: CLEAN_ROOM_V2 */
-/* v2.3.0 Group 5 (FX: 6p) — INS 1-3 (61 FX), Sends+Bus, Vocoder, HOLD=FX 16, DISPR/DYNEQ, Master. */
+/* v2.7.0 Group 5 (FX: 10p) — INS 1-3 (62 FX incl. MICRO-LOOP), Sends+Bus, Vocoder, HOLD=FX 16. */
 
 #include "fl_ui_internal.h"
 #include "fl_v2/fl_fx.h"
@@ -39,7 +39,7 @@ static void render_fx_rack(fl_ui_t *ui, const fl_core_t *core,
         fl_ui_emit_text(l, mx + 31.0f, 230.0f, 9.5f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, k_fxm[i]);
         fl_ui_add_hit(ui, mx, 218.0f, 62.0f, 36.0f, FL_HIT_FX_MODE, (uint16_t)i, 0u);
     }
-    /* Paged 61-FX browser (16 per page x 4 pages) */
+    /* Paged 62-FX browser (16 per page x 4 pages) */
     for (i = 0u; i < 16u && (start + i) < (uint32_t)FL_FX_TYPE_COUNT; ++i) {
         uint32_t fx_id = start + i;
         uint32_t col = i & 3u, row = i >> 2u;
@@ -60,7 +60,11 @@ static void render_fx_rack(fl_ui_t *ui, const fl_core_t *core,
         fl_ui_emit_text(l, px + 54.0f, 483.0f, 9.5f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, buf);
         fl_ui_add_hit(ui, px, 474.0f, 108.0f, 30.0f, FL_HIT_FX_PG, (uint16_t)i, 0u);
     }
-    if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+    if (cur_fx == (int)FL_FX_MICRO_LOOP) {
+        fl_ui_vis_draw_microloop_ring(c, l, 888.0f, 488.0f, 22.0f,
+                                      fl_core_get_param(core, FL_PARAM_FX_MIX),
+                                      fl_core_get_param(core, FL_PARAM_FX_P0));
+    } else if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
         fl_ui_emit_text(l, 924.0f, 483.0f, 9.5f, FL_UI_ALIGN_RIGHT, fx_par ? c->warn : c->accent2,
                         fx_par ? "TOPOLOGY: PARALLEL (1/sqrt N)" : "TOPOLOGY: SERIES (1->2->3)");
     }

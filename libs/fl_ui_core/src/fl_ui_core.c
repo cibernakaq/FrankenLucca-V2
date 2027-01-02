@@ -442,7 +442,7 @@ static void draw_footer_bar(fl_ui_t *ui, const fl_core_t *core,
         float px = 14.0f + (float)g * 85.0f;
         fl_ui_emit_rect(l, px, 560.0f, 79.0f, 5.5f, 2.5f, (g == cur_g) ? c->accent : c->grid);
     }
-    fl_ui_emit_rect(l, 14.0f, 571.0f, 34.0f, 22.0f, 4.0f, c->accent);
+    fl_ui_emit_rect(l, 14.0f, 571.0f, 34.0f, 22.0f, 4.0f, fl_ui_track_color(ui->palette, at));
     (void)snprintf(buf, sizeof(buf), "T%u", at + 1u);
     fl_ui_emit_text(l, 31.0f, 575.0f, 11.5f, FL_UI_ALIGN_CENTER, c->bg, buf);
 

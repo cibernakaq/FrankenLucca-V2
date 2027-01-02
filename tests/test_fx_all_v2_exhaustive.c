@@ -21,8 +21,8 @@ int main(void)
     float l[BLOCK], r[BLOCK];
     uint32_t t, i;
     if (ins == NULL) { return 1; }
-    if ((uint32_t)FL_FX_TYPE_COUNT != 61u) {
-        fprintf(stderr, "FAIL: expected 61 FX types, got %u\n", (uint32_t)FL_FX_TYPE_COUNT);
+    if ((uint32_t)FL_FX_TYPE_COUNT != 62u) {
+        fprintf(stderr, "FAIL: expected 62 FX types, got %u\n", (uint32_t)FL_FX_TYPE_COUNT);
         free(ins);
         return 1;
     }

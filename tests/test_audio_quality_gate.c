@@ -23,7 +23,7 @@
 #define MEL_BANDS   26u
 #define MFCC_DIM    20u
 #define SFDR_FFT_N  4096u
-#define NUM_ENG     78u
+#define NUM_ENG     79u
 
 static void radix2_fft(double *re, double *im, uint32_t n)
 {
@@ -507,6 +507,6 @@ int main(void)
     }
 
     free(mono);
-    printf("PASS: test_audio_quality_gate (78 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
+    printf("PASS: test_audio_quality_gate (79 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
     return 0;
 }

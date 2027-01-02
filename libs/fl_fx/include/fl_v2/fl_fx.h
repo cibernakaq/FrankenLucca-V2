@@ -465,12 +465,27 @@ typedef struct fl_fx_v24_st {
     float lr_z1[2][8], lr_z2[2][8];
 } fl_fx_v24_st_t;
 
+typedef struct fl_fx_microloop_st {
+    uint32_t wpos;
+    float    rpos;
+    float    clk_acc;
+    float    grain_ph;
+    float    env;
+    float    buf_l[FL_MLOOP_BUF_LEN];
+    float    buf_r[FL_MLOOP_BUF_LEN];
+} fl_fx_microloop_st_t;
+
 void fl_fx_914fb_process_f32(fl_fx_v24_st_t *st, float *io_l, float *io_r,
                              uint32_t frames, float fs,
                              float p0, float p1, float p2, float wet_mix);
 void fl_fx_mb_splt_process_f32(fl_fx_v24_st_t *st, float *io_l, float *io_r,
                                uint32_t frames, float fs,
                                float p0, float p1, float p2, float wet_mix);
+void fl_fx_microloop_process_f32(fl_fx_microloop_st_t *st,
+                                 float *io_l, float *io_r,
+                                 uint32_t frames, float fs,
+                                 float p0_mode_clk, float p1_loop_len,
+                                 float p2_dub_slip, float wet_mix);
 
 typedef union fl_fx_studio_mem {
     fl_fdn8_st_t        fdn8;
@@ -499,8 +514,9 @@ typedef union fl_fx_studio_mem {
     fl_fx_drive_st_t    drv;
     fl_fx_fmod_st_t     fmod;
     fl_fx_dyn_ext_st_t  dyne;
-    fl_fx_space_st_t    spc;
-    fl_fx_v24_st_t      v24;
+    fl_fx_space_st_t     spc;
+    fl_fx_v24_st_t       v24;
+    fl_fx_microloop_st_t mloop;
 } fl_fx_studio_mem_t;
 
 /** Reset `fl_fdn8_reset` internal states without reallocating. [RT-safe] */

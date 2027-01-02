@@ -31,6 +31,7 @@ extern const fl_preset_t k_fl_presets_bank_x[150u];
 extern const fl_preset_t k_fl_presets_bank_y[150u];
 extern const fl_preset_t k_fl_presets_bank_z[150u];
 extern const fl_preset_t k_fl_presets_bank_z2[110u];
+extern const fl_preset_t k_fl_presets_bank_v27[FL_PRESET_V27_COUNT];
 
 typedef struct fl_tidal_ds_preset_cfg {
     uint8_t scene_mode;

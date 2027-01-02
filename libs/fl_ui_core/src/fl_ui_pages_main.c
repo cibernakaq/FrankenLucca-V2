@@ -134,17 +134,19 @@ void fl_ui_render_home(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
         float ry = 168.0f + (float)t * 43.0f;
         float pl, pr;
         const char *en;
+        uint32_t tcol = fl_ui_track_color(ui->palette, t);
         int is_act = (t == at);
 
         fl_core_get_track_telemetry(core, t, &tt);
         en = fl_core_engine_name(core, tt.engine_id);
         fl_ui_emit_rect(l, 496.0f, ry, 442.0f, 38.0f, 5.0f, is_act ? c->card_alt : c->bg);
+        fl_ui_emit_rect(l, 496.0f, ry + 4.0f, 5.0f, 30.0f, 2.0f, tcol);
         if (is_act) {
-            fl_ui_emit_outline(l, 496.0f, ry, 442.0f, 38.0f, 5.0f, 1.5f, c->accent);
+            fl_ui_emit_outline(l, 496.0f, ry, 442.0f, 38.0f, 5.0f, 1.5f, tcol);
         }
         (void)snprintf(buf, sizeof(buf), "T%u", t + 1u);
-        fl_ui_emit_text(l, 506.0f, ry + 13.0f, 10.0f, FL_UI_ALIGN_LEFT,
-                        is_act ? c->accent : c->text_dim, buf);
+        fl_ui_emit_text(l, 508.0f, ry + 13.0f, 10.0f, FL_UI_ALIGN_LEFT,
+                        is_act ? tcol : c->text_dim, buf);
         {
             char ebuf[18];
             const char *src_en = en ? en : "INIT";
@@ -162,9 +164,9 @@ void fl_ui_render_home(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
         pl = fl_ui_clampf(tt.peak_l, 0.0f, 1.0f);
         pr = fl_ui_clampf(tt.peak_r, 0.0f, 1.0f);
         fl_ui_emit_rect(l, 768.0f, ry + 11.0f, 128.0f, 6.0f, 2.0f, c->grid);
-        fl_ui_emit_rect(l, 768.0f, ry + 11.0f, 128.0f * pl, 6.0f, 2.0f, c->accent);
+        fl_ui_emit_rect(l, 768.0f, ry + 11.0f, 128.0f * pl, 6.0f, 2.0f, tcol);
         fl_ui_emit_rect(l, 768.0f, ry + 21.0f, 128.0f, 6.0f, 2.0f, c->grid);
-        fl_ui_emit_rect(l, 768.0f, ry + 21.0f, 128.0f * pr, 6.0f, 2.0f, c->accent2);
+        fl_ui_emit_rect(l, 768.0f, ry + 21.0f, 128.0f * pr, 6.0f, 2.0f, tcol);
 
         (void)snprintf(buf, sizeof(buf), "%uv", tt.active_voices);
         fl_ui_emit_text(l, 928.0f, ry + 13.0f, 9.0f, FL_UI_ALIGN_RIGHT, c->text_dim, buf);
@@ -185,24 +187,15 @@ void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     uint32_t eb = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_B_ID), 0.0f, emax);
     float morph = fl_core_get_param(core, FL_PARAM_ENGINE_MORPH);
     float flav = fl_core_get_param(core, FL_PARAM_VOICE_FLAVOUR);
-    float sl[128], sr[128], px[64], py[64];
     char buf[48];
-    uint32_t i, b;
-    (void)ui; (void)seq;
+    uint32_t b;
+    (void)seq;
 
-    (void)fl_core_read_scope(core, sl, sr, 128u);
-
-    /* Left top: Output Oscilloscope */
-    fl_ui_emit_rect(l, 12.0f, 138.0f, 462.0f, 272.0f, 8.0f, c->card);
-    fl_ui_emit_outline(l, 12.0f, 138.0f, 462.0f, 272.0f, 8.0f, 1.0f, c->border);
-    fl_ui_emit_text(l, 26.0f, 150.0f, 11.0f, FL_UI_ALIGN_LEFT, c->accent, "OUTPUT SCOPE");
-    fl_ui_emit_text(l, 460.0f, 150.0f, 10.0f, FL_UI_ALIGN_RIGHT, c->text_dim, fl_core_engine_name(core, ea));
-    fl_ui_emit_line(l, 26.0f, 278.0f, 460.0f, 278.0f, 1.0f, c->grid);
-    for (i = 0u; i < 64u; ++i) {
-        px[i] = 26.0f + ((float)i / 63.0f) * 434.0f;
-        py[i] = 278.0f - fl_ui_clampf(sl[i * 2u], -1.0f, 1.0f) * 96.0f;
-    }
-    fl_ui_emit_poly(l, px, py, 64u, 2.2f, c->accent);
+    /* Left top: Contextual MODERN 2.0 engine visualizer (WSEQ/B3/LABYRINTH/VOX/WT3D) */
+    fl_ui_vis_draw_engine_canvas(core, c, l, ea, 12.0f, 138.0f, 462.0f, 272.0f);
+    fl_ui_emit_text(l, 460.0f, 148.0f, 10.0f, FL_UI_ALIGN_RIGHT, c->text_dim,
+                    fl_core_engine_name(core, ea));
+    (void)ui;
 
     /* Left bottom: Engine A/B Cross-Morph Card */
     fl_ui_emit_rect(l, 12.0f, 420.0f, 462.0f, 128.0f, 8.0f, c->card);
@@ -232,7 +225,9 @@ void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
 
     /* Right top: REAL 16-Band Log-FFT Harmonic Spectrum (0 in silence) */
     {
-        float spec16[16];
+        float sl[128], sr[128], spec16[16];
+        uint32_t i;
+        (void)fl_core_read_scope(core, sl, sr, 128u);
         fl_ui_fft256_log_bands(sl, sr, 128u, spec16, 16u);
         fl_ui_emit_rect(l, 486.0f, 138.0f, 462.0f, 214.0f, 8.0f, c->card);
         fl_ui_emit_outline(l, 486.0f, 138.0f, 462.0f, 214.0f, 8.0f, 1.0f, c->border);
@@ -245,19 +240,19 @@ void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                                 (b < 8u) ? c->accent2 : c->accent);
             }
         }
-    }
 
-    /* Right bottom: 2-Column Engine Macro Readout Table */
-    fl_ui_emit_rect(l, 486.0f, 362.0f, 462.0f, 186.0f, 8.0f, c->card);
-    fl_ui_emit_outline(l, 486.0f, 362.0f, 462.0f, 186.0f, 8.0f, 1.0f, c->border);
-    for (i = 0u; i < 8u; ++i) {
-        float col_x = (i < 4u) ? 504.0f : 726.0f;
-        float row_y = 382.0f + (float)(i & 3u) * 38.0f;
-        float v = fl_core_get_param(core, (fl_param_id_t)((uint32_t)FL_PARAM_MACRO_0 + i));
-        fl_ui_emit_text(l, col_x, row_y, 11.0f, FL_UI_ALIGN_LEFT, c->text_dim, fl_engine_macro_name(ea, i));
-        (void)snprintf(buf, sizeof(buf), "%d%%", (int)(v * 100.0f + 0.5f));
-        fl_ui_emit_text(l, col_x + 202.0f, row_y, 11.0f, FL_UI_ALIGN_RIGHT, c->text, buf);
-        fl_ui_emit_line(l, col_x, row_y + 24.0f, col_x + 202.0f, row_y + 24.0f, 1.0f, c->grid);
+        /* Right bottom: 2-Column Engine Macro Readout Table */
+        fl_ui_emit_rect(l, 486.0f, 362.0f, 462.0f, 186.0f, 8.0f, c->card);
+        fl_ui_emit_outline(l, 486.0f, 362.0f, 462.0f, 186.0f, 8.0f, 1.0f, c->border);
+        for (i = 0u; i < 8u; ++i) {
+            float col_x = (i < 4u) ? 504.0f : 726.0f;
+            float row_y = 382.0f + (float)(i & 3u) * 38.0f;
+            float v = fl_core_get_param(core, (fl_param_id_t)((uint32_t)FL_PARAM_MACRO_0 + i));
+            fl_ui_emit_text(l, col_x, row_y, 11.0f, FL_UI_ALIGN_LEFT, c->text_dim, fl_engine_macro_name(ea, i));
+            (void)snprintf(buf, sizeof(buf), "%d%%", (int)(v * 100.0f + 0.5f));
+            fl_ui_emit_text(l, col_x + 202.0f, row_y, 11.0f, FL_UI_ALIGN_RIGHT, c->text, buf);
+            fl_ui_emit_line(l, col_x, row_y + 24.0f, col_x + 202.0f, row_y + 24.0f, 1.0f, c->grid);
+        }
     }
 }
 

@@ -27,6 +27,7 @@ add_library(fl_presets STATIC
     src/fl_presets_bank_y.c
     src/fl_presets_bank_z.c
     src/fl_presets_bank_z2.c
+    src/fl_presets_bank_v27.c
     src/fl_presets.c
     src/fl_fxp.c
     src/fl_meta_preset.c

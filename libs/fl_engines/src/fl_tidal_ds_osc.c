@@ -15,7 +15,10 @@ static void tds_build_wavetable_frame(float *dst, uint32_t table_idx)
 {
     uint32_t i, h;
     float max_abs = 1e-6f;
+    uint32_t bank = table_idx >> 4u;      /* 0..3 procedural families across 64 frames */
+    uint32_t sub = table_idx & 15u;       /* 0..15 morph variation */
     float t_norm = (float)table_idx / (float)(TDS_WT_COUNT - 1u);
+    float s_norm = (float)sub / 15.0f;
 
     for (i = 0u; i < TDS_WT_LEN; ++i) {
         double ph = TDS_TAU_D * (double)i / (double)TDS_WT_LEN;
@@ -24,70 +27,54 @@ static void tds_build_wavetable_frame(float *dst, uint32_t table_idx)
             double hd = (double)h;
             double amp = 0.0;
             double taper = 1.0 - ((hd - 1.0) / 26.0) * ((hd - 1.0) / 26.0);
-            if (taper < 0.0) {
-                taper = 0.0;
-            }
-            switch (table_idx) {
-            case 0u:  /* Warm Analog Morph */
-                amp = (1.0 / hd) * exp(-0.08 * hd);
-                break;
-            case 1u:  /* Saw-Pulse Hybrid */
-                amp = ((h & 1u) != 0u ? 1.0 : 0.45) / hd;
-                break;
-            case 2u:  /* Formant Vowel A */
-                amp = exp(-0.18 * fabs(hd - 3.0)) + 0.7 * exp(-0.16 * fabs(hd - 6.0));
-                break;
-            case 3u:  /* Formant Vowel E/I */
-                amp = exp(-0.22 * fabs(hd - 2.0)) + 0.85 * exp(-0.15 * fabs(hd - 10.0));
-                break;
-            case 4u:  /* Drawbar Organ */
-                if (h == 1u || h == 2u || h == 3u || h == 4u || h == 6u || h == 8u) {
-                    amp = 0.75 / sqrt(hd);
+            if (taper < 0.0) { taper = 0.0; }
+
+            if (bank == 0u) {
+                /* Analog / Classic / PWM / Brass family (0..15) */
+                switch (sub) {
+                case 0u:  amp = (1.0 / hd) * exp(-0.08 * hd); break;
+                case 1u:  amp = ((h & 1u) != 0u ? 1.0 : 0.45) / hd; break;
+                case 2u:  amp = exp(-0.18 * fabs(hd - 3.0)) + 0.7 * exp(-0.16 * fabs(hd - 6.0)); break;
+                case 3u:  amp = exp(-0.22 * fabs(hd - 2.0)) + 0.85 * exp(-0.15 * fabs(hd - 10.0)); break;
+                case 4u:  if (h == 1u || h == 2u || h == 3u || h == 4u || h == 6u || h == 8u) { amp = 0.75 / sqrt(hd); } break;
+                case 5u:  if (h == 1u || h == 3u || h == 5u || h == 7u || h == 11u || h == 14u) { amp = 1.0 / pow(hd, 0.55); } break;
+                case 6u:  amp = (h == 1u ? 1.0 : 0.0) + (h == 4u ? 0.55 : 0.0) + (h == 7u ? 0.35 : 0.0) + (h == 13u ? 0.25 : 0.0); break;
+                case 7u:  amp = (1.0 / hd) * (1.0 + 1.4 * exp(-0.22 * (hd - 8.0) * (hd - 8.0))); break;
+                case 8u:  amp = exp(-0.12 * fabs(hd - (1.5 + 10.0 * (double)t_norm))); break;
+                case 9u:  amp = (1.0 / pow(hd, 0.7)) * cos(hd * 0.55); break;
+                case 10u: amp = ((h & 1u) != 0u) ? (1.0 / hd) : 0.0; break;
+                case 11u: amp = (h == 1u ? 1.0 : (h == 2u ? 0.8 : 0.0)) + 0.35 / hd; break;
+                case 12u: amp = (1.0 / pow(hd, 0.65)) * (1.0 - exp(-0.35 * hd)); break;
+                case 13u: amp = exp(-0.12 * (hd - 4.0) * (hd - 4.0)) + 0.6 * exp(-0.14 * (hd - 9.0) * (hd - 9.0)); break;
+                case 14u: amp = ((h & 1u) != 0u) ? (cos(hd * 0.35) / pow(hd, 0.5)) : (0.15 / hd); break;
+                default:  amp = 1.0 / (hd * hd * 0.35 + 0.65); break;
                 }
-                break;
-            case 5u:  /* Metallic Ratio */
-                if (h == 1u || h == 3u || h == 5u || h == 7u || h == 11u || h == 14u) {
-                    amp = 1.0 / pow(hd, 0.55);
-                }
-                break;
-            case 6u:  /* Glass Bell */
-                amp = (h == 1u ? 1.0 : 0.0) + (h == 4u ? 0.55 : 0.0) +
-                      (h == 7u ? 0.35 : 0.0) + (h == 13u ? 0.25 : 0.0);
-                break;
-            case 7u:  /* Acid Vocal */
-                amp = (1.0 / hd) * (1.0 + 1.4 * exp(-0.22 * (hd - 8.0) * (hd - 8.0)));
-                break;
-            case 8u:  /* Harmonic Sweep */
-                amp = exp(-0.12 * fabs(hd - (1.5 + 10.0 * (double)t_norm)));
-                break;
-            case 9u:  /* Sync Resonance */
-                amp = (1.0 / pow(hd, 0.7)) * cos(hd * 0.55);
-                break;
-            case 10u: /* Hollow Square */
-                amp = ((h & 1u) != 0u) ? (1.0 / hd) : 0.0;
-                break;
-            case 11u: /* Sub-Harmonic Stack */
-                amp = (h == 1u ? 1.0 : ((h == 2u ? 0.8 : 0.0))) + 0.35 / hd;
-                break;
-            case 12u: /* Brass Ensemble */
-                amp = (1.0 / pow(hd, 0.65)) * (1.0 - exp(-0.35 * hd));
-                break;
-            case 13u: /* Digital Choir */
-                amp = exp(-0.12 * (hd - 4.0) * (hd - 4.0)) + 0.6 * exp(-0.14 * (hd - 9.0) * (hd - 9.0));
-                break;
-            case 14u: /* Folded Odd Spectrum */
-                amp = ((h & 1u) != 0u) ? (cos(hd * 0.35) / pow(hd, 0.5)) : (0.15 / hd);
-                break;
-            default:  /* Deep Drone Spectrum */
-                amp = 1.0 / (hd * hd * 0.35 + 0.65);
-                break;
+            } else if (bank == 1u) {
+                /* Formant / Vocal / Reed / Choir sweeps (16..31) */
+                double f1 = 2.0 + 4.5 * (double)s_norm;
+                double f2 = 6.0 + 11.0 * fabs(sin(3.14159265 * (double)s_norm));
+                double f3 = 13.0 + 5.0 * cos(2.0 * 3.14159265 * (double)s_norm);
+                amp = exp(-0.32 * (hd - f1) * (hd - f1))
+                    + 0.72 * exp(-0.24 * (hd - f2) * (hd - f2))
+                    + 0.38 * exp(-0.18 * (hd - f3) * (hd - f3))
+                    + 0.12 / hd;
+            } else if (bank == 2u) {
+                /* FM / Metallic / Bell / Chordal spectra (32..47) */
+                double mod = 0.8 + 3.2 * (double)s_norm;
+                double comb = 0.5 + 0.5 * cos(hd * (0.4 + 1.8 * (double)s_norm));
+                amp = (comb / pow(hd, 0.45 + 0.35 * (double)s_norm)) * (1.0 + 0.45 * sin(hd * mod));
+                if (h == 1u || h == 5u || h == 8u) { amp += 0.25 * (1.0 - (double)s_norm * 0.5); }
+            } else {
+                /* Modern Digital / Folded / Fractal / Drone spectra (48..63) */
+                double warp = 1.0 + 4.0 * (double)s_norm;
+                double notch = fabs(sin(hd * (0.28 + 0.14 * (double)sub)));
+                amp = notch / (pow(hd, 0.40 + 0.50 * (1.0 - (double)s_norm))) * (0.65 + 0.35 * cos(hd * warp));
+                if ((sub & 3u) == 0u && (h & 1u) == 0u) { amp *= 0.25; }
             }
             acc += amp * taper * sin(hd * ph + 0.13 * (double)(table_idx * h));
         }
         dst[i] = (float)acc;
-        if (fabsf(dst[i]) > max_abs) {
-            max_abs = fabsf(dst[i]);
-        }
+        if (fabsf(dst[i]) > max_abs) { max_abs = fabsf(dst[i]); }
     }
     for (i = 0u; i < TDS_WT_LEN; ++i) {
         dst[i] *= (0.92f / max_abs);

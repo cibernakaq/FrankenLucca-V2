@@ -512,7 +512,7 @@ void fl_vxp2_render_core(fl_vxp2_voice_t *vs, const fl_vxp2_cfg_t *cfg,
         y_post = (form_sum * 0.56f + fof_mix * 0.36f + nas_out + sib_post_inj) * reg_gain;
         rms_env += 0.00120f * (y_post * y_post - rms_env);
         rms_cur = flm_sqrtf(rms_env > 1e-6f ? rms_env : 1e-6f);
-        norm_g = flm_clampf(0.39f / (0.065f + rms_cur), 0.72f, 2.60f);
+        norm_g = flm_clampf(0.39f / (0.065f + rms_cur), 0.72f, (growl_p == 0 && !is_monstr) ? 1.95f : 2.60f);
         y_mono = y_post * norm_g;
         side_v = form_side * side_pan_s;
         if (use_choir) {
@@ -523,8 +523,12 @@ void fl_vxp2_render_core(fl_vxp2_voice_t *vs, const fl_vxp2_cfg_t *cfg,
         side_v *= norm_g * 0.48f;
         dc_out = y_mono - dc_x + 0.9915f * dc_y;
         dc_x = y_mono; dc_y = dc_out;
-        fl_vxp2_tanh_adaa1_pair((dc_out * pan_l + side_v) * 1.60f, (dc_out * pan_r - side_v) * 1.60f,
-                                &adaa_lx1, &adaa_lF1, &adaa_rx1, &adaa_rF1, &sat_l, &sat_r);
+        {
+            float pre_drv = (growl_p == 0 && !is_monstr) ? 1.12f : 1.60f;
+            fl_vxp2_tanh_adaa1_pair((dc_out * pan_l + side_v) * pre_drv,
+                                    (dc_out * pan_r - side_v) * pre_drv,
+                                    &adaa_lx1, &adaa_lF1, &adaa_rx1, &adaa_rF1, &sat_l, &sat_r);
+        }
         amp = (amp0 + da * (float)i) * voice_sc;
         out_l[i] += flm_clampf(sat_l * 0.54f * amp, -0.92f, 0.92f);
         out_r[i] += flm_clampf(sat_r * 0.54f * amp, -0.92f, 0.92f);

@@ -72,6 +72,7 @@ typedef enum fl_fx_type {
     FL_FX_DUB_DELAY     = 58,
     FL_FX_914FB         = 59,
     FL_FX_MB_SPLT       = 60,
+    FL_FX_MICRO_LOOP    = 61,
     FL_FX_TYPE_COUNT
 } fl_fx_type_t;
 
@@ -104,6 +105,7 @@ typedef enum fl_fx_type {
 #define FL_PSTR_BUF         4096u
 #define FL_GCLOUD_BUF       8192u
 #define FL_GCLOUD_GRAINS    8u
+#define FL_MLOOP_BUF_LEN    16384u
 
 enum {
     FL_TUBE_OFF        = 0u,

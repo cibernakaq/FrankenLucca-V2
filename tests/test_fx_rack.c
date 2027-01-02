@@ -115,7 +115,10 @@ static int test_all_fx_modules(void)
         { 0.35f, 0.60f, 0.40f }, /* 55 REV DELAY */
         { 0.65f, 0.75f, 0.35f }, /* 56 JUNO CHOR */
         { 0.45f, 0.65f, 0.40f }, /* 57 SPACE ECHO */
-        { 0.40f, 0.65f, 0.45f }  /* 58 DUB DELAY */
+        { 0.40f, 0.65f, 0.45f }, /* 58 DUB DELAY */
+        { 0.50f, 0.60f, 0.45f }, /* 59 914 F-BANK */
+        { 0.45f, 0.60f, 0.65f }, /* 60 MB-SPLT LR */
+        { 0.45f, 0.50f, 0.55f }  /* 61 MICRO-LOOP */
     };
     const uint32_t total = SR; /* 1 s */
     float *dry_l = (float *)malloc(total * sizeof(float));

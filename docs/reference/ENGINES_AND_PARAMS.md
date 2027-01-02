@@ -2,9 +2,9 @@
 
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
-- **Registered Engines:** `78`
+- **Registered Engines:** `79`
 - **Typed Core Parameters (`fl_param_id_t`):** `72`
-- **Factory Presets (`.rodata`):** `2501`
+- **Factory Presets (`.rodata`):** `2597`
 
 ## Synthesis Engines
 
@@ -66,7 +66,7 @@
 | 53 | `symp_sitar` | **SYMP-SITAR** | Physical | 31 | Fractional-delay waveguide string with curved jawari bridge & 4 sympathetic drones. |
 | 54 | `fbm_drone` | **FBM-DRONE** | Granular & Chaos | 31 | Continuous 1/f^beta pink/brown spectral noise driving 6 resonant harmonic TPT bands. |
 | 55 | `chord_mem` | **CHORD-MEM** | VA & Acid | 36 | 4-note chord memory workstation (12 voicings, inversions, PolyBLEP & TPT filter). |
-| 56 | `tidal_ds` | **TIDAL-DS** | Dual-Scene Hybrid | 77 | Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN). |
+| 56 | `tidal_ds` | **TIDAL-DS** | Dual-Scene Hybrid | 141 | Dual-Scene 12-oscillator hybrid synth (16 procedural wavetables, stereo HIIR 2x, Thiran KS, 11 ZDF filters, 8 ADAA2 shapers, 8 routes & clean AUDIN). |
 | 57 | `add64` | **ADDITIVE-64** | Spectral & OT | 31 | 64-partial SIMD harmonic/inharmonic additive synth (shape, tilt, odd/even, stretch, comb, warp, decay). |
 | 58 | `bs_mono` | **BS-MONO** | VA & Acid | 31 | Dual PolyBLEP/BLAMP DCO bass/acid synth with sub, DCO2-to-filter FM, OTA/303 ZDF ladder & wobble LFO. |
 | 59 | `grimm` | **GRIMM** | Granular & Chaos | 31 | Dark ambient & dungeon synth with ghost-choir formants, vinyl dust, tape wow & 4-line Hadamard FDN. |
@@ -79,7 +79,7 @@
 | 66 | `mi_plaits` | **MI-PLAITS** | Macro & Modular | 31 | Clean-room 16-paradigm FS-invariant macro oscillator (VA, folder, FM, formant, chords, perc). |
 | 67 | `mi_elements` | **MI-ELEMENTS** | Physical | 31 | Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank. |
 | 68 | `rompler_sf` | **ROMPLER-SF** | Sample & Acoustic | 31 | Clean-room 8-instrument multi-zone Hermite rompler with CC0/SF2/SFZ control-thread loader via fl_audio_io. |
-| 69 | `wseq` | **WSEQ WaveSeq** | Dual-Scene Hybrid | 31 | Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre. |
+| 69 | `wseq` | **WSEQ 2.0** | Dual-Scene Hybrid | 43 | Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre. |
 | 70 | `slice` | **SLICE BeatChop** | Sample & Acoustic | 31 | Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop. |
 | 71 | `mi_beads` | **MI-BEADS Cloud** | Granular & Chaos | 31 | Clean-room Roads 2001 polyphonic granular texture cloud with seed lock, pitch drift, freeze, and stereo scatter. |
 | 72 | `user_dsp` | **USER-DSP WASM** | Macro & Modular | 31 | Sandboxed fuel-metered WebAssembly (wasm3) user DSP oscillator host with fallback clean FM carrier. |
@@ -88,6 +88,7 @@
 | 75 | `sid8580` | **SID-8580** | VA & Acid | 34 | 3-voice hybrid chiptune engine with 23-bit LFSR noise, ring/sync cross-mod, chip arp & 8580 ZDF filter. |
 | 76 | `string_bbd` | **STRING-BBD** | Sample & Acoustic | 31 | Divide-down string & VP-330 choir machine feeding a classic 3-phase 120-degree BBD ensemble chorus. |
 | 77 | `stretch_resyn` | **STRETCH-RESYN** | Spectral & OT | 31 | Spectral time-stretch & residual SMS resynthesizer with independent position, speed, pitch & instant freeze. |
+| 78 | `labyrinth` | **LABYRINTH** | Macro & Modular | 20 | East/West-Coast parallel hybrid synthesizer combining a Sine VCO, Triangle MOD VCO, Cross-FM/Ring, ADAA2 Wavefolder, morphing 2-pole ZDF SEM filter, and dual 8-bit shift registers. |
 
 ## Typed Parameter Bus (`fl_param_id_t`)
 
@@ -170,11 +171,11 @@
 
 | Category | Count |
 |---|---:|
-| Bass | 284 |
-| Lead | 288 |
-| Pad | 304 |
-| Keys | 359 |
-| Pluck | 279 |
-| Percussion | 284 |
-| Vocal/Organic | 265 |
-| FX/Texture | 438 |
+| Bass | 298 |
+| Lead | 302 |
+| Pad | 321 |
+| Keys | 376 |
+| Pluck | 292 |
+| Percussion | 289 |
+| Vocal/Organic | 272 |
+| FX/Texture | 447 |

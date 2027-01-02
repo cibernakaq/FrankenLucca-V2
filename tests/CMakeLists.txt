@@ -187,6 +187,24 @@ if(NOT MSVC)
 endif()
 add_test(NAME test_tidal_ds_engine COMMAND test_tidal_ds_engine)
 
+add_executable(test_voxpro_clarity
+    test_voxpro_clarity.c
+)
+target_link_libraries(test_voxpro_clarity PRIVATE fl::core fl::engines fl::presets fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_voxpro_clarity PRIVATE m)
+endif()
+add_test(NAME test_voxpro_clarity COMMAND test_voxpro_clarity)
+
+add_executable(test_gen_lab_pro
+    test_gen_lab_pro.c
+)
+target_link_libraries(test_gen_lab_pro PRIVATE fl::seq fl::core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_gen_lab_pro PRIVATE m)
+endif()
+add_test(NAME test_gen_lab_pro COMMAND test_gen_lab_pro)
+
 if(FL_V2_BUILD_WASM_DEMO)
     add_executable(test_wasm_demo_api
         test_wasm_demo_api.c

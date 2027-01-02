@@ -11,8 +11,8 @@
 extern "C" {
 #endif
 
-#define FL_SCENE_MAT_ROWS 4u
-#define FL_SCENE_MAT_COLS 4u
+#define FL_SCENE_MAT_ROWS 8u
+#define FL_SCENE_MAT_COLS 8u
 
 typedef enum fl_clip_follow {
     FL_CLIP_FOLLOW_LOOP = 0,

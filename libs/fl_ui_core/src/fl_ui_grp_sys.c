@@ -66,7 +66,7 @@ static void render_sys_diag(fl_ui_t *ui, const fl_core_t *core,
     fl_loudness_telemetry_t loud;
     char buf[96];
     fl_core_get_loudness_telemetry(core, &loud);
-    fl_ui_draw_card(c, l, "DIAGNOSTICS, BENCHMARK & ABOUT", "APACHE-2.0 · 0% GPL");
+    fl_ui_draw_card(c, l, "DIAGNOSTICS, BENCHMARK & ABOUT", "APACHE-2.0 · OPEN-CORE · NPU READY");
     (void)snprintf(buf, sizeof(buf), "Core: %s   |   Engines: %u   |   Presets: %u",
                    fl_core_version_string(), fl_core_engine_count(core), fl_preset_count());
     fl_ui_emit_text(l, 36.0f, 236.0f, 14.0f, FL_UI_ALIGN_LEFT, c->text, buf);

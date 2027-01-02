@@ -7,33 +7,33 @@
   const STAGE_VIEWS = {
     ws: {
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS (v2.6.1 · OPD2514)",
-      caption: "Studio Pro WS (v2.6.1, OPD2514) — Dusk Slate LCD, 1024-pt FFT Donut, 7 animated ARP vis, 16LVL/HH CHK*, centered 3-tab encoders, SYS↔SCL, OCT LEDs & 11×96 zero-stub pages."
+      title: "Studio Pro WS (v2.7.0 · OPD2514)",
+      caption: "Studio Pro WS (v2.7.0, OPD2514) — Fullscreen Immersive, Dusk Slate LCD, 8 distinct track colors, 1024-pt FFT Donut, 7 animated ARP vis, centered 3-tab encoders & 11×96 zero-stub pages."
+    },
+    pads: {
+      src: "assets/studio_pro_ws_pads.png",
+      title: "Redesigned 56%/44% Split PADS Bay (v2.7.0)",
+      caption: "Compact near-square 4×4 RGB pads (X→slide, Y→vel/AT) paired with Micro-Pad X/Y, Note Repeat/Flam/Swing, FULL LVL, 16LVL, CHK, HOLD, BK A..D, FILL & MUTATE."
     },
     deck: {
       src: "assets/studio_pro_deck.png",
-      title: "Studio Pro DECK (v2.6.1 · OPD2514)",
-      caption: "Flagship STUDIO DECK — Signal-flow tabs synced to 11×96 Core Display, SMAT 35×64, 4 Motion Lanes, Piano Roll X+Y, 14 String/Perc Articulations, 4×4 Scene Matrix & 61 FX."
+      title: "Studio Pro DECK (v2.7.0 · OPD2514)",
+      caption: "Flagship STUDIO DECK — Signal-flow tabs synced to 11×96 Core Display, 8 distinct track colors, SMAT 35×64, Piano Roll X+Y, 8×8 Scene Matrix, V2.7 PRO cards & 62 FX."
     },
     eng: {
       src: "assets/studio_pro_eng_picker.png",
-      title: "8-Family 78-Engine Picker (OPD2514)",
-      caption: "Short tap on ENG opens the live searchable 8-family 78-engine modal; long press (>= 400 ms) jumps to Core EDIT › ENG DEEP."
+      title: "8-Family 79-Engine Picker (OPD2514)",
+      caption: "Short tap on ENG opens the live searchable 8-family 79-engine modal (incl. LABYRINTH #78, TIDAL-DS 64-WT & WSEQ 2.0); long press opens Core EDIT › ENG DEEP."
     },
     nav: {
       src: "assets/studio_pro_nav_map.png",
       title: "11 Groups × 96 Pages [NAV] Map (OPD2514)",
       caption: "Full-canvas Core Signal-Flow Map reachable from [NAV] pill or HOME long-press — zero hidden features across all 96 Core pages."
     },
-    draweq: {
-      src: "assets/studio_pro_draweq.png",
-      title: "Real 16-Band Draw-EQ DSP (OPD2514)",
-      caption: "Real biquad cascade 16-band Draw-EQ inside Core V2 (FLT › DRAW-EQ) with FLAT / TILT+ / SCOOP / VOCAL presets & touch editing."
-    },
-    deck_flt: {
-      src: "assets/studio_pro_deck_flt.png",
-      title: "DECK 3·FLT — Dual ZDF + 16B Draw-EQ",
-      caption: "Interactive ZDF Bode curve paired with finger-drawable 16-band Draw-EQ & synced Core FLT › DRAW-EQ."
+    deck_tools: {
+      src: "assets/studio_pro_v27_pro.png",
+      title: "DECK V2.7 PRO — WSEQ 2.0, LABYRINTH & 8×8 Matrix",
+      caption: "Dedicated thin DECK editors for WSEQ 2.0 (5-lane), LABYRINTH (#78), SLICE PRO, FL-ARCHITECT (15 styles) and the 8×8 quantized Scene Matrix."
     }
   };
 
@@ -41,8 +41,20 @@
     {
       cat: "pro",
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS Faceplate (v2.6.1 · OPD2514)",
-      desc: "Dusk Slate 960×600 Core LCD, 1024-pt FFT Donut, 3-tab centered encoders, SYS↔SCL, OCT-/C3/OCT+ LEDs, 66% MASTER & Hexagon HTP NPU."
+      title: "Studio Pro WS Faceplate (v2.7.0 · OPD2514)",
+      desc: "Fullscreen Immersive Dusk Slate 960×600 Core LCD, 8 distinct track colors, 1024-pt FFT Donut, 3-tab centered encoders, SYS↔SCL & Hexagon HTP NPU."
+    },
+    {
+      cat: "pro",
+      src: "assets/studio_pro_ws_pads.png",
+      title: "Split 56%/44% PADS Bay & Companion Panel (v2.7.0)",
+      desc: "Compact near-square 4×4 RGB pads (X→slide, Y→vel/AT) paired with Micro-Pad X/Y, Repeat/Flam/Swing, FULL/16LVL/CHK/HOLD, BK A..D, FILL & MUTATE."
+    },
+    {
+      cat: "pro",
+      src: "assets/studio_pro_v27_pro.png",
+      title: "DECK V2.7 PRO — WSEQ 2.0, LABYRINTH & ARCHITECT",
+      desc: "Dedicated thin DECK cards for WSEQ 2.0 (5-lane), LABYRINTH (#78 dual SR), SLICE PRO (16 chops) and FL-ARCHITECT (15 styles, 4 meters)."
     },
     {
       cat: "pro",
@@ -84,7 +96,7 @@
       cat: "pro",
       src: "assets/studio_pro_deck_fx.png",
       title: "DECK 6·FX — 3-Slot Rack & HOLD=FX Pads",
-      desc: "Visual insert chain paired with 8 momentary HOLD=FX punch-in pads synced to Core's 61-FX browser."
+      desc: "Visual insert chain paired with 8 momentary HOLD=FX punch-in pads synced to Core's 62-FX browser (incl. MICRO-LOOP #61)."
     },
     {
       cat: "core",
@@ -97,18 +109,18 @@
   const DOC_ITEMS = [
     { cat: "manual", badge: "Manual", title: "User Manual Hub", path: "docs/manual/INDEX.md", desc: "System map and chapter index across Desktop, Android, Web & SBC." },
     { cat: "manual", badge: "Quick Start", title: "01 — Quick Start", path: "docs/manual/01_QUICK_START.md", desc: "Build CLAP/VST3, launch Studio Pro, run WASM /demo/, or flash RPi5." },
-    { cat: "manual", badge: "78 Engines", title: "Synthesis Engine Guide", path: "docs/reference/ENGINE_GUIDE.md", desc: "Sumilla, key features, best instruments & uses, 8 macros, and honest limitations for all 78 engines." },
-    { cat: "manual", badge: "Synthesis", title: "02 — Synthesis & Master ZDF", path: "docs/manual/02_SYNTHESIS_AND_ZDF.md", desc: "All 78 engines by family, 8T multitimbral, Dual ZDF, 61 FX (Series/Par), SMAT 35×64 & BS.1770-4 limiter." },
+    { cat: "manual", badge: "79 Engines", title: "Synthesis Engine Guide", path: "docs/reference/ENGINE_GUIDE.md", desc: "Sumilla, key features, best instruments & uses, 8 macros, and honest limitations for all 79 engines." },
+    { cat: "manual", badge: "Synthesis", title: "02 — Synthesis & Master ZDF", path: "docs/manual/02_SYNTHESIS_AND_ZDF.md", desc: "All 79 engines by family, 8T multitimbral, Dual ZDF, 62 FX (Series/Par), SMAT 35×64 & BS.1770-4 limiter." },
     { cat: "manual", badge: "Sequencer", title: "03 — Seq, GEN LAB & Live Gen", path: "docs/manual/03_SEQUENCER_GENLAB_TUNING.md", desc: "1024-step sequencer, Wotja-inspired live generative core (flmix://), 72 Phrases, 25 GEN LAB algos & Scala .scl." },
     { cat: "manual", badge: "Cookbook", title: "06 — Cookbook & Recipes", path: "docs/manual/06_COOKBOOK_AND_RECIPES.md", desc: "5 hands-on recipes: morph pads, 17-trig techno, sitar raga, RPi5 & FLM2." },
     { cat: "pro", badge: "Install", title: "09 — Install Studio Pro (Android)", path: "docs/tutorials/09_INSTALL_STUDIO_PRO.md", desc: "Install signed APK side-by-side with V1, adb deploy, 66% master & NPU probe." },
     { cat: "pro", badge: "Studio Pro", title: "04 — Studio Pro & Active NPU", path: "docs/manual/04_STUDIO_PRO_AND_NPU.md", desc: "WS + DECK faceplate, GPU-native 16:10 Core Display, 33 independent themes (Dusk Slate) & Hexagon HTP." },
     { cat: "pro", badge: "Benchmark", title: "V1 vs V2 Parity Matrix", path: "docs/V1_VS_V2_PARITY_MATRIX.md", desc: "Direct benchmark vs. Felucca Unleashed V1 & FrankenLucca Studio V1." },
     { cat: "hw", badge: "RPi5 / CM5", title: "Hardware SBC Architecture", path: "docs/HARDWARE_SBC_ARCHITECTURE.md", desc: "PREEMPT_RT, SCHED_FIFO, 12 encoders, DRM/KMS+GLES3 & fl_hw_panel_t." },
-    { cat: "hw", badge: "Embedded", title: "05 — UserDspWasm & Dev Gates", path: "docs/manual/05_USER_DSP_WASM_AND_DEV.md", desc: "Sandboxed wasm3 authoring, sanitizers, Zero-GPL & CI workflows." },
-    { cat: "audit", badge: "Reference", title: "Auto-Generated Engine Catalog", path: "docs/reference/ENGINES_AND_PARAMS.md", desc: "Exact IDs, families, TLV tags, 72 params, 61 FX & 2,501 preset counts." },
-    { cat: "audit", badge: "86 Sections", title: "Academic DSP References", path: "docs/ACADEMIC_REFERENCES.md", desc: "Peer-reviewed equations, stability proofs & CFL bounds for all 78 engines, DDSP, live gen & 61 FX." },
-    { cat: "pro", badge: "Roadmap", title: "V2 Master Plan & Separation", path: "docs/V2_MASTER_PLAN.md", desc: "Open-Core product boundary, WS vs DECK rule, 78-engine roadmap & quality gates." }
+    { cat: "hw", badge: "Embedded", title: "05 — UserDspWasm & Dev Gates", path: "docs/manual/05_USER_DSP_WASM_AND_DEV.md", desc: "Sandboxed wasm3 authoring, sanitizers, SPDX permissive audit & CI workflows." },
+    { cat: "audit", badge: "Reference", title: "Auto-Generated Engine Catalog", path: "docs/reference/ENGINES_AND_PARAMS.md", desc: "Exact IDs, families, TLV tags, 72 params, 62 FX & 2,597 preset counts." },
+    { cat: "audit", badge: "88 Sections", title: "Academic DSP References", path: "docs/ACADEMIC_REFERENCES.md", desc: "Peer-reviewed equations, stability proofs & CFL bounds for all 79 engines, LABYRINTH, GEN LAB PRO & 62 FX." },
+    { cat: "pro", badge: "Roadmap", title: "V2 Master Plan & Separation", path: "docs/V2_MASTER_PLAN.md", desc: "Open-Core product boundary, WS vs DECK rule, 79-engine roadmap & quality gates." }
   ];
 
   let catalog = { engines: [], presets: [], categories: [], fx: [] };

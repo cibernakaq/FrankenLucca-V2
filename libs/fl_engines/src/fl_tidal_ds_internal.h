@@ -12,7 +12,7 @@
 
 #include <stdint.h>
 
-#define TDS_WT_COUNT     16u
+#define TDS_WT_COUNT     64u
 #define TDS_WT_LEN       256u
 #define TDS_KS_MAX       2048u
 #define TDS_COMB_MAX     1024u

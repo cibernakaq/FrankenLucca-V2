@@ -23,6 +23,8 @@ add_library(fl_core STATIC
     src/fl_bench.c
     src/fl_compress.c
     src/fl_core_ext.c
+    src/fl_deep_parity.c
+    src/fl_organic_mod.c
     src/fl_play_artic.c
     src/fl_perf_layer.c
     src/fl_mutate.c

@@ -58,7 +58,7 @@ int main(void)
     }
 
     /* 3. FX count = 61 (#59 914FB + #60 MB-SPLT) finite & bounded */
-    CHECK(FL_FX_TYPE_COUNT == 61);
+    CHECK(FL_FX_TYPE_COUNT == 62);
     {
         fl_fx_rack_t *rack = (fl_fx_rack_t *)calloc(1u, sizeof(*rack));
         float l[256], r[256];

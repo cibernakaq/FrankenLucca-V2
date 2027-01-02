@@ -7,6 +7,7 @@
 #include "fl_ui_internal.h"
 #include "fl_v2/fl_gen_editor.h"
 #include "fl_v2/fl_gen_lab.h"
+#include "fl_v2/fl_gen_pro.h"
 #include "fl_v2/fl_scene_matrix.h"
 #include "fl_v2/fl_seq_kernels.h"
 
@@ -195,23 +196,32 @@ void fl_ui_seq_pro_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
         fl_ui_emit_rect(l, 32.0f, 452.0f, 896.0f, 52.0f, 7.0f, c->accent2);
         fl_ui_emit_text(l, 480.0f, 471.0f, 14.0f, FL_UI_ALIGN_CENTER, c->bg, "GENERATE -> ACTIVE TRACK");
         fl_ui_add_hit(ui, 32.0f, 452.0f, 896.0f, 52.0f, FL_HIT_GEN_RUN, 0u, 0u);
-    } else if (sub == 10u) { /* GEN EDIT */
+    } else if (sub == 10u) { /* GEN EDIT + Live Generative Visualizer */
         static const char *const k_ge[8] = {
             "SHIFT -1", "SHIFT +1", "INVERT", "MIRROR", "THIN 25%", "DENSIFY", "HUMANIZE", "TRANS +2"
         };
-        fl_ui_draw_card(c, l, "UNIVERSAL GEN EDITOR (NON-DESTRUCTIVE)", "APPLIES LIVE TO TRACK");
-        draw_grid_chips(ui, l, c, k_ge, 8u, 4u, 240.0f, 99u, 140u);
-    } else if (sub == 13u) { /* SCENE 4x4 */
+        fl_gen_live_state_t ls;
+        fl_gen_vis_snapshot_t snap;
+        uint8_t dummy_n[4] = { 0 }, dummy_v = 0u;
+        uint32_t vis_algo = (uint32_t)FL_GEN_PRO_TURNG + (ui->gen_algo % 10u);
+        fl_ui_draw_card(c, l, "UNIVERSAL GEN EDITOR & LIVE VISUALIZER", fl_gen_pro_algo_name(vis_algo));
+        draw_grid_chips(ui, l, c, k_ge, 8u, 4u, 212.0f, 99u, 140u);
+        fl_gen_live_init(&ls, 0x2700u + (uint32_t)ui->gen_algo);
+        (void)fl_gen_live_step(&ls, vis_algo, 60u, FL_GEN_SCALE_MINOR_NATURAL, 0.35f, dummy_n, &dummy_v);
+        fl_gen_live_snapshot(&ls, &snap);
+        fl_ui_vis_draw_gen_canvas(&snap, vis_algo, c, l, 32.0f, 340.0f, 896.0f, 168.0f);
+    } else if (sub == 13u) { /* SCENE 8x8 ENGINE */
         uint32_t sc;
-        fl_ui_draw_card(c, l, "SCENE MATRIX 4x4 — LIVE LAUNCHER", "LAUNCHES TRACK MUTE SCENE");
+        fl_ui_draw_card(c, l, "SCENE MATRIX (8x8 ENGINE · LIVE LAUNCH)", "LAUNCHES TRACK MUTE SCENE");
         for (sc = 0u; sc < 16u; ++sc) {
             uint32_t col = sc & 3u, row = sc >> 2u;
+            uint32_t rcol = fl_ui_track_color(ui->palette, row);
             float x = 32.0f + (float)col * 226.0f;
             float y = 216.0f + (float)row * 74.0f;
             int act = (ui->scene_sel == sc);
             (void)snprintf(buf, sizeof(buf), "SCENE %02u", sc + 1u);
-            fl_ui_emit_rect(l, x, y, 212.0f, 62.0f, 7.0f, act ? c->accent : c->card_alt);
-            fl_ui_emit_outline(l, x, y, 212.0f, 62.0f, 7.0f, 1.2f, act ? c->accent : c->border);
+            fl_ui_emit_rect(l, x, y, 212.0f, 62.0f, 7.0f, act ? rcol : c->card_alt);
+            fl_ui_emit_outline(l, x, y, 212.0f, 62.0f, 7.0f, 1.2f, act ? rcol : c->border);
             fl_ui_emit_text(l, x + 106.0f, y + 23.0f, 12.5f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, buf);
             fl_ui_add_hit(ui, x, y, 212.0f, 62.0f, FL_HIT_SCENE_CELL, (uint16_t)sc, 0u);
         }

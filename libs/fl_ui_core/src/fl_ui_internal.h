@@ -195,6 +195,7 @@ struct fl_ui {
 };
 
 const fl_ui_colors_t *fl_ui_get_colors(fl_ui_palette_t pal);
+uint32_t              fl_ui_track_color(fl_ui_palette_t pal, uint32_t track);
 float                 fl_ui_clampf(float v, float lo, float hi);
 
 void fl_ui_add_hit(fl_ui_t *ui, float x, float y, float w, float h,
@@ -249,6 +250,17 @@ void fl_ui_vis_draw_modern_xy(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
 void fl_ui_arp_draw_vis(fl_ui_t *ui, const fl_core_t *core, uint32_t track,
                         const fl_arp_config_t *cfg, const fl_ui_colors_t *c,
                         fl_ui_cmd_list_t *l, float cx, float cy, float rad);
+
+/* v2.7.0 Contextual Engine, Micro-Loop & Generative visualizers */
+struct fl_gen_vis_snapshot;
+void fl_ui_vis_draw_engine_canvas(const fl_core_t *core, const fl_ui_colors_t *c,
+                                  fl_ui_cmd_list_t *l, uint32_t engine_id,
+                                  float x, float y, float w, float h);
+void fl_ui_vis_draw_microloop_ring(const fl_ui_colors_t *c, fl_ui_cmd_list_t *l,
+                                   float cx, float cy, float r, float phase01, float dub01);
+void fl_ui_vis_draw_gen_canvas(const struct fl_gen_vis_snapshot *snap, uint32_t algo_id,
+                               const fl_ui_colors_t *c, fl_ui_cmd_list_t *l,
+                               float x, float y, float w, float h);
 
 /* Page renderers */
 void fl_ui_render_home(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,

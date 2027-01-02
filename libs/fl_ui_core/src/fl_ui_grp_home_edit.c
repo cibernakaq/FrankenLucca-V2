@@ -21,20 +21,22 @@ static void render_home_mixer(fl_ui_t *ui, const fl_core_t *core,
         fl_track_telemetry_t tt;
         float x = 12.0f + (float)t * 118.0f;
         float pl, pr;
+        uint32_t tcol = fl_ui_track_color(ui->palette, t);
         int act = (t == at);
         fl_core_get_track_telemetry(core, t, &tt);
         fl_ui_emit_rect(l, x, 140.0f, 110.0f, 404.0f, 7.0f, act ? c->card_alt : c->card);
-        fl_ui_emit_outline(l, x, 140.0f, 110.0f, 404.0f, 7.0f, act ? 2.0f : 1.0f,
-                           act ? c->accent : c->border);
+        fl_ui_emit_rect(l, x, 140.0f, 110.0f, 6.0f, 3.0f, tcol);
+        fl_ui_emit_outline(l, x, 140.0f, 110.0f, 404.0f, 7.0f, act ? 2.2f : 1.0f,
+                           act ? tcol : c->border);
         (void)snprintf(buf, sizeof(buf), "T%u", t + 1u);
         fl_ui_emit_text(l, x + 55.0f, 152.0f, 12.0f, FL_UI_ALIGN_CENTER,
-                        act ? c->accent : c->text, buf);
+                        act ? tcol : c->text, buf);
         pl = fl_ui_clampf(tt.peak_l, 0.0f, 1.0f);
         pr = fl_ui_clampf(tt.peak_r, 0.0f, 1.0f);
         fl_ui_emit_rect(l, x + 34.0f, 184.0f, 18.0f, 224.0f, 3.0f, c->grid);
-        fl_ui_emit_rect(l, x + 34.0f, 408.0f - 224.0f * pl, 18.0f, 224.0f * pl, 3.0f, c->accent);
+        fl_ui_emit_rect(l, x + 34.0f, 408.0f - 224.0f * pl, 18.0f, 224.0f * pl, 3.0f, tcol);
         fl_ui_emit_rect(l, x + 58.0f, 184.0f, 18.0f, 224.0f, 3.0f, c->grid);
-        fl_ui_emit_rect(l, x + 58.0f, 408.0f - 224.0f * pr, 18.0f, 224.0f * pr, 3.0f, c->accent2);
+        fl_ui_emit_rect(l, x + 58.0f, 408.0f - 224.0f * pr, 18.0f, 224.0f * pr, 3.0f, tcol);
         for (sb = 0u; sb < 3u; ++sb) {
             float sv = fl_core_get_track_send(core, t, sb);
             float sy = 424.0f + (float)sb * 26.0f;
@@ -125,9 +127,10 @@ static void render_home_parts(fl_ui_t *ui, const fl_core_t *core,
         uint8_t z = fl_core_parts_get_track_zone(core, i);
         int member = ((lmask >> i) & 1u) != 0u;
         int on = (pm == FL_PARTS_SPLIT) ? (z != FL_SPLIT_ZONE_OFF) : member;
-        uint32_t fill = !on ? c->bg : ((pm == FL_PARTS_SPLIT && z == FL_SPLIT_ZONE_HI) ? c->accent2 : c->accent);
+        uint32_t tcol = fl_ui_track_color(ui->palette, i);
+        uint32_t fill = !on ? c->bg : tcol;
         fl_ui_emit_rect(l, tx, 398.0f, 105.0f, 76.0f, 6.0f, fill);
-        fl_ui_emit_outline(l, tx, 398.0f, 105.0f, 76.0f, 6.0f, 1.2f, on ? fill : c->border);
+        fl_ui_emit_outline(l, tx, 398.0f, 105.0f, 76.0f, 6.0f, 1.5f, on ? tcol : c->border);
         (void)snprintf(buf, sizeof(buf), "T%u", i + 1u);
         fl_ui_emit_text(l, tx + 52.5f, 412.0f, 13.0f, FL_UI_ALIGN_CENTER, on ? c->bg : c->text, buf);
         fl_ui_emit_text(l, tx + 52.5f, 442.0f, 10.5f, FL_UI_ALIGN_CENTER,
@@ -162,8 +165,10 @@ static void render_home_parts2(fl_ui_t *ui, const fl_core_t *core,
         fmt_midi_note(lo, lo_s, sizeof(lo_s));
         fmt_midi_note(hi, hi_s, sizeof(hi_s));
 
+        uint32_t tcol = fl_ui_track_color(ui->palette, t);
         (void)snprintf(buf, sizeof(buf), "T%u", t + 1u);
-        fl_ui_emit_text(l, 60.0f, y + 9.0f, 12.0f, FL_UI_ALIGN_CENTER, en ? c->accent : c->text_dim, buf);
+        fl_ui_emit_rect(l, 26.0f, y + 6.0f, 6.0f, 22.0f, 2.0f, tcol);
+        fl_ui_emit_text(l, 60.0f, y + 9.0f, 12.0f, FL_UI_ALIGN_CENTER, en ? tcol : c->text_dim, buf);
 
         fl_ui_emit_rect(l, 102.0f, y + 2.0f, 100.0f, 29.0f, 5.0f, en ? c->accent : c->bg);
         fl_ui_emit_outline(l, 102.0f, y + 2.0f, 100.0f, 29.0f, 5.0f, 1.0f, en ? c->accent : c->border);

@@ -70,7 +70,8 @@ static const char *const k_fx_names[FL_FX_TYPE_COUNT] = {
     "SPACE ECHO",
     "DUB DELAY",
     "914 F-BANK",
-    "MB-SPLT LR"
+    "MB-SPLT LR",
+    "MICRO-LOOP"
 };
 
 const char *fl_fx_type_name(fl_fx_type_t type)
@@ -226,6 +227,7 @@ void fl_fx_dispatch_common(double sample_rate, uint32_t *active_type,
     case FL_FX_DUB_DELAY:   fl_fx_dub_delay_process_f32(&studio->spc, io_l, io_r, frames, fs, q0, q1, q2, w); break;
     case FL_FX_914FB:       fl_fx_914fb_process_f32(&studio->v24, io_l, io_r, frames, fs, q0, q1, q2, w); break;
     case FL_FX_MB_SPLT:     fl_fx_mb_splt_process_f32(&studio->v24, io_l, io_r, frames, fs, q0, q1, q2, w); break;
+    case FL_FX_MICRO_LOOP:  fl_fx_microloop_process_f32(&studio->mloop, io_l, io_r, frames, fs, q0, q1, q2, w); break;
     case FL_FX_BYPASS:
     default:
         break;

@@ -81,7 +81,8 @@ static const char *const k_engine_families[FL_ENGINE_REGISTRY_COUNT] = {
     "Drums & Organ",    /* 74 X0X-KIT       */
     "VA & Acid",        /* 75 SID-8580      */
     "Sample & Acoustic",/* 76 STRING-BBD    */
-    "Spectral & OT"     /* 77 STRETCH-RESYN */
+    "Spectral & OT",    /* 77 STRETCH-RESYN */
+    "Macro & Modular"   /* 78 LABYRINTH     */
 };
 
 static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
@@ -162,7 +163,8 @@ static const char *const k_engine_macros[FL_ENGINE_REGISTRY_COUNT][8] = {
     { "Pitch",   "Decay",   "Punch",   "Snap",    "HatTone", "Drive",   "Spread",  "KitMorph"}, /* 74 X0X-KIT */
     { "Wave",    "PW",      "SyncRing","ArpTbl",  "Filter",  "Reso",    "Drive",   "Width"   }, /* 75 SID-8580 */
     { "Reg16_8", "Reg4_2",  "Choir",   "Ensemble","EnsRate", "Bright",  "Warmth",  "Width"   }, /* 76 STRING-BBD */
-    { "Corpus",  "Position","Speed",   "Pitch",   "Grain",   "Freeze",  "Tone",    "Width"   }  /* 77 STRETCH-RESYN */
+    { "Corpus",  "Position","Speed",   "Pitch",   "Grain",   "Freeze",  "Tone",    "Width"   }, /* 77 STRETCH-RESYN */
+    { "Fold",    "Bias/Mod","FM/Ring", "Blend",   "Cutoff",  "Morph",   "Corrupt", "Dec/Frz" }  /* 78 LABYRINTH     */
 };
 
 static const char *const k_fx_param_names[FL_FX_TYPE_COUNT][3] = {
@@ -224,7 +226,10 @@ static const char *const k_fx_param_names[FL_FX_TYPE_COUNT][3] = {
     { "Time",    "Fdbk",    "Tone"    }, /* 55 REV DELAY  */
     { "Mode",    "Depth",   "Warmth"  }, /* 56 JUNO CHOR  */
     { "Time",    "Fdbk",    "Tone"    }, /* 57 SPACE ECHO */
-    { "Time",    "Fdbk",    "Filter"  }  /* 58 DUB DELAY  */
+    { "Time",    "Fdbk",    "Filter"  }, /* 58 DUB DELAY  */
+    { "Tilt",    "LowMid",  "HiBand"  }, /* 59 914 F-BANK */
+    { "XOver",   "LoDrive", "HiWidth" }, /* 60 MB-SPLT LR */
+    { "ModeClk", "LoopLen", "DubSlip" }  /* 61 MICRO-LOOP */
 };
 
 const char *fl_engine_family_name(uint32_t engine_id)

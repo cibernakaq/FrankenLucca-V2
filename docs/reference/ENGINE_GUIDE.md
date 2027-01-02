@@ -4,8 +4,8 @@
 
 Complete reference sheet covering **Sumilla (Summary)**, **Características (Key Features)**, **Mejores Usos e Instrumentos (Best For)**, **8 Macros (`M1–M8`)**, and **Limitaciones (Limitations & Pairing Tips)** for every clean-room `Apache-2.0` synthesis engine.
 
-- **Engines:** `78` orthogonal clean-room synthesis engines (`#00..#77`)
-- **Audited Presets:** `2501` factory `.rodata` presets
+- **Engines:** `79` orthogonal clean-room synthesis engines (`#00..#78`)
+- **Audited Presets:** `2597` factory `.rodata` presets
 - **Verification:** ITU-R BS.1770-4 Dual-Regime loudness, 20-dim MFCC diversity, SFDR/no-click QA, `-Werror` / `/W4 /WX`, `0%` GPL.
 
 ## Quick-Selector Matrix
@@ -81,7 +81,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 | 66 | **MI-PLAITS** | Macro & Modular | All-purpose sketchpad voice, Hybrid chord/FM/pluck tracks, Drum & noise hits, Rapid live performance morphing | Macro-simplified per paradigm—use specialist engines (e.g., FM6-DX, PIANO-PM, X0X-KIT) for deeper per-engine control. |
 | 67 | **MI-ELEMENTS** | Physical | Exotic acoustic hybrids, Bowed bells & vibraphones, Airy woodwind-string blends, Cinematic impacts | Combining all 3 exciters at max can mask transients; focus 1–2 exciters per patch for cleanest acoustic realism. |
 | 68 | **ROMPLER-SF** | Sample & Acoustic | Acoustic piano & keys, Orchestral strings/pizzicato, Flute, sax & brass, Realistic backing tracks | Multi-zone sample realism depends on loaded `.sf2`/`.sfz` memory; use physical models for ultra-compact zero-ROM footprint. |
-| 69 | **WSEQ WaveSeq** | Dual-Scene Hybrid | Wavestation-style evolving pads, Rhythmic pulsating textures, Melodic arpeggiated beds, Cinematic motion cues | Free-running step rate requires manual Rate matching to exact BPM divisions when tight sync to drums is critical. |
+| 69 | **WSEQ 2.0** | Dual-Scene Hybrid | Wavestation-style evolving pads, Rhythmic pulsating textures, Melodic arpeggiated beds, Cinematic motion cues | Free-running step rate requires manual Rate matching to exact BPM divisions when tight sync to drums is critical. |
 | 70 | **SLICE BeatChop** | Sample & Acoustic | Breakbeat/jungle chopping, Stutter vocal glitches, Boom-bap drum flips, IDM micro-edits | Designed around rhythmic slices rather than sustained melodic chords; complement with pads or bass engines. |
 | 71 | **MI-BEADS Cloud** | Granular & Chaos | Infinite ambient pads, Frozen shimmer tails, Cinematic soundscapes, Experimental glitch clouds | Diffuse, washed-out attack at high Density/Feedback; pair with percussive/lead engines for rhythmic definition. |
 | 72 | **USER-DSP WASM** | Macro & Modular | Custom DIY DSP oscillators, PlugData/Heavy & Faust patches, Experimental user algorithms, Education & prototyping | Fuel metering caps extreme per-sample compute loops inside WASM; optimize heavy DSP into native C11 engines for max polyphony. |
@@ -90,6 +90,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 | 75 | **SID-8580** | VA & Acid | C64/retro chiptune leads, Fast video-game chord arps, Acidic 8580 basses, Sci-fi laser FX | Intentionally raw, bright retro character; roll off highs with LP or add subtle reverb for modern cinematic blends. |
 | 76 | **STRING-BBD** | Sample & Acoustic | Classic disco/70s string pads, Velvet cinematic violins, VP-330 human choir swells, Warm synthwave beds | Deliberately soft attack and ensemble chorus blur fast staccato notes; excels on sustained chords and sweeping pads. |
 | 77 | **STRETCH-RESYN** | Spectral & OT | Frozen cinematic pads, Stretched vocal/string textures, Time-warped ambient beds, Evolving film transitions | Operates over built-in procedural harmonic corpora rather than arbitrary long audio stems; smooth Tone for clean mix sit. |
+| 78 | **LABYRINTH** | Macro & Modular | West-Coast Buchla plucks, Generative Krell/shift-register sequences, Folded analog basses, Evolving parallel filter textures | Intentionally raw, expressive 2-oscillator topology; layer with TIDAL-DS (#56) or Dual ZDF when huge multi-osc unison stacks are needed. |
 
 ## Family: VA & Acid
 
@@ -1097,7 +1098,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #56 — TIDAL-DS (`tidal_ds`)
 
 - **Sumilla / Summary:** Dual-Scene 12-oscillator hybrid flagship synthesizer with 16 procedural wavetables, HIIR 2×, 11 ZDF filters & 8 ADAA2 shapers.
-- **Presets:** `77` audited factory presets
+- **Presets:** `141` audited factory presets
 - **Best Instruments & Uses:** **Flagship cinematic pads**, **Complex dubstep/EDM basses**, **Layered lead+pad stacks**, **Modern sound design**, **Hybrid analog/digital keys**
 - **Macros:** `M1 SceneMix` · `M2 OscShape` · `M3 WT/Mod` · `M4 Unison` · `M5 Cutoff` · `M6 Reso` · `M7 Drive/WS` · `M8 Width`
 - **Key Features:**
@@ -1108,10 +1109,10 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 - **Limitations & Pairing Tips:**
   - Highest DSP depth and CPU usage per voice; great centerpiece engine, use lighter engines on supporting background tracks.
 
-### #69 — WSEQ WaveSeq (`wseq`)
+### #69 — WSEQ 2.0 (`wseq`)
 
 - **Sumilla / Summary:** Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre.
-- **Presets:** `31` audited factory presets
+- **Presets:** `43` audited factory presets
 - **Best Instruments & Uses:** **Wavestation-style evolving pads**, **Rhythmic pulsating textures**, **Melodic arpeggiated beds**, **Cinematic motion cues**, **Trance gates**
 - **Macros:** `M1 Rate` · `M2 XFade` · `M3 Wave` · `M4 Timbre` · `M5 PitchAmt` · `M6 Scale` · `M7 Steps` · `M8 Width`
 - **Key Features:**
@@ -1166,6 +1167,20 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
   - Zero-crash fallback carrier when no module is loaded
 - **Limitations & Pairing Tips:**
   - Fuel metering caps extreme per-sample compute loops inside WASM; optimize heavy DSP into native C11 engines for max polyphony.
+
+### #78 — LABYRINTH (`labyrinth`)
+
+- **Sumilla / Summary:** East/West-Coast parallel hybrid synthesizer combining a Sine VCO, Triangle MOD VCO, Cross-FM/Ring, ADAA2 Wavefolder, morphing 2-pole ZDF SEM filter, and dual 8-bit shift registers.
+- **Presets:** `20` audited factory presets
+- **Best Instruments & Uses:** **West-Coast Buchla plucks**, **Generative Krell/shift-register sequences**, **Folded analog basses**, **Evolving parallel filter textures**, **Metallic FM/Ring bells**
+- **Macros:** `M1 Fold` · `M2 Bias/Mod` · `M3 FM/Ring` · `M4 Blend` · `M5 Cutoff` · `M6 Morph` · `M7 Corrupt` · `M8 Dec/Frz`
+- **Key Features:**
+  - Parallel/series Blend between ADAA2 Wavefolder and morphing LP↔BP↔HP ZDF SEM filter
+  - Dual snappy decay envelopes for West-Coast plucks & East-Coast stabs
+  - Dual 8-bit bit-flipping shift registers with CORRUPT & FREEZE
+  - 20 original factory presets covering Buchla plucks, folded subs & chaos beds
+- **Limitations & Pairing Tips:**
+  - Intentionally raw, expressive 2-oscillator topology; layer with TIDAL-DS (#56) or Dual ZDF when huge multi-osc unison stacks are needed.
 
 
 ## Family: Sample & Acoustic

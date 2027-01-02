@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* FL-Provenance: CLEAN_ROOM_V2 */
-/* Empirically calibrated BS.1770-4 per-engine linear trim table (78 engines).
+/* Empirically calibrated BS.1770-4 per-engine linear trim table (79 engines).
  * Target: -16.0 LUFS sustained at MASTER_GAIN = 0.66f (66% default). */
 
 #include "fl_v2/fl_engine_loudness_trim.h"
@@ -84,6 +84,7 @@ static const float k_fl_engine_loudness_trim[FL_ENGINE_TRIM_COUNT] = {
     0.6713f, /* eng 75: raw=-14.95 LUFS, tp= -6.71 dBTP ->  -3.46 dB */
     0.8668f, /* eng 76: raw=-17.17 LUFS, tp= -7.05 dBTP ->  -1.24 dB */
     0.7708f, /* eng 77: raw=-16.15 LUFS, tp= -8.34 dBTP ->  -2.26 dB */
+    1.0000f, /* eng 78: LABYRINTH — calibrate from true measured BS.1770-4 below */
 };
 
 float fl_engine_loudness_trim(uint32_t engine_id)

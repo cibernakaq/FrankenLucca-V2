@@ -18,6 +18,7 @@ void fl_ui_seq_pianoroll_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq
 {
     static const char *const k_nm[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
     uint32_t at = fl_core_get_active_track(core) % FL_SEQ_MAX_TRACKS;
+    uint32_t tcol = fl_ui_track_color(ui->palette, at);
     uint32_t base_step = (uint32_t)ui->seq_page * 16u;
     uint32_t base_note = (ui->pr_base_note >= 24u && ui->pr_base_note <= 84u) ? ui->pr_base_note : 48u;
     const uint32_t k_rows = 16u;
@@ -47,7 +48,7 @@ void fl_ui_seq_pianoroll_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq
     fl_ui_emit_text(l, 711.0f, 149.0f, 11.0f, FL_UI_ALIGN_CENTER, c->accent, "<");
     fl_ui_add_hit(ui, 690.0f, 138.0f, 42.0f, 32.0f, FL_HIT_SEQ_PAGE, 0u, 0u);
     (void)snprintf(buf, sizeof(buf), "T%u · PG %u/64 (%u-%u)", at + 1u, ui->seq_page + 1u, base_step + 1u, base_step + 16u);
-    fl_ui_emit_text(l, 818.0f, 149.0f, 9.5f, FL_UI_ALIGN_CENTER, c->accent2, buf);
+    fl_ui_emit_text(l, 818.0f, 149.0f, 9.5f, FL_UI_ALIGN_CENTER, tcol, buf);
     fl_ui_emit_rect(l, 904.0f, 138.0f, 42.0f, 32.0f, 5.0f, c->card_alt);
     fl_ui_emit_text(l, 925.0f, 149.0f, 11.0f, FL_UI_ALIGN_CENTER, c->accent, ">");
     fl_ui_add_hit(ui, 904.0f, 138.0f, 42.0f, 32.0f, FL_HIT_SEQ_PAGE, 1u, 0u);
@@ -87,7 +88,7 @@ void fl_ui_seq_pianoroll_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq
                     float ny = gy0 + (float)rr * rh + 1.5f;
                     float gate_w = (cw - 3.0f) * fl_ui_clampf((float)st.gate_pct / 100.0f, 0.25f, 1.0f);
                     fl_ui_emit_rect(l, sx + 1.5f, ny, gate_w, rh - 3.0f, 3.0f,
-                                    (st.velocity > 100u) ? c->warn : c->accent);
+                                    (st.velocity > 100u) ? c->warn : tcol);
                 }
             }
         }
@@ -108,7 +109,7 @@ void fl_ui_seq_pianoroll_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq
             fl_seq_step_t st;
             if (fl_seq_get_step(seq, at, base_step + s, &st) && st.active) {
                 float vh = ((float)st.velocity / 127.0f) * 34.0f;
-                fl_ui_emit_rect(l, sx + 6.0f, 542.0f - vh, cw - 12.0f, vh, 2.0f, c->accent2);
+                fl_ui_emit_rect(l, sx + 6.0f, 542.0f - vh, cw - 12.0f, vh, 2.0f, tcol);
             }
         }
         (void)snprintf(buf, sizeof(buf), "%u", base_step + s + 1u);

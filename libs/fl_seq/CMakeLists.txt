@@ -25,6 +25,9 @@ add_library(fl_seq STATIC
     src/fl_text_seed.c
     src/fl_live_gen_tlv.c
     src/fl_gen_lab_ext.c
+    src/fl_gen_live_streams.c
+    src/fl_gen_classic_spatial.c
+    src/fl_architect.c
     src/fl_scene_matrix.c
     src/fl_harmony_brain.c
 )

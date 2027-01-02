@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* FL-Provenance: CLEAN_ROOM_V2 */
-/* Clean-room 4x4 quantized Scene Matrix clip launcher. */
+/* 8x8 Clip Launch Matrix (MPC Live III inspired) — clean-room quantized launch. */
 
 #include "fl_v2/fl_scene_matrix.h"
 
@@ -72,9 +72,9 @@ void fl_scene_matrix_on_bar(fl_scene_matrix_t *sm)
             if (cl->bars > 0u && sm->bar_in_clip[r] >= cl->bars) {
                 sm->bar_in_clip[r] = 0u;
                 switch ((fl_clip_follow_t)cl->follow_action) {
-                case FL_CLIP_FOLLOW_NEXT: sm->active_col[r] = (int8_t)((sm->active_col[r] + 1) & 3); break;
-                case FL_CLIP_FOLLOW_PREV: sm->active_col[r] = (int8_t)((sm->active_col[r] + 3) & 3); break;
-                case FL_CLIP_FOLLOW_RAND: sm->active_col[r] = (int8_t)(sm_rng(&sm->rng) & 3u); break;
+                case FL_CLIP_FOLLOW_NEXT: sm->active_col[r] = (int8_t)((sm->active_col[r] + 1) % (int)FL_SCENE_MAT_COLS); break;
+                case FL_CLIP_FOLLOW_PREV: sm->active_col[r] = (int8_t)((sm->active_col[r] + (int)FL_SCENE_MAT_COLS - 1) % (int)FL_SCENE_MAT_COLS); break;
+                case FL_CLIP_FOLLOW_RAND: sm->active_col[r] = (int8_t)(sm_rng(&sm->rng) % FL_SCENE_MAT_COLS); break;
                 case FL_CLIP_FOLLOW_STOP: sm->active_col[r] = -1; break;
                 case FL_CLIP_FOLLOW_LOOP:
                 default: break;

@@ -1,12 +1,12 @@
 # FrankenLucca V2 — User Manual Hub
 
-Welcome to **FrankenLucca V2**, a clean-room, multi-instance synthesizer workstation built on an `Apache-2.0` C11/C++17 DSP core with `0%` GPL/AGPL/LGPL code. It powers four dedicated surfaces from one shared engine and portable `16:10` Core Display (`libs/fl_ui_core`).
+Welcome to **FrankenLucca V2**, a clean-room, multi-instance synthesizer workstation built on a permissive **`Apache-2.0`** C11/C++17 DSP core—designed for hardware portability, commercial DAWs, and proprietary NPU SDKs without copyleft barriers. It powers four dedicated surfaces from one shared engine and portable `16:10` Core Display (`libs/fl_ui_core`).
 
 ## System Architecture
 
 ```mermaid
 flowchart LR
-    CORE["FrankenLucca V2 Core (Apache-2.0)\n78 Engines · 71 Params · 61 FX · 96 LCD Pages\n33 Palettes (Dusk Slate) · 14 Playing Techs"]
+    CORE["FrankenLucca V2 Core (Apache-2.0)\n79 Engines · 72 Params · 62 FX · 96 LCD Pages\n33 Palettes (Dusk Slate) · 54 GEN LAB PRO"]
     DAW["Desktop DAW Plugins\nCLAP 1.2.9 + CLAP_EXT_GUI + VST3"]
     PRO["FrankenLucca Studio Pro\nAndroid WS+DECK + Hexagon HTP NPU"]
     WEB["WebAssembly /demo/ V2\nReal 809 KB AudioWorklet + Core LCD"]
@@ -23,7 +23,7 @@ flowchart LR
 | Chapter | What You Learn | Read Time |
 |---|---|---:|
 | [01 — Quick Start](01_QUICK_START.md) | Build, launch, and play your first sound on Desktop, Android, Web, or RPi 5 | 4 min |
-| [02 — Synthesis & Master ZDF](02_SYNTHESIS_AND_ZDF.md) | Explore all 78 engines & **2,501** presets (incl. `VOXSING-G2P`, `X0X-KIT`, `SID-8580`, `STRING-BBD`, `STRETCH-RESYN`, `WSEQ`, `SLICE`, `MI-BEADS`, `USER-DSP`, `TIDAL-DS`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`), 61 FX, 16 Punch-In FX, 8 tracks, Dual ZDF, SMAT 32×64 & Limiter | 6 min |
+| [02 — Synthesis & Master ZDF](02_SYNTHESIS_AND_ZDF.md) | Explore all 79 engines & **2,597** presets (incl. `LABYRINTH` #78, `TIDAL-DS` 64-WT, `WSEQ 2.0`, `VOX PRO` clean-calibrated, `VOXSING-G2P`, `X0X-KIT`, `SID-8580`, `STRING-BBD`, `STRETCH-RESYN`, `SLICE`, `MI-BEADS`, `USER-DSP`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`), 62 FX (incl. `MICRO-LOOP`), 16 Punch-In FX, 8 tracks, Dual ZDF, SMAT 32×64 & Limiter | 6 min |
 | [03 — Sequencer, G3:GEN LAB, Live Gen & Tuning](03_SEQUENCER_GENLAB_TUNING.md) | Program 1024 steps, Wotja-inspired live generative core (`flmix://`), 17 Trig Conditions, `.mid` playback, FLM2 kits & Scala `.scl` | 6 min |
 | [04 — Studio Pro & On-Device NPU](04_STUDIO_PRO_AND_NPU.md) | Master the `WS` & `DECK` faceplate, 14 chassis themes, PlayBay & Hexagon HTP NPU | 5 min |
 | [05 — UserDspWasm & Development](05_USER_DSP_WASM_AND_DEV.md) | Write sandboxed WASM DSP modules, run sanitizers & verify audio quality gates | 5 min |
@@ -33,11 +33,11 @@ flowchart LR
 ## Reference Sheets & Benchmarks
 
 - [V1 vs. V2 Parity Matrix](../V1_VS_V2_PARITY_MATRIX.md) — Direct benchmark against **Felucca Unleashed V1** and **FrankenLucca Studio V1**.
-- [Synthesis Engine Specification Guide](../reference/ENGINE_GUIDE.md) — Sumilla, key features, best instruments & musical uses, 8 macros, and limitations for all 78 engines.
-- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, families, TLV tags, 71 parameters, 61 FX, and all 78 engines (2,501 presets).
+- [Synthesis Engine Specification Guide](../reference/ENGINE_GUIDE.md) — Sumilla, key features, best instruments & musical uses, 8 macros, and limitations for all 79 engines.
+- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, families, TLV tags, 72 parameters, 62 FX, and all 79 engines (2,597 presets).
 - [UserDSP WASM Tutorials (05a C11 / 05b Faust & PlugData)](../tutorials/05_USER_DSP_WASM.md) — Build portable sandboxed `wasm3` chips from C11, Faust `.dsp`, or PlugData/Heavy `.pd`.
 - [Hardware SBC Architecture](../HARDWARE_SBC_ARCHITECTURE.md) — Raspberry Pi 5 / CM5 `PREEMPT_RT`, 12 encoders & `DRM/KMS + GLES3`.
-- [Academic References](../ACADEMIC_REFERENCES.md) — 83 peer-reviewed DSP verification entries and stability guards.
+- [Academic References](../ACADEMIC_REFERENCES.md) — 88 peer-reviewed DSP verification entries and stability guards.
 - [Env, LFO, Filter & FX Academic Audit](../ENV_LFO_FX_ACADEMIC_AUDIT.md) — Verification of `fl_env`, `fl_lfo`, `fl_zdf_filter` & all `fl_fx` processors.
 
 ## Try This Right Now

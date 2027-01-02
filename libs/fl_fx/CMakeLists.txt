@@ -40,6 +40,7 @@ add_library(fl_fx STATIC
     src/fl_fx_dynamics_ext.c
     src/fl_fx_space_ext.c
     src/fl_fx_914_mbsplt.c
+    src/fl_fx_microloop.c
     src/fl_fx_ebur128.c
     src/fl_fx_limiter.c
     src/fl_fx_rack.c

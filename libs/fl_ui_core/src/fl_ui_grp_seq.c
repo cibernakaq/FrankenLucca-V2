@@ -17,6 +17,7 @@ static void render_seq_step(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *
                             const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t at = fl_core_get_active_track(core) % FL_SEQ_MAX_TRACKS;
+    uint32_t tcol = fl_ui_track_color(ui->palette, at);
     int playing = seq && fl_seq_is_playing(seq);
     int fill_on = seq && fl_seq_get_fill(seq);
     uint32_t s, base = (uint32_t)ui->seq_page * 16u;
@@ -53,14 +54,14 @@ static void render_seq_step(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *
             ph = (playing && fl_seq_track_step_index(seq, at) == (base + s));
         }
         fl_ui_emit_rect(l, sx, sy, 108.0f, 166.0f, 8.0f, ph ? c->warn : (on ? c->card_alt : c->card));
-        fl_ui_emit_outline(l, sx, sy, 108.0f, 166.0f, 8.0f, 1.5f, on ? c->accent : c->border);
+        fl_ui_emit_outline(l, sx, sy, 108.0f, 166.0f, 8.0f, on ? 2.0f : 1.2f, on ? tcol : c->border);
         (void)snprintf(buf, sizeof(buf), "%02u", base + s + 1u);
         fl_ui_emit_text(l, sx + 12.0f, sy + 12.0f, 11.0f, FL_UI_ALIGN_LEFT, ph ? c->bg : c->text_dim, buf);
         if (tc > 0) {
             fl_ui_emit_text(l, sx + 96.0f, sy + 12.0f, 9.0f, FL_UI_ALIGN_RIGHT, c->accent2, k_trig_nm[tc]);
         }
         fl_ui_emit_rect(l, sx + 12.0f, sy + 144.0f, 84.0f, 10.0f, 3.0f, c->grid);
-        if (on) { fl_ui_emit_rect(l, sx + 12.0f, sy + 144.0f, 84.0f * vel, 10.0f, 3.0f, ph ? c->bg : c->accent); }
+        if (on) { fl_ui_emit_rect(l, sx + 12.0f, sy + 144.0f, 84.0f * vel, 10.0f, 3.0f, ph ? c->bg : tcol); }
         fl_ui_add_hit(ui, sx, sy, 108.0f, 166.0f, FL_HIT_SEQ_STEP, (uint16_t)s, 0u);
     }
 }

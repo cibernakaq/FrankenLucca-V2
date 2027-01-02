@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.6.2`)
+# FrankenLucca V2 Core (`v2.7.0`)
 
-**Clean-room, multi-instance C11/C++17 synthesizer workstation core — `Apache-2.0`, `0%` GPL/AGPL/LGPL.**
+**Permissive Open-Core (`Apache-2.0`), multi-instance C11/C++17 synthesizer workstation core — Hardware, DAW & NPU Ready.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![Engines](https://img.shields.io/badge/Engines-78-00b894.svg)](docs/reference/ENGINE_GUIDE.md)
-[![Presets](https://img.shields.io/badge/Presets-2%2C501-0984e3.svg)](docs/reference/ENGINES_AND_PARAMS.md)
-[![Studio FX](https://img.shields.io/badge/Studio%20FX-61%20%2B%2016%20Punch--In-fdcb6e.svg)](docs/ACADEMIC_REFERENCES.md)
-[![Zero GPL](https://img.shields.io/badge/Zero--GPL%20Audit-0%20Violations-2ecc71.svg)](tools/audit_zero_gpl.py)
+[![Engines](https://img.shields.io/badge/Engines-79-00b894.svg)](docs/reference/ENGINE_GUIDE.md)
+[![Presets](https://img.shields.io/badge/Presets-2%2C597-0984e3.svg)](docs/reference/ENGINES_AND_PARAMS.md)
+[![Studio FX](https://img.shields.io/badge/Studio%20FX-62%20%2B%2016%20Punch--In-fdcb6e.svg)](docs/ACADEMIC_REFERENCES.md)
+[![SPDX Verified](https://img.shields.io/badge/SPDX%20Permissive-Verified-2ecc71.svg)](tools/audit_zero_gpl.py)
 
 🌐 **Website & Live Interactive Browser Demo:** [cibernakaq.github.io/FrankenLucca-V2](https://cibernakaq.github.io/FrankenLucca-V2/) · [Try WASM `/demo/`](https://cibernakaq.github.io/FrankenLucca-V2/demo/)  
 📱 **Commercial Android + Hexagon NPU Host:** `FrankenLucca Studio Pro` (`org.frankenlucca.studiopro`, sibling repo) · [Install Tutorial](docs/tutorials/09_INSTALL_STUDIO_PRO.md) · [Studio Pro `INSTALL.md`](https://github.com/cibernakaq/FrankenLucca-Studio-Pro/blob/main/docs/INSTALL.md)
@@ -16,7 +16,11 @@
 
 ## Executive Summary
 
-**FrankenLucca V2** is a portable, hardware-ready synthesizer workstation engine designed from the ground up around **12 Clean-Room Day-1 Laws**: zero mutable process globals, zero heap/locks on real-time audio threads, formal C11 `_Atomic` acquire/release concurrency, modular TUs (`< 800 LOC`), strict `-Wall -Wextra -Wpedantic -Werror` / `/W4 /WX`, and `0%` copyleft dependencies.
+**FrankenLucca V2** is a portable, hardware-ready synthesizer workstation engine designed from the ground up around **12 Clean-Room Day-1 Laws**: zero mutable process globals, zero heap/locks on real-time audio threads, formal C11 `_Atomic` acquire/release concurrency, modular TUs (`< 800 LOC`), strict `-Wall -Wextra -Wpedantic -Werror` / `/W4 /WX`, and permissive `Apache-2.0` licensing without copyleft barriers.
+
+### Continuity V1 → V2 (Same Mission, Unlocked Platform Freedom)
+
+**FrankenLucca V2** shares the exact same goals, musical philosophy, signal-flow discipline, and workstation ambition as **`FrankenLucca Unleashed` V1**: zero mute `INIT` defaults on boot, academic DSP rigor, immediate live ergonomics, and hardware portability (Raspberry Pi 5 / CM5 / DIY synths). The clean-room `Apache-2.0` rebuild removes restrictive copyleft barriers so the workstation integrates freely with commercial DAWs, dedicated hardware enclosures, and modern proprietary NPU SDKs (**Qualcomm QNN Hexagon HTP** and **MediaTek NeuroPilot**).
 
 One shared core (`libs/fl_*`) + portable `16:10` `960×600` vector Core Display (`libs/fl_ui_core`) powers:
 - **Desktop DAW Plugins:** Multi-instance `CLAP 1.2.9` (+ native resizable `CLAP_EXT_GUI` `16:10`) & `VST3` via `clap-wrapper`.
@@ -31,28 +35,28 @@ One shared core (`libs/fl_*`) + portable `16:10` `960×600` vector Core Display 
 Every subsystem, UI page, and manual chapter follows the acoustic signal flow:
 
 ```text
-MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 31 GEN LAB, Scene Matrix 4×4, WORK/FORM)
-  → OSC / ENGINE A+B (78 clean-room engines, VITALIS Audio→WT/32pt/64B, 10 Guitar Arts, ROMPLER-SF 19 CC0 .sf2)
+MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 54 GEN LAB PRO, FL-ARCHITECT, Scene Matrix 8×8, WORK/FORM)
+  → OSC / ENGINE A+B (79 clean-room engines incl. LABYRINTH #78, TIDAL-DS 64-WT, WSEQ 2.0, VITALIS, ROMPLER-SF 19 CC0 .sf2)
   → FILTERS (Dual ZDF 1–2, 9 topologies, audio-rate FM, MICRO 77 + .kbm, FLAV_LOCK)
   → AMP & ENVS (ADSR, ENV3, MSEG)
-  → MOD (LFO1–3, Motion Lanes x2, 32 Live Cords, Quad SlopeGen, SMAT 32×64, NPU Latent XY)
-  → INS FX 1–3 (61 Studio FX incl. 914FB & MB-SPLT) & 3 Global Send/Return Buses + 16 HOLD=FX Punch-In
-  → MIXER (T1–T8, 16-Ch GM Backing Bus, 7-mode PARTS+PARTS 2, SSS, Smart Mutate / Undo / Compare A/B)
+  → MOD (LFO1–3, TIDE RK4, SWARM φ, Motion Lanes x4, 32 Live Cords, SMAT 32×64, NPU Latent XY)
+  → INS FX 1–3 (62 Studio FX incl. 914FB, MB-SPLT & MICRO-LOOP) & 3 Global Send/Return Buses + 16 HOLD=FX Punch-In
+  → MIXER (T1–T8 w/ 8 distinct palette colors, 16-Ch GM Backing Bus, 7-mode PARTS+PARTS 2, SSS, Smart Mutate / Undo / Compare A/B)
   → MASTER BUS (EQ, Comp, ITU-R BS.1770-4 4× FIR True-Peak Limiter, optional HOA2 9ch aux)
 ```
 
 ---
 
-## Key Specifications (`v2.4.0` → `v2.5.0`)
+## Key Specifications (`v2.7.0`)
 
 | Subsystem | Spec |
 |---|---|
-| **Synthesis Engines** | **78** orthogonal engines (see [ENGINE_GUIDE.md](docs/reference/ENGINE_GUIDE.md) for summaries, best instruments & limitations — incl. `TIDAL-DS`, `VOXSING-G2P`, `X0X-KIT`, `SID-8580`, `STRING-BBD`, `STRETCH-RESYN`, `WSEQ`, `SLICE`, `MI-BEADS`, `USER-DSP`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`) |
-| **Factory Presets** | **2,501** BS.1770-4 leveled presets (+860 v2.4.0, +37 MIT Hügelton) + **16** `FLM2` multi-track meta-presets |
+| **Synthesis Engines** | **79** orthogonal engines (see [ENGINE_GUIDE.md](docs/reference/ENGINE_GUIDE.md) — incl. `LABYRINTH` #78, `TIDAL-DS` 64-WT, `WSEQ 2.0`, `VOX PRO` clean-calibrated, `VOXSING-G2P`, `X0X-KIT`, `SID-8580`, `STRING-BBD`, `STRETCH-RESYN`, `SLICE`, `MI-BEADS`, `USER-DSP`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`) |
+| **Factory Presets** | **2,597** BS.1770-4 leveled presets (+96 v2.7.0: 64 `TIDAL-DS`, 12 `WSEQ 2.0`, 20 `LABYRINTH`) + **16** `FLM2` multi-track meta-presets |
 | **CC0 Acoustic Assets** | **19** CC0 `.sf2` SoundFonts (`assets/soundpacks/sf2_cc0/`) + CC0 WAV samples (`PIANO`, `FLUTE`, `SAX`) |
-| **Studio FX & Live Perf** | **61** stereo FX processors (incl. `914FB`, `MB-SPLT`) + **3** Send/Return buses + **16** momentary `HOLD=FX` Punch-In FX |
-| **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **31** `GEN LAB` algos, **72** Pattern Phrases w/ preview, `Scene Matrix 4×4`, `fl_macro_arranger` (`WORK/FORM`), `Harmony Brain`, SMF `.mid` In/Out |
-| **Arpeggiator & Mod** | **30** RT ARP modes (`FLA3 v2` TLV), `LFO1–3`, `ENV3`, 2× 16-step `Motion Lanes`, `32` Live Cords, `SMAT 32×64`, audio-rate ZDF FM |
+| **Studio FX & Live Perf** | **62** stereo FX processors (incl. `914FB`, `MB-SPLT`, **`MICRO-LOOP` #61**) + **3** Send/Return buses + **16** momentary `HOLD=FX` Punch-In FX |
+| **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **54** `GEN LAB PRO` algos, **`FL-ARCHITECT`** (15 styles), **72** Pattern Phrases w/ preview, `Scene Matrix 8×8`, `fl_macro_arranger` (`WORK/FORM`), `Harmony Brain`, SMF `.mid` In/Out |
+| **Arpeggiator & Mod** | **30** RT ARP modes (`FLA3 v2` TLV), `LFO1–3`, **`TIDE 1..3` RK4**, **`SWARM 1..8` φ**, `ENV3`, 4× 16-step `Motion Lanes`, `32` Live Cords, `SMAT 32×64`, audio-rate ZDF FM |
 | **MIDI & Persistence** | 24-PPQN MIDI Clock Sync (`0xF8/FA/FB/FC` PLL In/Out), `MPE` + Poly/Channel AT, `FLC1` MIDI CC Learn TLV, `FLZ1` lossless LZSS+RLE compression (IEEE 802.3 CRC-32) |
 | **Core Display** | Portable `16:10` `960×600` vector Display List (`libs/fl_ui_core`), **11 Groups × 90 fixed + 6 ctx = 96 Pages** (Piano Roll + 16 `SEQ` views), `[NAV]` map, 1024-pt Hann FFT linear-angle Donut, `MODERN HD | CLASSIC`, **7** animated ARP visualizers, **33** palettes (**16 Dark / 6 Dusk / 11 Light**, default **`DUSK SLATE`**) |
 | **Playing Techniques** | **14** string articulations (`NORMAL..REPIQUE`), opt-in `C1–C#2` keyswitches, `AT→Palm Mute`, `MW→Pinch Harmonic`, RT **Note Repeat** (`OFF..1/64`), **`2 ms` Flam**, **`HH CHK*`** (`42/44→46`), `16-Levels` & TLV `0x0012u` |
@@ -116,4 +120,4 @@ cmake --build build-wasm --parallel
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE). All third-party permissive components (`MIT`, `BSD-3-Clause`, `0BSD`, `CC0-1.0`, `OFL-1.1`) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). **0% GPL/AGPL/LGPL.**
+Licensed under the [Apache License, Version 2.0](LICENSE). All third-party permissive components (`MIT`, `BSD-3-Clause`, `0BSD`, `CC0-1.0`, `OFL-1.1`) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). **Permissive Open-Core — Hardware, DAW & NPU Ready.**

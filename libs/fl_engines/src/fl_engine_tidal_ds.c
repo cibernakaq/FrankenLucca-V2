@@ -106,12 +106,20 @@ static void tds_render_scene(tds_scene_state_t *sc,
     tds_params_t sp = *p;
 
     if (scene_idx == 1) {
-        /* Scene B uses complementary harmonic tilt & inverted filter order for rich Dual depth. */
+        /* Scene B runs independently: rotated oscillator voices, swapped filter order,
+         * complementary cutoff/resonance offset, subtle stereo detune & analog character tilt. */
         int tmp = sp.flt1_type;
+        int o0 = sp.osc_type[0];
+        sp.osc_type[0] = sp.osc_type[1];
+        sp.osc_type[1] = sp.osc_type[2];
+        sp.osc_type[2] = o0;
         sp.flt1_type = sp.flt2_type;
         sp.flt2_type = tmp;
-        sp.osc_shape = tds_clamp01(sp.osc_shape * 0.85f + 0.12f);
-        sp.wt_mod = tds_clamp01(sp.wt_mod + 0.14f);
+        sp.osc_shape = tds_clamp01(sp.osc_shape * 0.78f + 0.18f);
+        sp.wt_mod = tds_clamp01(sp.wt_mod + 0.27f);
+        sp.cutoff = tds_clamp01(sp.cutoff * 0.92f + 0.06f);
+        sp.detune_cents += 6.5f;
+        freq_hz *= 1.00376f; /* ~+6.5 cents independent chorus depth */
     }
 
     fl_tidal_ds_render_osc_bank(sc, sh, ctx, &sp, freq_hz, scene_idx, m_buf, s_buf, frames);

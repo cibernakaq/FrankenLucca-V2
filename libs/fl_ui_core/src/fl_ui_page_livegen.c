@@ -103,13 +103,15 @@ void fl_ui_render_livegen(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
     /* T1-T8 Live Gen role table */
     for (i = 0u; i < FL_LIVE_GEN_TRACKS; ++i) {
         const fl_live_track_cfg_t *tc = &lg->tracks[i];
+        uint32_t tcol = fl_ui_track_color(ui->palette, i);
         float rx = 12.0f + (float)(i & 3u) * 236.0f;
         float ry = 308.0f + (float)(i >> 2u) * 90.0f;
         fl_ui_emit_rect(l, rx, ry, 228.0f, 82.0f, 7.0f, c->card);
+        fl_ui_emit_rect(l, rx, ry + 6.0f, 5.0f, 70.0f, 2.0f, tcol);
         fl_ui_emit_outline(l, rx, ry, 228.0f, 82.0f, 7.0f, 1.0f, c->border);
         (void)snprintf(buf, sizeof(buf), "T%u  ·  %s", i + 1u,
                        fl_live_gen_role_name((fl_gen_role_t)tc->role));
-        fl_ui_emit_text(l, rx + 12.0f, ry + 12.0f, 11.5f, FL_UI_ALIGN_LEFT, c->accent, buf);
+        fl_ui_emit_text(l, rx + 12.0f, ry + 12.0f, 11.5f, FL_UI_ALIGN_LEFT, tcol, buf);
         (void)snprintf(buf, sizeof(buf), "%s  |  DENS %u%%",
                        fl_live_gen_archetype_name((fl_gen_archetype_t)tc->archetype),
                        (unsigned)tc->density_pct);

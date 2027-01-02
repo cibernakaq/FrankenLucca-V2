@@ -29,7 +29,7 @@ static void vxp_fill_in(fl_orig_voice_in_t *in, const fl_engine_render_ctx_t *ct
     in->p[3] = (int16_t)(flm_clampf(ctx->macro[3], 0.0f, 1.0f) * 127.0f);
     in->p[4] = (int16_t)(flm_clampf(ctx->macro[4], 0.0f, 1.0f) * 127.0f);
     in->p[5] = (int16_t)(flm_clampf(ctx->macro[5], 0.0f, 1.0f) * 127.0f);
-    in->p[6] = (int16_t)(flm_clampf(ctx->macro[6], 0.0f, 1.0f) * 127.0f);
+    in->p[6] = (ctx->macro[6] < 0.08f) ? 0 : (int16_t)(flm_clampf(ctx->macro[6], 0.0f, 1.0f) * 127.0f);
     in->p[7] = (int16_t)(flm_clampf(ctx->macro[7], 0.0f, 1.0f) * 127.0f);
 }
 
@@ -82,7 +82,7 @@ static void voxpro_v_render(void *state, const void *shared,
     memset(out_l, 0, frames * sizeof(float));
     memset(out_r, 0, frames * sizeof(float));
     fl_vxp2_render_core(vs, &cfg, &in, in.freq_hz, 1.0f, 1.0f,
-                        flm_clampf(ctx->macro[2], 0.0f, 1.0f),
+                        flm_clampf(ctx->aftertouch, 0.0f, 1.0f),
                         ctx->active_voices > 0u ? ctx->active_voices : 1u,
                         0u, ctx->voice_index, out_l, out_r, frames);
     for (i = 0u; i < frames; ++i) {

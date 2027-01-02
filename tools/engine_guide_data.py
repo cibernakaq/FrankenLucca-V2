@@ -479,4 +479,10 @@ ENGINE_GUIDE_DATA: dict[int, dict[str, object]] = {
         "bestFor": ["Frozen cinematic pads", "Stretched vocal/string textures", "Time-warped ambient beds", "Evolving film transitions", "Glitch-free harmonic drones"],
         "limitations": ["Operates over built-in procedural harmonic corpora rather than arbitrary long audio stems; smooth Tone for clean mix sit."],
     },
+    78: {
+        "summary": "East/West-Coast parallel hybrid synthesizer combining a Sine VCO, Triangle MOD VCO, Cross-FM/Ring, ADAA2 Wavefolder, morphing 2-pole ZDF SEM filter, and dual 8-bit shift registers.",
+        "features": ["Parallel/series Blend between ADAA2 Wavefolder and morphing LP↔BP↔HP ZDF SEM filter", "Dual snappy decay envelopes for West-Coast plucks & East-Coast stabs", "Dual 8-bit bit-flipping shift registers with CORRUPT & FREEZE", "20 original factory presets covering Buchla plucks, folded subs & chaos beds"],
+        "bestFor": ["West-Coast Buchla plucks", "Generative Krell/shift-register sequences", "Folded analog basses", "Evolving parallel filter textures", "Metallic FM/Ring bells"],
+        "limitations": ["Intentionally raw, expressive 2-oscillator topology; layer with TIDAL-DS (#56) or Dual ZDF when huge multi-osc unison stacks are needed."],
+    },
 }

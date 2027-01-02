@@ -1,7 +1,7 @@
 {
-  "engineCount": 78,
+  "engineCount": 79,
   "paramCount": 72,
-  "presetCount": 2501,
+  "presetCount": 2597,
   "categories": [
     "Bass",
     "Lead",
@@ -542,6 +542,33 @@
         "Time",
         "Fdbk",
         "Filter"
+      ]
+    },
+    {
+      "id": 59,
+      "name": "FX 59",
+      "params": [
+        "Tilt",
+        "LowMid",
+        "HiBand"
+      ]
+    },
+    {
+      "id": 60,
+      "name": "FX 60",
+      "params": [
+        "XOver",
+        "LoDrive",
+        "HiWidth"
+      ]
+    },
+    {
+      "id": 61,
+      "name": "FX 61",
+      "params": [
+        "ModeClk",
+        "LoopLen",
+        "DubSlip"
       ]
     }
   ],
@@ -2895,7 +2922,7 @@
     {
       "id": 69,
       "slug": "wseq",
-      "name": "WSEQ WaveSeq",
+      "name": "WSEQ 2.0",
       "family": "Dual-Scene Hybrid",
       "macros": [
         "Rate",
@@ -3196,6 +3223,40 @@
       ],
       "limitations": [
         "Operates over built-in procedural harmonic corpora rather than arbitrary long audio stems; smooth Tone for clean mix sit."
+      ]
+    },
+    {
+      "id": 78,
+      "slug": "labyrinth",
+      "name": "LABYRINTH",
+      "family": "Macro & Modular",
+      "macros": [
+        "Fold",
+        "Bias/Mod",
+        "FM/Ring",
+        "Blend",
+        "Cutoff",
+        "Morph",
+        "Corrupt",
+        "Dec/Frz"
+      ],
+      "description": "East/West-Coast parallel hybrid synthesizer combining a Sine VCO, Triangle MOD VCO, Cross-FM/Ring, ADAA2 Wavefolder, morphing 2-pole ZDF SEM filter, and dual 8-bit shift registers.",
+      "summary": "East/West-Coast parallel hybrid synthesizer combining a Sine VCO, Triangle MOD VCO, Cross-FM/Ring, ADAA2 Wavefolder, morphing 2-pole ZDF SEM filter, and dual 8-bit shift registers.",
+      "features": [
+        "Parallel/series Blend between ADAA2 Wavefolder and morphing LP\u2194BP\u2194HP ZDF SEM filter",
+        "Dual snappy decay envelopes for West-Coast plucks & East-Coast stabs",
+        "Dual 8-bit bit-flipping shift registers with CORRUPT & FREEZE",
+        "20 original factory presets covering Buchla plucks, folded subs & chaos beds"
+      ],
+      "bestFor": [
+        "West-Coast Buchla plucks",
+        "Generative Krell/shift-register sequences",
+        "Folded analog basses",
+        "Evolving parallel filter textures",
+        "Metallic FM/Ring bells"
+      ],
+      "limitations": [
+        "Intentionally raw, expressive 2-oscillator topology; layer with TIDAL-DS (#56) or Dual ZDF when huge multi-osc unison stacks are needed."
       ]
     }
   ],
@@ -5548,7 +5609,7 @@
       "engineName": "VOX PRO",
       "categoryId": 0,
       "category": "Bass",
-      "fxType": 0,
+      "fxType": 8,
       "name": "VX Bass Singer Low"
     },
     {
@@ -5557,7 +5618,7 @@
       "engineName": "VOX PRO",
       "categoryId": 0,
       "category": "Bass",
-      "fxType": 0,
+      "fxType": 8,
       "name": "VX Baritone Hum"
     },
     {
@@ -5566,7 +5627,7 @@
       "engineName": "VOX PRO",
       "categoryId": 1,
       "category": "Lead",
-      "fxType": 1,
+      "fxType": 8,
       "name": "VX Tenor Heroic"
     },
     {
@@ -5575,7 +5636,7 @@
       "engineName": "VOX PRO",
       "categoryId": 1,
       "category": "Lead",
-      "fxType": 3,
+      "fxType": 8,
       "name": "VX Soprano Soloist"
     },
     {
@@ -5584,7 +5645,7 @@
       "engineName": "VOX PRO",
       "categoryId": 2,
       "category": "Pad",
-      "fxType": 7,
+      "fxType": 8,
       "name": "VX SATB Cathedral"
     },
     {
@@ -5593,7 +5654,7 @@
       "engineName": "VOX PRO",
       "categoryId": 2,
       "category": "Pad",
-      "fxType": 2,
+      "fxType": 8,
       "name": "VX Warm Aah Pad"
     },
     {
@@ -5602,7 +5663,7 @@
       "engineName": "VOX PRO",
       "categoryId": 3,
       "category": "Keys",
-      "fxType": 0,
+      "fxType": 8,
       "name": "VX Overtone Throat"
     },
     {
@@ -5611,7 +5672,7 @@
       "engineName": "VOX PRO",
       "categoryId": 3,
       "category": "Keys",
-      "fxType": 4,
+      "fxType": 8,
       "name": "VX Whispering Choir"
     },
     {
@@ -5620,7 +5681,7 @@
       "engineName": "VOX PRO",
       "categoryId": 3,
       "category": "Keys",
-      "fxType": 1,
+      "fxType": 8,
       "name": "VX Vocal Keys Ohh"
     },
     {
@@ -5629,7 +5690,7 @@
       "engineName": "VOX PRO",
       "categoryId": 4,
       "category": "Pluck",
-      "fxType": 0,
+      "fxType": 8,
       "name": "VX Choir Organ Blend"
     },
     {
@@ -5638,7 +5699,7 @@
       "engineName": "VOX PRO",
       "categoryId": 4,
       "category": "Pluck",
-      "fxType": 5,
+      "fxType": 8,
       "name": "VX Staccato Ha Pluck"
     },
     {
@@ -5647,7 +5708,7 @@
       "engineName": "VOX PRO",
       "categoryId": 5,
       "category": "Percussion",
-      "fxType": 3,
+      "fxType": 0,
       "name": "VX Vocal Beatbox"
     },
     {
@@ -5665,7 +5726,7 @@
       "engineName": "VOX PRO",
       "categoryId": 6,
       "category": "Vocal/Organic",
-      "fxType": 6,
+      "fxType": 8,
       "name": "VX Alto Expressive"
     },
     {
@@ -5674,7 +5735,7 @@
       "engineName": "VOX PRO",
       "categoryId": 6,
       "category": "Vocal/Organic",
-      "fxType": 2,
+      "fxType": 8,
       "name": "VX Falsetto Float"
     },
     {
@@ -5683,7 +5744,7 @@
       "engineName": "VOX PRO",
       "categoryId": 7,
       "category": "FX/Texture",
-      "fxType": 5,
+      "fxType": 8,
       "name": "VX Fry Texture Dark"
     },
     {
@@ -5692,7 +5753,7 @@
       "engineName": "VOX PRO",
       "categoryId": 7,
       "category": "FX/Texture",
-      "fxType": 3,
+      "fxType": 8,
       "name": "VX Frozen Voices"
     },
     {
@@ -5701,7 +5762,7 @@
       "engineName": "VOX PRO",
       "categoryId": 7,
       "category": "FX/Texture",
-      "fxType": 1,
+      "fxType": 8,
       "name": "VX Tube Vocals"
     },
     {
@@ -5710,7 +5771,7 @@
       "engineName": "VOX PRO",
       "categoryId": 7,
       "category": "FX/Texture",
-      "fxType": 4,
+      "fxType": 8,
       "name": "VX Chamber Voices"
     },
     {
@@ -5719,7 +5780,7 @@
       "engineName": "VOX PRO",
       "categoryId": 7,
       "category": "FX/Texture",
-      "fxType": 7,
+      "fxType": 8,
       "name": "VX 3D Choir Circle"
     },
     {
@@ -16741,7 +16802,7 @@
     {
       "id": 1424,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 2,
       "category": "Pad",
       "fxType": 8,
@@ -16750,7 +16811,7 @@
     {
       "id": 1425,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 1,
       "category": "Lead",
       "fxType": 10,
@@ -16759,7 +16820,7 @@
     {
       "id": 1426,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 0,
       "category": "Bass",
       "fxType": 3,
@@ -16768,7 +16829,7 @@
     {
       "id": 1427,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 3,
       "category": "Keys",
       "fxType": 9,
@@ -16777,7 +16838,7 @@
     {
       "id": 1428,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 4,
       "category": "Pluck",
       "fxType": 23,
@@ -16786,7 +16847,7 @@
     {
       "id": 1429,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 2,
       "category": "Pad",
       "fxType": 24,
@@ -16795,7 +16856,7 @@
     {
       "id": 1430,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 7,
       "category": "FX/Texture",
       "fxType": 16,
@@ -16804,7 +16865,7 @@
     {
       "id": 1431,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 1,
       "category": "Lead",
       "fxType": 22,
@@ -16813,7 +16874,7 @@
     {
       "id": 1432,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 3,
       "category": "Keys",
       "fxType": 8,
@@ -16822,7 +16883,7 @@
     {
       "id": 1433,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 4,
       "category": "Pluck",
       "fxType": 20,
@@ -16831,7 +16892,7 @@
     {
       "id": 1434,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 2,
       "category": "Pad",
       "fxType": 11,
@@ -16840,7 +16901,7 @@
     {
       "id": 1435,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 0,
       "category": "Bass",
       "fxType": 15,
@@ -16849,7 +16910,7 @@
     {
       "id": 1436,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 6,
       "category": "Vocal/Organic",
       "fxType": 25,
@@ -16858,7 +16919,7 @@
     {
       "id": 1437,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 5,
       "category": "Percussion",
       "fxType": 21,
@@ -16867,7 +16928,7 @@
     {
       "id": 1438,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 3,
       "category": "Keys",
       "fxType": 10,
@@ -16876,7 +16937,7 @@
     {
       "id": 1439,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 1,
       "category": "Lead",
       "fxType": 23,
@@ -16885,7 +16946,7 @@
     {
       "id": 1440,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 7,
       "category": "FX/Texture",
       "fxType": 24,
@@ -16894,7 +16955,7 @@
     {
       "id": 1441,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 4,
       "category": "Pluck",
       "fxType": 8,
@@ -16903,7 +16964,7 @@
     {
       "id": 1442,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 2,
       "category": "Pad",
       "fxType": 19,
@@ -16912,7 +16973,7 @@
     {
       "id": 1443,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 1,
       "category": "Lead",
       "fxType": 14,
@@ -25525,7 +25586,7 @@
     {
       "id": 2400,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 5,
       "category": "Percussion",
       "fxType": 56,
@@ -25534,7 +25595,7 @@
     {
       "id": 2401,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 6,
       "category": "Vocal/Organic",
       "fxType": 6,
@@ -25543,7 +25604,7 @@
     {
       "id": 2402,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 7,
       "category": "FX/Texture",
       "fxType": 17,
@@ -25552,7 +25613,7 @@
     {
       "id": 2403,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 0,
       "category": "Bass",
       "fxType": 28,
@@ -25561,7 +25622,7 @@
     {
       "id": 2404,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 1,
       "category": "Lead",
       "fxType": 39,
@@ -25570,7 +25631,7 @@
     {
       "id": 2405,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 2,
       "category": "Pad",
       "fxType": 50,
@@ -25579,7 +25640,7 @@
     {
       "id": 2406,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 3,
       "category": "Keys",
       "fxType": 0,
@@ -25588,7 +25649,7 @@
     {
       "id": 2407,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 4,
       "category": "Pluck",
       "fxType": 11,
@@ -25597,7 +25658,7 @@
     {
       "id": 2408,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 5,
       "category": "Percussion",
       "fxType": 22,
@@ -25606,7 +25667,7 @@
     {
       "id": 2409,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 6,
       "category": "Vocal/Organic",
       "fxType": 59,
@@ -25615,7 +25676,7 @@
     {
       "id": 2410,
       "engineId": 69,
-      "engineName": "WSEQ WaveSeq",
+      "engineName": "WSEQ 2.0",
       "categoryId": 7,
       "category": "FX/Texture",
       "fxType": 60,
@@ -26430,6 +26491,870 @@
       "category": "Pluck",
       "fxType": 36,
       "name": "TDS v24 Flagship Dusk"
+    },
+    {
+      "id": 2501,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD2 Sub Tectonic"
+    },
+    {
+      "id": 2502,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD2 Acid Squelch"
+    },
+    {
+      "id": 2503,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "TD2 Dark FM Bass"
+    },
+    {
+      "id": 2504,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 1,
+      "name": "TD2 Neuro Reese 2"
+    },
+    {
+      "id": 2505,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD2 Wobble Grime"
+    },
+    {
+      "id": 2506,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 0,
+      "name": "TD2 Hollow Moog 2"
+    },
+    {
+      "id": 2507,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD2 Slap Sync Bass"
+    },
+    {
+      "id": 2508,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 2,
+      "name": "TD2 Growl Vowel B"
+    },
+    {
+      "id": 2509,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 1,
+      "name": "TD2 Punchy Techno"
+    },
+    {
+      "id": 2510,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "TD2 Rubber Pluck B"
+    },
+    {
+      "id": 2511,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "TD2 Super Saw Lead"
+    },
+    {
+      "id": 2512,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "TD2 Dual Sync Solo"
+    },
+    {
+      "id": 2513,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "TD2 Metallic FM3"
+    },
+    {
+      "id": 2514,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 3,
+      "name": "TD2 Square Portam"
+    },
+    {
+      "id": 2515,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 2,
+      "name": "TD2 Screaming K35"
+    },
+    {
+      "id": 2516,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "TD2 Wave Vector L"
+    },
+    {
+      "id": 2517,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 8,
+      "name": "TD2 Chip Alias L"
+    },
+    {
+      "id": 2518,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 8,
+      "name": "TD2 Flute Formant"
+    },
+    {
+      "id": 2519,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 1,
+      "name": "TD2 Fifths Laser"
+    },
+    {
+      "id": 2520,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 8,
+      "name": "TD2 Neon Glide"
+    },
+    {
+      "id": 2521,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Aurora Drift"
+    },
+    {
+      "id": 2522,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Polar Glass"
+    },
+    {
+      "id": 2523,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Deep Ocean Pad"
+    },
+    {
+      "id": 2524,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Angelic Choir"
+    },
+    {
+      "id": 2525,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Celestial Air"
+    },
+    {
+      "id": 2526,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Solina Ensemble"
+    },
+    {
+      "id": 2527,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Warm Analog Bed"
+    },
+    {
+      "id": 2528,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Dusk Shimmer"
+    },
+    {
+      "id": 2529,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Horizon Comb"
+    },
+    {
+      "id": 2530,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "TD2 Velvet Tape Pad"
+    },
+    {
+      "id": 2531,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD2 Jupiter Brass"
+    },
+    {
+      "id": 2532,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD2 Cinema Horns"
+    },
+    {
+      "id": 2533,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD2 Juno Polysynth"
+    },
+    {
+      "id": 2534,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD2 Retro Fanfare"
+    },
+    {
+      "id": 2535,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD2 Deep House Stab"
+    },
+    {
+      "id": 2536,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "TD2 Glass Chord"
+    },
+    {
+      "id": 2537,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 1,
+      "name": "TD2 Stack Poly 8"
+    },
+    {
+      "id": 2538,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD2 Warm Split Keys"
+    },
+    {
+      "id": 2539,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "TD2 Rhodes Dual"
+    },
+    {
+      "id": 2540,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD2 Gospel Organ"
+    },
+    {
+      "id": 2541,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "TD2 FM Electric Pno"
+    },
+    {
+      "id": 2542,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 3,
+      "name": "TD2 Clav Funk Bite"
+    },
+    {
+      "id": 2543,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "TD2 Cathedral Pipe"
+    },
+    {
+      "id": 2544,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "TD2 Vibraphone"
+    },
+    {
+      "id": 2545,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "TD2 Steel Pluck"
+    },
+    {
+      "id": 2546,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "TD2 Nylon Guitar"
+    },
+    {
+      "id": 2547,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "TD2 Celtic Harp"
+    },
+    {
+      "id": 2548,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 1,
+      "name": "TD2 Crisp Arp Pulse"
+    },
+    {
+      "id": 2549,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 3,
+      "name": "TD2 Kalimba Spark"
+    },
+    {
+      "id": 2550,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "TD2 Koto Pluck"
+    },
+    {
+      "id": 2551,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 1,
+      "name": "TD2 Trance Pluck 2"
+    },
+    {
+      "id": 2552,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 2,
+      "name": "TD2 Acoustic Hybrid"
+    },
+    {
+      "id": 2553,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "TD2 Formant Choir A"
+    },
+    {
+      "id": 2554,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "TD2 Vowel Morph Pad"
+    },
+    {
+      "id": 2555,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "TD2 Reed Breath"
+    },
+    {
+      "id": 2556,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "TD2 Ethereal Halo"
+    },
+    {
+      "id": 2557,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "TD2 Talkbox Lead"
+    },
+    {
+      "id": 2558,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "TD2 Sub Kick Punch"
+    },
+    {
+      "id": 2559,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 3,
+      "name": "TD2 Analog Snare"
+    },
+    {
+      "id": 2560,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 2,
+      "name": "TD2 Metallic Hat"
+    },
+    {
+      "id": 2561,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 8,
+      "name": "TD2 Abyssal Drone"
+    },
+    {
+      "id": 2562,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 1,
+      "name": "TD2 Bit Glitch FX"
+    },
+    {
+      "id": 2563,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 8,
+      "name": "TD2 Dual Ring Sweep"
+    },
+    {
+      "id": 2564,
+      "engineId": 56,
+      "engineName": "TIDAL-DS",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 8,
+      "name": "TD2 Init Dual Temp"
+    },
+    {
+      "id": 2565,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "WS2 Glass Horizon"
+    },
+    {
+      "id": 2566,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "WS2 Metallic Drift"
+    },
+    {
+      "id": 2567,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 1,
+      "name": "WS2 Acid Arp Pulse"
+    },
+    {
+      "id": 2568,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "WS2 Choir Shimmer"
+    },
+    {
+      "id": 2569,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 8,
+      "name": "WS2 PingPong Lead"
+    },
+    {
+      "id": 2570,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "WS2 Reverse Pluck"
+    },
+    {
+      "id": 2571,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 8,
+      "name": "WS2 Random Mosaic"
+    },
+    {
+      "id": 2572,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "WS2 Polymetric Bass"
+    },
+    {
+      "id": 2573,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "WS2 Crystal Keys"
+    },
+    {
+      "id": 2574,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "WS2 Slow Tide Bed"
+    },
+    {
+      "id": 2575,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "WS2 Stutter Groove"
+    },
+    {
+      "id": 2576,
+      "engineId": 69,
+      "engineName": "WSEQ 2.0",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "WS2 Vocal Cascade"
+    },
+    {
+      "id": 2577,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 8,
+      "name": "LAB Folded Sub"
+    },
+    {
+      "id": 2578,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "LAB Buchla Pluck"
+    },
+    {
+      "id": 2579,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 8,
+      "name": "LAB East/West Lead"
+    },
+    {
+      "id": 2580,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "LAB Parallel Drift"
+    },
+    {
+      "id": 2581,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 8,
+      "name": "LAB Corrupt Sequence"
+    },
+    {
+      "id": 2582,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 8,
+      "name": "LAB Frozen Register"
+    },
+    {
+      "id": 2583,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 3,
+      "name": "LAB Acid Fold Bass"
+    },
+    {
+      "id": 2584,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 8,
+      "name": "LAB West Coast Bong"
+    },
+    {
+      "id": 2585,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 8,
+      "name": "LAB Ring Mod Bell"
+    },
+    {
+      "id": 2586,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "LAB SVF Morph Bed"
+    },
+    {
+      "id": 2587,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "LAB Biased Keys"
+    },
+    {
+      "id": 2588,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 4,
+      "category": "Pluck",
+      "fxType": 8,
+      "name": "LAB Snappy Krell"
+    },
+    {
+      "id": 2589,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 8,
+      "name": "LAB Series Wavefold"
+    },
+    {
+      "id": 2590,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 0,
+      "category": "Bass",
+      "fxType": 8,
+      "name": "LAB Cross-FM Growl"
+    },
+    {
+      "id": 2591,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 2,
+      "category": "Pad",
+      "fxType": 8,
+      "name": "LAB Bandpass Air"
+    },
+    {
+      "id": 2592,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 5,
+      "category": "Percussion",
+      "fxType": 8,
+      "name": "LAB Glitch Perc"
+    },
+    {
+      "id": 2593,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 1,
+      "category": "Lead",
+      "fxType": 8,
+      "name": "LAB Highpass Edge"
+    },
+    {
+      "id": 2594,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 3,
+      "category": "Keys",
+      "fxType": 8,
+      "name": "LAB Metallic Clav"
+    },
+    {
+      "id": 2595,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 6,
+      "category": "Vocal/Organic",
+      "fxType": 8,
+      "name": "LAB Vowel Fold"
+    },
+    {
+      "id": 2596,
+      "engineId": 78,
+      "engineName": "LABYRINTH",
+      "categoryId": 7,
+      "category": "FX/Texture",
+      "fxType": 8,
+      "name": "LAB Chaos Cathedral"
     }
   ]
 }

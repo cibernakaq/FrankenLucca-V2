@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Immutable .rodata factory preset bank (2,501 presets across 78 engines). */
+/* Immutable .rodata factory preset bank (2,597 presets across 79 engines). */
 #ifndef FL_V2_PRESETS_H
 #define FL_V2_PRESETS_H
 
@@ -20,7 +20,8 @@ extern "C" {
 #define FL_PRESET_H4_COUNT       100u
 #define FL_PRESET_MIT_HG_COUNT   37u
 #define FL_PRESET_V24_COUNT      860u
-#define FL_PRESET_COUNT          (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_W5_COUNT + FL_PRESET_W6_COUNT + FL_PRESET_G1_COUNT + FL_PRESET_H4_COUNT + FL_PRESET_MIT_HG_COUNT + FL_PRESET_V24_COUNT)
+#define FL_PRESET_V27_COUNT      96u
+#define FL_PRESET_COUNT          (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_W5_COUNT + FL_PRESET_W6_COUNT + FL_PRESET_G1_COUNT + FL_PRESET_H4_COUNT + FL_PRESET_MIT_HG_COUNT + FL_PRESET_V24_COUNT + FL_PRESET_V27_COUNT)
 #define FL_PRESETS_PER_ENGINE    20u
 #define FL_PRESET_BANK_SIZE      80u
 
