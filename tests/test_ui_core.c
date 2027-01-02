@@ -105,16 +105,17 @@ static int test_touch_interactions(void)
         fprintf(stderr, "FAIL: tap T2 on HOME\n"); ok = 0; goto done;
     }
 
-    /* Tap visualizer (left well) -> cycle mode RADIAL -> WATERFALL EXACTLY ONCE (ignore HOLD/MOVE!) */
+    /* Tap visualizer (left well) -> cycle mode HYBRID -> SONOGRAM EXACTLY ONCE (ignore HOLD/MOVE!) */
     if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 220.0f, 300.0f) ||
-        fl_ui_get_vis_mode(ui) != FL_UI_VIS_WATERFALL) {
-        fprintf(stderr, "FAIL: tap visualizer cycle\n"); ok = 0; goto done;
+        fl_ui_get_vis_mode(ui) != FL_UI_VIS_SONOGRAM) {
+        fprintf(stderr, "FAIL: tap visualizer cycle (got %u)\n", (unsigned)fl_ui_get_vis_mode(ui));
+        ok = 0; goto done;
     }
     (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_MOVE, 222.0f, 301.0f);
     (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_MOVE, 224.0f, 302.0f);
     (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_MOVE, 225.0f, 303.0f);
     (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_UP, 225.0f, 303.0f);
-    if (fl_ui_get_vis_mode(ui) != FL_UI_VIS_WATERFALL) {
+    if (fl_ui_get_vis_mode(ui) != FL_UI_VIS_SONOGRAM) {
         fprintf(stderr, "FAIL: TOUCH_MOVE re-triggered FL_HIT_VIS_CYCLE (got %u)\n", (unsigned)fl_ui_get_vis_mode(ui));
         ok = 0; goto done;
     }

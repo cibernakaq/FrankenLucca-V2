@@ -149,6 +149,10 @@ static void render_fx_master(fl_ui_t *ui, const fl_core_t *core,
     float vals[4];
     uint32_t i;
     char buf[64];
+    if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+        fl_ui_vis_draw_master_bus(ui, core, c, l);
+        return;
+    }
     fl_core_get_loudness_telemetry(core, &ld);
     fl_core_get_fx_telemetry(core, &ft);
     vals[0] = ld.momentary_lufs; vals[1] = ld.short_term_lufs;

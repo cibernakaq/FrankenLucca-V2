@@ -26,6 +26,9 @@ add_library(fl_ui_core STATIC
     src/fl_ui_arp_vis.c
     src/fl_ui_vis_modern.c
     src/fl_ui_vis_engines.c
+    src/fl_ui_vis_engines_ext.c
+    src/fl_ui_vis_fx.c
+    src/fl_ui_vis_master.c
     src/fl_ui_vis_gen.c
     src/fl_ui_vis3d.c
     src/fl_ui_raster.c

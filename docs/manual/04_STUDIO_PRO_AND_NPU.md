@@ -17,7 +17,13 @@ The top bar exposes **only** `≡ CONTROLS`, **`WS`**, and **`DECK`** alongside 
   - **`HOME > PARTS` & `PARTS 2`:** 7 play modes (`MONO`, `LAYER`, `SPLIT`, `R-RBN`, `RND-R`, `XFADE`, `DUEL`), draggable `C1..C7` split slider, and per-track power (`MIN 1 ON`), MIDI Ch, Octave (`-2..+2`), and Key Range (`Lo..Hi`).
 - **`DECK` Mode (Deep Sound Design):** Rich interactive signal-flow cockpit (7 tabs) over thin JNI.
 
-## 2. Expressive 6-Mode PlayBay
+## 2. Flagship Visual Suite (`MODERN PRO` / `CLASSIC`, `v2.10.0`)
+
+- **Default `MODERN PRO` Suite (`HYBRID PRO` on `HOME`):** Core Display opens on **`HYBRID PRO`** (1024-pt translucent RTA-24B + zero-crossing L/R scope + peak dBFS + M/S correlation bar), cycling across **8 modes** (`HYBRID PRO`, `SONOGRAM` 20×16 thermal, `3D RING`, `HARMONICS` Mid/Side + centroid, `WATERFALL`, `SCOPE`, `RTA 24B`, `XY PHASE`).
+- **Contextual Visualizers Across Every Stage:** **10 visual families covering all 79 engines** in `EDIT`, **8 functional FX classes covering all 62 FX** in `INS 1..3`, scrolling **BS.1770-4 LUFS + Limiter GR** dual trace in `MASTER`, **peak-hold + dB ticks** in `MIXER`, real DSP phase cursors in `ENV`/`LFO` (`fl_core_get_mod_vis_telemetry`), and 2-row balanced `SEQ` in the `11×112` `[NAV]` map.
+- **`CLASSIC` Alternative & Persistence:** Switch anytime between **`Modern Pro`** and **`Classic`** (or pick the default `HOME` visualizer) inside **`≡ CONTROLS > DISPLAY & THEME`** or Core LCD **`SYS > DISPLAY`**. Persisted across restarts via `SharedPreferences` + `SavedStateHandle` and mirrored onto `STUDIO DECK` Bode/EQ cards.
+
+## 3. Expressive 6-Mode PlayBay
 
 - **6 Play Surfaces:** `KEYS`, `2ROW`, **`PADS`** (`4×4` RGB with **`SCALE`, `DRUM` [Note Repeat + HH Choke], `SMPL`, `FX` [MOM/LATCH + CLR FX], `ARP`, `WP`**), `SKIFF`, `ISO`, and `XYZ`.
 

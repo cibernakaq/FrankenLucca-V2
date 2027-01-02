@@ -189,6 +189,7 @@ struct fl_ui {
     uint8_t          mseg_sel_node;
     uint8_t          arp_copy_mult;
     uint8_t          wf_head;
+    uint8_t          sono_head;
     uint8_t          hist_head;
     uint8_t          subpage[FL_UI_GRP_COUNT];
     uint8_t          bench_valid;
@@ -200,6 +201,9 @@ struct fl_ui {
     float            spec_env[24];
     float            spec_peak[24];
     float            waterfall[12][24];
+    float            sonogram[20][16];
+    float            mix_peak_l[8];
+    float            mix_peak_r[8];
     float            lufs_hist[48];
     float            gr_hist[48];
     uint8_t          arp_walk[32];
@@ -263,7 +267,7 @@ void fl_ui_draw_vis3d_waterfall(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_co
                                 const float *scope_l, const float *scope_r, uint32_t n_samples,
                                 float x, float y, float w, float h);
 
-/* v2.6.0 Modern HD visualizer suite (fl_ui_vis_modern.c) & animated ARP vis (fl_ui_arp_vis.c) */
+/* v2.6.0 / v2.10.0 Modern Pro visualizer suite (fl_ui_vis_modern.c) & animated ARP vis */
 void fl_ui_vis_draw_modern_scope(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
                                  const float *sl, const float *sr, uint32_t n,
                                  float x, float y, float w, float h);
@@ -273,15 +277,32 @@ void fl_ui_vis_draw_modern_rta(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_col
 void fl_ui_vis_draw_modern_xy(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
                               const float *sl, const float *sr, uint32_t n,
                               float x, float y, float w, float h);
+void fl_ui_vis_draw_modern_hybrid(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+                                  const float *sl, const float *sr, uint32_t n,
+                                  float x, float y, float w, float h);
+void fl_ui_vis_draw_modern_sonogram(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+                                    const float *sl, const float *sr, uint32_t n,
+                                    float x, float y, float w, float h);
+void fl_ui_vis_draw_modern_harmonics(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+                                     const float *sl, const float *sr, uint32_t n,
+                                     float x, float y, float w, float h);
 void fl_ui_arp_draw_vis(fl_ui_t *ui, const fl_core_t *core, uint32_t track,
                         const fl_arp_config_t *cfg, const fl_ui_colors_t *c,
                         fl_ui_cmd_list_t *l, float cx, float cy, float rad);
 
-/* v2.7.0 Contextual Engine, Micro-Loop & Generative visualizers */
+/* v2.10.0 Contextual Engine (79), FX (62), MASTER LUFS/GR & Generative visualizers */
 struct fl_gen_vis_snapshot;
-void fl_ui_vis_draw_engine_canvas(const fl_core_t *core, const fl_ui_colors_t *c,
-                                  fl_ui_cmd_list_t *l, uint32_t engine_id,
-                                  float x, float y, float w, float h);
+void fl_ui_vis_draw_engine_canvas(const fl_ui_t *ui, const fl_core_t *core,
+                                  const fl_ui_colors_t *c, fl_ui_cmd_list_t *l,
+                                  uint32_t engine_id, float x, float y, float w, float h);
+void fl_ui_vis_draw_engine_ext(const fl_core_t *core, const fl_ui_colors_t *c,
+                               fl_ui_cmd_list_t *l, uint32_t engine_id,
+                               const float m[8], float x, float y, float w, float h);
+void fl_ui_vis_draw_fx_canvas(const fl_ui_t *ui, const fl_core_t *core,
+                              const fl_ui_colors_t *c, fl_ui_cmd_list_t *l,
+                              uint32_t fx_type, float x, float y, float w, float h);
+void fl_ui_vis_draw_master_bus(fl_ui_t *ui, const fl_core_t *core,
+                               const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 void fl_ui_vis_draw_microloop_ring(const fl_ui_colors_t *c, fl_ui_cmd_list_t *l,
                                    float cx, float cy, float r, float phase01, float dub01);
 void fl_ui_vis_draw_gen_canvas(const struct fl_gen_vis_snapshot *snap, uint32_t algo_id,

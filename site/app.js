@@ -7,33 +7,33 @@
   const STAGE_VIEWS = {
     ws: {
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS (v2.9.0 · OPD2514)",
-      caption: "Studio Pro WS (v2.9.0, OPD2514) — Fullscreen Immersive, Dusk Slate LCD (11×112 pages), live SignalsmithStretch STFT, RTNeural, LZFSE, 6-bit SMAT 39×64 & 8×8 Scene Matrix."
+      title: "Studio Pro WS (v2.10.0 · OPD2514)",
+      caption: "Studio Pro WS (v2.10.0, OPD2514) — MODERN PRO Visual Suite (HYBRID PRO default: Scope + RTA-24B + M/S), 8 HOME visualizers, Dusk Slate LCD (11×112 pages) & CLASSIC fallback."
     },
     pads: {
       src: "assets/studio_pro_ws_pads.png",
-      title: "Redesigned 56%/44% Split PADS Bay (v2.9.0)",
+      title: "Redesigned 56%/44% Split PADS Bay (v2.10.0)",
       caption: "Compact near-square 4×4 RGB pads (X→slide, Y→vel/AT) paired with Micro-Pad X/Y, Note Repeat/Flam/Swing, FULL LVL, 16LVL, CHK, HOLD, BK A..D, FILL & MUTATE."
     },
     deck: {
       src: "assets/studio_pro_deck.png",
-      title: "Studio Pro DECK (v2.9.0 · OPD2514)",
-      caption: "Flagship STUDIO DECK — Signal-flow tabs synced to 11×112 Core Display, 8 distinct track colors, SMAT 39×64, Piano Roll X+Y, 8×8 Scene Matrix, V2.9 PRO cards & 62 FX."
+      title: "Studio Pro DECK (v2.10.0 · OPD2514)",
+      caption: "Flagship STUDIO DECK — Signal-flow tabs synced to 11×112 Core Display & Modern Pro/Classic visual suite, 8 distinct track colors, SMAT 39×64 & 62 FX."
     },
     eng: {
       src: "assets/studio_pro_eng_picker.png",
       title: "8-Family 79-Engine Picker (OPD2514)",
-      caption: "Short tap on ENG opens the live searchable 8-family 79-engine modal (incl. LABYRINTH #78, TIDAL-DS 64-WT, STRETCH-RESYN & WSEQ 2.0); long press opens Core EDIT › ENG DEEP."
+      caption: "Short tap on ENG opens the live searchable 8-family 79-engine modal (10 dedicated visualizers in EDIT); long press opens Core EDIT › ENG DEEP."
     },
     nav: {
       src: "assets/studio_pro_nav_map.png",
-      title: "11 Groups × 112 Pages [NAV] Map (v2.9.0 · OPD2514)",
-      caption: "Full-canvas Core Signal-Flow Map reachable from [NAV] pill or HOME long-press — zero hidden features across all 112 Core pages."
+      title: "11 Groups × 112 Pages [NAV] Map (v2.10.0 · OPD2514)",
+      caption: "Full-canvas Core Signal-Flow Map with crisp 2-row SEQ layout — zero overlap across all 112 Core pages."
     },
     deck_tools: {
       src: "assets/studio_pro_v27_pro.png",
-      title: "DECK V2.9 PRO — DSL, ARCHITECT, BENCH & 8×8 Matrix",
-      caption: "Dedicated thin DECK editors for SYNTH-DSL, WSEQ 2.0, LABYRINTH (#78), SLICE PRO (TIME-LOCK STFT), FL-ARCHITECT (15 styles) and the 8×8 quantized Scene Matrix."
+      title: "DECK V2.8/V2.10 PRO — LABYRINTH, WSEQ 2.0 & ARCHITECT",
+      caption: "Dedicated thin DECK editors for WSEQ 2.0 (5-lane), LABYRINTH (#78 with clean SR-A/SR-B rows), SLICE PRO (TIME-LOCK STFT), FL-ARCHITECT (15 styles) & DSL."
     }
   };
 
@@ -41,14 +41,14 @@
     {
       cat: "pro",
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS Faceplate (v2.9.0 · OPD2514)",
-      desc: "Fullscreen Immersive Dusk Slate 960×600 Core LCD (11×112 pages), 8 distinct track colors, 1024-pt FFT Donut, 3-tab centered encoders, SYS↔SCL & Hexagon HTP NPU."
+      title: "Studio Pro WS Faceplate — HYBRID PRO (v2.10.0 · OPD2514)",
+      desc: "Fullscreen Immersive Dusk Slate 960×600 Core LCD opening on HYBRID PRO (Scope + RTA-24B + M/S), 8 HOME visualizers, 10 engine families & CLASSIC fallback."
     },
     {
       cat: "pro",
       src: "assets/studio_pro_controls.png",
-      title: "≡ CONTROLS — BENCH / NPU QA & MIDI File (.MID) (v2.9.0)",
-      desc: "Live Core benchmark, Hexagon NPU diagnostics, FXP macro apply, user wavetable staging, TTS PCM feed & RT MIDI file player with Loop A/B + GM16 mute mask."
+      title: "≡ CONTROLS — Visualizer Suite & BENCH/MIDI (v2.10.0)",
+      desc: "Persistent Modern Pro / Classic visualizer suite & 8-mode HOME selector synced with Core V2 2.10.0, plus BENCH / NPU QA & RT MIDI Loop A/B + GM16."
     },
     {
       cat: "pro",
@@ -71,8 +71,8 @@
     {
       cat: "pro",
       src: "assets/studio_pro_nav_map.png",
-      title: "Signal-Flow Map [NAV] — 11×112 Pages (v2.9.0 · OPD2514)",
-      desc: "Interactive overview map across all 11 groups & 112 pages in Core V2 v2.9.0, reachable via [NAV] breadcrumb or HOME long-press."
+      title: "Signal-Flow Map [NAV] — 2-Row SEQ (v2.10.0 · OPD2514)",
+      desc: "Crisp 11 groups × 112 pages overview map with balanced 2-row SEQ layout — zero overlapping chips across Core V2 v2.10.0."
     },
     {
       cat: "pro",

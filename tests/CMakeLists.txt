@@ -535,3 +535,13 @@ if(NOT MSVC)
     target_link_libraries(test_v29_deep_finish PRIVATE m)
 endif()
 add_test(NAME test_v29_deep_finish COMMAND test_v29_deep_finish)
+
+# v2.10.0 Flagship Visual Suite: 8 HOME modes, 79 engines, 62 FX, MASTER LUFS/GR, real DSP mod_vis.
+add_executable(test_vis_modern_pro
+    test_vis_modern_pro.c
+)
+target_link_libraries(test_vis_modern_pro PRIVATE fl::ui_core fl::core fl::dsp fl::engines fl::fx fl::seq fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_vis_modern_pro PRIVATE m)
+endif()
+add_test(NAME test_vis_modern_pro COMMAND test_vis_modern_pro)

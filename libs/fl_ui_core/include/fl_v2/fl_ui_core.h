@@ -102,7 +102,10 @@ typedef enum fl_ui_vis_mode {
     FL_UI_VIS_SCOPE     = 2,
     FL_UI_VIS_SPECTRUM  = 3,
     FL_UI_VIS_XY        = 4,
-    FL_UI_VIS_COUNT     = 5
+    FL_UI_VIS_HYBRID    = 5, /* v2.10.0 default in MODERN PRO (Option A) */
+    FL_UI_VIS_SONOGRAM  = 6, /* v2.10.0 scrolling 20x16 thermal spectrogram */
+    FL_UI_VIS_HARMONICS = 7, /* v2.10.0 Mid/Side split + spectral centroid */
+    FL_UI_VIS_COUNT     = 8
 } fl_ui_vis_mode_t;
 
 typedef enum fl_ui_touch_kind {

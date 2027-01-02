@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.9.0`)
+# FrankenLucca V2 Core (`v2.10.0`)
 
 **Permissive Open-Core (`Apache-2.0`), multi-instance C11/C++17 synthesizer workstation core — Hardware, DAW & NPU Ready.**
 

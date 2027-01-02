@@ -12,7 +12,8 @@ static void fl_ui_draw_visualizer(fl_ui_t *ui, const fl_core_t *core,
                                   float x, float y, float w, float h)
 {
     static const char *const k_vnames[FL_UI_VIS_COUNT] = {
-        "3D RING", "WATERFALL", "SCOPE", "RTA 24B", "XY PHASE"
+        "3D RING", "WATERFALL", "SCOPE", "RTA 24B", "XY PHASE",
+        "HYBRID PRO", "SONOGRAM", "HARMONICS"
     };
     float sl[1024], sr[1024];
     float px[64], py[64];
@@ -23,11 +24,17 @@ static void fl_ui_draw_visualizer(fl_ui_t *ui, const fl_core_t *core,
     fl_ui_emit_outline(l, x, y, w, h, 8.0f, 1.0f, c->border);
     fl_ui_emit_text(l, x + 14.0f, y + 12.0f, 11.0f, FL_UI_ALIGN_LEFT, c->accent2, k_vnames[ui->vis_mode]);
     fl_ui_emit_text(l, x + w - 14.0f, y + 12.0f, 9.0f, FL_UI_ALIGN_RIGHT, c->text_dim,
-                    is_modern ? "HD · TAP TO CYCLE" : "CLASSIC · TAP");
+                    is_modern ? "PRO HD · TAP" : "CLASSIC · TAP");
     fl_ui_add_hit(ui, x, y, w, h, FL_HIT_VIS_CYCLE, 0u, 0u);
 
     n = fl_core_read_scope(core, sl, sr, 1024u);
-    if (ui->vis_mode == FL_UI_VIS_RADIAL) {
+    if (ui->vis_mode == FL_UI_VIS_HYBRID && is_modern) {
+        fl_ui_vis_draw_modern_hybrid(ui, l, c, sl, sr, n, x, y, w, h);
+    } else if (ui->vis_mode == FL_UI_VIS_SONOGRAM && is_modern) {
+        fl_ui_vis_draw_modern_sonogram(ui, l, c, sl, sr, n, x, y, w, h);
+    } else if (ui->vis_mode == FL_UI_VIS_HARMONICS && is_modern) {
+        fl_ui_vis_draw_modern_harmonics(ui, l, c, sl, sr, n, x, y, w, h);
+    } else if (ui->vis_mode == FL_UI_VIS_RADIAL) {
         fl_ui_draw_vis3d_ring(ui, l, c, sl, sr, n, x + 8.0f, y + 26.0f, w - 16.0f, h - 38.0f);
     } else if (ui->vis_mode == FL_UI_VIS_WATERFALL) {
         fl_ui_draw_vis3d_waterfall(ui, l, c, sl, sr, n, x + 10.0f, y + 26.0f, w - 20.0f, h - 36.0f);
@@ -191,8 +198,8 @@ void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     uint32_t b;
     (void)seq;
 
-    /* Left top: Contextual MODERN 2.0 engine visualizer (WSEQ/B3/LABYRINTH/VOX/WT3D) */
-    fl_ui_vis_draw_engine_canvas(core, c, l, ea, 12.0f, 138.0f, 462.0f, 272.0f);
+    /* Left top: Contextual v2.10.0 engine visualizer (all 79 engines, 10 families) */
+    fl_ui_vis_draw_engine_canvas(ui, core, c, l, ea, 12.0f, 138.0f, 462.0f, 272.0f);
     fl_ui_emit_text(l, 460.0f, 148.0f, 10.0f, FL_UI_ALIGN_RIGHT, c->text_dim,
                     fl_core_engine_name(core, ea));
     (void)ui;

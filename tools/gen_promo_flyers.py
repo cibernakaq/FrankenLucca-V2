@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # FL-Provenance: CLEAN_ROOM_V2
-"""Generate bilingual ES/EN 1080x1350 promo flyers synced with catalog.json and live OPD2514 captures."""
+"""Generate bilingual ES/EN 1080x1350 promo flyers for v2.10.0 Flagship Visual Suite."""
 
 from __future__ import annotations
 
@@ -34,11 +34,7 @@ def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFo
 
 def load_metrics() -> tuple[str, str, str, str]:
     data = json.loads(CATALOG_JSON.read_text(encoding="utf-8"))
-    engines = f"{data['engineCount']}"
-    presets = f"{data['presetCount']:,}"
-    fx_count = f"{len(data.get('fx', []))}+16"
-    pages = "112"
-    return engines, presets, fx_count, pages
+    return f"{data['engineCount']}", f"{data['presetCount']:,}", f"{len(data.get('fx', []))}+16", "112"
 
 
 def fit_paste(img: Image.Image, src_path: Path, box: tuple[int, int, int, int]) -> None:
@@ -50,9 +46,7 @@ def fit_paste(img: Image.Image, src_path: Path, box: tuple[int, int, int, int]) 
     scale = min(bw / shot.width, bh / shot.height)
     rw, rh = max(1, int(shot.width * scale)), max(1, int(shot.height * scale))
     shot = shot.resize((rw, rh), Image.Resampling.LANCZOS)
-    px = x0 + (bw - rw) // 2
-    py = y0 + (bh - rh) // 2
-    img.paste(shot, (px, py))
+    img.paste(shot, (x0 + (bw - rw) // 2, y0 + (bh - rh) // 2))
 
 
 def draw_flyer(lang: str, main_png: Path, inset_png: Path, out_png: Path) -> None:
@@ -60,13 +54,12 @@ def draw_flyer(lang: str, main_png: Path, inset_png: Path, out_png: Path) -> Non
     img = Image.new("RGB", (W, H), (12, 15, 21))
     dr = ImageDraw.Draw(img)
 
-    # Accent stripes
     dr.rectangle([0, 0, W, 10], fill=(255, 122, 47))
     dr.rectangle([0, H - 8, W, H], fill=(45, 212, 191))
 
     f_badge = load_font(20, bold=True)
     f_title = load_font(54, bold=True)
-    f_sub = load_font(26, bold=False)
+    f_sub = load_font(25, bold=False)
     f_kpi = load_font(34, bold=True)
     f_kpi_lbl = load_font(17, bold=False)
     f_bullet = load_font(22, bold=False)
@@ -84,22 +77,20 @@ def draw_flyer(lang: str, main_png: Path, inset_png: Path, out_png: Path) -> Non
     dr.text((54, 102), "FrankenLucca V2 + Studio Pro", fill=(237, 242, 247), font=f_title)
     dr.text(
         (54, 168),
-        "v2.9.0 — Live STFT, RTNeural, LZFSE & 6-Bit SMAT"
+        "v2.10.0 — Flagship Visual Suite (MODERN PRO / CLASSIC)"
         if not is_es
-        else "v2.9.0 — STFT en Vivo, RTNeural, LZFSE y SMAT 6-Bit",
+        else "v2.10.0 — Suite Visual Flagship (MODERN PRO / CLASSIC)",
         fill=(255, 122, 47),
         font=f_sub,
     )
 
-    # Main live OPD2514 WS capture
     dr.rounded_rectangle([48, 224, 1032, 840], radius=14, fill=(18, 24, 34), outline=(44, 54, 72), width=2)
     fit_paste(img, main_png, (56, 232, 1024, 832))
 
-    # KPI strip
     kpis = [
-        (engines, "Engines" if not is_es else "Motores"),
+        (engines, "Engines · 10 Vis" if not is_es else "Motores · 10 Vis"),
         (presets, "Presets"),
-        (fx_count, "FX Suite"),
+        (fx_count, "FX · 8 Classes" if not is_es else "FX · 8 Clases"),
         (pages, "LCD Pages" if not is_es else "Páginas LCD"),
     ]
     kx = 54
@@ -112,17 +103,17 @@ def draw_flyer(lang: str, main_png: Path, inset_png: Path, out_png: Path) -> Non
 
     bullets = (
         [
-            "• SignalsmithStretch STFT in STRETCH-RESYN & SLICE",
-            "• Full 6-bit SMAT 39×64 + RT Loop A/B & GM16 MIDI",
-            "• Apple LZFSE (FLLZ) compression & 33 palettes",
-            "• 12 deep tutorials · 12 cookbooks · 63/63 CTest PASS",
+            "• HYBRID PRO default: Scope + RTA-24B + M/S Corr",
+            "• 8 HOME vis (Sonogram 20×16, Harmonics, 3D Ring)",
+            "• MASTER LUFS/GR history & real DSP ENV/LFO cursors",
+            "• Switchable CLASSIC mode in CONTROLS · 64/64 CTest",
         ]
         if not is_es
         else [
-            "• STFT SignalsmithStretch en STRETCH-RESYN y SLICE",
-            "• SMAT 39×64 (6-bit) + Loop A/B y mute GM16 MIDI",
-            "• Compresión Apple LZFSE (FLLZ) y 33 paletas",
-            "• 12 tutoriales · 12 recetarios · 63/63 CTest PASS",
+            "• HYBRID PRO por defecto: Scope + RTA-24B + M/S",
+            "• 8 vis en HOME (Sonograma 20×16, Armónicos, 3D)",
+            "• MASTER LUFS/GR real y cursores DSP en ENV/LFO",
+            "• Modo CLASSIC en CONTROLS · 64/64 CTest PASS",
         ]
     )
     by = 1002
@@ -130,7 +121,6 @@ def draw_flyer(lang: str, main_png: Path, inset_png: Path, out_png: Path) -> Non
         dr.text((58, by), b, fill=(226, 232, 240), font=f_bullet)
         by += 44
 
-    # Corner inset of 11x112 [NAV] capture
     if inset_png.exists():
         dr.rounded_rectangle([740, 1006, 1026, 1188], radius=10, fill=(18, 24, 34), outline=(45, 212, 191), width=2)
         fit_paste(img, inset_png, (746, 1012, 1020, 1182))
@@ -153,8 +143,8 @@ def draw_flyer(lang: str, main_png: Path, inset_png: Path, out_png: Path) -> Non
 def main() -> int:
     ws_png = SITE_ASSETS / "studio_pro_ws.png"
     nav_png = SITE_ASSETS / "studio_pro_nav_map.png"
-    draw_flyer("en", ws_png, nav_png, OUT_DIR / "flyer_v29_en_1080x1350.png")
-    draw_flyer("es", ws_png, nav_png, OUT_DIR / "flyer_v29_es_1080x1350.png")
+    draw_flyer("en", ws_png, nav_png, OUT_DIR / "flyer_v210_en_1080x1350.png")
+    draw_flyer("es", ws_png, nav_png, OUT_DIR / "flyer_v210_es_1080x1350.png")
     return 0
 
 

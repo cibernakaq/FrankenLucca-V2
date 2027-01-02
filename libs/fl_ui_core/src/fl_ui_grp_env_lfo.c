@@ -82,10 +82,18 @@ static void render_env_mseg(fl_ui_t *ui, const fl_core_t *core,
                    (double)atk, (double)dec, (int)(sus * 100.0f), (double)rel);
     fl_ui_emit_text(l, 36.0f, 502.0f, 10.0f, FL_UI_ALIGN_LEFT, c->text_dim, buf);
     if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
-        uint32_t pi = ui->hist_head & 15u;
-        fl_ui_emit_line(l, px[pi], 226.0f, px[pi], 482.0f, 1.0f, c->warn & 0xFFFFFF66u);
-        fl_ui_emit_circle(l, px[pi], py[pi], 7.0f, c->warn);
-        fl_ui_emit_text(l, 922.0f, 232.0f, 8.2f, FL_UI_ALIGN_RIGHT, c->warn, "LIVE PHASE");
+        fl_mod_vis_telemetry_t mv;
+        float ph;
+        uint32_t pi;
+        fl_core_get_mod_vis_telemetry(core, fl_core_get_active_track(core), &mv);
+        ph = fl_ui_clampf(mv.active ? mv.mseg_phase : 0.0f, 0.0f, 1.0f);
+        pi = (uint32_t)(ph * 15.0f + 0.5f);
+        if (pi > 15u) { pi = 15u; }
+        fl_ui_emit_line(l, px[pi], 226.0f, px[pi], 482.0f, 1.1f, c->warn & 0xFFFFFF88u);
+        fl_ui_emit_circle(l, px[pi], py[pi], 7.0f, mv.active ? c->warn : c->accent2);
+        (void)snprintf(buf, sizeof(buf), "DSP LIVE · AMP %.0f%% · PH %.0f%%",
+                       (double)(mv.env_amp_lvl * 100.0f), (double)(ph * 100.0f));
+        fl_ui_emit_text(l, 922.0f, 232.0f, 8.2f, FL_UI_ALIGN_RIGHT, mv.active ? c->warn : c->text_dim, buf);
     }
 }
 
@@ -134,9 +142,12 @@ static void render_lfo_12(const fl_ui_t *ui, const fl_core_t *core, const fl_ui_
     }
     fl_ui_emit_poly(l, px, py, 64u, 2.5f, c->accent);
     if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
-        uint32_t ci1 = (uint32_t)(ui->hist_head * 3u) & 63u;
-        fl_ui_emit_line(l, px[ci1], 228.0f, px[ci1], 350.0f, 1.1f, c->warn & 0xFFFFFF77u);
-        fl_ui_emit_circle(l, px[ci1], py[ci1], 6.0f, c->warn);
+        fl_mod_vis_telemetry_t mv;
+        uint32_t ci1;
+        fl_core_get_mod_vis_telemetry(core, fl_core_get_active_track(core), &mv);
+        ci1 = (uint32_t)(fl_ui_clampf(mv.lfo1_phase, 0.0f, 0.999f) * 63.0f + 0.5f);
+        fl_ui_emit_line(l, px[ci1], 228.0f, px[ci1], 350.0f, 1.2f, c->warn & 0xFFFFFF88u);
+        fl_ui_emit_circle(l, px[ci1], py[ci1], 6.0f, mv.active ? c->warn : c->accent2);
     }
     fl_ui_emit_rect(l, 32.0f, 372.0f, 896.0f, 130.0f, 6.0f, c->bg);
     fl_ui_emit_outline(l, 32.0f, 372.0f, 896.0f, 130.0f, 6.0f, 1.0f, c->border);
@@ -149,9 +160,12 @@ static void render_lfo_12(const fl_ui_t *ui, const fl_core_t *core, const fl_ui_
     }
     fl_ui_emit_poly(l, px, py, 64u, 2.5f, c->accent2);
     if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
-        uint32_t ci2 = (uint32_t)(ui->hist_head * 5u) & 63u;
-        fl_ui_emit_line(l, px[ci2], 376.0f, px[ci2], 498.0f, 1.1f, c->warn & 0xFFFFFF77u);
-        fl_ui_emit_circle(l, px[ci2], py[ci2], 6.0f, c->warn);
+        fl_mod_vis_telemetry_t mv;
+        uint32_t ci2;
+        fl_core_get_mod_vis_telemetry(core, fl_core_get_active_track(core), &mv);
+        ci2 = (uint32_t)(fl_ui_clampf(mv.lfo2_phase, 0.0f, 0.999f) * 63.0f + 0.5f);
+        fl_ui_emit_line(l, px[ci2], 376.0f, px[ci2], 498.0f, 1.2f, c->warn & 0xFFFFFF88u);
+        fl_ui_emit_circle(l, px[ci2], py[ci2], 6.0f, mv.active ? c->warn : c->accent);
     }
 }
 

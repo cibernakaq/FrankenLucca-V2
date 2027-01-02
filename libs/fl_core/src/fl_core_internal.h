@@ -110,6 +110,8 @@ typedef struct fl_track_shadow {
     FL_ATOMIC(uint32_t)  peak_l;
     FL_ATOMIC(uint32_t)  peak_r;
     FL_ATOMIC(uint32_t)  mod_dsts[FL_MOD_DST_COUNT];
+    FL_ATOMIC(uint32_t)  mod_vis_bits[12];
+    FL_ATOMIC(uint32_t)  mod_vis_flags;
     uint8_t              enabled;
     uint8_t              muted;
     uint8_t              solo;

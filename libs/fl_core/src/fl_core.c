@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FL_V2_VERSION_STR     "2.6.0"
+#define FL_V2_VERSION_STR     "2.10.0"
 #define FL_V2_MIN_SAMPLE_RATE 8000.0
 #define FL_V2_MAX_SAMPLE_RATE 384000.0
 
@@ -610,6 +610,31 @@ void fl_core_get_mod_telemetry(const fl_core_t *core, uint32_t track_idx, float 
         out_dsts[d] = (m != NULL && track_idx < FL_MAX_TRACKS)
             ? fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_dsts[d], FL_MO_ACQUIRE)) : 0.0f;
     }
+}
+
+void fl_core_get_mod_vis_telemetry(const fl_core_t *core, uint32_t track_idx,
+                                   fl_mod_vis_telemetry_t *out)
+{
+    fl_core_t *m = (fl_core_t *)core;
+    uint32_t fl;
+    if (out == NULL) { return; }
+    memset(out, 0, sizeof(*out));
+    if (m == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    fl = FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_flags, FL_MO_ACQUIRE);
+    out->env_amp_lvl   = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[0],  FL_MO_ACQUIRE));
+    out->env_mod_lvl   = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[1],  FL_MO_ACQUIRE));
+    out->env_aux_lvl   = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[2],  FL_MO_ACQUIRE));
+    out->mseg_phase    = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[3],  FL_MO_ACQUIRE));
+    out->mseg_lvl      = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[4],  FL_MO_ACQUIRE));
+    out->slope_phase   = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[5],  FL_MO_ACQUIRE));
+    out->lfo1_phase    = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[6],  FL_MO_ACQUIRE));
+    out->lfo2_phase    = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[7],  FL_MO_ACQUIRE));
+    out->lfo3_phase    = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[8],  FL_MO_ACQUIRE));
+    out->tide_val[0]   = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[9],  FL_MO_ACQUIRE));
+    out->tide_val[1]   = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[10], FL_MO_ACQUIRE));
+    out->tide_val[2]   = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].mod_vis_bits[11], FL_MO_ACQUIRE));
+    out->env_amp_stage = (uint8_t)(fl & 0x0Fu);
+    out->active        = (uint8_t)((fl >> 8u) & 0x01u);
 }
 
 void fl_core_get_fx_telemetry(const fl_core_t *core, fl_fx_telemetry_t *out)

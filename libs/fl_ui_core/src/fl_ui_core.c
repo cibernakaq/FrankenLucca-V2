@@ -171,7 +171,7 @@ fl_ui_t *fl_ui_create(void)
     if (ui != NULL) {
         ui->active_group = FL_UI_GRP_HOME;
         ui->palette = FL_UI_PAL_DUSK_SLATE;
-        ui->vis_mode = FL_UI_VIS_RADIAL;
+        ui->vis_mode = FL_UI_VIS_HYBRID;
         ui->vis_style = FL_UI_VIS_STYLE_MODERN;
         ui->pr_base_note = 48u;
         ui->selected_phrase = -1;
@@ -291,12 +291,20 @@ void fl_ui_attach_arranger(fl_ui_t *ui, fl_macro_arranger_t *arr) { if (ui != NU
 void fl_ui_attach_live_gen(fl_ui_t *ui, fl_live_gen_t *lg) { if (ui != NULL) { ui->lg = lg; } }
 void fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode)
 {
-    if (ui != NULL && (int)mode >= 0 && mode < FL_UI_VIS_COUNT) { ui->vis_mode = mode; }
+    if (ui != NULL && (int)mode >= 0 && mode < FL_UI_VIS_COUNT) {
+        ui->vis_mode = (ui->vis_style == FL_UI_VIS_STYLE_CLASSIC && (uint32_t)mode >= 5u)
+            ? FL_UI_VIS_RADIAL : mode;
+    }
 }
-fl_ui_vis_mode_t fl_ui_get_vis_mode(const fl_ui_t *ui) { return ui ? ui->vis_mode : FL_UI_VIS_RADIAL; }
+fl_ui_vis_mode_t fl_ui_get_vis_mode(const fl_ui_t *ui) { return ui ? ui->vis_mode : FL_UI_VIS_HYBRID; }
 void fl_ui_set_vis_style(fl_ui_t *ui, fl_ui_vis_style_t style)
 {
-    if (ui != NULL && (int)style >= 0 && style < FL_UI_VIS_STYLE_COUNT) { ui->vis_style = style; }
+    if (ui != NULL && (int)style >= 0 && style < FL_UI_VIS_STYLE_COUNT) {
+        ui->vis_style = style;
+        if (style == FL_UI_VIS_STYLE_CLASSIC && (uint32_t)ui->vis_mode >= 5u) {
+            ui->vis_mode = FL_UI_VIS_RADIAL;
+        }
+    }
 }
 fl_ui_vis_style_t fl_ui_get_vis_style(const fl_ui_t *ui) { return ui ? ui->vis_style : FL_UI_VIS_STYLE_MODERN; }
 void fl_ui_set_show_nav_tabs(fl_ui_t *ui, int show) { if (ui != NULL) { ui->show_nav_tabs = show ? 1u : 0u; } }
@@ -563,7 +571,19 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             fl_core_set_active_track(core, h->arg0);
             return 1;
         case FL_HIT_VIS_CYCLE:
-            ui->vis_mode = (fl_ui_vis_mode_t)(((uint32_t)ui->vis_mode + 1u) % FL_UI_VIS_COUNT);
+            if (ui->vis_style == FL_UI_VIS_STYLE_CLASSIC) {
+                ui->vis_mode = (fl_ui_vis_mode_t)(((uint32_t)ui->vis_mode + 1u) % 5u);
+            } else {
+                static const uint8_t k_mod_order[FL_UI_VIS_COUNT] = {
+                    FL_UI_VIS_HYBRID, FL_UI_VIS_SONOGRAM, FL_UI_VIS_RADIAL, FL_UI_VIS_HARMONICS,
+                    FL_UI_VIS_WATERFALL, FL_UI_VIS_SCOPE, FL_UI_VIS_SPECTRUM, FL_UI_VIS_XY
+                };
+                uint32_t k, next_k = 0u;
+                for (k = 0u; k < (uint32_t)FL_UI_VIS_COUNT; ++k) {
+                    if (k_mod_order[k] == (uint8_t)ui->vis_mode) { next_k = (k + 1u) % (uint32_t)FL_UI_VIS_COUNT; break; }
+                }
+                ui->vis_mode = (fl_ui_vis_mode_t)k_mod_order[next_k];
+            }
             ui->active_drag_kind = FL_HIT_VIS_CYCLE;
             return 1;
         case FL_HIT_BODE_XY:
@@ -630,8 +650,13 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             return 1;
         case FL_HIT_SYS_NAVTABS: ui->show_nav_tabs = ui->show_nav_tabs ? 0u : 1u; return 1;
         case FL_HIT_SYS_VIS_STYLE:
-            ui->vis_style = (ui->vis_style == FL_UI_VIS_STYLE_MODERN)
-                ? FL_UI_VIS_STYLE_CLASSIC : FL_UI_VIS_STYLE_MODERN;
+            if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+                ui->vis_style = FL_UI_VIS_STYLE_CLASSIC;
+                if ((uint32_t)ui->vis_mode >= 5u) { ui->vis_mode = FL_UI_VIS_RADIAL; }
+            } else {
+                ui->vis_style = FL_UI_VIS_STYLE_MODERN;
+                if (ui->vis_mode == FL_UI_VIS_RADIAL) { ui->vis_mode = FL_UI_VIS_HYBRID; }
+            }
             return 1;
         case FL_HIT_ARP_CTL:
         case FL_HIT_ARP_MODE:

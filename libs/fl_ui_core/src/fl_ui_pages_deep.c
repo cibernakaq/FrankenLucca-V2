@@ -391,7 +391,7 @@ void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     fl_ui_emit_outline(l, 556.0f, 326.0f, 260.0f, 38.0f, 6.0f, 1.0f, c->border);
     fl_ui_emit_text(l, 686.0f, 340.0f, 10.5f, FL_UI_ALIGN_CENTER,
                     (ui->vis_style == FL_UI_VIS_STYLE_MODERN) ? c->bg : c->text,
-                    (ui->vis_style == FL_UI_VIS_STYLE_MODERN) ? "VIS: MODERN HD" : "VIS: CLASSIC");
+                    (ui->vis_style == FL_UI_VIS_STYLE_MODERN) ? "VIS: MODERN PRO" : "VIS: CLASSIC");
     fl_ui_add_hit(ui, 556.0f, 326.0f, 260.0f, 38.0f, FL_HIT_SYS_VIS_STYLE, 0u, 0u);
 
     fl_ui_emit_rect(l, 12.0f, 378.0f, 936.0f, 168.0f, 8.0f, c->card);

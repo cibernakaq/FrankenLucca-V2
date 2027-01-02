@@ -33,10 +33,29 @@ static void render_home_mixer(fl_ui_t *ui, const fl_core_t *core,
                         act ? tcol : c->text, buf);
         pl = fl_ui_clampf(tt.peak_l, 0.0f, 1.0f);
         pr = fl_ui_clampf(tt.peak_r, 0.0f, 1.0f);
+        if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+            ui->mix_peak_l[t] = (pl >= ui->mix_peak_l[t]) ? pl : (ui->mix_peak_l[t] - 0.018f);
+            ui->mix_peak_r[t] = (pr >= ui->mix_peak_r[t]) ? pr : (ui->mix_peak_r[t] - 0.018f);
+            if (ui->mix_peak_l[t] < 0.0f) { ui->mix_peak_l[t] = 0.0f; }
+            if (ui->mix_peak_r[t] < 0.0f) { ui->mix_peak_r[t] = 0.0f; }
+        }
         fl_ui_emit_rect(l, x + 34.0f, 184.0f, 18.0f, 224.0f, 3.0f, c->grid);
         fl_ui_emit_rect(l, x + 34.0f, 408.0f - 224.0f * pl, 18.0f, 224.0f * pl, 3.0f, tcol);
         fl_ui_emit_rect(l, x + 58.0f, 184.0f, 18.0f, 224.0f, 3.0f, c->grid);
         fl_ui_emit_rect(l, x + 58.0f, 408.0f - 224.0f * pr, 18.0f, 224.0f * pr, 3.0f, tcol);
+        if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+            fl_ui_emit_line(l, x + 30.0f, 184.0f, x + 80.0f, 184.0f, 0.7f, c->border);
+            fl_ui_emit_line(l, x + 30.0f, 240.0f, x + 80.0f, 240.0f, 0.7f, c->border);
+            fl_ui_emit_line(l, x + 30.0f, 296.0f, x + 80.0f, 296.0f, 0.7f, c->border);
+            if (ui->mix_peak_l[t] > 0.02f) {
+                float pkl = 408.0f - 224.0f * ui->mix_peak_l[t];
+                fl_ui_emit_line(l, x + 34.0f, pkl, x + 52.0f, pkl, 2.0f, c->warn);
+            }
+            if (ui->mix_peak_r[t] > 0.02f) {
+                float pkr = 408.0f - 224.0f * ui->mix_peak_r[t];
+                fl_ui_emit_line(l, x + 58.0f, pkr, x + 76.0f, pkr, 2.0f, c->warn);
+            }
+        }
         for (sb = 0u; sb < 3u; ++sb) {
             float sv = fl_core_get_track_send(core, t, sb);
             float sy = 424.0f + (float)sb * 26.0f;

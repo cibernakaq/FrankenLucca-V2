@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.21)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(FrankenLuccaV2 VERSION 2.9.0 LANGUAGES C CXX)
+project(FrankenLuccaV2 VERSION 2.10.0 LANGUAGES C CXX)
 
 if(MSVC AND NOT DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL" CACHE STRING "MSVC runtime library")

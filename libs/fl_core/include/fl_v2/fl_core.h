@@ -75,6 +75,22 @@ typedef struct fl_fx_telemetry {
     float    limiter_gr_db;
 } fl_fx_telemetry_t;
 
+typedef struct fl_mod_vis_telemetry {
+    float   env_amp_lvl;
+    float   env_mod_lvl;
+    float   env_aux_lvl;
+    float   mseg_phase;
+    float   mseg_lvl;
+    float   slope_phase;
+    float   lfo1_phase;
+    float   lfo2_phase;
+    float   lfo3_phase;
+    float   tide_val[3];
+    uint8_t env_amp_stage;
+    uint8_t active;
+    uint8_t rsv[2];
+} fl_mod_vis_telemetry_t;
+
 /** Opaque multi-instance synthesizer engine context (Law #1: zero mutable globals). */
 typedef struct fl_core fl_core_t;
 
@@ -249,6 +265,9 @@ void        fl_core_get_track_telemetry(const fl_core_t *core, uint32_t track_id
 /** Read live SMAT modulation destination offsets for UI mod rings. [Thread-safe] */
 void        fl_core_get_mod_telemetry(const fl_core_t *core, uint32_t track_idx,
                                       float out_dsts[FL_MOD_DST_COUNT]);
+/** Read real-time DSP envelope/MSEG/slope/LFO/TIDE phase & level snapshot. [Thread-safe] */
+void        fl_core_get_mod_vis_telemetry(const fl_core_t *core, uint32_t track_idx,
+                                          fl_mod_vis_telemetry_t *out);
 /** Read master DYNEQ GR, DISPR group-delay, and limiter telemetry. [Thread-safe] */
 void        fl_core_get_fx_telemetry(const fl_core_t *core, fl_fx_telemetry_t *out);
 /** Copy up to `count` recent stereo oscilloscope samples from the atomic ring. [Thread-safe] */

@@ -38,11 +38,12 @@ void fl_ui_parity_ext2_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t
             float y = 224.0f + (float)i * 46.0f;
             float n = fl_ui_clampf(vals[i], 0.0f, 1.0f);
             fl_ui_emit_text(l, 36.0f, y + 6.0f, 10.5f, FL_UI_ALIGN_LEFT, c->text, k_pn[i]);
-            fl_ui_emit_rect(l, 180.0f, y + 4.0f, 640.0f, 22.0f, 4.0f, c->bg);
-            fl_ui_emit_rect(l, 180.0f, y + 4.0f, 640.0f * n, 22.0f, 4.0f, (i & 1u) ? c->accent2 : c->accent);
+            fl_ui_emit_rect(l, 140.0f, y + 4.0f, 310.0f, 22.0f, 4.0f, c->bg);
+            fl_ui_emit_rect(l, 140.0f, y + 4.0f, 310.0f * n, 22.0f, 4.0f, (i & 1u) ? c->accent2 : c->accent);
             (void)snprintf(buf, sizeof(buf), "%d%%", (int)(n * 100.0f + 0.5f));
-            fl_ui_emit_text(l, 920.0f, y + 6.0f, 10.5f, FL_UI_ALIGN_RIGHT, c->text, buf);
+            fl_ui_emit_text(l, 500.0f, y + 6.0f, 10.0f, FL_UI_ALIGN_RIGHT, c->text, buf);
         }
+        fl_ui_vis_draw_fx_canvas(ui, core, c, l, (uint32_t)ft, 524.0f, 218.0f, 400.0f, 252.0f);
         fl_ui_emit_rect(l, 36.0f, 424.0f, 260.0f, 46.0f, 6.0f, par ? c->warn : c->accent);
         fl_ui_emit_text(l, 166.0f, 441.0f, 11.0f, FL_UI_ALIGN_CENTER, c->bg,
                         par ? "ROUTE: PARALLEL (1/sqrt N)" : "ROUTE: SERIES (1->2->3)");

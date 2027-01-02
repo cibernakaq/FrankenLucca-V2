@@ -136,27 +136,42 @@ void fl_ui_v28_render_nav_map(fl_ui_t *ui, const fl_core_t *core,
     fl_ui_emit_outline(l, 848.0f, 142.0f, 88.0f, 26.0f, 5.0f, 1.0f, c->accent2);
     fl_ui_emit_text(l, 892.0f, 149.5f, 9.5f, FL_UI_ALIGN_CENTER, c->text, "CLOSE");
     fl_ui_add_hit(ui, 844.0f, 139.0f, 96.0f, 32.0f, FL_HIT_NAV_TOGGLE, 0u, 0u);
-    for (g = 0u; g < (uint32_t)FL_UI_GRP_COUNT; ++g) {
-        uint32_t cnt = fl_ui_group_page_count((fl_ui_group_t)g);
-        float ry = 176.0f + (float)g * 33.0f;
-        int cur_g = ((uint32_t)ui->active_group == g);
-        float cw = 816.0f / (float)(cnt > 0u ? cnt : 1u);
-        if (cw > 128.0f) { cw = 128.0f; }
-        fl_ui_emit_rect(l, 20.0f, ry, 92.0f, 27.0f, 4.0f, cur_g ? c->accent : c->card_alt);
-        fl_ui_emit_outline(l, 20.0f, ry, 92.0f, 27.0f, 4.0f, 1.0f, cur_g ? c->accent : c->border);
-        fl_ui_emit_text(l, 66.0f, ry + 8.0f, 9.2f, FL_UI_ALIGN_CENTER,
-                        cur_g ? c->bg : c->text, fl_ui_group_name((fl_ui_group_t)g));
-        fl_ui_add_hit(ui, 20.0f, ry, 92.0f, 27.0f, FL_HIT_NAV_JUMP, (uint16_t)g, (uint16_t)ui->subpage[g]);
-        for (p = 0u; p < cnt; ++p) {
-            float px = 120.0f + (float)p * cw;
-            int cur = (cur_g && ui->subpage[g] == p);
-            float fpx = (cnt > 16u) ? 4.8f : ((cnt > 10u) ? 5.5f : 7.4f);
-            fl_ui_emit_rect(l, px, ry, cw - 2.5f, 27.0f, 3.5f, cur ? c->accent2 : c->card);
-            fl_ui_emit_outline(l, px, ry, cw - 2.5f, 27.0f, 3.5f, cur ? 1.4f : 0.7f,
-                               cur ? c->accent2 : c->border);
-            fl_ui_emit_text(l, px + (cw - 2.5f) * 0.5f, ry + 9.5f, fpx, FL_UI_ALIGN_CENTER,
-                            cur ? c->bg : c->text, fl_ui_page_title((fl_ui_group_t)g, p));
-            fl_ui_add_hit(ui, px, ry, cw - 2.5f, 27.0f, FL_HIT_NAV_JUMP, (uint16_t)g, (uint16_t)p);
+    {
+        float row_y = 176.0f;
+        for (g = 0u; g < (uint32_t)FL_UI_GRP_COUNT; ++g) {
+            uint32_t cnt = fl_ui_group_page_count((fl_ui_group_t)g);
+            int cur_g = ((uint32_t)ui->active_group == g);
+            uint32_t split_rows = (g == (uint32_t)FL_UI_GRP_SEQ && cnt > 12u) ? 2u : 1u;
+            uint32_t r_idx;
+            float rh = 24.5f;
+            fl_ui_emit_rect(l, 20.0f, row_y, 92.0f, (split_rows == 2u) ? (rh * 2.0f + 4.5f) : rh,
+                            4.0f, cur_g ? c->accent : c->card_alt);
+            fl_ui_emit_outline(l, 20.0f, row_y, 92.0f, (split_rows == 2u) ? (rh * 2.0f + 4.5f) : rh,
+                               4.0f, 1.0f, cur_g ? c->accent : c->border);
+            fl_ui_emit_text(l, 66.0f, row_y + ((split_rows == 2u) ? 21.0f : 7.5f), 9.0f,
+                            FL_UI_ALIGN_CENTER, cur_g ? c->bg : c->text, fl_ui_group_name((fl_ui_group_t)g));
+            fl_ui_add_hit(ui, 20.0f, row_y, 92.0f, (split_rows == 2u) ? (rh * 2.0f + 4.5f) : rh,
+                          FL_HIT_NAV_JUMP, (uint16_t)g, (uint16_t)ui->subpage[g]);
+            for (r_idx = 0u; r_idx < split_rows; ++r_idx) {
+                uint32_t p0 = (split_rows == 2u && r_idx == 1u) ? ((cnt + 1u) / 2u) : 0u;
+                uint32_t p1 = (split_rows == 2u && r_idx == 0u) ? ((cnt + 1u) / 2u) : cnt;
+                uint32_t rc = (p1 > p0) ? (p1 - p0) : 1u;
+                float cw = 816.0f / (float)rc;
+                float ry = row_y + (float)r_idx * (rh + 4.5f);
+                if (cw > 128.0f) { cw = 128.0f; }
+                for (p = p0; p < p1; ++p) {
+                    float px = 120.0f + (float)(p - p0) * cw;
+                    int cur = (cur_g && ui->subpage[g] == p);
+                    float fpx = (rc > 12u) ? 5.6f : ((rc > 9u) ? 6.4f : 7.2f);
+                    fl_ui_emit_rect(l, px, ry, cw - 3.0f, rh, 3.5f, cur ? c->accent2 : c->card);
+                    fl_ui_emit_outline(l, px, ry, cw - 3.0f, rh, 3.5f, cur ? 1.4f : 0.7f,
+                                       cur ? c->accent2 : c->border);
+                    fl_ui_emit_text(l, px + (cw - 3.0f) * 0.5f, ry + 8.0f, fpx, FL_UI_ALIGN_CENTER,
+                                    cur ? c->bg : c->text, fl_ui_page_title((fl_ui_group_t)g, p));
+                    fl_ui_add_hit(ui, px, ry, cw - 3.0f, rh, FL_HIT_NAV_JUMP, (uint16_t)g, (uint16_t)p);
+                }
+            }
+            row_y += (float)split_rows * (rh + 4.5f);
         }
     }
 }

@@ -124,12 +124,62 @@ void fl_core_v28_sync_pre_render(fl_core_t *core)
 
 void fl_core_v28_publish_tel(fl_core_t *core)
 {
-    uint32_t t;
+    uint32_t t, v;
     for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        const fl_voice_t *best = NULL;
+        const fl_voice_t *fallback = NULL;
+        uint64_t best_age = 0u;
         uint32_t seq = FL_ATOMIC_LOAD(&core->organic_tel_seq[t], FL_MO_RELAXED);
         FL_ATOMIC_STORE(&core->organic_tel_seq[t], seq + 1u, FL_MO_RELEASE);
         core->organic_mod_tel[t] = core->voice_mgr.tracks[t].organic_mod;
         FL_ATOMIC_STORE(&core->organic_tel_seq[t], seq + 2u, FL_MO_RELEASE);
+
+        /* Publish real DSP envelope/MSEG/slope/LFO/TIDE visual telemetry (zero locks). */
+        for (v = 0u; v < FL_MAX_VOICES; ++v) {
+            const fl_voice_t *vc = &core->voice_mgr.voices[v];
+            if (vc->track_idx != (uint8_t)t) { continue; }
+            if (fallback == NULL) { fallback = vc; }
+            if (vc->state != FL_VOICE_IDLE && (best == NULL || vc->age >= best_age)) {
+                best = vc;
+                best_age = vc->age;
+            }
+        }
+        {
+            const fl_voice_t *src = (best != NULL) ? best : fallback;
+            fl_track_shadow_t *sh = &core->trk_shadow[t];
+            const fl_organic_mod_t *om = &core->voice_mgr.tracks[t].organic_mod;
+            float env_amp = 0.0f, env_mod = 0.0f, env_aux = 0.0f;
+            float mseg_ph = 0.0f, mseg_lvl = 0.0f, slope_ph = 0.0f;
+            float lfo1_ph = 0.0f, lfo2_ph = 0.0f, lfo3_ph = 0.0f;
+            uint32_t flags = 0u;
+            if (src != NULL) {
+                uint32_t mc = (src->mseg.node_count > 1u) ? (src->mseg.node_count - 1u) : 1u;
+                env_amp = src->env_amp.level;
+                env_mod = src->env_mod.level;
+                env_aux = src->env_aux.level;
+                mseg_ph = ((float)src->mseg.seg_idx + src->mseg.seg_pos) / (float)mc;
+                if (mseg_ph < 0.0f) { mseg_ph = 0.0f; } else if (mseg_ph > 1.0f) { mseg_ph = 1.0f; }
+                mseg_lvl = src->mseg.level;
+                slope_ph = (float)src->slope_gen.phase;
+                lfo1_ph = (float)src->lfo1.phase;
+                lfo2_ph = (float)src->lfo2.phase;
+                lfo3_ph = (float)src->lfo3.phase;
+                flags = ((uint32_t)src->env_amp.stage & 0x0Fu) | ((best != NULL ? 1u : 0u) << 8u);
+            }
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[0],  fl_f2u(env_amp),         FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[1],  fl_f2u(env_mod),         FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[2],  fl_f2u(env_aux),         FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[3],  fl_f2u(mseg_ph),         FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[4],  fl_f2u(mseg_lvl),        FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[5],  fl_f2u(slope_ph),        FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[6],  fl_f2u(lfo1_ph),         FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[7],  fl_f2u(lfo2_ph),         FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[8],  fl_f2u(lfo3_ph),         FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[9],  fl_f2u(om->tide_out[0]), FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[10], fl_f2u(om->tide_out[1]), FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_bits[11], fl_f2u(om->tide_out[2]), FL_MO_RELEASE);
+            FL_ATOMIC_STORE(&sh->mod_vis_flags,    flags,                   FL_MO_RELEASE);
+        }
     }
 }
 
