@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.6.1`)
+# FrankenLucca V2 Core (`v2.6.2`)
 
 **Clean-room, multi-instance C11/C++17 synthesizer workstation core — `Apache-2.0`, `0%` GPL/AGPL/LGPL.**
 

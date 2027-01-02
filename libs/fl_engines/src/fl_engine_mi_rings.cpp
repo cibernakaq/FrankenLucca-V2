@@ -100,6 +100,10 @@ void rings_render(void *state, const void *, const fl_engine_render_ctx_t *ctx,
             if (v->bow_ph >= 1.0f) v->bow_ph -= 1.0f;
         }
 
+        /* rings::String::Process() accumulates (+=) into out/aux; zero every chunk. */
+        std::memset(o_buf, 0, n * sizeof(float));
+        std::memset(a_buf, 0, n * sizeof(float));
+
         if (model == 0u) {
             v->resonator.set_frequency(f_norm);
             v->resonator.set_structure(structure);
