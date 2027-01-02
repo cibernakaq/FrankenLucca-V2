@@ -127,7 +127,8 @@ const fl_engine_vtable_t fl_vtable_phase_dist = {
     NULL,
     pd_voice_init,
     pd_note_on,
-    pd_render
+    pd_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_phase_dist_vtable(void)

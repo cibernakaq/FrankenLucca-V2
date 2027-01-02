@@ -169,7 +169,8 @@ const fl_engine_vtable_t fl_vtable_iter_mod = {
     NULL,
     im_voice_init,
     im_note_on,
-    im_render
+    im_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_iter_mod_vtable(void)

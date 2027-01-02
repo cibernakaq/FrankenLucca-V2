@@ -52,6 +52,7 @@ typedef struct fl_engine_vtable {
     void (*voice_render)(void *state, const void *shared,
                          const fl_engine_render_ctx_t *ctx,
                          float *out_l, float *out_r, uint32_t frames);
+    void (*shared_destroy)(void *shared);
 } fl_engine_vtable_t;
 
 extern const fl_engine_vtable_t fl_vtable_polyblep;

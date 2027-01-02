@@ -113,7 +113,8 @@ extern "C" {
 const fl_engine_vtable_t fl_vtable_mi_warps = {
     FL_ENGINE_ABI_VERSION, "mi_warps", "MI-WARPS",
     0u, sizeof(FlMiWarpsVoice),
-    nullptr, warps_voice_init, warps_note_on, warps_render
+    nullptr, warps_voice_init, warps_note_on, warps_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_mi_warps_vtable(void) { return &fl_vtable_mi_warps; }

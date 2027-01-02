@@ -113,15 +113,15 @@ void fl_core_drain_events(fl_core_t *core)
                                        ev.value);
             break;
         case FL_RT_EVENT_SMAT_SLOT_EX: {
-            uint32_t trk = (ev.id >> 28u) & 0x07u;
+            uint32_t trk = (ev.id >> 24u) & 0x07u;
             fl_voice_mgr_set_track_smat_slot_ex(&core->voice_mgr, trk,
                 ev.id & 0x3Fu,
                 (fl_mod_src_t)((ev.id >> 6u) & 0x3Fu),
-                (fl_mod_dst_t)((ev.id >> 12u) & 0x1Fu),
-                (fl_mod_src_t)((ev.id >> 17u) & 0x1Fu),
+                (fl_mod_dst_t)((ev.id >> 12u) & 0x3Fu),
+                (fl_mod_src_t)((ev.id >> 18u) & 0x3Fu),
                 ev.value,
-                (fl_mod_curve_t)((ev.id >> 22u) & 0x07u),
-                (fl_mod_polarity_t)((ev.id >> 25u) & 0x03u),
+                (fl_mod_curve_t)(ev.aux & 0x07u),
+                (fl_mod_polarity_t)((ev.id >> 28u) & 0x03u),
                 (uint8_t)((ev.id >> 27u) & 1u));
             break;
         }
@@ -278,6 +278,7 @@ void fl_core_set_active_track(fl_core_t *core, uint32_t track_idx)
     ev.sample_offset = 0u;
     ev.id = track_idx;
     ev.value = 0.0f;
+    ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -296,6 +297,7 @@ void fl_core_set_track_enabled(fl_core_t *core, uint32_t track_idx, int enabled)
     ev.sample_offset = 0u;
     ev.id = track_idx;
     ev.value = enabled ? 1.0f : 0.0f;
+    ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -313,6 +315,7 @@ void fl_core_set_track_mix(fl_core_t *core, uint32_t track_idx,
     core->trk_shadow[track_idx].muted = muted ? 1u : 0u;
     core->trk_shadow[track_idx].solo = solo ? 1u : 0u;
     ev.sample_offset = 0u;
+    ev.aux = 0u;
     ev.type = (uint32_t)FL_RT_EVENT_TRACK_MIX;
     ev.id = track_idx;            ev.value = volume; (void)fl_spsc_push(&core->event_q, &ev);
     ev.id = track_idx | (1u<<8u); ev.value = pan;    (void)fl_spsc_push(&core->event_q, &ev);
@@ -331,6 +334,7 @@ void fl_core_set_track_part(fl_core_t *core, uint32_t track_idx,
     ev.id = track_idx | ((uint32_t)part_mode << 8u) |
             ((uint32_t)(key_lo & 0x7Fu) << 16u) | ((uint32_t)(key_hi & 0x7Fu) << 24u);
     ev.value = (float)(midi_ch & 0x0Fu);
+    ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -342,6 +346,7 @@ void fl_core_set_route_follow(fl_core_t *core, int enabled)
     ev.sample_offset = 0u;
     ev.id = enabled ? 1u : 0u;
     ev.value = 0.0f;
+    ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -365,6 +370,7 @@ void fl_core_set_track_param(fl_core_t *core, uint32_t track_idx, fl_param_id_t 
     }
     ev.sample_offset = 0u;
     ev.value = sanitized;
+    ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -397,6 +403,7 @@ void fl_core_note_on_ch(fl_core_t *core, uint8_t channel, uint8_t note, uint8_t 
     ev.sample_offset = 0u;
     ev.id = ((uint32_t)(channel & 0x0Fu) << 8u) | (uint32_t)(note & 0x7Fu);
     ev.value = (float)velocity / 127.0f;
+    ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -410,6 +417,7 @@ void fl_core_note_on_track(fl_core_t *core, uint32_t track_idx, uint8_t note, ui
     ev.id = ((uint32_t)(track_idx & 0x0Fu) << 8u) | (uint32_t)(note & 0x7Fu) |
             (1u << 16u) | ((track_idx & 0x07u) << 17u);
     ev.value = (float)velocity / 127.0f;
+    ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -422,6 +430,7 @@ void fl_core_note_off_ch(fl_core_t *core, uint8_t channel, uint8_t note, uint8_t
     ev.sample_offset = 0u;
     ev.id = ((uint32_t)(channel & 0x0Fu) << 8u) | (uint32_t)(note & 0x7Fu);
     ev.value = 0.0f;
+    ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -430,7 +439,7 @@ void fl_core_note_off(fl_core_t *core, uint8_t note) { fl_core_note_off_ch(core,
 
 void fl_core_all_notes_off(fl_core_t *core)
 {
-    fl_rt_event_t ev = { (uint32_t)FL_RT_EVENT_ALL_NOTES_OFF, 0u, 0u, 0.0f };
+    fl_rt_event_t ev = { (uint32_t)FL_RT_EVENT_ALL_NOTES_OFF, 0u, 0u, 0.0f, 0u };
     if (core != NULL) { (void)fl_spsc_push(&core->event_q, &ev); }
 }
 
@@ -438,7 +447,7 @@ void fl_core_mpe_pitch_bend(fl_core_t *core, uint8_t channel, float semitones)
 {
     fl_rt_event_t ev;
     if (core == NULL || !isfinite(semitones)) { return; }
-    ev.type = (uint32_t)FL_RT_EVENT_MPE_PITCH; ev.sample_offset = 0u; ev.id = channel & 0x0Fu; ev.value = semitones;
+    ev.type = (uint32_t)FL_RT_EVENT_MPE_PITCH; ev.sample_offset = 0u; ev.id = channel & 0x0Fu; ev.value = semitones; ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -446,7 +455,7 @@ void fl_core_mpe_pressure(fl_core_t *core, uint8_t channel, float pressure_01)
 {
     fl_rt_event_t ev;
     if (core == NULL || !isfinite(pressure_01)) { return; }
-    ev.type = (uint32_t)FL_RT_EVENT_MPE_PRESSURE; ev.sample_offset = 0u; ev.id = channel & 0x0Fu; ev.value = pressure_01;
+    ev.type = (uint32_t)FL_RT_EVENT_MPE_PRESSURE; ev.sample_offset = 0u; ev.id = channel & 0x0Fu; ev.value = pressure_01; ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -454,7 +463,7 @@ void fl_core_mpe_slide(fl_core_t *core, uint8_t channel, float slide_01)
 {
     fl_rt_event_t ev;
     if (core == NULL || !isfinite(slide_01)) { return; }
-    ev.type = (uint32_t)FL_RT_EVENT_MPE_SLIDE; ev.sample_offset = 0u; ev.id = channel & 0x0Fu; ev.value = slide_01;
+    ev.type = (uint32_t)FL_RT_EVENT_MPE_SLIDE; ev.sample_offset = 0u; ev.id = channel & 0x0Fu; ev.value = slide_01; ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -462,7 +471,7 @@ void fl_core_mod_wheel(fl_core_t *core, uint8_t channel, float mod_01)
 {
     fl_rt_event_t ev;
     if (core == NULL || !isfinite(mod_01)) { return; }
-    ev.type = (uint32_t)FL_RT_EVENT_MOD_WHEEL; ev.sample_offset = 0u; ev.id = channel & 0x0Fu; ev.value = mod_01;
+    ev.type = (uint32_t)FL_RT_EVENT_MOD_WHEEL; ev.sample_offset = 0u; ev.id = channel & 0x0Fu; ev.value = mod_01; ev.aux = 0u;
     (void)fl_spsc_push(&core->event_q, &ev);
 }
 
@@ -479,11 +488,11 @@ int fl_core_set_smat_slot_ex(fl_core_t *core, uint32_t track_idx, uint32_t slot,
     }
     ev.type = (uint32_t)FL_RT_EVENT_SMAT_SLOT_EX;
     ev.sample_offset = 0u;
-    ev.id = (slot & 0x3Fu) | (((uint32_t)src & 0x3Fu) << 6u) | (((uint32_t)dst & 0x1Fu) << 12u) |
-            (((uint32_t)via & 0x1Fu) << 17u) | (((uint32_t)curve & 0x07u) << 22u) |
-            (((uint32_t)polarity & 0x03u) << 25u) | ((bypass ? 1u : 0u) << 27u) |
-            ((track_idx & 0x07u) << 28u);
+    ev.id = (slot & 0x3Fu) | (((uint32_t)src & 0x3Fu) << 6u) | (((uint32_t)dst & 0x3Fu) << 12u) |
+            (((uint32_t)via & 0x3Fu) << 18u) | ((track_idx & 0x07u) << 24u) |
+            ((bypass ? 1u : 0u) << 27u) | (((uint32_t)polarity & 0x03u) << 28u);
     ev.value = core->trk_shadow[track_idx].smat.slots[slot].amount;
+    ev.aux = (uint32_t)curve & 0x07u;
     (void)fl_spsc_push(&core->event_q, &ev);
     return 1;
 }

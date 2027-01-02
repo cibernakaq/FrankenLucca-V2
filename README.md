@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.8.0`)
+# FrankenLucca V2 Core (`v2.9.0`)
 
 **Permissive Open-Core (`Apache-2.0`), multi-instance C11/C++17 synthesizer workstation core — Hardware, DAW & NPU Ready.**
 
@@ -47,7 +47,7 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 54 GEN LAB PRO,
 
 ---
 
-## Key Specifications (`v2.8.0`)
+## Key Specifications (`v2.9.0`)
 
 | Subsystem | Spec |
 |---|---|
@@ -55,9 +55,9 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 54 GEN LAB PRO,
 | **Factory Presets** | **2,597** BS.1770-4 leveled presets (+96 v2.7.0: 64 `TIDAL-DS`, 12 `WSEQ 2.0`, 20 `LABYRINTH`) + **16** `FLM2` multi-track meta-presets |
 | **CC0 Acoustic Assets** | **19** CC0 `.sf2` SoundFonts (`assets/soundpacks/sf2_cc0/`) + CC0 WAV samples (`PIANO`, `FLUTE`, `SAX`) |
 | **Studio FX & Live Perf** | **62** stereo FX processors (incl. **`RTNeural` STL**, `chowdsp_wdf`, `signalsmith-dsp`/`signalsmith-stretch`, `914FB`, `MB-SPLT`, `MICRO-LOOP` #61) + **3** Send/Return buses + **16** momentary `HOLD=FX` Punch-In FX |
-| **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **54** `GEN LAB PRO` algos, **`FL-ARCHITECT`** (15 styles, persistent RT + `FLS2 v5` TLV `0x001Au`), **72** Pattern Phrases w/ preview, **`Scene Matrix 8×8`** (`0x001Bu`), `fl_macro_arranger` (`WORK/FORM`), `Harmony Brain`, SMF `.mid` In/Out |
-| **Arpeggiator & Mod** | **30** RT ARP modes (`FLA3 v2` TLV), `LFO1–3`, **`TIDE 1..3` RK4** & **`SWARM 1..8` φ** (persistent RT + `0x0019u`), `ENV3`, 4× 16-step `Motion Lanes`, `32` Live Cords, **`SMAT 39×64`**, `SYNTH-DSL` VM (`fl_core_eval_synth_dsl`), audio-rate ZDF FM |
-| **MIDI & Persistence** | 24-PPQN MIDI Clock Sync (`0xF8/FA/FB/FC` PLL In/Out), `MPE` + Poly/Channel AT, `FLC1` MIDI CC Learn TLV, `FLZ1` lossless LZSS+RLE compression, **`TLV 0x0018u..0x001Bu`** |
+| **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **54** `GEN LAB PRO` algos, **`FL-ARCHITECT`** (15 styles, persistent RT + `FLS2 v5` TLV `0x001Au`), **72** Pattern Phrases w/ preview, **`Scene Matrix 8×8`** (`0x001Bu`), `fl_macro_arranger` (`WORK/FORM`), `Harmony Brain`, SMF `.mid` In/Out w/ **RT Seek, Loop A/B & GM16 mute mask** |
+| **Arpeggiator & Mod** | **30** RT ARP modes (`FLA3 v2` TLV), `LFO1–3`, **`TIDE 1..3` RK4** & **`SWARM 1..8` φ** (persistent RT + `0x0019u`), `ENV3`, 4× 16-step `Motion Lanes`, `32` Live Cords, **full 6-bit `SMAT 39×64` (`src`/`dst`/`via`)**, `SYNTH-DSL` VM (`fl_core_eval_synth_dsl`), audio-rate ZDF FM |
+| **MIDI & Persistence** | 24-PPQN MIDI Clock Sync (`0xF8/FA/FB/FC` PLL In/Out), `MPE` + Poly/Channel AT, `FLC1` MIDI CC Learn TLV, **`FLZ1` + Apple `lzfse` (`"FLLZ"`, `BSD-3`, CRC-32)**, `TLV 0x0018u..0x001Bu` |
 | **Core Display** | Portable `16:10` `960×600` vector Display List (`libs/fl_ui_core`), **11 Groups × 106 fixed + 6 ctx = 112 Zero-Stub Pages** (incl. `SCENE8x8`, `GENLAB 3/4`, `ARCHITCT`, `LABY SEQ`, `GEN LIVE`, `WSEQ 4L`, `SLICE 32`, `LABYRNTH`, `B3/SUBH`, `VEC ENV`, `TIDE 1-3`, `SWARM 8`, `RTNEURAL`, `SYNTHDSL`, `AUDIO/WT`, `BENCH QC`), `[NAV]` map, 1024-pt Hann FFT Donut, **33** palettes (default **`DUSK SLATE`**) |
 | **Playing Techniques** | **14** string articulations (`NORMAL..REPIQUE`), opt-in `C1–C#2` keyswitches, `AT→Palm Mute`, `MW→Pinch Harmonic`, RT **Note Repeat** (`OFF..1/64`), **`2 ms` Flam**, **`HH CHK*`** (`42/44→46`), `16-Levels` & TLV `0x0012u` |
 | **Flagship DSP (v2.6.1)** | MiniFreak `DUAL_ROUTE` (`MORPH/RING/FM/SERIES`), Leviasynth `VOICE_BINAURAL`, `FL_MOD_SRC_VOICE_ID`, `ARP_ENTROPY`, real `FM_ALG_MORPH` (`FM6-DX`/`HYPER8`), `MI-BEADS` per-grain, `RAVE-AI` DDSP mode, `MOTION 1..4`, parallel `FX_ROUTING`, Iridium MK2 sparse `FLAV_LOCK` (`0x0013u`), unified `SPICE & DICE` |
@@ -67,7 +67,7 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 54 GEN LAB PRO,
 
 ## Documentation Hub
 
-- 📘 **User Manual & Cookbooks:** [INDEX](docs/manual/INDEX.md) · [01 Quick Start](docs/manual/01_QUICK_START.md) · [02 Synthesis & ZDF](docs/manual/02_SYNTHESIS_AND_ZDF.md) · [03 Sequencer & Tuning](docs/manual/03_SEQUENCER_GENLAB_TUNING.md) · [04 Studio Pro & NPU](docs/manual/04_STUDIO_PRO_AND_NPU.md) · [05 UserDspWasm & Dev](docs/manual/05_USER_DSP_WASM_AND_DEV.md) · **[12 Practical Cookbooks](docs/tutorials/cookbook/INDEX.md)**
+- 📘 **User Manual, 12 Deep Tutorials & 12 Cookbooks:** [Manual INDEX](docs/manual/INDEX.md) · [Tutorials 01–12](docs/tutorials/INDEX.md) · [12 Practical Cookbooks](docs/tutorials/cookbook/INDEX.md) · [01 Quick Start](docs/manual/01_QUICK_START.md) · [02 Synthesis & ZDF](docs/manual/02_SYNTHESIS_AND_ZDF.md) · [03 Sequencer & Tuning](docs/manual/03_SEQUENCER_GENLAB_TUNING.md) · [04 Studio Pro & NPU](docs/manual/04_STUDIO_PRO_AND_NPU.md) · [05 UserDspWasm & Dev](docs/manual/05_USER_DSP_WASM_AND_DEV.md)
 - 📱 **Install Studio Pro (Android):** [Tutorial 09](docs/tutorials/09_INSTALL_STUDIO_PRO.md) · [Full Install Guide](https://github.com/cibernakaq/FrankenLucca-Studio-Pro/blob/main/docs/INSTALL.md) · [Studio Pro Releases](https://github.com/cibernakaq/FrankenLucca-Studio-Pro/releases)
 - 📊 **Catalog & Parity:** [Engines & Params Reference](docs/reference/ENGINES_AND_PARAMS.md) · [V1 vs V2 Parity Matrix](docs/V1_VS_V2_PARITY_MATRIX.md)
 - 🔬 **Academic & Legal Audits:** [Academic References (Sections 1–78)](docs/ACADEMIC_REFERENCES.md) · [Env/LFO/FX Audit](docs/ENV_LFO_FX_ACADEMIC_AUDIT.md) · [V1 Solo-Authored Asset Catalog](docs/V1_SOLO_AUTHORED_ASSET_CATALOG.md) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)

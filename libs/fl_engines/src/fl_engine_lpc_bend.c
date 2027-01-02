@@ -155,7 +155,8 @@ const fl_engine_vtable_t fl_vtable_lpc_bend = {
     NULL,
     lpc_voice_init,
     lpc_note_on,
-    lpc_render
+    lpc_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_lpc_bend_vtable(void)

@@ -185,5 +185,6 @@ static void x0x_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_x0x_kit = {
     FL_ENGINE_ABI_VERSION, "x0x_kit", "X0X-KIT",
     0u, sizeof(fl_x0x_voice_t),
-    NULL, x0x_voice_init, x0x_note_on, x0x_render
+    NULL, x0x_voice_init, x0x_note_on, x0x_render,
+    NULL
 };

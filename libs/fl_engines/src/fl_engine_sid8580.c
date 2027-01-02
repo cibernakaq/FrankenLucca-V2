@@ -163,5 +163,6 @@ static void sid_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_sid8580 = {
     FL_ENGINE_ABI_VERSION, "sid8580", "SID-8580",
     0u, sizeof(fl_sid_voice_t),
-    NULL, sid_voice_init, sid_note_on, sid_render
+    NULL, sid_voice_init, sid_note_on, sid_render,
+    NULL
 };

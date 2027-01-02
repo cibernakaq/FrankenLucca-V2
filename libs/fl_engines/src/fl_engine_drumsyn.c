@@ -168,7 +168,8 @@ const fl_engine_vtable_t fl_vtable_drumsyn = {
     NULL,
     drm_voice_init,
     drm_note_on,
-    drm_render
+    drm_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_drumsyn_vtable(void)

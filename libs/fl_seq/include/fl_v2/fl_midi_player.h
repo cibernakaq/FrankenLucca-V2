@@ -43,6 +43,9 @@ void              fl_midi_player_clear(fl_midi_player_t *player);
 void     fl_midi_player_set_playing(fl_midi_player_t *player, int playing, fl_core_t *core);
 int      fl_midi_player_is_playing(const fl_midi_player_t *player);
 void     fl_midi_player_set_loop(fl_midi_player_t *player, int loop);
+void     fl_midi_player_set_loop_range(fl_midi_player_t *player, double start_sec, double end_sec);
+void     fl_midi_player_set_channel_mask(fl_midi_player_t *player, uint16_t mask16);
+uint16_t fl_midi_player_get_channel_mask(const fl_midi_player_t *player);
 /** Update configuration or parameter state via `fl_midi_player_set_tempo_scale`. [Control/RT] */
 void     fl_midi_player_set_tempo_scale(fl_midi_player_t *player, float scale_025_40);
 void     fl_midi_player_seek_sec(fl_midi_player_t *player, double time_sec, fl_core_t *core);

@@ -291,7 +291,8 @@ const fl_engine_vtable_t fl_vtable_quantum = {
     NULL,
     qm_voice_init,
     qm_note_on,
-    qm_render
+    qm_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_quantum_vtable(void)

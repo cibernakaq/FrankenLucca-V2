@@ -264,6 +264,10 @@ void fl_voice_mgr_destroy(fl_voice_mgr_t *mgr)
         return;
     }
     for (i = 0u; i < FL_MAX_ENGINES; ++i) {
+        if (mgr->engines[i] != NULL && mgr->engines[i]->shared_destroy != NULL &&
+            mgr->engine_shared[i] != NULL) {
+            mgr->engines[i]->shared_destroy(mgr->engine_shared[i]);
+        }
         free(mgr->engine_shared[i]);
         mgr->engine_shared[i] = NULL;
     }

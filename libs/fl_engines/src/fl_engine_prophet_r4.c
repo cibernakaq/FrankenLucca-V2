@@ -135,7 +135,8 @@ static void p5_render(void *state, const void *shared, const fl_engine_render_ct
 const fl_engine_vtable_t fl_vtable_prophet_r4 = {
     FL_ENGINE_ABI_VERSION, "prophet_r4", "PROPHET-R4",
     0u, sizeof(fl_prophet_voice_t),
-    NULL, p5_voice_init, p5_note_on, p5_render
+    NULL, p5_voice_init, p5_note_on, p5_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_prophet_r4_vtable(void) { return &fl_vtable_prophet_r4; }

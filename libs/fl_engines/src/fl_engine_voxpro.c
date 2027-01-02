@@ -100,7 +100,8 @@ const fl_engine_vtable_t fl_vtable_voxpro = {
     NULL,
     voxpro_v_init,
     voxpro_v_note_on,
-    voxpro_v_render
+    voxpro_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_voxpro_vtable(void)

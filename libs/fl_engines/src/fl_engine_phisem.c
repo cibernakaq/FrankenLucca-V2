@@ -197,7 +197,8 @@ const fl_engine_vtable_t fl_vtable_phisem = {
     NULL,
     phisem_voice_init,
     phisem_note_on,
-    phisem_render
+    phisem_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_phisem_vtable(void)

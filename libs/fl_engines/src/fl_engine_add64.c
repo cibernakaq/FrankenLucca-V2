@@ -194,7 +194,8 @@ static void a64_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_add64 = {
     FL_ENGINE_ABI_VERSION, "add64", "ADDITIVE-64",
     0u, sizeof(fl_add64_voice_t),
-    NULL, a64_voice_init, a64_note_on, a64_render
+    NULL, a64_voice_init, a64_note_on, a64_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_add64_vtable(void) { return &fl_vtable_add64; }

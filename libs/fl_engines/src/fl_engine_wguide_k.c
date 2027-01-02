@@ -167,7 +167,8 @@ const fl_engine_vtable_t fl_vtable_wguide_k = {
     NULL,
     wgk_voice_init,
     wgk_note_on,
-    wgk_render
+    wgk_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_wguide_k_vtable(void)

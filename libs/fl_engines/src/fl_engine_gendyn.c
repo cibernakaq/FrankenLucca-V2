@@ -446,7 +446,8 @@ const fl_engine_vtable_t fl_vtable_gendyn = {
     NULL,
     gendyn_v_init,
     gendyn_v_note_on,
-    gendyn_v_render
+    gendyn_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_gendyn_vtable(void)

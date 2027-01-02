@@ -140,7 +140,8 @@ static void elm_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_mi_elements = {
     FL_ENGINE_ABI_VERSION, "mi_elements", "MI-ELEMENTS",
     0u, sizeof(fl_elements_voice_t),
-    NULL, elm_voice_init, elm_note_on, elm_render
+    NULL, elm_voice_init, elm_note_on, elm_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_mi_elements_vtable(void) { return &fl_vtable_mi_elements; }

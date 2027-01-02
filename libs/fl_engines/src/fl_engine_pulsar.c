@@ -164,7 +164,8 @@ const fl_engine_vtable_t fl_vtable_pulsar = {
     NULL,
     pls_voice_init,
     pls_note_on,
-    pls_render
+    pls_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_pulsar_vtable(void)

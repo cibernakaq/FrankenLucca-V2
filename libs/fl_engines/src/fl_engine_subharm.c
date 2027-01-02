@@ -150,7 +150,8 @@ const fl_engine_vtable_t fl_vtable_subharm = {
     NULL,
     sub_voice_init,
     sub_note_on,
-    sub_render
+    sub_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_subharm_vtable(void)

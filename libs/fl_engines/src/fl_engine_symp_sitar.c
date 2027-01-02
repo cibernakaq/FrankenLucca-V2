@@ -193,7 +193,8 @@ const fl_engine_vtable_t fl_vtable_symp_sitar = {
     NULL,
     sit_voice_init,
     sit_note_on,
-    sit_render
+    sit_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_symp_sitar_vtable(void)

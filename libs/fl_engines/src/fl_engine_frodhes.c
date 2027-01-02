@@ -143,7 +143,8 @@ const fl_engine_vtable_t fl_vtable_frodhes = {
     NULL,
     fr_voice_init,
     fr_note_on,
-    fr_render
+    fr_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_frodhes_vtable(void)

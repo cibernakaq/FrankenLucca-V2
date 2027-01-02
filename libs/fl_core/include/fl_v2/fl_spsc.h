@@ -64,6 +64,7 @@ typedef struct fl_rt_event {
     uint32_t sample_offset;
     uint32_t id;
     float    value;
+    uint32_t aux;
 } fl_rt_event_t;
 
 typedef struct fl_spsc_event_queue {
@@ -78,8 +79,8 @@ typedef struct fl_spsc_event_queue {
 
 FL_STATIC_ASSERT((FL_RT_EVENT_QUEUE_CAP & FL_RT_EVENT_QUEUE_MASK) == 0u,
                  "FL_RT_EVENT_QUEUE_CAP must be a power of two");
-FL_STATIC_ASSERT(sizeof(fl_rt_event_t) == 16u,
-                 "fl_rt_event_t must remain a compact 16-byte POD struct");
+FL_STATIC_ASSERT(sizeof(fl_rt_event_t) == 20u,
+                 "fl_rt_event_t must remain a compact 20-byte POD struct");
 FL_STATIC_ASSERT(offsetof(fl_spsc_event_queue_t, tail) - offsetof(fl_spsc_event_queue_t, head) >= FL_SPSC_CACHELINE,
                  "SPSC head and tail must be separated by at least one cache line");
 FL_STATIC_ASSERT(offsetof(fl_spsc_event_queue_t, dropped) - offsetof(fl_spsc_event_queue_t, tail) >= FL_SPSC_CACHELINE,
@@ -99,6 +100,7 @@ static inline void fl_spsc_init(fl_spsc_event_queue_t *q)
         q->slots[i].sample_offset = 0u;
         q->slots[i].id = 0u;
         q->slots[i].value = 0.0f;
+        q->slots[i].aux = 0u;
     }
 }
 

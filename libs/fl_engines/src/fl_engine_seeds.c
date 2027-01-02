@@ -524,7 +524,8 @@ const fl_engine_vtable_t fl_vtable_seeds = {
     NULL,
     seeds_v_init,
     seeds_v_note_on,
-    seeds_v_render
+    seeds_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_seeds_vtable(void)

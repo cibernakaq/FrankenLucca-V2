@@ -128,7 +128,8 @@ const fl_engine_vtable_t fl_vtable_bytebeat = {
     NULL,
     bb_voice_init,
     bb_note_on,
-    bb_render
+    bb_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_bytebeat_vtable(void)

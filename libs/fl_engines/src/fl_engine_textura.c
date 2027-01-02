@@ -146,7 +146,8 @@ const fl_engine_vtable_t fl_vtable_textura = {
     NULL,
     tx_voice_init,
     tx_note_on,
-    tx_render
+    tx_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_textura_vtable(void)

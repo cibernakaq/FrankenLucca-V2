@@ -2,6 +2,7 @@
 /* Clean-room linear Standard MIDI File (SMF Type 0/1) parser, RT player & exporter. */
 
 #include "fl_v2/fl_midi_player.h"
+#include "fl_v2/fl_spsc.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -42,18 +43,136 @@ typedef struct fl_midi_ev {
 } fl_midi_ev_t;
 
 struct fl_midi_player {
-    double        sample_rate;
-    fl_midi_ev_t *events;
-    uint32_t      event_count;
-    uint32_t      cursor;
-    double        duration_sec;
-    double        pos_sec;
-    float         tempo_scale;
-    uint8_t       playing;
-    uint8_t       loop;
-    uint8_t       rsv[2];
-    uint64_t      notes_fired;
+    double              sample_rate;
+    fl_midi_ev_t       *events;
+    uint32_t            event_count;
+    uint32_t            cursor;
+    double              duration_sec;
+    double              pos_sec;
+    float               tempo_scale;
+    uint8_t             playing;
+    uint8_t             loop;
+    uint16_t            rt_prev_ch_mask;
+    uint64_t            notes_fired;
+    /* RT-safe A/B loop range (seqlock + bitcast uint64_t for portable C11 atomics). */
+    FL_ATOMIC(uint32_t) loop_range_seq;
+    FL_ATOMIC(uint64_t) loop_start_bits;
+    FL_ATOMIC(uint64_t) loop_end_bits;
+    double              rt_loop_start_sec;
+    double              rt_loop_end_sec;
+    /* RT-safe GM 16-channel enable mask (bit c = 1 enabled, 0 muted). */
+    FL_ATOMIC(uint32_t) channel_mask;
+    uint64_t            rt_notes_lo[16];
+    uint64_t            rt_notes_hi[16];
 };
+
+static uint64_t midi_d2u(double v) { uint64_t u; memcpy(&u, &v, sizeof(u)); return u; }
+static double   midi_u2d(uint64_t u) { double v; memcpy(&v, &u, sizeof(v)); return v; }
+
+static void midi_note_set(fl_midi_player_t *p, uint8_t ch, uint8_t note)
+{
+    uint32_t c = (uint32_t)(ch & 0x0Fu), n = (uint32_t)(note & 0x7Fu);
+    if (n < 64u) { p->rt_notes_lo[c] |= ((uint64_t)1u << n); }
+    else { p->rt_notes_hi[c] |= ((uint64_t)1u << (n - 64u)); }
+}
+
+static void midi_note_clr(fl_midi_player_t *p, uint8_t ch, uint8_t note)
+{
+    uint32_t c = (uint32_t)(ch & 0x0Fu), n = (uint32_t)(note & 0x7Fu);
+    if (n < 64u) { p->rt_notes_lo[c] &= ~((uint64_t)1u << n); }
+    else { p->rt_notes_hi[c] &= ~((uint64_t)1u << (n - 64u)); }
+}
+
+static void midi_notes_clear_all(fl_midi_player_t *p)
+{
+    memset(p->rt_notes_lo, 0, sizeof(p->rt_notes_lo));
+    memset(p->rt_notes_hi, 0, sizeof(p->rt_notes_hi));
+}
+
+static void midi_flush_muted_channel(fl_midi_player_t *p, fl_core_t *core, uint8_t ch)
+{
+    uint32_t c = (uint32_t)(ch & 0x0Fu), n;
+    uint64_t lo = p->rt_notes_lo[c], hi = p->rt_notes_hi[c];
+    for (n = 0u; lo != 0u && n < 64u; ++n) {
+        if (((lo >> n) & (uint64_t)1u) != 0u) { fl_core_note_off_ch(core, ch, (uint8_t)n, 0u); }
+    }
+    for (n = 0u; hi != 0u && n < 64u; ++n) {
+        if (((hi >> n) & (uint64_t)1u) != 0u) { fl_core_note_off_ch(core, ch, (uint8_t)(n + 64u), 0u); }
+    }
+    p->rt_notes_lo[c] = 0u;
+    p->rt_notes_hi[c] = 0u;
+}
+
+static uint32_t midi_find_cursor(const fl_midi_player_t *player, double time_sec)
+{
+    uint32_t lo = 0u, hi = player->event_count;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        if (player->events[mid].time_sec < time_sec) { lo = mid + 1u; } else { hi = mid; }
+    }
+    return lo;
+}
+
+static void midi_read_loop_range_rt(fl_midi_player_t *player)
+{
+    uint32_t s0 = FL_ATOMIC_LOAD(&player->loop_range_seq, FL_MO_ACQUIRE);
+    if ((s0 & 1u) != 0u) { return; }
+    {
+        uint64_t sb = FL_ATOMIC_LOAD(&player->loop_start_bits, FL_MO_RELAXED);
+        uint64_t eb = FL_ATOMIC_LOAD(&player->loop_end_bits, FL_MO_RELAXED);
+        if (s0 == FL_ATOMIC_LOAD(&player->loop_range_seq, FL_MO_ACQUIRE)) {
+            player->rt_loop_start_sec = midi_u2d(sb);
+            player->rt_loop_end_sec = midi_u2d(eb);
+        }
+    }
+}
+
+static void midi_dispatch_until(fl_midi_player_t *player, fl_core_t *core,
+                                double limit_sec, uint16_t mask, int inclusive)
+{
+    while (player->cursor < player->event_count) {
+        const fl_midi_ev_t *ev = &player->events[player->cursor];
+        if (inclusive ? (ev->time_sec > limit_sec) : (ev->time_sec >= limit_sec)) {
+            break;
+        }
+        player->cursor++;
+        switch (ev->kind) {
+        case FL_MEV_NOTE_ON: {
+            uint8_t ch = (uint8_t)(ev->ch & 0x0Fu);
+            if (((mask >> ch) & 1u) != 0u) {
+                fl_core_note_on_ch(core, ch, ev->d1, ev->d2);
+                midi_note_set(player, ch, ev->d1);
+                player->notes_fired++;
+            }
+            break;
+        }
+        case FL_MEV_NOTE_OFF: {
+            uint8_t ch = (uint8_t)(ev->ch & 0x0Fu);
+            fl_core_note_off_ch(core, ch, ev->d1, 0u);
+            midi_note_clr(player, ch, ev->d1);
+            break;
+        }
+        case FL_MEV_CC:
+            if (ev->d1 == 1u) {
+                fl_core_mod_wheel(core, ev->ch, (float)ev->d2 / 127.0f);
+            } else if (ev->d1 == 123u) {
+                fl_core_all_notes_off(core);
+                midi_notes_clear_all(player);
+            }
+            break;
+        case FL_MEV_PITCH: {
+            int pb14 = (int)(((uint32_t)ev->d2 << 7u) | (uint32_t)ev->d1) - 8192;
+            fl_core_mpe_pitch_bend(core, ev->ch, ((float)pb14 / 8192.0f) * 2.0f);
+            break;
+        }
+        case FL_MEV_PRESSURE:
+            fl_core_mpe_pressure(core, ev->ch, (float)ev->d1 / 127.0f);
+            break;
+        default:
+            break;
+        }
+    }
+}
 
 static uint16_t midi_r16be(const uint8_t *p)
 {
@@ -129,6 +248,11 @@ fl_midi_player_t *fl_midi_player_create(double sample_rate)
     p->sample_rate = (isfinite(sample_rate) && sample_rate >= 8000.0 && sample_rate <= 384000.0)
         ? sample_rate : 48000.0;
     p->tempo_scale = 1.0f;
+    p->rt_prev_ch_mask = 0xFFFFu;
+    FL_ATOMIC_INIT(&p->loop_range_seq, 0u);
+    FL_ATOMIC_INIT(&p->loop_start_bits, midi_d2u(0.0));
+    FL_ATOMIC_INIT(&p->loop_end_bits, midi_d2u(0.0));
+    FL_ATOMIC_INIT(&p->channel_mask, 0xFFFFu);
     return p;
 }
 
@@ -150,6 +274,7 @@ void fl_midi_player_clear(fl_midi_player_t *player)
     player->pos_sec = 0.0;
     player->playing = 0u;
     player->notes_fired = 0u;
+    midi_notes_clear_all(player);
 }
 
 fl_midi_status_t fl_midi_player_load_smf(fl_midi_player_t *player,
@@ -345,8 +470,9 @@ fail:
 void fl_midi_player_set_playing(fl_midi_player_t *player, int playing, fl_core_t *core)
 {
     if (player == NULL) { return; }
-    if (!playing && player->playing && core != NULL) {
-        fl_core_all_notes_off(core);
+    if (!playing && player->playing) {
+        if (core != NULL) { fl_core_all_notes_off(core); }
+        midi_notes_clear_all(player);
     }
     player->playing = playing ? 1u : 0u;
 }
@@ -361,6 +487,38 @@ void fl_midi_player_set_loop(fl_midi_player_t *player, int loop)
     if (player != NULL) { player->loop = loop ? 1u : 0u; }
 }
 
+void fl_midi_player_set_loop_range(fl_midi_player_t *player, double start_sec, double end_sec)
+{
+    double s = 0.0;
+    double e = 0.0;
+    uint32_t seq;
+    if (player == NULL) { return; }
+    if (isfinite(start_sec) && isfinite(end_sec)) {
+        if (start_sec < 0.0) { start_sec = 0.0; }
+        if (end_sec > start_sec) {
+            s = start_sec;
+            e = end_sec;
+        }
+    }
+    seq = FL_ATOMIC_LOAD(&player->loop_range_seq, FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&player->loop_range_seq, seq + 1u, FL_MO_RELEASE);
+    FL_ATOMIC_STORE(&player->loop_start_bits, midi_d2u(s), FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&player->loop_end_bits, midi_d2u(e), FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&player->loop_range_seq, seq + 2u, FL_MO_RELEASE);
+}
+
+void fl_midi_player_set_channel_mask(fl_midi_player_t *player, uint16_t mask16)
+{
+    if (player == NULL) { return; }
+    FL_ATOMIC_STORE(&player->channel_mask, (uint32_t)mask16, FL_MO_RELEASE);
+}
+
+uint16_t fl_midi_player_get_channel_mask(const fl_midi_player_t *player)
+{
+    if (player == NULL) { return 0xFFFFu; }
+    return (uint16_t)(FL_ATOMIC_LOAD(&((fl_midi_player_t *)player)->channel_mask, FL_MO_ACQUIRE) & 0xFFFFu);
+}
+
 void fl_midi_player_set_tempo_scale(fl_midi_player_t *player, float scale_025_40)
 {
     if (player == NULL || !isfinite(scale_025_40)) { return; }
@@ -371,16 +529,13 @@ void fl_midi_player_set_tempo_scale(fl_midi_player_t *player, float scale_025_40
 
 void fl_midi_player_seek_sec(fl_midi_player_t *player, double time_sec, fl_core_t *core)
 {
-    uint32_t i = 0u;
     if (player == NULL || !isfinite(time_sec)) { return; }
     if (time_sec < 0.0) { time_sec = 0.0; }
     if (time_sec > player->duration_sec) { time_sec = player->duration_sec; }
     if (core != NULL) { fl_core_all_notes_off(core); }
+    midi_notes_clear_all(player);
     player->pos_sec = time_sec;
-    while (i < player->event_count && player->events[i].time_sec < time_sec) {
-        i++;
-    }
-    player->cursor = i;
+    player->cursor = midi_find_cursor(player, time_sec);
 }
 
 uint32_t fl_midi_player_event_count(const fl_midi_player_t *player)
@@ -406,43 +561,73 @@ uint64_t fl_midi_player_notes_fired(const fl_midi_player_t *player)
 void fl_midi_player_process_block(fl_midi_player_t *player, fl_core_t *core, uint32_t frames)
 {
     double next_sec;
-    if (player == NULL || core == NULL || frames == 0u || !player->playing || player->event_count == 0u) {
+    double ab_start;
+    double ab_end;
+    int ab_active;
+    uint16_t mask;
+    uint16_t newly_muted;
+
+    if (player == NULL || core == NULL || frames == 0u) {
         return;
     }
-    next_sec = player->pos_sec + ((double)frames / player->sample_rate) * (double)player->tempo_scale;
-    while (player->cursor < player->event_count && player->events[player->cursor].time_sec <= next_sec) {
-        const fl_midi_ev_t *ev = &player->events[player->cursor++];
-        switch (ev->kind) {
-        case FL_MEV_NOTE_ON:
-            fl_core_note_on_ch(core, ev->ch, ev->d1, ev->d2);
-            player->notes_fired++;
-            break;
-        case FL_MEV_NOTE_OFF:
-            fl_core_note_off_ch(core, ev->ch, ev->d1, 0u);
-            break;
-        case FL_MEV_CC:
-            if (ev->d1 == 1u) {
-                fl_core_mod_wheel(core, ev->ch, (float)ev->d2 / 127.0f);
-            } else if (ev->d1 == 123u) {
-                fl_core_all_notes_off(core);
+
+    mask = (uint16_t)(FL_ATOMIC_LOAD(&player->channel_mask, FL_MO_ACQUIRE) & 0xFFFFu);
+    newly_muted = (uint16_t)(player->rt_prev_ch_mask & (uint16_t)~mask);
+    player->rt_prev_ch_mask = mask;
+    if (newly_muted != 0u) {
+        uint8_t ch;
+        for (ch = 0u; ch < 16u; ++ch) {
+            if (((newly_muted >> ch) & 1u) != 0u) {
+                midi_flush_muted_channel(player, core, ch);
             }
-            break;
-        case FL_MEV_PITCH: {
-            int pb14 = (int)(((uint32_t)ev->d2 << 7u) | (uint32_t)ev->d1) - 8192;
-            fl_core_mpe_pitch_bend(core, ev->ch, ((float)pb14 / 8192.0f) * 2.0f);
-            break;
-        }
-        case FL_MEV_PRESSURE:
-            fl_core_mpe_pressure(core, ev->ch, (float)ev->d1 / 127.0f);
-            break;
-        default:
-            break;
         }
     }
+
+    if (!player->playing || player->event_count == 0u) {
+        return;
+    }
+
+    midi_read_loop_range_rt(player);
+    ab_start = player->rt_loop_start_sec;
+    ab_end = player->rt_loop_end_sec;
+    if (player->duration_sec > 0.0 && ab_end > player->duration_sec) {
+        ab_end = player->duration_sec;
+    }
+    ab_active = (player->loop != 0u &&
+                 isfinite(ab_start) && isfinite(ab_end) &&
+                 ab_end > ab_start) ? 1 : 0;
+
+    next_sec = player->pos_sec + ((double)frames / player->sample_rate) * (double)player->tempo_scale;
+
+    if (ab_active && next_sec >= ab_end) {
+        double overshoot = 0.0;
+        double wrap_len = ab_end - ab_start;
+        double wrap_pos;
+        if (player->pos_sec < ab_end) {
+            midi_dispatch_until(player, core, ab_end, mask, 0);
+            overshoot = next_sec - ab_end;
+        }
+        fl_core_all_notes_off(core);
+        midi_notes_clear_all(player);
+        if (overshoot >= wrap_len && wrap_len > 0.0) {
+            overshoot = fmod(overshoot, wrap_len);
+        }
+        wrap_pos = ab_start + overshoot;
+        if (!(wrap_pos >= ab_start && wrap_pos < ab_end)) {
+            wrap_pos = ab_start;
+        }
+        player->cursor = midi_find_cursor(player, ab_start);
+        player->pos_sec = wrap_pos;
+        midi_dispatch_until(player, core, wrap_pos, mask, 1);
+        return;
+    }
+
+    midi_dispatch_until(player, core, next_sec, mask, 1);
     player->pos_sec = next_sec;
     if (player->cursor >= player->event_count && player->pos_sec >= player->duration_sec) {
         if (player->loop) {
             fl_core_all_notes_off(core);
+            midi_notes_clear_all(player);
             player->pos_sec = 0.0;
             player->cursor = 0u;
         } else {

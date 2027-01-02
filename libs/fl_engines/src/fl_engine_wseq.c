@@ -288,5 +288,6 @@ static void wseq_render(void *state, const void *shared, const fl_engine_render_
 const fl_engine_vtable_t fl_vtable_wseq = {
     FL_ENGINE_ABI_VERSION, "wseq", "WSEQ 2.0",
     0u, sizeof(fl_wseq_voice_t),
-    NULL, wseq_voice_init, wseq_note_on, wseq_render
+    NULL, wseq_voice_init, wseq_note_on, wseq_render,
+    NULL
 };

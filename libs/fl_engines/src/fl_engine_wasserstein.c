@@ -131,7 +131,8 @@ const fl_engine_vtable_t fl_vtable_wasserstein = {
     NULL,
     was_voice_init,
     was_note_on,
-    was_render
+    was_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_wasserstein_vtable(void)

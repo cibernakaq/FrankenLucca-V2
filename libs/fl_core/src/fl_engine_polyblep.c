@@ -59,7 +59,8 @@ const fl_engine_vtable_t fl_vtable_polyblep = {
     NULL,
     polyblep_v_init,
     polyblep_v_note_on,
-    polyblep_v_render
+    polyblep_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_polyblep_vtable(void)

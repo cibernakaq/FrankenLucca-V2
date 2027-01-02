@@ -149,7 +149,8 @@ const fl_engine_vtable_t fl_vtable_modal_bar = {
     NULL,
     mb_voice_init,
     mb_note_on,
-    mb_render
+    mb_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_modal_bar_vtable(void)

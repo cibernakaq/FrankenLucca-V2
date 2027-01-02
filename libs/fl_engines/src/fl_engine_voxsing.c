@@ -205,5 +205,6 @@ static void vs_render(void *state, const void *shared, const fl_engine_render_ct
 const fl_engine_vtable_t fl_vtable_voxsing = {
     FL_ENGINE_ABI_VERSION, "voxsing", "VOXSING-G2P",
     0u, sizeof(fl_voxsing_voice_t),
-    NULL, vs_voice_init, vs_note_on, vs_render
+    NULL, vs_voice_init, vs_note_on, vs_render,
+    NULL
 };

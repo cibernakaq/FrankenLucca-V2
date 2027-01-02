@@ -233,5 +233,6 @@ static void lab_render(void *state, const void *shared,
 const fl_engine_vtable_t fl_vtable_labyrinth = {
     FL_ENGINE_ABI_VERSION, "labyrinth", "LABYRINTH",
     0u, sizeof(fl_labyrinth_voice_t),
-    NULL, lab_voice_init, lab_note_on, lab_render
+    NULL, lab_voice_init, lab_note_on, lab_render,
+    NULL
 };

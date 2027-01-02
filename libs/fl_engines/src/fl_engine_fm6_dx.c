@@ -234,7 +234,8 @@ static void fm6_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_fm6_dx = {
     FL_ENGINE_ABI_VERSION, "fm6_dx", "FM6-DX",
     0u, sizeof(fl_fm6_voice_t),
-    NULL, fm6_voice_init, fm6_note_on, fm6_render
+    NULL, fm6_voice_init, fm6_note_on, fm6_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_fm6_dx_vtable(void) { return &fl_vtable_fm6_dx; }

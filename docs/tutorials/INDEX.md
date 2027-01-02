@@ -16,6 +16,9 @@ Step-by-step hands-on guides progressing from 🌱 **Simple** first notes to �
 | 07 | [Live Gen, Text Seed & `flmix://`](07_LIVE_GEN_WOTJA_AND_FLMIX.md) | 🎛️ Moderate | 8 live scenes, FOLLOW roles, Cut-Up text seeding & URI sharing |
 | 08 | [Motion Lanes, `FL-AUTO` & NPU](08_MOTION_LANES_FLAUTO_AND_NPU.md) | 🚀 Complex | 16-step Step-LFO, 64-pt TLV automation, `ARP 30` & Hexagon NPU |
 | 09 | [Installing FrankenLucca Studio Pro](09_INSTALL_STUDIO_PRO.md) | 🌱 Simple | Release APK, `adb` install, side-by-side V1 coexistence & NPU check |
+| 10 | [`SYNTH-DSL` & Organic Mod (`TIDE`/`SWARM`)](10_SYNTH_DSL_AND_ORGANIC_MOD.md) | 🚀 Complex | 32-node DSL VM, Sprott RK4, Hurwitz φ & 6-bit `SMAT 39×64` |
+| 11 | [`FL-ARCHITECT`, `GEN 54` & `Scene 8×8`](11_FL_ARCHITECT_AND_SCENE_MATRIX.md) | 🎛️ Moderate | 15 styles, `SWAP`/`CMT`/`UNDO`, live streams & `FLS2 v5` |
+| 12 | [`RTNeural`, `SignalsmithStretch` & `LZFSE`](12_RTNEURAL_AND_SIGNALSMITH_DSP.md) | 🚀 Complex | Preamp MLP, `shared_destroy` STFT & `"FLLZ"` compression |
 
 ## Recipe Cookbook (12 Practical Guides)
 

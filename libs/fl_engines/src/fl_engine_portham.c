@@ -152,7 +152,8 @@ const fl_engine_vtable_t fl_vtable_portham = {
     NULL,
     ph_voice_init,
     ph_note_on,
-    ph_render
+    ph_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_portham_vtable(void)

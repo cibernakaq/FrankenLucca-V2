@@ -182,7 +182,8 @@ const fl_engine_vtable_t fl_vtable_drawbar = {
     NULL,
     drb_voice_init,
     drb_note_on,
-    drb_render
+    drb_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_drawbar_vtable(void)

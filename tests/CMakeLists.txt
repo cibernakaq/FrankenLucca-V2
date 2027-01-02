@@ -525,3 +525,13 @@ foreach(v28_test
     endif()
     add_test(NAME ${v28_test} COMMAND ${v28_test})
 endforeach()
+
+# v2.9.0 Wave Q1: shared_destroy+STFT, 6-bit SMAT, MIDI Loop A/B+GM16 mask, Apple LZFSE.
+add_executable(test_v29_deep_finish
+    test_v29_deep_finish.c
+)
+target_link_libraries(test_v29_deep_finish PRIVATE fl::core fl::dsp fl::engines fl::fx fl::seq fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_v29_deep_finish PRIVATE m)
+endif()
+add_test(NAME test_v29_deep_finish COMMAND test_v29_deep_finish)

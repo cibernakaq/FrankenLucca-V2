@@ -159,7 +159,8 @@ const fl_engine_vtable_t fl_vtable_supersaw7 = {
     NULL,
     ss7_voice_init,
     ss7_note_on,
-    ss7_render
+    ss7_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_supersaw7_vtable(void)

@@ -117,7 +117,8 @@ const fl_engine_vtable_t fl_vtable_vosim_fof = {
     NULL,
     vf_voice_init,
     vf_note_on,
-    vf_render
+    vf_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_vosim_fof_vtable(void)

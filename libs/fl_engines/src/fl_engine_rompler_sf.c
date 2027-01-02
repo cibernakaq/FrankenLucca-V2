@@ -311,7 +311,8 @@ static void rsf_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_rompler_sf = {
     FL_ENGINE_ABI_VERSION, "rompler_sf", "ROMPLER-SF",
     sizeof(fl_rsf_shared_t), sizeof(fl_rsf_voice_t),
-    rsf_shared_init, rsf_voice_init, rsf_note_on, rsf_render
+    rsf_shared_init, rsf_voice_init, rsf_note_on, rsf_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_rompler_sf_vtable(void) { return &fl_vtable_rompler_sf; }

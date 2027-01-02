@@ -169,7 +169,8 @@ const fl_engine_vtable_t fl_vtable_fbm_drone = {
     NULL,
     fbm_voice_init,
     fbm_note_on,
-    fbm_render
+    fbm_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_fbm_drone_vtable(void)

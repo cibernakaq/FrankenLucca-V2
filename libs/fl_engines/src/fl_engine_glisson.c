@@ -176,7 +176,8 @@ const fl_engine_vtable_t fl_vtable_glisson = {
     NULL,
     gl_voice_init,
     gl_note_on,
-    gl_render
+    gl_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_glisson_vtable(void)

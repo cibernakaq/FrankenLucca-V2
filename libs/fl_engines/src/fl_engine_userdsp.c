@@ -70,5 +70,6 @@ static void ud_render(void *state, const void *shared, const fl_engine_render_ct
 const fl_engine_vtable_t fl_vtable_userdsp = {
     FL_ENGINE_ABI_VERSION, "user_dsp", "USER-DSP WASM",
     0u, sizeof(fl_userdsp_voice_t),
-    NULL, ud_voice_init, ud_note_on, ud_render
+    NULL, ud_voice_init, ud_note_on, ud_render,
+    NULL
 };

@@ -161,7 +161,8 @@ const fl_engine_vtable_t fl_vtable_chebyshev = {
     NULL,
     cheb_voice_init,
     cheb_note_on,
-    cheb_render
+    cheb_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_chebyshev_vtable(void)

@@ -143,7 +143,8 @@ const fl_engine_vtable_t fl_vtable_wavelet = {
     NULL,
     wvl_voice_init,
     wvl_note_on,
-    wvl_render
+    wvl_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_wavelet_vtable(void)

@@ -191,7 +191,8 @@ const fl_engine_vtable_t fl_vtable_brass_lip = {
     NULL,
     bl_voice_init,
     bl_note_on,
-    bl_render
+    bl_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_brass_lip_vtable(void)

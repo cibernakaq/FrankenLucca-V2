@@ -1,4 +1,23 @@
 # SPDX-License-Identifier: Apache-2.0
+# Isolated vendor target for Apple lzfse (BSD-3-Clause) — zero fl_v2_warnings leakage.
+add_library(fl_lzfse_vendor STATIC
+    ../../third_party/lzfse/lzfse_fse.c
+    ../../third_party/lzfse/lzfse_encode_base.c
+    ../../third_party/lzfse/lzfse_decode_base.c
+    ../../third_party/lzfse/lzfse_encode.c
+    ../../third_party/lzfse/lzfse_decode.c
+    ../../third_party/lzfse/lzvn_decode_base.c
+    ../../third_party/lzfse/lzvn_encode_base.c
+)
+target_include_directories(fl_lzfse_vendor PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/lzfse
+)
+if(MSVC)
+    target_compile_options(fl_lzfse_vendor PRIVATE /w)
+else()
+    target_compile_options(fl_lzfse_vendor PRIVATE -w)
+endif()
+
 add_library(fl_core STATIC
     src/fl_params.c
     src/fl_engine_loudness_trim.c
@@ -39,10 +58,13 @@ add_library(fl_v2_core ALIAS fl_core)
 target_include_directories(fl_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+target_include_directories(fl_core SYSTEM PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/lzfse
+)
 
 target_link_libraries(fl_core
     PUBLIC fl::hal fl::simd fl::dsp fl::fx
-    PRIVATE fl::audio_io fl::wasm fl_v2_warnings
+    PRIVATE fl::audio_io fl::wasm fl_lzfse_vendor fl_v2_warnings
 )
 
 if(NOT MSVC)

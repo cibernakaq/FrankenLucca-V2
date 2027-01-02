@@ -129,7 +129,8 @@ static void bs2_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_bs2 = {
     FL_ENGINE_ABI_VERSION, "bs_mono", "BS-MONO",
     0u, sizeof(fl_bs2_voice_t),
-    NULL, bs2_voice_init, bs2_note_on, bs2_render
+    NULL, bs2_voice_init, bs2_note_on, bs2_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_bs2_vtable(void) { return &fl_vtable_bs2; }

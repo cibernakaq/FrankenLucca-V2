@@ -119,7 +119,8 @@ const fl_engine_vtable_t fl_vtable_acid303 = {
     NULL,
     a303_voice_init,
     a303_note_on,
-    a303_render
+    a303_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_acid303_vtable(void)

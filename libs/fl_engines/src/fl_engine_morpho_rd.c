@@ -179,7 +179,8 @@ const fl_engine_vtable_t fl_vtable_morpho_rd = {
     NULL,
     mrd_voice_init,
     mrd_note_on,
-    mrd_render
+    mrd_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_morpho_rd_vtable(void)

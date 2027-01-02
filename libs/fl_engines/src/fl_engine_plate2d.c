@@ -452,7 +452,8 @@ const fl_engine_vtable_t fl_vtable_plate2d = {
     NULL,
     plate2d_v_init,
     plate2d_v_note_on,
-    plate2d_v_render
+    plate2d_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_plate2d_vtable(void)

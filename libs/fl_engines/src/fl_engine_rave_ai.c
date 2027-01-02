@@ -514,7 +514,8 @@ const fl_engine_vtable_t fl_vtable_rave_ai = {
     NULL,
     rave_v_init,
     rave_v_note_on,
-    rave_v_render
+    rave_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_rave_ai_vtable(void)

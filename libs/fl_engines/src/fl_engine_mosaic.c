@@ -331,7 +331,8 @@ const fl_engine_vtable_t fl_vtable_mosaic = {
     mosaic_shared_init,
     mosaic_v_init,
     mosaic_v_note_on,
-    mosaic_v_render
+    mosaic_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_mosaic_vtable(void)

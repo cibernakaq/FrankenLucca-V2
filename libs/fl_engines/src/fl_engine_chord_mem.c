@@ -172,7 +172,8 @@ const fl_engine_vtable_t fl_vtable_chord_mem = {
     NULL,
     cm_voice_init,
     cm_note_on,
-    cm_render
+    cm_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_chord_mem_vtable(void)

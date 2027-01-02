@@ -571,7 +571,8 @@ const fl_engine_vtable_t fl_vtable_collide_nl = {
     NULL,
     cnl_v_init,
     cnl_v_note_on,
-    cnl_v_render
+    cnl_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_collide_nl_vtable(void)

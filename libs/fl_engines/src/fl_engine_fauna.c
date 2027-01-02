@@ -139,7 +139,8 @@ const fl_engine_vtable_t fl_vtable_fauna = {
     NULL,
     fauna_voice_init,
     fauna_note_on,
-    fauna_render
+    fauna_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_fauna_vtable(void)

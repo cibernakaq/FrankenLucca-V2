@@ -149,7 +149,8 @@ extern "C" {
 const fl_engine_vtable_t fl_vtable_mi_rings = {
     FL_ENGINE_ABI_VERSION, "mi_rings", "MI-RINGS",
     0u, sizeof(FlMiRingsVoice),
-    nullptr, rings_voice_init, rings_note_on, rings_render
+    nullptr, rings_voice_init, rings_note_on, rings_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_mi_rings_vtable(void) { return &fl_vtable_mi_rings; }

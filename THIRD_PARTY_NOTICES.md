@@ -28,6 +28,7 @@
 | `signalsmith-stretch` | `Signalsmith-Audio/stretch` (`third_party/signalsmith-stretch`, © 2022 Geraint Luff / Signalsmith Audio Ltd.) | `MIT` | Active (`libs/fl_engines/src/fl_stretch_bridge.cpp`, `STRETCH-RESYN`) |
 | `chowdsp_wdf` | `Chowdhury-DSP/chowdsp_wdf` (`third_party/chowdsp_wdf`) | `BSD-3-Clause` | Active (`libs/fl_fx/src/fl_fx_wdf_bridge.cpp`) |
 | `RTNeural` | `jatinchowdhury18/RTNeural` + `nlohmann/json` (`third_party/RTNeural`, © 2020 jatinchowdhury18, pure STL backend) | `BSD-3-Clause` / `MIT` | Active (`libs/fl_fx/src/fl_fx_rtneural_bridge.cpp`, `NN-PREAMP`) |
+| `lzfse` | `lzfse/lzfse` (`https://github.com/lzfse/lzfse`, commit `e634ca5`, `third_party/lzfse`, © 2015–2016 Apple Inc.) | `BSD-3-Clause` | Active (`fl_lzfse_vendor` → `libs/fl_core/src/fl_compress.c`, `FLLZ` codec) |
 | `Mutable Instruments` (`stmlib`, `braids`, `plaits`, `rings`, `warps`, `elements`, `clouds`) | Emilie Gillet (`third_party/mi`, upstream pure MIT DSP subdirs only) | `MIT` | Wave W5 (`MI-BRAIDS`, `MI-RINGS`, `MI-WARPS`) |
 | `Versilian Studios VCSL & VSCO-2-CE` (CC0 WAV + 19 SF2/SFZ banks) | Sam Gossner (`assets/samples-cc0/`, `assets/soundpacks/sf2_cc0/`) | `CC0-1.0` | Wave W6 (`libs/fl_audio_io` SF2/SFZ + `ROMPLER-SF`) |
 | `Inter Tight` typeface | Rasmus Andersson / Google Fonts (`assets/fonts/InterTight[wght].ttf`) | `OFL-1.1` | Wave W6 (shared HiDPI UI font asset) |

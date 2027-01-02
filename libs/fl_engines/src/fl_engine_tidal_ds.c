@@ -225,7 +225,8 @@ const fl_engine_vtable_t fl_vtable_tidal_ds = {
     tds_shared_init,
     tds_voice_init,
     tds_voice_note_on,
-    tds_voice_render
+    tds_voice_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_tidal_ds_vtable(void)

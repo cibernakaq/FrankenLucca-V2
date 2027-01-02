@@ -562,7 +562,8 @@ const fl_engine_vtable_t fl_vtable_wind_bow = {
     NULL,
     wb_v_init,
     wb_v_note_on,
-    wb_v_render
+    wb_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_wind_bow_vtable(void)

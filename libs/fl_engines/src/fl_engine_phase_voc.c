@@ -124,7 +124,8 @@ const fl_engine_vtable_t fl_vtable_phase_voc = {
     NULL,
     pvoc_voice_init,
     pvoc_note_on,
-    pvoc_render
+    pvoc_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_phase_voc_vtable(void)

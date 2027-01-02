@@ -132,7 +132,8 @@ extern "C" {
 const fl_engine_vtable_t fl_vtable_mi_braids = {
     FL_ENGINE_ABI_VERSION, "mi_braids", "MI-BRAIDS",
     0u, sizeof(FlMiBraidsVoice),
-    nullptr, braids_voice_init, braids_note_on, braids_render
+    nullptr, braids_voice_init, braids_note_on, braids_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_mi_braids_vtable(void) { return &fl_vtable_mi_braids; }

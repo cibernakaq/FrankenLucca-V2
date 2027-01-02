@@ -160,7 +160,8 @@ static void grm_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_grimm = {
     FL_ENGINE_ABI_VERSION, "grimm", "GRIMM",
     0u, sizeof(fl_grimm_voice_t),
-    NULL, grm_voice_init, grm_note_on, grm_render
+    NULL, grm_voice_init, grm_note_on, grm_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_grimm_vtable(void) { return &fl_vtable_grimm; }

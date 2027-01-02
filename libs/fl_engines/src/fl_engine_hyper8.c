@@ -276,7 +276,8 @@ const fl_engine_vtable_t fl_vtable_hyper8 = {
     h8_shared_init,
     h8_v_init,
     h8_v_note_on,
-    h8_v_render
+    h8_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_hyper8_vtable(void)

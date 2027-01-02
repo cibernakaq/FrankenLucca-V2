@@ -476,7 +476,8 @@ const fl_engine_vtable_t fl_vtable_tapetron = {
     NULL,
     tapetron_v_init,
     tapetron_v_note_on,
-    tapetron_v_render
+    tapetron_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_tapetron_vtable(void)

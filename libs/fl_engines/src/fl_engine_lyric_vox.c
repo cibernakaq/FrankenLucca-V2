@@ -183,7 +183,8 @@ const fl_engine_vtable_t fl_vtable_lyric_vox = {
     NULL,
     lvx_voice_init,
     lvx_note_on,
-    lvx_render
+    lvx_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_lyric_vox_vtable(void)

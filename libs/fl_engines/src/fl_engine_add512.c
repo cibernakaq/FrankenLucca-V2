@@ -356,7 +356,8 @@ const fl_engine_vtable_t fl_vtable_add512 = {
     NULL,
     add512_v_init,
     add512_v_note_on,
-    add512_v_render
+    add512_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_add512_vtable(void)

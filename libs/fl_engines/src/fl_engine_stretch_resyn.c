@@ -2,29 +2,39 @@
 /* FL-Provenance: CLEAN_ROOM_V2 (links fl_stretch_bridge MIT SignalsmithStretch ABI) */
 /* Engine 77: STRETCH-RESYN — Clean-room polyphonic Hann-window overlap-add
  * time-stretch & pitch-shift resynthesizer with spectral freeze across 6
- * built-in harmonic/acoustic wavetable corpora.
- *
- * Lifetime Note: fl_engine_vtable_t (fl_core) currently lacks a shared_destroy
- * hook, so per-voice rendering stays 100% slab-owned (zero heap, zero leak on
- * fl_core_destroy / memset note_on). Full SignalsmithStretch<float> STFT
- * time-stretching is exposed via fl_stretch_bridge.h for host/core integration
- * once shared_destroy is added to fl_engine_vtable_t.
+ * built-in harmonic/acoustic wavetable corpora, backed by instance-owned
+ * SignalsmithStretch<float> STFT phase-vocoder processing (fl_stretch_bridge.h)
+ * with explicit shared_destroy cleanup and zero-latency dry warmup crossfade.
  * Equations cited in docs/ACADEMIC_REFERENCES.md (Section 83). */
 
 #include "fl_v2/fl_engines.h"
 #include "fl_stretch_bridge.h"
 
 #include <math.h>
+#include <stdint.h>
 #include <string.h>
 
 #define STR_TAU    6.28318530717958647692f
 #define STR_GRAINS 4u
+#define STR_CHUNK  256u
+#define STR_XFADE_FRAMES 1024u
+
+typedef struct fl_stretch_shared {
+    fl_stretch_t *stretcher;
+    float         sample_rate;
+    int32_t       total_latency;
+    uint32_t      warmup_frames;
+    float         last_transpose_st;
+    uint8_t       initialized_param;
+    uint8_t       pad[3];
+} fl_stretch_shared_t;
 
 typedef struct fl_stretch_grain {
-    float phase;      /* [0..1] Hann envelope phase */
-    float osc_ph;     /* Harmonic carrier phase */
-    float src_pos;    /* Snapshot corpus position [0..1] */
-    float pan;        /* [-1..+1] */
+    float phase;       /* [0..1] Hann envelope phase */
+    float osc_ph;      /* Harmonic carrier phase (pitched for dry) */
+    float base_osc_ph; /* Un-transposed carrier phase (for STFT input) */
+    float src_pos;     /* Snapshot corpus position [0..1] */
+    float pan;         /* [-1..+1] */
 } fl_stretch_grain_t;
 
 typedef struct fl_stretch_voice {
@@ -69,6 +79,55 @@ static float str_corpus(uint32_t corpus, float pos, float osc_ph)
     }
 }
 
+static float str_ramp(uint32_t warmup_frames, int32_t total_latency)
+{
+    uint32_t lat = (total_latency > 0) ? (uint32_t)total_latency : 256u;
+    if (warmup_frames <= lat) {
+        return 0.0f;
+    }
+    if (warmup_frames >= lat + STR_XFADE_FRAMES) {
+        return 1.0f;
+    }
+    return (float)(warmup_frames - lat) * (1.0f / (float)STR_XFADE_FRAMES);
+}
+
+static void str_shared_init(void *shared, double sample_rate)
+{
+    fl_stretch_shared_t *sh = (fl_stretch_shared_t *)shared;
+    if (sh == NULL) {
+        return;
+    }
+    memset(sh, 0, sizeof(*sh));
+    sh->sample_rate = (isfinite(sample_rate) && sample_rate >= 8000.0)
+        ? (float)((sample_rate > 384000.0) ? 384000.0 : sample_rate)
+        : 48000.0f;
+    sh->stretcher = fl_stretch_create(2, sh->sample_rate, 1);
+    if (sh->stretcher != NULL) {
+        int in_lat = fl_stretch_input_latency(sh->stretcher);
+        int out_lat = fl_stretch_output_latency(sh->stretcher);
+        sh->total_latency = (in_lat > 0 ? in_lat : 0) + (out_lat > 0 ? out_lat : 0);
+        if (sh->total_latency < 256) {
+            sh->total_latency = 256;
+        }
+    }
+    sh->warmup_frames = 0u;
+    sh->last_transpose_st = 0.0f;
+    sh->initialized_param = 0u;
+}
+
+static void str_shared_destroy(void *shared)
+{
+    fl_stretch_shared_t *sh = (fl_stretch_shared_t *)shared;
+    if (sh == NULL) {
+        return;
+    }
+    if (sh->stretcher != NULL) {
+        fl_stretch_destroy(sh->stretcher);
+        sh->stretcher = NULL;
+    }
+    sh->warmup_frames = 0u;
+}
+
 static void str_voice_init(void *state, const void *shared, double sr)
 {
     uint32_t k;
@@ -98,64 +157,154 @@ static void str_render(void *state, const void *shared, const fl_engine_render_c
                        float *out_l, float *out_r, uint32_t frames)
 {
     fl_stretch_voice_t *v = (fl_stretch_voice_t *)state;
-    float fs = (float)((ctx->sample_rate > 8000.0) ? ctx->sample_rate : 48000.0);
-    float f0 = (isfinite(ctx->freq_hz) && ctx->freq_hz >= 25.0f) ? ctx->freq_hz : 220.0f;
-    uint32_t corpus = (uint32_t)(str_c01(ctx->macro[0], 0.0f) * 5.99f);
-    float base_pos = str_c01(ctx->macro[1], 0.35f);
-    float speed = (str_c01(ctx->macro[2], 0.6f) - 0.5f) * 1.4f;
-    float pitch_mul = fl_stretch_pitch_ratio((str_c01(ctx->macro[3], 0.5f) - 0.5f) * 24.0f);
-    float grain_hz = 2.0f + (1.0f - str_c01(ctx->macro[4], 0.55f)) * 22.0f;
-    float freeze = str_c01(ctx->macro[5], 0.0f);
-    float tone = str_c01(ctx->macro[6], 0.65f);
-    float width = str_c01(ctx->macro[7], 0.6f);
-    float lp_c = 1.0f - expf(-STR_TAU * (450.0f + 7800.0f * tone * tone) / fs);
-    float dc_r = expf(-STR_TAU * 30.0f / fs);
-    float grain_dt = grain_hz / fs;
-    float osc_dt = (f0 * pitch_mul) / fs;
-    uint32_t i, k;
-    (void)shared;
+    /* Instance-owned opaque stretcher accessed sequentially on the single RT audio thread. */
+    fl_stretch_shared_t *sh = (fl_stretch_shared_t *)(uintptr_t)shared;
+    float fs, f0, base_pos, speed_n, speed, transpose_st, pitch_mul;
+    float grain_hz, freeze, tone, width, lp_c, dc_r, grain_dt, osc_dt, base_osc_dt;
+    float target_wet;
+    uint32_t corpus, off;
+    int run_stft, need_base_osc;
 
-    if (osc_dt > 0.42f) osc_dt = 0.42f;
+    if (v == NULL || ctx == NULL || out_l == NULL || out_r == NULL || frames == 0u) {
+        return;
+    }
 
-    for (i = 0u; i < frames; ++i) {
-        float sum_l = 0.0f, sum_r = 0.0f;
-        if (freeze < 0.5f) {
-            v->cursor += (speed * 0.25f) / fs;
-            if (v->cursor >= 1.0f) v->cursor -= floorf(v->cursor);
-            if (v->cursor < 0.0f) v->cursor += 1.0f;
+    fs = (float)((ctx->sample_rate > 8000.0) ? ctx->sample_rate : 48000.0);
+    f0 = (isfinite(ctx->freq_hz) && ctx->freq_hz >= 25.0f) ? ctx->freq_hz : 220.0f;
+    corpus = (uint32_t)(str_c01(ctx->macro[0], 0.0f) * 5.99f);
+    base_pos = str_c01(ctx->macro[1], 0.35f);
+    speed_n = str_c01(ctx->macro[2], 0.6f);
+    speed = (speed_n - 0.5f) * 1.4f;
+    transpose_st = (str_c01(ctx->macro[3], 0.5f) - 0.5f) * 24.0f;
+    pitch_mul = fl_stretch_pitch_ratio(transpose_st);
+    grain_hz = 2.0f + (1.0f - str_c01(ctx->macro[4], 0.55f)) * 22.0f;
+    freeze = str_c01(ctx->macro[5], 0.0f);
+    tone = str_c01(ctx->macro[6], 0.65f);
+    width = str_c01(ctx->macro[7], 0.6f);
+    lp_c = 1.0f - expf(-STR_TAU * (450.0f + 7800.0f * tone * tone) / fs);
+    dc_r = expf(-STR_TAU * 30.0f / fs);
+    grain_dt = grain_hz / fs;
+    osc_dt = (f0 * pitch_mul) / fs;
+    base_osc_dt = f0 / fs;
+    if (osc_dt > 0.42f) { osc_dt = 0.42f; }
+    if (base_osc_dt > 0.42f) { base_osc_dt = 0.42f; }
+
+    /* Guard STFT to a single leader voice per instance so polyphony stays O(1) CPU
+     * and never interleaves multiple voices into one phase-vocoder ring buffer. */
+    run_stft = (sh != NULL && sh->stretcher != NULL &&
+                (ctx->voice_index == 0u || ctx->active_voices <= 1u));
+    need_base_osc = (run_stft && fabsf(transpose_st) > 0.01f);
+    target_wet = (freeze >= 0.5f) ? 0.82f : (0.35f + 0.35f * speed_n);
+
+    if (run_stft) {
+        if (!sh->initialized_param || fabsf(transpose_st - sh->last_transpose_st) > 1.0e-4f) {
+            fl_stretch_set_transpose_semitones(sh->stretcher, transpose_st, 0.0f);
+            sh->last_transpose_st = transpose_st;
+            sh->initialized_param = 1u;
         }
-        for (k = 0u; k < STR_GRAINS; ++k) {
-            fl_stretch_grain_t *gr = &v->g[k];
-            float win = fl_stretch_hann_win(gr->phase);
-            float s = str_corpus(corpus, gr->src_pos, gr->osc_ph) * win;
-            float p = gr->pan * width;
-            sum_l += s * (0.5f - 0.35f * p);
-            sum_r += s * (0.5f + 0.35f * p);
-            gr->osc_ph += osc_dt;
-            if (gr->osc_ph >= 1.0f) gr->osc_ph -= floorf(gr->osc_ph);
-            gr->phase += grain_dt;
-            if (gr->phase >= 1.0f) {
-                gr->phase -= 1.0f;
-                gr->src_pos = base_pos + v->cursor * (1.0f - freeze);
-                gr->src_pos -= floorf(gr->src_pos);
-                gr->osc_ph = (freeze > 0.5f) ? gr->osc_ph : 0.0f;
+    }
+
+    for (off = 0u; off < frames; off += STR_CHUNK) {
+        uint32_t chunk = (frames - off > STR_CHUNK) ? STR_CHUNK : (frames - off);
+        float dry_l[STR_CHUNK], dry_r[STR_CHUNK];
+        float base_l[STR_CHUNK], base_r[STR_CHUNK];
+        float wet_l[STR_CHUNK], wet_r[STR_CHUNK];
+        uint32_t i, k;
+
+        for (i = 0u; i < chunk; ++i) {
+            float sum_l = 0.0f, sum_r = 0.0f;
+            float bsum_l = 0.0f, bsum_r = 0.0f;
+            if (freeze < 0.5f) {
+                v->cursor += (speed * 0.25f) / fs;
+                if (v->cursor >= 1.0f) { v->cursor -= floorf(v->cursor); }
+                if (v->cursor < 0.0f) { v->cursor += 1.0f; }
+            }
+            for (k = 0u; k < STR_GRAINS; ++k) {
+                fl_stretch_grain_t *gr = &v->g[k];
+                float win = fl_stretch_hann_win(gr->phase);
+                float s = str_corpus(corpus, gr->src_pos, gr->osc_ph) * win;
+                float p = gr->pan * width;
+                float gl = 0.5f - 0.35f * p;
+                float grg = 0.5f + 0.35f * p;
+                sum_l += s * gl;
+                sum_r += s * grg;
+                if (need_base_osc) {
+                    float sb = str_corpus(corpus, gr->src_pos, gr->base_osc_ph) * win;
+                    bsum_l += sb * gl;
+                    bsum_r += sb * grg;
+                }
+                gr->osc_ph += osc_dt;
+                if (gr->osc_ph >= 1.0f) { gr->osc_ph -= floorf(gr->osc_ph); }
+                gr->base_osc_ph += base_osc_dt;
+                if (gr->base_osc_ph >= 1.0f) { gr->base_osc_ph -= floorf(gr->base_osc_ph); }
+                gr->phase += grain_dt;
+                if (gr->phase >= 1.0f) {
+                    gr->phase -= 1.0f;
+                    gr->src_pos = base_pos + v->cursor * (1.0f - freeze);
+                    gr->src_pos -= floorf(gr->src_pos);
+                    gr->osc_ph = (freeze > 0.5f) ? gr->osc_ph : 0.0f;
+                    gr->base_osc_ph = (freeze > 0.5f) ? gr->base_osc_ph : 0.0f;
+                }
+            }
+            dry_l[i] = sum_l;
+            dry_r[i] = sum_r;
+            if (need_base_osc) {
+                base_l[i] = bsum_l;
+                base_r[i] = bsum_r;
             }
         }
-        v->lp_s[0] += (sum_l - v->lp_s[0]) * lp_c;
-        v->lp_s[1] += (sum_r - v->lp_s[1]) * lp_c;
-        {
-            float yl = tanhf(v->lp_s[0] * 0.85f);
-            float yr = tanhf(v->lp_s[1] * 0.85f);
-            v->dc_y[0] = yl - v->dc_x[0] + dc_r * v->dc_y[0]; v->dc_x[0] = yl;
-            v->dc_y[1] = yr - v->dc_x[1] + dc_r * v->dc_y[1]; v->dc_x[1] = yr;
-            out_l[i] = v->dc_y[0] * 0.88f;
-            out_r[i] = v->dc_y[1] * 0.88f;
+
+        if (run_stft) {
+            const float *in_l_ptr = need_base_osc ? base_l : dry_l;
+            const float *in_r_ptr = need_base_osc ? base_r : dry_r;
+            float w0, w1, inv_chunk;
+            uint32_t warm_cap = ((sh->total_latency > 0) ? (uint32_t)sh->total_latency : 256u)
+                                + STR_XFADE_FRAMES + 1024u;
+            w0 = target_wet * str_ramp(sh->warmup_frames, sh->total_latency);
+            fl_stretch_process_f32(sh->stretcher, in_l_ptr, in_r_ptr, (int)chunk,
+                                   wet_l, wet_r, (int)chunk);
+            if (sh->warmup_frames < warm_cap) {
+                uint32_t next = sh->warmup_frames + chunk;
+                sh->warmup_frames = (next > warm_cap || next < sh->warmup_frames) ? warm_cap : next;
+            }
+            w1 = target_wet * str_ramp(sh->warmup_frames, sh->total_latency);
+            inv_chunk = (chunk > 0u) ? (1.0f / (float)chunk) : 0.0f;
+
+            for (i = 0u; i < chunk; ++i) {
+                float t = (float)i * inv_chunk;
+                float wm = w0 + (w1 - w0) * t;
+                float dm = (wm > 0.0f) ? sqrtf(1.0f - wm * wm) : 1.0f;
+                float ml = dry_l[i] * dm + wet_l[i] * wm;
+                float mr = dry_r[i] * dm + wet_r[i] * wm;
+                float yl, yr;
+                v->lp_s[0] += (ml - v->lp_s[0]) * lp_c;
+                v->lp_s[1] += (mr - v->lp_s[1]) * lp_c;
+                yl = tanhf(v->lp_s[0] * 0.85f);
+                yr = tanhf(v->lp_s[1] * 0.85f);
+                v->dc_y[0] = yl - v->dc_x[0] + dc_r * v->dc_y[0]; v->dc_x[0] = yl;
+                v->dc_y[1] = yr - v->dc_x[1] + dc_r * v->dc_y[1]; v->dc_x[1] = yr;
+                out_l[off + i] = v->dc_y[0] * 0.88f;
+                out_r[off + i] = v->dc_y[1] * 0.88f;
+            }
+        } else {
+            for (i = 0u; i < chunk; ++i) {
+                float yl, yr;
+                v->lp_s[0] += (dry_l[i] - v->lp_s[0]) * lp_c;
+                v->lp_s[1] += (dry_r[i] - v->lp_s[1]) * lp_c;
+                yl = tanhf(v->lp_s[0] * 0.85f);
+                yr = tanhf(v->lp_s[1] * 0.85f);
+                v->dc_y[0] = yl - v->dc_x[0] + dc_r * v->dc_y[0]; v->dc_x[0] = yl;
+                v->dc_y[1] = yr - v->dc_x[1] + dc_r * v->dc_y[1]; v->dc_x[1] = yr;
+                out_l[off + i] = v->dc_y[0] * 0.88f;
+                out_r[off + i] = v->dc_y[1] * 0.88f;
+            }
         }
     }
 }
 
 const fl_engine_vtable_t fl_vtable_stretch_resyn = {
     FL_ENGINE_ABI_VERSION, "stretch_resyn", "STRETCH-RESYN",
-    0u, sizeof(fl_stretch_voice_t),
-    NULL, str_voice_init, str_note_on, str_render
+    sizeof(fl_stretch_shared_t), sizeof(fl_stretch_voice_t),
+    str_shared_init, str_voice_init, str_note_on, str_render,
+    str_shared_destroy
 };

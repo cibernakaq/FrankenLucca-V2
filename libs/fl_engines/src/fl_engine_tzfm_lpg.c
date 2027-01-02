@@ -148,7 +148,8 @@ const fl_engine_vtable_t fl_vtable_tzfm_lpg = {
     NULL,
     tzfm_voice_init,
     tzfm_note_on,
-    tzfm_render
+    tzfm_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_tzfm_lpg_vtable(void)

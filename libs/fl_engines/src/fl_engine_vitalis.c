@@ -458,7 +458,8 @@ const fl_engine_vtable_t fl_vtable_vitalis = {
     vitalis_shared_init,
     vitalis_v_init,
     vitalis_v_note_on,
-    vitalis_v_render
+    vitalis_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_vitalis_vtable(void)

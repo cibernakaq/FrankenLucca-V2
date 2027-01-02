@@ -393,7 +393,8 @@ const fl_engine_vtable_t fl_vtable_vapro = {
     NULL,
     vapro_v_init,
     vapro_v_note_on,
-    vapro_v_render
+    vapro_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_vapro_vtable(void)

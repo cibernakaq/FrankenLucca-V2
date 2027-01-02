@@ -182,7 +182,8 @@ static void plt_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_mi_plaits = {
     FL_ENGINE_ABI_VERSION, "mi_plaits", "MI-PLAITS",
     0u, sizeof(fl_plaits_voice_t),
-    NULL, plt_voice_init, plt_note_on, plt_render
+    NULL, plt_voice_init, plt_note_on, plt_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_mi_plaits_vtable(void) { return &fl_vtable_mi_plaits; }

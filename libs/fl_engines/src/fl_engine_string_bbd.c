@@ -134,5 +134,6 @@ static void stb_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_string_bbd = {
     FL_ENGINE_ABI_VERSION, "string_bbd", "STRING-BBD",
     0u, sizeof(fl_string_bbd_voice_t),
-    NULL, stb_voice_init, stb_note_on, stb_render
+    NULL, stb_voice_init, stb_note_on, stb_render,
+    NULL
 };

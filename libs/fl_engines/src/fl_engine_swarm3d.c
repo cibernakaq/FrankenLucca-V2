@@ -225,7 +225,8 @@ const fl_engine_vtable_t fl_vtable_swarm3d = {
     NULL,
     sw_voice_init,
     sw_note_on,
-    sw_render
+    sw_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_swarm3d_vtable(void)

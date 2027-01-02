@@ -152,7 +152,8 @@ const fl_engine_vtable_t fl_vtable_modularx = {
     NULL,
     modx_v_init,
     modx_v_note_on,
-    modx_v_render
+    modx_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_modularx_vtable(void)

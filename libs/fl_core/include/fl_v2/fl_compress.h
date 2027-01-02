@@ -13,9 +13,10 @@
 extern "C" {
 #endif
 
-#define FL_COMPRESS_MAGIC   "FLZ1"
-#define FL_COMPRESS_VERSION 1u
-#define FL_COMPRESS_HEADER  16u
+#define FL_COMPRESS_MAGIC       "FLZ1"
+#define FL_COMPRESS_LZFSE_MAGIC "FLLZ"
+#define FL_COMPRESS_VERSION     1u
+#define FL_COMPRESS_HEADER      16u
 
 typedef enum fl_compress_status {
     FL_CMP_OK          = 0,
@@ -33,6 +34,15 @@ size_t fl_compress_flz1(const uint8_t *src, size_t src_len, uint8_t *dst, size_t
 /* Decompress src[0..src_len) into dst[0..dst_cap). Sets *out_len on success. */
 fl_compress_status_t fl_decompress_flz1(const uint8_t *src, size_t src_len,
                                         uint8_t *dst, size_t dst_cap, size_t *out_len);
+
+/* Compress src[0..src_len) using Apple LZFSE (BSD-3-Clause) with 16-byte FLLZ header + CRC-32.
+ * Control-thread only (allocates/frees scratch workspace). Returns compressed size, or 0 on error. */
+size_t fl_compress_lzfse(const uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_cap);
+
+/* Decompress FLLZ/LZFSE src[0..src_len) into dst[0..dst_cap). Sets *out_len on success.
+ * Control-thread only (allocates/frees scratch workspace). */
+fl_compress_status_t fl_decompress_lzfse(const uint8_t *src, size_t src_len,
+                                         uint8_t *dst, size_t dst_cap, size_t *out_len);
 
 #ifdef __cplusplus
 }

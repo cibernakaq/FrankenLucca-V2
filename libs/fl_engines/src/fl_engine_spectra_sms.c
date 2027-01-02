@@ -137,7 +137,8 @@ const fl_engine_vtable_t fl_vtable_spectra_sms = {
     NULL,
     sms_voice_init,
     sms_note_on,
-    sms_render
+    sms_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_spectra_sms_vtable(void)

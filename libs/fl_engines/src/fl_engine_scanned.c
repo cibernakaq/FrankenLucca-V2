@@ -228,7 +228,8 @@ const fl_engine_vtable_t fl_vtable_scanned = {
     NULL,
     scan_voice_init,
     scan_note_on,
-    scan_render
+    scan_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_scanned_vtable(void)

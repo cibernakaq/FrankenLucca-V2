@@ -339,7 +339,8 @@ const fl_engine_vtable_t fl_vtable_piano_pm = {
     NULL,
     ppm_v_init,
     ppm_v_note_on,
-    ppm_v_render
+    ppm_v_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_piano_pm_vtable(void)

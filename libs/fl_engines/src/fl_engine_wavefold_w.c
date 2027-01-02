@@ -122,7 +122,8 @@ const fl_engine_vtable_t fl_vtable_wavefold_w = {
     NULL,
     wf_voice_init,
     wf_note_on,
-    wf_render
+    wf_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_wavefold_w_vtable(void)

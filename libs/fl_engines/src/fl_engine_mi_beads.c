@@ -137,5 +137,6 @@ static void bd_render(void *state, const void *shared, const fl_engine_render_ct
 const fl_engine_vtable_t fl_vtable_mi_beads = {
     FL_ENGINE_ABI_VERSION, "mi_beads", "MI-BEADS Cloud",
     0u, sizeof(fl_beads_voice_t),
-    NULL, bd_voice_init, bd_note_on, bd_render
+    NULL, bd_voice_init, bd_note_on, bd_render,
+    NULL
 };

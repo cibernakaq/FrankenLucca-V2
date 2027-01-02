@@ -173,7 +173,8 @@ static void grn_render(void *state, const void *shared, const fl_engine_render_c
 const fl_engine_vtable_t fl_vtable_grnsm = {
     FL_ENGINE_ABI_VERSION, "grnsm", "GRNSM",
     sizeof(fl_grnsm_shared_t), sizeof(fl_grnsm_voice_t),
-    grn_shared_init, grn_voice_init, grn_note_on, grn_render
+    grn_shared_init, grn_voice_init, grn_note_on, grn_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_grnsm_vtable(void) { return &fl_vtable_grnsm; }

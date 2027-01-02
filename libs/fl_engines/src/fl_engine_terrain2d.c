@@ -141,7 +141,8 @@ const fl_engine_vtable_t fl_vtable_terrain2d = {
     NULL,
     t2d_voice_init,
     t2d_note_on,
-    t2d_render
+    t2d_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_terrain2d_vtable(void)

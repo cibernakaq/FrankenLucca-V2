@@ -141,7 +141,8 @@ const fl_engine_vtable_t fl_vtable_vector4p = {
     NULL,
     v4p_voice_init,
     v4p_note_on,
-    v4p_render
+    v4p_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_vector4p_vtable(void)

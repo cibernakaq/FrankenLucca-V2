@@ -172,7 +172,8 @@ const fl_engine_vtable_t fl_vtable_attractor = {
     NULL,
     att_voice_init,
     att_note_on,
-    att_render
+    att_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_attractor_vtable(void)

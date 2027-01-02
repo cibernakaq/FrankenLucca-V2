@@ -162,7 +162,8 @@ const fl_engine_vtable_t fl_vtable_noise_pro = {
     NULL,
     np_voice_init,
     np_note_on,
-    np_render
+    np_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_noise_pro_vtable(void)

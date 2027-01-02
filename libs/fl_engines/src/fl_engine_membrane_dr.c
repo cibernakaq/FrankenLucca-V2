@@ -151,7 +151,8 @@ const fl_engine_vtable_t fl_vtable_membrane_dr = {
     NULL,
     mdr_voice_init,
     mdr_note_on,
-    mdr_render
+    mdr_render,
+    NULL
 };
 
 const fl_engine_vtable_t *fl_engine_membrane_dr_vtable(void)
