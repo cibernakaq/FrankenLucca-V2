@@ -27,6 +27,24 @@ else()
     target_compile_options(fl_mi_vendor PRIVATE -w)
 endif()
 
+# Isolated C++17 bridge over MIT signalsmith-stretch + signalsmith-linear
+# (zero warning leakage into fl_v2_warnings).
+add_library(fl_engines_vendor_bridges STATIC
+    src/fl_stretch_bridge.cpp
+)
+target_compile_features(fl_engines_vendor_bridges PRIVATE cxx_std_17)
+target_compile_definitions(fl_engines_vendor_bridges PRIVATE _USE_MATH_DEFINES NOMINMAX)
+target_include_directories(fl_engines_vendor_bridges PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/signalsmith-stretch/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/signalsmith-linear/include
+)
+if(MSVC)
+    target_compile_options(fl_engines_vendor_bridges PRIVATE /w)
+else()
+    target_compile_options(fl_engines_vendor_bridges PRIVATE -w)
+endif()
+
 add_library(fl_engines STATIC
     src/fl_engine_vapro.c
     src/fl_collide_nl_tables.c
@@ -135,7 +153,7 @@ target_include_directories(fl_engines PUBLIC
 
 target_link_libraries(fl_engines
     PUBLIC fl::core fl::dsp fl::simd
-    PRIVATE fl_mi_vendor fl_v2_warnings
+    PRIVATE fl_mi_vendor fl_engines_vendor_bridges fl_v2_warnings
 )
 
 if(NOT MSVC)

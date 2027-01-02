@@ -4,6 +4,7 @@
  * Bello et al. (IEEE TASLP 2005) spectral-flux/HFC onset partitioning. */
 
 #include "fl_v2/fl_engines.h"
+#include "fl_v2/fl_deep_parity.h"
 
 #include <math.h>
 #include <string.h>
@@ -62,33 +63,47 @@ static void slc_render(void *state, const void *shared, const fl_engine_render_c
     float rev = slc_c01(ctx->macro[5], 0.0f);
     float repeat_rate = 1.0f + floorf(slc_c01(ctx->macro[6], 0.0f) * 3.99f);
     float width = slc_c01(ctx->macro[7], 0.5f);
-    float env_inc = (speed * repeat_rate) / (decay * fs);
+    const fl_slice_pro_cfg_t *sp = (ctx->deep_parity != NULL) ? &ctx->deep_parity->slice : NULL;
+    uint32_t active_n = (sp != NULL && sp->active_slices >= 1u && sp->active_slices <= FL_SLICE_COUNT)
+        ? (uint32_t)sp->active_slices : FL_SLICE_COUNT;
+    float env_inc = ((sp != NULL && sp->time_lock) ? repeat_rate : (speed * repeat_rate)) / (decay * fs);
     uint32_t i;
     (void)shared;
 
     for (i = 0u; i < frames; ++i) {
-        uint32_t eff_slc = (v->slice_idx + (uint32_t)(offset * 15.99f)) % FL_SLICE_COUNT;
+        uint32_t eff_slc = (v->slice_idx + (uint32_t)(offset * (float)(active_n - 1u) + 0.5f)) % active_n;
         uint32_t role = eff_slc & 3u; /* 0:kick/sub, 1:hat/flux, 2:snare/body, 3:chord/chop */
-        float u = (rev > 0.5f) ? (1.0f - v->env_ph) : v->env_ph;
-        float win = sinf(u * 3.14159265f);
-        float env = expf(-u * (3.2f - punch * 1.5f)) * (0.25f + 0.75f * win);
-        float nz = ((float)(slc_rng(&v->rng) >> 8u) * (1.0f / 8388608.0f)) - 1.0f;
-        float s, side = 0.0f, freq;
+        float slc_gain = 1.0f;
+        float slc_pitch_mul = 1.0f;
+        int slc_rev = (rev > 0.5f);
+        float u, win, env, nz, s, side = 0.0f, freq;
+        if (sp != NULL) {
+            const fl_slice_item_t *it = &sp->slices[eff_slc & 15u];
+            slc_gain = (float)it->gain_q7 * (1.0f / 110.0f);
+            if (it->pitch_st != 0) {
+                slc_pitch_mul = powf(2.0f, (float)it->pitch_st * (1.0f / 12.0f));
+            }
+            if (it->reverse) { slc_rev = !slc_rev; }
+        }
+        u = slc_rev ? (1.0f - v->env_ph) : v->env_ph;
+        win = sinf(u * 3.14159265f);
+        env = expf(-u * (3.2f - punch * 1.5f)) * (0.25f + 0.75f * win) * slc_gain;
+        nz = ((float)(slc_rng(&v->rng) >> 8u) * (1.0f / 8388608.0f)) - 1.0f;
 
         if (role == 0u) {
-            freq = f0 * (0.5f + 2.5f * expf(-u * 14.0f));
+            freq = f0 * slc_pitch_mul * (0.5f + 2.5f * expf(-u * 14.0f));
             s = sinf(v->ph * FL_SLICE_TAU) * env * 1.1f;
         } else if (role == 1u) {
-            freq = f0 * 4.0f;
+            freq = f0 * slc_pitch_mul * 4.0f;
             v->bp_z1 = 0.65f * v->bp_z1 + 0.35f * nz;
             s = (nz - v->bp_z1) * env * 0.85f;
             side = (nz * 0.3f) * env * width;
         } else if (role == 2u) {
-            freq = f0 * (1.5f + 1.2f * expf(-u * 10.0f));
+            freq = f0 * slc_pitch_mul * (1.5f + 1.2f * expf(-u * 10.0f));
             s = (0.6f * sinf(v->ph * FL_SLICE_TAU) + 0.65f * nz) * env;
             side = nz * 0.2f * env * width;
         } else {
-            freq = f0 * (1.0f + 0.25f * (float)(eff_slc & 7u));
+            freq = f0 * slc_pitch_mul * (1.0f + 0.25f * (float)(eff_slc & 7u));
             s = (0.5f * sinf(v->ph * FL_SLICE_TAU) + 0.35f * sinf(v->ph * FL_SLICE_TAU * 1.5f) +
                  0.2f * sinf(v->ph * FL_SLICE_TAU * 2.0f)) * env;
             side = 0.25f * sinf(v->ph * FL_SLICE_TAU * 1.5f) * env * width;
@@ -105,7 +120,7 @@ static void slc_render(void *state, const void *shared, const fl_engine_render_c
         v->env_ph += env_inc;
         if (v->env_ph >= 1.0f) {
             v->env_ph -= floorf(v->env_ph);
-            v->slice_idx = (v->slice_idx + 1u) % FL_SLICE_COUNT;
+            v->slice_idx = (v->slice_idx + 1u) % active_n;
         }
     }
 }

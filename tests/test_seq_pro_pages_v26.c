@@ -24,7 +24,7 @@ int main(void)
     uint32_t g, p, total = 0u;
     CHECK(core && seq && ui && list, "allocation");
 
-    CHECK(fl_ui_group_page_count(FL_UI_GRP_SEQ) == 16u, "SEQ has 16 pages");
+    CHECK(fl_ui_group_page_count(FL_UI_GRP_SEQ) == 21u, "SEQ has 21 pages");
     for (g = 0u; g < (uint32_t)FL_UI_GRP_COUNT; ++g) {
         uint32_t cnt = fl_ui_group_page_count((fl_ui_group_t)g);
         total += cnt;
@@ -34,7 +34,7 @@ int main(void)
             CHECK(list->cmd_count > 10u && list->cmd_count <= FL_UI_MAX_CMDS, "valid cmd count");
         }
     }
-    CHECK(total == 90u, "exact 90 fixed pages (+6 ctx = 96)");
+    CHECK(total == 106u, "exact 106 fixed pages (+6 ctx = 112)");
 
     /* Piano Roll interaction: place note via touch & verify step turns active */
     fl_ui_set_group_page(ui, FL_UI_GRP_SEQ, 1u);

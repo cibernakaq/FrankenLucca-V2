@@ -7,6 +7,7 @@
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_flav_lock.h"
 #include "fl_v2/fl_play_artic.h"
+#include "fl_v2/fl_synth_dsl.h"
 #include "fl_v2/fl_tuning_micro77.h"
 #include "fl_track_dsp.h"
 #include "fl_v2/fl_fx.h"
@@ -194,6 +195,24 @@ struct fl_core {
 
     /* INT-5: Performance layer (PARTS, RST+Undo, WAYPNTS, HOLD=FX 16) */
     fl_perf_state_t       perf;
+
+    /* v2.8.0: Deep Engine Parity, Organic Mod (TIDE/SWARM), Labyrinth UI cfg, SYNTH-DSL VM */
+    fl_deep_parity_state_t deep_parity_shadow[FL_MAX_TRACKS];
+    FL_ATOMIC(uint32_t)    deep_parity_dirty[FL_MAX_TRACKS];
+    float                  organic_rates_shadow[FL_MAX_TRACKS][FL_TIDE_COUNT];
+    FL_ATOMIC(uint32_t)    organic_rates_dirty[FL_MAX_TRACKS];
+    fl_organic_mod_t       organic_mod_tel[FL_MAX_TRACKS];
+    FL_ATOMIC(uint32_t)    organic_tel_seq[FL_MAX_TRACKS];
+    fl_dsl_vm_t            dsl_vm[FL_MAX_TRACKS];
+    char                   dsl_last_script[FL_MAX_TRACKS][256];
+    FL_ATOMIC(uint32_t)    dsl_node_count[FL_MAX_TRACKS];
+    uint16_t               lab_reg_a[FL_MAX_TRACKS];
+    uint16_t               lab_reg_b[FL_MAX_TRACKS];
+    uint8_t                lab_bits_a[FL_MAX_TRACKS];
+    uint8_t                lab_bits_b[FL_MAX_TRACKS];
+    uint8_t                lab_chained[FL_MAX_TRACKS];
+    uint8_t                lab_freeze[FL_MAX_TRACKS];
+    float                  lab_corrupt[FL_MAX_TRACKS];
 };
 
 static inline uint32_t fl_f2u(float v) { uint32_t b = 0u; memcpy(&b, &v, sizeof(b)); return b; }
@@ -214,5 +233,9 @@ void fl_arp_process_block_rt(fl_arp_t *arp, fl_voice_mgr_t *vm, uint32_t track, 
 
 void fl_perf_init(fl_core_t *core);
 void fl_perf_rt_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frames);
+
+void fl_core_v28_init(fl_core_t *core, double sample_rate);
+void fl_core_v28_sync_pre_render(fl_core_t *core);
+void fl_core_v28_publish_tel(fl_core_t *core);
 
 #endif /* FL_V2_CORE_INTERNAL_H */

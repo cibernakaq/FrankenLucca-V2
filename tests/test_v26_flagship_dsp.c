@@ -26,7 +26,7 @@ int main(void)
     uint32_t route, i;
     CHECK(core && seq, "allocation");
     CHECK(FL_PARAM_COUNT == 72, "72 parameters in v2.6.1");
-    CHECK(FL_MOD_SRC_COUNT == 35, "35 mod sources incl. VOICE_ID & MOTION_3/4");
+    CHECK(FL_MOD_SRC_COUNT == 39, "39 mod sources incl. VOICE_ID, MOTION_3/4, TIDE1..3 & SWARM");
 
     /* 1. Test 6-bit src packing for FL_MOD_SRC_VOICE_ID (32) */
     CHECK(fl_core_set_smat_slot_ex(core, 0u, 0u, FL_MOD_SRC_VOICE_ID,

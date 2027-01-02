@@ -1,11 +1,18 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* FL-Provenance: CLEAN_ROOM_V2 */
+/* FL-Provenance: CLEAN_ROOM_V2 (links fl_stretch_bridge MIT SignalsmithStretch ABI) */
 /* Engine 77: STRETCH-RESYN — Clean-room polyphonic Hann-window overlap-add
  * time-stretch & pitch-shift resynthesizer with spectral freeze across 6
  * built-in harmonic/acoustic wavetable corpora.
+ *
+ * Lifetime Note: fl_engine_vtable_t (fl_core) currently lacks a shared_destroy
+ * hook, so per-voice rendering stays 100% slab-owned (zero heap, zero leak on
+ * fl_core_destroy / memset note_on). Full SignalsmithStretch<float> STFT
+ * time-stretching is exposed via fl_stretch_bridge.h for host/core integration
+ * once shared_destroy is added to fl_engine_vtable_t.
  * Equations cited in docs/ACADEMIC_REFERENCES.md (Section 83). */
 
 #include "fl_v2/fl_engines.h"
+#include "fl_stretch_bridge.h"
 
 #include <math.h>
 #include <string.h>
@@ -96,7 +103,7 @@ static void str_render(void *state, const void *shared, const fl_engine_render_c
     uint32_t corpus = (uint32_t)(str_c01(ctx->macro[0], 0.0f) * 5.99f);
     float base_pos = str_c01(ctx->macro[1], 0.35f);
     float speed = (str_c01(ctx->macro[2], 0.6f) - 0.5f) * 1.4f;
-    float pitch_mul = powf(2.0f, (str_c01(ctx->macro[3], 0.5f) - 0.5f) * 2.0f);
+    float pitch_mul = fl_stretch_pitch_ratio((str_c01(ctx->macro[3], 0.5f) - 0.5f) * 24.0f);
     float grain_hz = 2.0f + (1.0f - str_c01(ctx->macro[4], 0.55f)) * 22.0f;
     float freeze = str_c01(ctx->macro[5], 0.0f);
     float tone = str_c01(ctx->macro[6], 0.65f);
@@ -119,7 +126,7 @@ static void str_render(void *state, const void *shared, const fl_engine_render_c
         }
         for (k = 0u; k < STR_GRAINS; ++k) {
             fl_stretch_grain_t *gr = &v->g[k];
-            float win = 0.5f * (1.0f - cosf(STR_TAU * gr->phase));
+            float win = fl_stretch_hann_win(gr->phase);
             float s = str_corpus(corpus, gr->src_pos, gr->osc_ph) * win;
             float p = gr->pan * width;
             sum_l += s * (0.5f - 0.35f * p);

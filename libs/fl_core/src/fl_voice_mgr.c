@@ -216,6 +216,8 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
         trk->motion[3].smooth = 0.45f;
         fl_auto_lane_init(&trk->auto_lane);
         fl_smat_init(&trk->smat);
+        fl_deep_parity_init(&trk->deep_parity);
+        fl_organic_mod_init(&trk->organic_mod, 0x71DE0001u + t * 0x9E37u);
         for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {
             const fl_param_desc_t *desc = fl_param_get_desc((fl_param_id_t)i);
             trk->params[i] = (desc != NULL) ? desc->default_val : 0.0f;
@@ -573,6 +575,7 @@ void fl_voice_mgr_note_on_track(fl_voice_mgr_t *mgr, uint32_t track_idx,
     rctx.gate = 1u;
     rctx.track_params = trk->params;
     rctx.track_param_count = (uint32_t)FL_PARAM_COUNT;
+    rctx.deep_parity = &trk->deep_parity;
     fl_vm_fill_macros(trk->params, &rctx);
 
     vt_a = mgr->engines[eng_a];

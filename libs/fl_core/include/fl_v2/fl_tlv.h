@@ -9,7 +9,9 @@
 #include <stdint.h>
 
 #include "fl_v2/fl_auto_lane.h"
+#include "fl_v2/fl_deep_parity.h"
 #include "fl_v2/fl_env.h"
+#include "fl_v2/fl_organic_mod.h"
 #include "fl_v2/fl_params.h"
 #include "fl_v2/fl_smat.h"
 
@@ -33,6 +35,10 @@ extern "C" {
 #define FL_TLV_TAG_AUTO_LANE    0x0011u
 #define FL_TLV_TAG_PLAY_ARTIC   0x0012u
 #define FL_TLV_TAG_FLAV_LOCK    0x0013u
+#define FL_TLV_TAG_DEEP_PARITY  0x0018u
+#define FL_TLV_TAG_ORGANIC_MOD  0x0019u
+#define FL_TLV_TAG_GEN_PRO_ARCH 0x001Au
+#define FL_TLV_TAG_SCENE_MATRIX 0x001Bu
 
 typedef enum fl_tlv_status {
     FL_TLV_OK                      = 0,
@@ -89,6 +95,11 @@ typedef struct fl_tlv_snapshot {
     uint8_t        flav_lock_count;
     uint8_t        flav_lock_notes[16];
     float          flav_lock_vals[16][5]; /* cutoff_oct, detune_ct, macro0, pan, gain_db */
+    uint8_t        has_deep_parity;
+    uint8_t        has_organic_mod;
+    uint8_t        rsv_v28[2];
+    fl_deep_parity_state_t deep_parity;
+    float          organic_tide_rates[FL_TIDE_COUNT];
 } fl_tlv_snapshot_t;
 
 /** Schema-validated serializer/parser `fl_tlv_crc32`. [Control thread] */

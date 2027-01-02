@@ -45,6 +45,7 @@ void fl_core_process_with_input(fl_core_t *core,
         }
     }
     fl_core_ext_sync_pre_render(core);
+    fl_core_v28_sync_pre_render(core);
     for (t = 0u; t < FL_MAX_TRACKS; ++t) {
         if (FL_ATOMIC_LOAD(&core->play_artic_dirty[t], FL_MO_ACQUIRE) != 0u) {
             core->play_artic_cfg[t] = core->play_artic_shadow[t];
@@ -234,5 +235,6 @@ void fl_core_process_with_input(fl_core_t *core,
         }
         FL_ATOMIC_STORE(&core->scope_wpos, (wpos + (frames - step)) & (FL_SCOPE_RING_SIZE - 1u), FL_MO_RELEASE);
     }
+    fl_core_v28_publish_tel(core);
     fl_audio_ftz_leave(ftz);
 }

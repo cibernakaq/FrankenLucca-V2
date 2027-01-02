@@ -56,6 +56,7 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
     for (t = 0u; t < FL_MAX_TRACKS; ++t) {
         trk_active[t] = 0u;
         trk_voices[t] = 0u;
+        fl_organic_mod_step(&mgr->tracks[t].organic_mod, (float)((double)chunk / mgr->sample_rate));
         for (d = 0u; d < (uint32_t)FL_MOD_DST_COUNT; ++d) {
             mgr->tracks[t].last_mod_dsts[d] *= 0.85f;
         }
@@ -172,6 +173,10 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         srcs[FL_MOD_SRC_MOTION_2] = trk->motion[1].cur_val;
         srcs[FL_MOD_SRC_MOTION_3] = trk->motion[2].cur_val;
         srcs[FL_MOD_SRC_MOTION_4] = trk->motion[3].cur_val;
+        srcs[FL_MOD_SRC_TIDE1] = trk->organic_mod.tide_out[0];
+        srcs[FL_MOD_SRC_TIDE2] = trk->organic_mod.tide_out[1];
+        srcs[FL_MOD_SRC_TIDE3] = trk->organic_mod.tide_out[2];
+        srcs[FL_MOD_SRC_SWARM] = trk->organic_mod.swarm_out[vi & 7u];
         srcs[FL_MOD_SRC_VEL_INV] = 1.0f - v->velocity;
         for (d = 0u; d < 8u; ++d) {
             srcs[FL_MOD_SRC_MACRO_0 + d] = trk->params[(uint32_t)FL_PARAM_MACRO_0 + d];
@@ -305,6 +310,7 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         rctx.gate = (v->state == FL_VOICE_ACTIVE) ? 1u : 0u;
         rctx.track_params = trk->params;
         rctx.track_param_count = (uint32_t)FL_PARAM_COUNT;
+        rctx.deep_parity = &trk->deep_parity;
         if (mgr->ext_in_l != NULL) {
             rctx.audio_in_l = mgr->ext_in_l + mgr->ext_in_offset;
         }

@@ -510,3 +510,18 @@ if(NOT MSVC)
     target_link_libraries(test_v26_flagship_dsp PRIVATE m)
 endif()
 add_test(NAME test_v26_flagship_dsp COMMAND test_v26_flagship_dsp)
+
+# v2.8.0 Wave P3-A: End-to-end wiring + 3 ported solo-authored QA tests (zero hostsim.c / core.h).
+foreach(v28_test
+    test_v28_e2e_wiring
+    test_pitch_monotonicity_qa
+    test_reverb_hall_vs_shimmer
+    test_all_engines_melody_poly_audit
+)
+    add_executable(${v28_test} ${v28_test}.c)
+    target_link_libraries(${v28_test} PRIVATE fl::core fl::dsp fl::engines fl::fx fl::seq fl_v2_warnings)
+    if(NOT MSVC)
+        target_link_libraries(${v28_test} PRIVATE m)
+    endif()
+    add_test(NAME ${v28_test} COMMAND ${v28_test})
+endforeach()

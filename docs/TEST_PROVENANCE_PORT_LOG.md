@@ -36,3 +36,9 @@
 ## Wave W6 — `ROMPLER-SF`, CC0 WAV, SF2/SFZ & Fuzz QA
 - `tests/test_rompler_sf2_sfz_w6.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): real CC0 WAV decode, `GrandPiano.sf2` load, `GrandPiano.sfz` parse, 8-zone `ROMPLER-SF` RMS/DC/peak audit, `69` engines / `1,424` presets check.
 - `tests/test_fuzz_parsers.c` — extended with `fl_sf2_load_memory()` (`RIFF/sfbk`) & `fl_sfz_parse_text()` adversarial fuzzing.
+
+## Wave P3-A (`v2.8.0`) — End-to-End Wiring & Ported Solo-Authored QA Tests
+- `tests/test_v28_e2e_wiring.c` — `Apache-2.0` (`CLEAN_ROOM_V2`): end-to-end integration test for `fl_deep_parity` (`0x0018`), `fl_organic_mod` (`0x0019`), `fl_architect` + `fl_gen_pro` 54 (`0x001A`), `fl_scene_matrix` `8×8` (`0x001B`), `fl_core_eval_synth_dsl`, `RTNeural` silence DC `= 0`, and `STRETCH-RESYN`.
+- `tests/test_pitch_monotonicity_qa.c` — `Apache-2.0` (`ORIGINAL_SOLO_AUTHORED`, adapted from V1 `tests/test_pitch_monotonicity_qa.c`).
+- `tests/test_reverb_hall_vs_shimmer.c` — `Apache-2.0` (`ORIGINAL_SOLO_AUTHORED`, adapted from V1 `tests/test_reverb_hall_vs_shimmer.c`).
+- `tests/test_all_engines_melody_poly_audit.c` — `Apache-2.0` (`ORIGINAL_SOLO_AUTHORED`, adapted from V1 `tests/test_all_engines_melody_poly_audit.c`) covering all `79` registered engines.

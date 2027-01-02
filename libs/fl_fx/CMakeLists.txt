@@ -1,15 +1,25 @@
 # SPDX-License-Identifier: Apache-2.0
 # Isolated C++17 bridges over permissive Bucket A third-party headers
-# (chowdsp_wdf BSD-3-Clause & signalsmith-dsp MIT — no fl_v2_warnings leakage).
+# (chowdsp_wdf BSD-3-Clause, signalsmith-dsp MIT, RTNeural BSD-3-Clause STL —
+#  zero fl_v2_warnings leakage).
 add_library(fl_fx_vendor_bridges STATIC
     src/fl_fx_wdf_bridge.cpp
     src/fl_fx_signalsmith_bridge.cpp
+    src/fl_fx_rtneural_bridge.cpp
+)
+target_compile_features(fl_fx_vendor_bridges PRIVATE cxx_std_17)
+target_compile_definitions(fl_fx_vendor_bridges PRIVATE
+    RTNEURAL_USE_STL=1
+    RTNEURAL_DEFAULT_ALIGNMENT=16
+    RTNEURAL_NO_DEBUG=1
 )
 target_include_directories(fl_fx_vendor_bridges PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/../../libs/fl_simd/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/chowdsp_wdf/single_include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/signalsmith-dsp/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/RTNeural
 )
 if(MSVC)
     target_compile_options(fl_fx_vendor_bridges PRIVATE /w)

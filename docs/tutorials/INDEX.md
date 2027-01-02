@@ -17,9 +17,9 @@ Step-by-step hands-on guides progressing from 🌱 **Simple** first notes to �
 | 08 | [Motion Lanes, `FL-AUTO` & NPU](08_MOTION_LANES_FLAUTO_AND_NPU.md) | 🚀 Complex | 16-step Step-LFO, 64-pt TLV automation, `ARP 30` & Hexagon NPU |
 | 09 | [Installing FrankenLucca Studio Pro](09_INSTALL_STUDIO_PRO.md) | 🌱 Simple | Release APK, `adb` install, side-by-side V1 coexistence & NPU check |
 
-## Recipe Cookbook
+## Recipe Cookbook (12 Practical Guides)
 
-- [Cookbook Hub](cookbook/INDEX.md) — Concise patch & groove recipes ordered 🌱 Simple → 🎛️ Moderate → 🚀 Complex.
+- [Cookbook Hub (12 Recipes)](cookbook/INDEX.md) — End-to-end recipes: [Acid/Techno](cookbook/01_TECHNO_ACID_303.md), [Generative Ambient](cookbook/02_GENERATIVE_AMBIENT.md), [Strings](cookbook/03_EXPRESSIVE_STRINGS.md), [Cinematic FM](cookbook/04_CINEMATIC_FM_DUAL_SCENE.md), [Vocal & TTS](cookbook/05_VOCAL_VOXSING_TTS.md), [Microtonal](cookbook/06_MICROTONAL_XENHARMONIC.md), [MPC Slicing](cookbook/07_MPC_BEAT_SLICING.md), [WSEQ Motion](cookbook/08_WSEQ_POLYRHYTHM_MOTION.md), [UserDSP & DSL](cookbook/09_USERDSP_WASM_AND_SYNTH_DSL.md), [NPU Forge](cookbook/10_NPU_HEXAGON_FORGE.md), [FL-ARCHITECT](cookbook/11_MACRO_ARRANGER_AND_ARCHITECT.md), and [Live Stage Rig](cookbook/12_LIVE_PERFORMANCE_WS_SBC.md).
 
 ---
 **Navigation:** [Manual Hub](../manual/INDEX.md) | **Tutorials Hub** | [01 — Fundamentals →](01_FUNDAMENTALS.md)

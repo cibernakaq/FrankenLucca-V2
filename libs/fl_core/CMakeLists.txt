@@ -31,6 +31,7 @@ add_library(fl_core STATIC
     src/fl_tlv.c
     src/fl_core.c
     src/fl_core_process.c
+    src/fl_core_v28.c
 )
 add_library(fl::core ALIAS fl_core)
 add_library(fl_v2_core ALIAS fl_core)

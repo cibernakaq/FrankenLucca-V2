@@ -31,11 +31,11 @@ int main(void)
 
     CHECK(core != NULL && seq != NULL && ui != NULL && list != NULL);
 
-    /* 1. Verify exact 11 groups and 90 fixed pages (+6 ctx = 96; HOME = 7p). */
+    /* 1. Verify exact 11 groups and 106 fixed pages (+6 ctx = 112; HOME = 7p). */
     for (g = 0u; g < (uint32_t)FL_UI_GRP_COUNT; ++g) {
         total_pages += fl_ui_group_page_count((fl_ui_group_t)g);
     }
-    CHECK(total_pages == 90u);
+    CHECK(total_pages == 106u);
     CHECK(fl_ui_group_page_count(FL_UI_GRP_HOME) == 7u);
 
     /* 2. Verify repeated-press cycling & per-group memory (ENV & LFO decoupled!). */

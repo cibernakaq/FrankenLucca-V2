@@ -2,6 +2,7 @@
 /* Engine 29: SUBHARM — Mixtur-Trautonium 4-voice subharmonic divider bank. */
 
 #include "fl_v2/fl_engines.h"
+#include "fl_v2/fl_deep_parity.h"
 #include "fl_v2/fl_zdf_filter.h"
 
 #include <math.h>
@@ -92,11 +93,14 @@ static void sub_render(void *state, const void *shared,
     float dt_saw = fc / (float)sr;
     float mult = (m6 > 0.5f) ? 2.0f : 1.0f;
     float cutoff = 220.0f + m4 * 10500.0f;
+    const fl_subh_div_cfg_t *shd = (ctx->deep_parity != NULL && ctx->deep_parity->subh.custom_en != 0u)
+        ? &ctx->deep_parity->subh : NULL;
     uint32_t k, i;
     (void)shared;
 
     for (k = 0u; k < FL_SUB_VOICES; ++k) {
-        float fk = (fc * mult) / k_presets[preset][k];
+        float div = (shd != NULL && shd->div[k] >= 1u) ? (float)shd->div[k] : k_presets[preset][k];
+        float fk = (fc * mult) / div;
         if (fk < 24.0f) { fk *= 2.0f; }
         fk *= (1.0f + 0.004f * m3 * (float)((int)k - 1));
         dt_sub[k] = fk / (float)sr;
@@ -114,7 +118,9 @@ static void sub_render(void *state, const void *shared,
         for (k = 0u; k < FL_SUB_VOICES; ++k) {
             float saw = (2.0f * v->phase[k] - 1.0f) - sub_polyblep(v->phase[k], dt_sub[k]);
             float osc = (1.0f - m2) * sinf(FL_SUB_TAU * v->phase[k]) + m2 * saw;
-            float w = (k == 0u) ? 0.45f : (0.35f * m1 / (float)(k));
+            float w = (shd != NULL)
+                ? (((float)shd->lvl[k] * (1.0f / 127.0f)) * 0.45f * (0.35f + 0.65f * m1))
+                : ((k == 0u) ? 0.45f : (0.35f * m1 / (float)(k)));
             float pan = ((k & 1u) == 0u) ? (0.5f - 0.35f * m7) : (0.5f + 0.35f * m7);
             sum_l += osc * w * (1.0f - pan) * 1.6f;
             sum_r += osc * w * pan * 1.6f;

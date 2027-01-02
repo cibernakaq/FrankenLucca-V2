@@ -248,6 +248,7 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
         for (i = 0u; i < 6u; ++i) { FL_ATOMIC_INIT(&core->arp_tel[t][i], 0u); }
     }
     fl_perf_init(core);
+    fl_core_v28_init(core, sr);
 
     core->shadow_mseg_count = core->voice_mgr.mseg_node_count;
     for (i = 0u; i < core->shadow_mseg_count && i < FL_MSEG_MAX_NODES; ++i) {

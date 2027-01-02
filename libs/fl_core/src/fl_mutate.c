@@ -353,6 +353,12 @@ size_t fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t capacity)
             snap.flav_lock_vals[s][4] = fe->gain_db;
         }
     }
+    snap.has_deep_parity = 1u;
+    snap.deep_parity = core->deep_parity_shadow[t];
+    snap.has_organic_mod = 1u;
+    for (i = 0u; i < FL_TIDE_COUNT; ++i) {
+        snap.organic_tide_rates[i] = core->organic_rates_shadow[t][i];
+    }
     return fl_tlv_encode_snapshot(&snap, buf, capacity);
 }
 
@@ -441,6 +447,15 @@ fl_tlv_status_t fl_core_load_state(fl_core_t *core, const uint8_t *buf, size_t l
                 snap.flav_lock_vals[fi][0], snap.flav_lock_vals[fi][1],
                 snap.flav_lock_vals[fi][3], snap.flav_lock_vals[fi][4]);
         }
+    }
+    if (snap.has_deep_parity) {
+        (void)fl_core_set_deep_parity(core, t, &snap.deep_parity);
+    }
+    if (snap.has_organic_mod) {
+        (void)fl_core_set_organic_mod_rates(core, t,
+                                            snap.organic_tide_rates[0],
+                                            snap.organic_tide_rates[1],
+                                            snap.organic_tide_rates[2]);
     }
     return FL_TLV_OK;
 }

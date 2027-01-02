@@ -19,6 +19,7 @@ add_library(fl_ui_core STATIC
     src/fl_ui_seq_pro_pages.c
     src/fl_ui_grp_parity_ext.c
     src/fl_ui_grp_parity_ext2.c
+    src/fl_ui_v28_deep_pages.c
     src/fl_ui_page_arranger.c
     src/fl_ui_page_arp.c
     src/fl_ui_page_livegen.c

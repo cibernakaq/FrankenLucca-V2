@@ -15,6 +15,8 @@ extern "C" {
 #define FL_ENGINE_ABI_VERSION 2u
 #define FL_ENGINE_MACRO_COUNT 8u
 
+struct fl_deep_parity_state;
+
 typedef struct fl_engine_render_ctx {
     float    freq_hz;
     float    detune_cents;
@@ -34,6 +36,7 @@ typedef struct fl_engine_render_ctx {
     uint32_t     track_param_count;
     const float *audio_in_l;        /* optional sidechain/external audio L */
     const float *audio_in_r;        /* optional sidechain/external audio R */
+    const struct fl_deep_parity_state *deep_parity; /* optional per-track deep parity cfg */
 } fl_engine_render_ctx_t;
 
 typedef struct fl_engine_vtable {

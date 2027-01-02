@@ -23,11 +23,11 @@
 | `libebur128` | `jiixyj/libebur128` (`third_party/libebur128`) | `MIT` | Fase 0 (Sprint 0.2B) |
 | `wasm3` | `wasm3/wasm3` (`0.5.0`, `third_party/wasm3`, minimal patch: fuel metering & `maxMemoryPages`, zero WASI) | `MIT` | Fase 1 (Sprint 1.5) |
 | `audio_decoders` (`dr_wav`, `dr_mp3`, `dr_flac`, `stb_vorbis`) | `mackron/dr_libs` & `nothings/stb` (`third_party/audio_decoders`, `NO_STDIO`) | `MIT-0` / `PD` | Wave W2 (`libs/fl_audio_io`) |
-| `signalsmith-dsp` | `Signalsmith-Audio/dsp` (`third_party/signalsmith-dsp`) | `MIT` | Wave W2 (ready for W4 FX) |
-| `signalsmith-linear` | `Signalsmith-Audio/linear` (`third_party/signalsmith-linear`) | `MIT` | Wave W2 (ready for W4 FX) |
-| `signalsmith-stretch` | `Signalsmith-Audio/stretch` (`third_party/signalsmith-stretch`) | `MIT` | Wave W2 (ready for W4 FX) |
-| `chowdsp_wdf` | `Chowdhury-DSP/chowdsp_wdf` (`third_party/chowdsp_wdf`) | `BSD-3-Clause` | Wave W2 (ready for W4 FX) |
-| `RTNeural` | `jatinchowdhury18/RTNeural` + `nlohmann/json` (`third_party/RTNeural`, headers only) | `BSD-3-Clause` / `MIT` | Wave W2 / W4 (`NN-PREAMP`) |
+| `signalsmith-dsp` | `Signalsmith-Audio/dsp` (`third_party/signalsmith-dsp`) | `MIT` | Active (`libs/fl_fx/src/fl_fx_signalsmith_bridge.cpp`) |
+| `signalsmith-linear` | `Signalsmith-Audio/linear` (`third_party/signalsmith-linear`, © 2025 Signalsmith Audio) | `MIT` | Active (`libs/fl_engines/src/fl_stretch_bridge.cpp`) |
+| `signalsmith-stretch` | `Signalsmith-Audio/stretch` (`third_party/signalsmith-stretch`, © 2022 Geraint Luff / Signalsmith Audio Ltd.) | `MIT` | Active (`libs/fl_engines/src/fl_stretch_bridge.cpp`, `STRETCH-RESYN`) |
+| `chowdsp_wdf` | `Chowdhury-DSP/chowdsp_wdf` (`third_party/chowdsp_wdf`) | `BSD-3-Clause` | Active (`libs/fl_fx/src/fl_fx_wdf_bridge.cpp`) |
+| `RTNeural` | `jatinchowdhury18/RTNeural` + `nlohmann/json` (`third_party/RTNeural`, © 2020 jatinchowdhury18, pure STL backend) | `BSD-3-Clause` / `MIT` | Active (`libs/fl_fx/src/fl_fx_rtneural_bridge.cpp`, `NN-PREAMP`) |
 | `Mutable Instruments` (`stmlib`, `braids`, `plaits`, `rings`, `warps`, `elements`, `clouds`) | Emilie Gillet (`third_party/mi`, upstream pure MIT DSP subdirs only) | `MIT` | Wave W5 (`MI-BRAIDS`, `MI-RINGS`, `MI-WARPS`) |
 | `Versilian Studios VCSL & VSCO-2-CE` (CC0 WAV + 19 SF2/SFZ banks) | Sam Gossner (`assets/samples-cc0/`, `assets/soundpacks/sf2_cc0/`) | `CC0-1.0` | Wave W6 (`libs/fl_audio_io` SF2/SFZ + `ROMPLER-SF`) |
 | `Inter Tight` typeface | Rasmus Andersson / Google Fonts (`assets/fonts/InterTight[wght].ttf`) | `OFL-1.1` | Wave W6 (shared HiDPI UI font asset) |

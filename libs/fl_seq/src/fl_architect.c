@@ -158,7 +158,7 @@ int fl_architect_commit_track(fl_architect_t *ar, fl_seq_t *seq,
     /* Save per-track UNDO snapshot (first 64 steps) */
     for (i = 0u; i < 64u; ++i) {
         fl_seq_step_t prev;
-        if (fl_seq_get_step(seq, track, i, &prev) == 0) {
+        if (fl_seq_get_step(seq, track, i, &prev) != 0) {
             ar->tracks[track].undo_active[i] = prev.active;
             ar->tracks[track].undo_note[i] = prev.note;
         } else {

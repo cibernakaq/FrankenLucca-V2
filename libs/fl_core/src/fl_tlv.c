@@ -74,6 +74,8 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
     uint32_t i;
     uint32_t mseg_cnt;
     uint32_t crc;
+    uint8_t  dp_tmp[600];
+    size_t   dp_len = 0u;
 
     if (snap == NULL) {
         return 0u;
@@ -116,6 +118,15 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
     if (snap->flav_lock_count > 0u) {
         uint32_t fln = snap->flav_lock_count > 16u ? 16u : snap->flav_lock_count;
         payload_bytes += (size_t)fln * (4u + 24u); /* 4B hdr + 1B note + 3B pad + 5*4B f32 */
+    }
+    if (snap->has_deep_parity) {
+        dp_len = fl_deep_parity_save_tlv(&snap->deep_parity, dp_tmp, sizeof(dp_tmp));
+        if (dp_len > 0u) {
+            payload_bytes += (4u + dp_len);
+        }
+    }
+    if (snap->has_organic_mod) {
+        payload_bytes += (4u + (size_t)FL_TIDE_COUNT * 4u);
     }
     total_bytes = FL_TLV_HEADER_BYTES + payload_bytes;
 
@@ -285,6 +296,24 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
             }
             off += 28u;
         }
+    }
+    if (snap->has_deep_parity && dp_len > 0u) {
+        fl_put_le16(buf + off, FL_TLV_TAG_DEEP_PARITY);
+        fl_put_le16(buf + off + 2u, (uint16_t)dp_len);
+        memcpy(buf + off + 4u, dp_tmp, dp_len);
+        off += 4u + dp_len;
+    }
+    if (snap->has_organic_mod) {
+        uint32_t ok;
+        fl_put_le16(buf + off, FL_TLV_TAG_ORGANIC_MOD);
+        fl_put_le16(buf + off + 2u, (uint16_t)(FL_TIDE_COUNT * 4u));
+        for (ok = 0u; ok < FL_TIDE_COUNT; ++ok) {
+            float rv = snap->organic_tide_rates[ok];
+            if (!isfinite(rv) || rv < 0.01f) { rv = 0.01f; }
+            if (rv > 10.0f) { rv = 10.0f; }
+            fl_put_f32_le(buf + off + 4u + ok * 4u, rv);
+        }
+        off += 4u + (size_t)FL_TIDE_COUNT * 4u;
     }
 
     crc = fl_tlv_crc32(buf + FL_TLV_HEADER_BYTES, payload_bytes);
@@ -634,6 +663,29 @@ fl_tlv_status_t fl_tlv_decode_snapshot(const uint8_t *buf, size_t len, fl_tlv_sn
                 }
                 tmp.flav_lock_count++;
             }
+            break;
+        }
+        case FL_TLV_TAG_DEEP_PARITY: {
+            int rc;
+            if (rec_len < 540u || rec_len > 1024u) { return FL_TLV_ERR_BAD_RECORD_LEN; }
+            fl_deep_parity_init(&tmp.deep_parity);
+            rc = fl_deep_parity_load_tlv(&tmp.deep_parity, rec, (size_t)rec_len);
+            if (rc != 0) {
+                return (rc == -3) ? FL_TLV_ERR_UNSUPPORTED_VERSION : FL_TLV_ERR_OUT_OF_RANGE;
+            }
+            tmp.has_deep_parity = 1u;
+            break;
+        }
+        case FL_TLV_TAG_ORGANIC_MOD: {
+            uint32_t ok;
+            if (rec_len != (uint16_t)(FL_TIDE_COUNT * 4u)) { return FL_TLV_ERR_BAD_RECORD_LEN; }
+            for (ok = 0u; ok < FL_TIDE_COUNT; ++ok) {
+                float rv = fl_get_f32_le(rec + ok * 4u);
+                if (!isfinite(rv)) { return FL_TLV_ERR_NON_FINITE; }
+                if (rv < 0.01f || rv > 10.0f) { return FL_TLV_ERR_OUT_OF_RANGE; }
+                tmp.organic_tide_rates[ok] = rv;
+            }
+            tmp.has_organic_mod = 1u;
             break;
         }
         default:

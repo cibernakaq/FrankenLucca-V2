@@ -144,6 +144,20 @@ int main(void)
             memcpy(buf, "RIFF", 4u);
             memcpy(buf + 8u, (it & 8u) ? "sfbk" : "WAVE", 4u);
         }
+        /* v2.8.0: Fuzz deep_parity TLV 0x0018 & SYNTH-DSL script parser */
+        {
+            fl_deep_parity_state_t dp;
+            char err[64];
+            char script[64];
+            size_t slen = (len < 63u) ? len : 63u;
+            fl_deep_parity_init(&dp);
+            (void)fl_deep_parity_load_tlv(&dp, buf, len);
+            if (slen > 0u) {
+                memcpy(script, buf, slen);
+                script[slen] = '\0';
+                (void)fl_core_eval_synth_dsl(core, 0u, script, err, sizeof(err));
+            }
+        }
         fz_run_one(seq, mp, arr, &arp, buf, len);
     }
 

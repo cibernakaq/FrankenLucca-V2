@@ -210,20 +210,47 @@ void fl_ui_seq_pro_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
         (void)fl_gen_live_step(&ls, vis_algo, 60u, FL_GEN_SCALE_MINOR_NATURAL, 0.35f, dummy_n, &dummy_v);
         fl_gen_live_snapshot(&ls, &snap);
         fl_ui_vis_draw_gen_canvas(&snap, vis_algo, c, l, 32.0f, 340.0f, 896.0f, 168.0f);
-    } else if (sub == 13u) { /* SCENE 8x8 ENGINE */
-        uint32_t sc;
-        fl_ui_draw_card(c, l, "SCENE MATRIX (8x8 ENGINE · LIVE LAUNCH)", "LAUNCHES TRACK MUTE SCENE");
-        for (sc = 0u; sc < 16u; ++sc) {
-            uint32_t col = sc & 3u, row = sc >> 2u;
+    } else if (sub == 13u) { /* SCENE 8x8 ENGINE — persistent fl_seq_scene_matrix_* */
+        fl_scene_matrix_t sm;
+        uint32_t row, col;
+        int has_sm = (seq != NULL && fl_seq_scene_matrix_get(seq, &sm) == 0);
+        fl_ui_draw_card(c, l, "SCENE MATRIX 8x8 (PERSISTENT CLIP LAUNCHER)",
+                        "TAP CELL TO LAUNCH/POPULATE · R1-R8 LAUNCH ROW");
+        for (col = 0u; col < FL_SCENE_MAT_COLS; ++col) {
+            float cx = 104.0f + (float)col * 103.0f;
+            (void)snprintf(buf, sizeof(buf), "C%u", col + 1u);
+            fl_ui_emit_text(l, cx + 47.0f, 194.0f, 9.0f, FL_UI_ALIGN_CENTER, c->text_dim, buf);
+        }
+        for (row = 0u; row < FL_SCENE_MAT_ROWS; ++row) {
             uint32_t rcol = fl_ui_track_color(ui->palette, row);
-            float x = 32.0f + (float)col * 226.0f;
-            float y = 216.0f + (float)row * 74.0f;
-            int act = (ui->scene_sel == sc);
-            (void)snprintf(buf, sizeof(buf), "SCENE %02u", sc + 1u);
-            fl_ui_emit_rect(l, x, y, 212.0f, 62.0f, 7.0f, act ? rcol : c->card_alt);
-            fl_ui_emit_outline(l, x, y, 212.0f, 62.0f, 7.0f, 1.2f, act ? rcol : c->border);
-            fl_ui_emit_text(l, x + 106.0f, y + 23.0f, 12.5f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, buf);
-            fl_ui_add_hit(ui, x, y, 212.0f, 62.0f, FL_HIT_SCENE_CELL, (uint16_t)sc, 0u);
+            float ry = 210.0f + (float)row * 40.0f;
+            /* Row launch button (R1..R8) */
+            fl_ui_emit_rect(l, 26.0f, ry, 68.0f, 34.0f, 5.0f, rcol);
+            (void)snprintf(buf, sizeof(buf), "R%u GO", row + 1u);
+            fl_ui_emit_text(l, 60.0f, ry + 11.5f, 9.2f, FL_UI_ALIGN_CENTER, c->bg, buf);
+            fl_ui_add_hit(ui, 26.0f, ry, 68.0f, 34.0f, FL_HIT_SCENE_ROW, (uint16_t)row, 0u);
+            for (col = 0u; col < FL_SCENE_MAT_COLS; ++col) {
+                float cx = 104.0f + (float)col * 103.0f;
+                int pop = has_sm ? (int)sm.clips[row][col].populated : 0;
+                int act = has_sm ? (sm.active_col[row] == (int8_t)col)
+                                 : (ui->v28_scene_sel_row == row && ui->v28_scene_sel_col == col);
+                int qd  = has_sm ? (sm.queued_col[row] == (int8_t)col) : 0;
+                uint32_t fill = act ? rcol : (qd ? c->warn : (pop ? c->card_alt : c->bg));
+                uint32_t bord = act ? c->text : (qd ? c->warn : (pop ? rcol : c->border));
+                if (act) { (void)snprintf(buf, sizeof(buf), "PLAY"); }
+                else if (qd) { (void)snprintf(buf, sizeof(buf), "NEXT"); }
+                else if (pop) {
+                    (void)snprintf(buf, sizeof(buf), "%uB", (unsigned)sm.clips[row][col].bars);
+                } else {
+                    (void)snprintf(buf, sizeof(buf), "--");
+                }
+                fl_ui_emit_rect(l, cx, ry, 95.0f, 34.0f, 5.0f, fill);
+                fl_ui_emit_outline(l, cx, ry, 95.0f, 34.0f, 5.0f, act ? 2.0f : 1.0f, bord);
+                fl_ui_emit_text(l, cx + 47.5f, ry + 11.5f, 8.8f, FL_UI_ALIGN_CENTER,
+                                (act || qd) ? c->bg : (pop ? rcol : c->text_dim), buf);
+                fl_ui_add_hit(ui, cx, ry, 95.0f, 34.0f, FL_HIT_SCENE_CELL,
+                              (uint16_t)row, (uint16_t)col);
+            }
         }
     } else { /* UTIL/CAP (sub == 14) */
         static const char *const k_ut[4] = { "CLEAR TRK", "DOUBLE 2x", "ROTATE +1", "RND VEL" };
@@ -235,20 +262,31 @@ void fl_ui_seq_pro_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
 int fl_ui_seq_pro_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h)
 {
     uint32_t at = fl_core_get_active_track(core) % FL_SEQ_MAX_TRACKS;
-    if (h->kind == FL_HIT_SCENE_CELL) {
-        uint32_t sc = (uint32_t)(h->arg0 & 15u);
-        ui->scene_sel = (uint8_t)sc;
+    if (h->kind == FL_HIT_SCENE_ROW) {
+        uint32_t row = (uint32_t)(h->arg0 & 7u);
+        ui->v28_scene_sel_row = (uint8_t)row;
+        ui->scene_sel = (uint8_t)(row * 8u + (ui->v28_scene_sel_col & 7u));
         if (seq != NULL) {
-            /* Progressive 8-track mute mask per scene via fl_scene_matrix_t. */
+            (void)fl_seq_scene_matrix_launch_row(seq, row);
+        }
+        return 1;
+    }
+    if (h->kind == FL_HIT_SCENE_CELL) {
+        uint32_t row = (uint32_t)(h->arg0 & 7u);
+        uint32_t col = (uint32_t)(h->arg1 & 7u);
+        ui->v28_scene_sel_row = (uint8_t)row;
+        ui->v28_scene_sel_col = (uint8_t)col;
+        ui->scene_sel = (uint8_t)(row * 8u + col);
+        if (seq != NULL) {
             fl_scene_matrix_t sm;
-            uint32_t t;
-            uint8_t mute_mask = (uint8_t)((sc == 0u) ? 0x00u : ((sc * 19u) & 0xFEu));
-            fl_scene_matrix_init(&sm, 0x2610u + sc);
-            fl_scene_matrix_set_clip(&sm, sc >> 2u, sc & 3u, mute_mask, 4u, FL_CLIP_FOLLOW_LOOP, 0x2610u + sc);
-            fl_scene_matrix_launch_scene(&sm, sc & 3u);
-            for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
-                (void)fl_seq_set_track_mute(seq, t, ((mute_mask >> t) & 1u) ? 1 : 0);
+            int has_sm = (fl_seq_scene_matrix_get(seq, &sm) == 0);
+            uint8_t mute_mask = (uint8_t)((col == 0u && row == 0u) ? 0x00u : (((row * 8u + col) * 19u) & 0xFEu));
+            if (!has_sm || !sm.clips[row][col].populated) {
+                (void)fl_seq_scene_matrix_set_clip(seq, row, col, 1u, mute_mask, 4u,
+                                                   (uint8_t)FL_CLIP_FOLLOW_LOOP,
+                                                   0x2800u + row * 16u + col);
             }
+            (void)fl_seq_scene_matrix_launch_cell(seq, row, col);
         }
         return 1;
     }

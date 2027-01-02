@@ -26,8 +26,8 @@
 
 int main(void)
 {
-    /* 1. SMAT 33x64 bounds & routing check (incl. v2.6.0 FL_MOD_SRC_VOICE_ID) */
-    CHECK(FL_MOD_SRC_COUNT == 35u);
+    /* 1. SMAT 39x64 bounds & routing check (incl. v2.8.0 TIDE1..3 & SWARM) */
+    CHECK(FL_MOD_SRC_COUNT == 39u);
     CHECK(FL_MOD_DST_COUNT == 64u);
     {
         fl_smat_t sm;

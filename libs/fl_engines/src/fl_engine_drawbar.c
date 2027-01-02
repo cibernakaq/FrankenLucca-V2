@@ -2,6 +2,7 @@
 /* Engine 31: DRAWBAR-R — 9-drawbar tonewheel organ + stereo rotary speaker. */
 
 #include "fl_v2/fl_engines.h"
+#include "fl_v2/fl_deep_parity.h"
 
 #include <math.h>
 #include <string.h>
@@ -108,14 +109,27 @@ static void drb_render(void *state, const void *shared,
     float click_coef = expf(-1.0f / (0.0045f * (float)sr));
     float perc_coef = expf(-1.0f / (0.095f * (float)sr));
     float drive = 1.0f + 2.4f * m4;
+    const fl_b3_bars_cfg_t *b3 = (ctx->deep_parity != NULL && ctx->deep_parity->b3.custom_en != 0u)
+        ? &ctx->deep_parity->b3 : NULL;
+    float leslie_depth = m6;
+    float cv_amt = 0.0f;
     uint32_t k, i;
     (void)shared;
+
+    if (b3 != NULL) {
+        if (b3->leslie_mic == 1u) { leslie_depth = m6 * 1.25f; }      /* CLOSE */
+        else if (b3->leslie_mic == 3u) { leslie_depth = m6 * 0.55f; } /* FAR */
+        if (b3->cv_mode >= 2u) {
+            cv_amt = 0.002f * (float)(b3->cv_mode - 1u);
+        }
+    }
 
     for (k = 0u; k < FL_DRB_BARS; ++k) {
         float fk = fc * k_ratios[k];
         float tilt = (k >= 3u) ? (0.35f + 0.85f * m1) : 1.0f;
+        float bar_lvl = (b3 != NULL) ? ((float)b3->bars[k] * (1.0f / 8.0f)) : k_regs[reg][k];
         dt[k] = fk / (float)sr;
-        amp[k] = (fk < max_f) ? (k_regs[reg][k] * tilt) : 0.0f;
+        amp[k] = (fk < max_f) ? (bar_lvl * tilt) : 0.0f;
         norm += amp[k];
     }
     norm = (norm > 1e-4f) ? (1.0f / norm) : 1.0f;
@@ -124,15 +138,16 @@ static void drb_render(void *state, const void *shared,
         float s = 0.0f;
         float rs = sinf(FL_DRB_TAU * v->rot_phase);
         float rc = cosf(FL_DRB_TAU * v->rot_phase);
-        float dl_samps = 42.0f + 26.0f * m6 * rs;
-        float dr_samps = 42.0f - 26.0f * m6 * rs;
+        float cv_mul = 1.0f + cv_amt * rs;
+        float dl_samps = 42.0f + 26.0f * leslie_depth * rs;
+        float dr_samps = 42.0f - 26.0f * leslie_depth * rs;
         float sl, sr_sig;
 
         for (k = 0u; k < FL_DRB_BARS; ++k) {
             if (amp[k] > 1e-4f) {
                 s += amp[k] * sinf(FL_DRB_TAU * v->phase[k]);
             }
-            v->phase[k] += dt[k];
+            v->phase[k] += dt[k] * cv_mul;
             if (v->phase[k] >= 1.0f) { v->phase[k] -= 1.0f; }
         }
         s *= norm;
@@ -143,8 +158,8 @@ static void drb_render(void *state, const void *shared,
         v->delay_l[v->dpos] = s;
         v->delay_r[v->dpos] = s;
 
-        sl = drb_read_delay(v->delay_l, v->dpos, dl_samps) * (0.85f + 0.15f * m6 * rc);
-        sr_sig = drb_read_delay(v->delay_r, v->dpos, dr_samps) * (0.85f - 0.15f * m6 * rc);
+        sl = drb_read_delay(v->delay_l, v->dpos, dl_samps) * (0.85f + 0.15f * leslie_depth * rc);
+        sr_sig = drb_read_delay(v->delay_r, v->dpos, dr_samps) * (0.85f - 0.15f * leslie_depth * rc);
         sr_sig = sl * (1.0f - m7) + sr_sig * m7;
 
         out_l[i] = isfinite(sl) ? (sl * 0.72f) : 0.0f;

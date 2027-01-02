@@ -10,10 +10,12 @@
 #include <stdint.h>
 
 #include "fl_v2/fl_auto_lane.h"
+#include "fl_v2/fl_deep_parity.h"
 #include "fl_v2/fl_engine.h"
 #include "fl_v2/fl_env.h"
 #include "fl_v2/fl_flav_lock.h"
 #include "fl_v2/fl_lfo.h"
+#include "fl_v2/fl_organic_mod.h"
 #include "fl_v2/fl_params.h"
 #include "fl_v2/fl_play_artic.h"
 #include "fl_v2/fl_slope_gen.h"
@@ -117,6 +119,8 @@ typedef struct fl_track_cfg {
     uint8_t  rsv_m[3];
     fl_play_artic_cfg_t play_artic;
     fl_flav_lock_table_t flav_lock;
+    fl_deep_parity_state_t deep_parity;
+    fl_organic_mod_t       organic_mod;
     FL_ATOMIC(uint32_t) preset_trim_bits;
 } fl_track_cfg_t;
 

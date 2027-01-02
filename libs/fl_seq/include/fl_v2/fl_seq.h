@@ -8,8 +8,13 @@
 #include <stdint.h>
 
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_scene_matrix.h"
 #include "fl_v2/fl_seq_kernels.h"
 #include "fl_v2/fl_tlv.h"
+
+struct fl_architect;
+struct fl_gen_live_state;
+struct fl_gen_vis_snapshot;
 
 #ifdef __cplusplus
 extern "C" {
@@ -134,6 +139,14 @@ typedef struct fl_seq {
     fl_seq_pending_off_t     pending_offs[FL_SEQ_MAX_PENDING_OFFS];
     fl_seq_pending_ratchet_t pending_ratchets[FL_SEQ_MAX_PENDING_RATCH];
     fl_seq_pending_micro_t   pending_micro[FL_SEQ_MAX_PENDING_OFFS];
+    /* v2.8.0: FL-ARCHITECT, GEN LAB PRO live stream engines & 8x8 Scene Matrix */
+    struct fl_architect     *architect;
+    struct fl_gen_live_state *gen_live;
+    uint8_t                  gen_algo[FL_SEQ_MAX_TRACKS];
+    uint8_t                  gen_run_mode[FL_SEQ_MAX_TRACKS];
+    float                    gen_chaos[FL_SEQ_MAX_TRACKS];
+    fl_scene_matrix_t        scene_matrix;
+    uint32_t                 bar_step_counter;
 } fl_seq_t;
 
 /** Allocate and initialize a 1024-step x 8-track sequencer instance. [Control thread] */
@@ -207,6 +220,27 @@ void fl_seq_process_block(fl_seq_t *seq, fl_core_t *core, uint32_t frames);
 size_t          fl_seq_save_tlv(const fl_seq_t *seq, uint8_t *buf, size_t capacity);
 /** Decode and validate FLS2 TLV snapshot into `seq`. [Control thread] */
 fl_tlv_status_t fl_seq_load_tlv(fl_seq_t *seq, const uint8_t *buf, size_t len);
+
+/* v2.8.0: FL-ARCHITECT, GEN LAB PRO live engines & 8x8 Scene Matrix (0 = OK, <0 = error). */
+int fl_seq_architect_generate(fl_seq_t *seq, uint32_t style_id, uint8_t meter_mode,
+                              uint8_t duration_bars, uint32_t seed);
+int fl_seq_architect_swap(fl_seq_t *seq);
+int fl_seq_architect_commit(fl_seq_t *seq, uint32_t track, uint32_t bars);
+int fl_seq_architect_undo(fl_seq_t *seq, uint32_t track);
+int fl_seq_architect_get_state(const fl_seq_t *seq, struct fl_architect *out);
+int fl_seq_gen_pro_set(fl_seq_t *seq, uint32_t track, uint32_t algo_id,
+                       uint8_t run_mode, float chaos);
+int fl_seq_gen_pro_get(const fl_seq_t *seq, uint32_t track, uint32_t *out_algo_id,
+                       uint8_t *out_run_mode, float *out_chaos);
+int fl_seq_gen_pro_get_vis(const fl_seq_t *seq, uint32_t track,
+                           struct fl_gen_vis_snapshot *out);
+int fl_seq_scene_matrix_get(const fl_seq_t *seq, fl_scene_matrix_t *out);
+int fl_seq_scene_matrix_set_clip(fl_seq_t *seq, uint32_t row, uint32_t col,
+                                 uint8_t populated, uint8_t mute_mask,
+                                 uint8_t bars, uint8_t follow_action, uint32_t seed);
+int fl_seq_scene_matrix_launch_cell(fl_seq_t *seq, uint32_t row, uint32_t col);
+/** Queue the next populated clip in track `row` (`0..7`), or col 0 if none populated. */
+int fl_seq_scene_matrix_launch_row(fl_seq_t *seq, uint32_t row);
 
 #ifdef __cplusplus
 }

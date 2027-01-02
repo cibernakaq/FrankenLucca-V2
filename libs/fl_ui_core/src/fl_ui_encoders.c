@@ -120,6 +120,10 @@ void fl_ui_get_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
     fl_core_get_mod_telemetry(core, at, mods);
     *out_mod_off = 0.0f;
 
+    if (fl_ui_v28_knob_info(ui, core, i, out_lbl, lbl_cap, out_val, val_cap, out_norm01, out_mod_off)) {
+        return;
+    }
+
     /* Special live readouts for Draw-EQ 16B & Save Mutate */
     if (ui->active_group == FL_UI_GRP_FLT && ui->subpage[FL_UI_GRP_FLT] == 3u) {
         float gdb = fl_core_get_draweq_band(core, at, i);
@@ -154,6 +158,7 @@ void fl_ui_knob_drag(fl_ui_t *ui, fl_core_t *core, uint32_t idx, float norm01)
 {
     uint32_t at = fl_core_get_active_track(core);
     float n = fl_ui_clampf(norm01, 0.0f, 1.0f);
+    if (fl_ui_v28_knob_set(ui, core, NULL, idx & 7u, n)) { return; }
     if (ui->active_group == FL_UI_GRP_FLT && ui->subpage[FL_UI_GRP_FLT] == 3u) {
         fl_core_set_draweq_band(core, at, idx & 7u, n * 24.0f - 12.0f);
         return;
@@ -183,7 +188,14 @@ void fl_ui_encoder_apply(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
         if (fl_ui_livegen_handle_encoder(ui, core, seq, enc_idx, detents, fine_mode)) { return; }
     }
     if (enc_idx < 8u) {
+        char dummy_l[24], dummy_v[24];
+        float cur_n = 0.0f, cur_m = 0.0f;
         uint32_t at = fl_core_get_active_track(core);
+        if (fl_ui_v28_knob_info(ui, core, enc_idx, dummy_l, sizeof(dummy_l),
+                                dummy_v, sizeof(dummy_v), &cur_n, &cur_m)) {
+            float nn = fl_ui_clampf(cur_n + (float)detents * 0.05f * fine, 0.0f, 1.0f);
+            if (fl_ui_v28_knob_set(ui, core, seq, enc_idx, nn)) { return; }
+        }
         if (ui->active_group == FL_UI_GRP_FLT && ui->subpage[FL_UI_GRP_FLT] == 3u) {
             float g = fl_core_get_draweq_band(core, at, enc_idx) + (float)detents * 1.0f * fine;
             fl_core_set_draweq_band(core, at, enc_idx, g);

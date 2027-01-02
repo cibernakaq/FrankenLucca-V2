@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Clean-room portable 16:10 (960x600) Core Display engine — v2.3.0 11 Groups x 52 Pages. */
+/* Clean-room portable 16:10 (960x600) Core Display engine — v2.8.0 11 Groups x 106 Fixed (+6 ctx = 112) Pages. */
 
 #include "fl_ui_internal.h"
 #include "fl_v2/fl_engines.h"
@@ -16,22 +16,27 @@ static const char *const k_grp_names[FL_UI_GRP_COUNT] = {
 };
 
 static const uint8_t k_grp_counts[FL_UI_GRP_COUNT] = {
-    7u, 10u, 6u, 6u, 8u, 10u, 6u, 6u, 16u, 8u, 7u /* Sum = 90 fixed (+6 ctx = 96) */
+    7u, 14u, 6u, 7u, 10u, 11u, 6u, 6u, 21u, 8u, 10u /* Sum = 106 fixed (+6 ctx = 112) */
 };
 
-static const char *const k_grp_titles[FL_UI_GRP_COUNT][16] = {
+static const char *const k_grp_titles[FL_UI_GRP_COUNT][24] = {
     { "HOME", "MIXER", "PARTS", "PARTS 2", "CLOCK", "MACROS", "PERF" },
-    { "OSC", "ENG DEEP", "DUAL A/B", "VOICE", "DNA", "UNISON", "ARTIC", "ENG CTX", "PITCH", "NOIS/SUB" },
+    { "OSC", "ENG DEEP", "DUAL A/B", "VOICE", "DNA", "UNISON", "ARTIC", "ENG CTX", "PITCH", "NOIS/SUB",
+      "WSEQ 4L", "SLICE 32", "LABYRNTH", "B3/SUBH" },
     { "ZDF 1", "TWIN 2", "FLT FM", "DRAW-EQ", "DRV/SAT", "KEYTRK" },
-    { "AMP ENV", "ENV 3", "MSEG-16", "SLOPE", "MOD ENV", "ENV ROUT" },
-    { "LFO 1-2", "CHAOS", "MOTION", "SMAT 40", "MONITOR", "LFO 3", "SMAT VIA", "CORDS 32" },
-    { "INS 1-3", "SENDS", "VOCODER", "HOLD FX", "DISPR", "MASTER", "INS 1", "INS 2", "INS 3", "914/MBS" },
+    { "AMP ENV", "ENV 3", "MSEG-16", "SLOPE", "MOD ENV", "ENV ROUT", "VEC ENV" },
+    { "LFO 1-2", "CHAOS", "MOTION", "SMAT 40", "MONITOR", "LFO 3", "SMAT VIA", "CORDS 32",
+      "TIDE 1-3", "SWARM 8" },
+    { "INS 1-3", "SENDS", "VOCODER", "HOLD FX", "DISPR", "MASTER", "INS 1", "INS 2", "INS 3", "914/MBS",
+      "RTNEURAL" },
     { "SCALES", "TUNING", "CHORD", "HARMONY", "FLAV LCK", "KEY/VEL" },
     { "MAIN 30", "EUCLID", "CHORD", "ARP>SEQ", "STRUM/HM", "ENTROPY" },
     { "STEP 16", "PIANOROL", "DETAIL", "PAT/LEN", "AKSAK/SW", "MOD/SPIC", "CANON 4H", "CHORD CN",
-      "GENLAB 1", "GENLAB 2", "GEN EDIT", "LIVEGEN", "WORK/FRM", "SCENE4x4", "UTIL/CAP", "MIDI/AUT" },
+      "GENLAB 1", "GENLAB 2", "GEN EDIT", "LIVEGEN", "WORK/FRM", "SCENE8x8", "UTIL/CAP", "MIDI/AUT",
+      "GENLAB 3", "GENLAB 4", "ARCHITCT", "LABY SEQ", "GEN LIVE" },
     { "PRESETS", "FIND", "72 PHR", "PROJECT", "MUTATE", "WAYPNTS", "SNAP Q14", "EXPORT" },
-    { "DISPLAY", "MIDI", "CC LRN", "ASSETS", "AUDIO/IO", "CTRL ALL", "DIAG" }
+    { "DISPLAY", "MIDI", "CC LRN", "ASSETS", "AUDIO/IO", "CTRL ALL", "DIAG",
+      "SYNTHDSL", "AUDIO/WT", "BENCH QC" }
 };
 
 /* Legacy 9-page to 11-group mapping */
@@ -170,6 +175,17 @@ fl_ui_t *fl_ui_create(void)
         ui->vis_style = FL_UI_VIS_STYLE_MODERN;
         ui->pr_base_note = 48u;
         ui->selected_phrase = -1;
+        ui->v28_arch_bars = 16u;
+        ui->v28_arch_speac = 1u;
+        ui->v28_arch_seed = 0x2800A5A5u;
+        ui->v28_lab_bits = 8u;
+        ui->v28_lab_reg_a = 0xA593u;
+        ui->v28_lab_reg_b = 0x3C6Fu;
+        ui->v28_lab_corrupt = 0.15f;
+        ui->v28_gen_chaos = 0.30f;
+        ui->v28_tide_rates[0] = 0.25f;
+        ui->v28_tide_rates[1] = 0.41f;
+        ui->v28_tide_rates[2] = 0.67f;
     }
     return ui;
 }
@@ -402,21 +418,30 @@ static void draw_param_strip(fl_ui_t *ui, const fl_core_t *core,
     }
     cnt = fl_ui_group_page_count(ui->active_group);
     cur = ui->subpage[ui->active_group];
-    for (i = 0u; i < cnt && i < 6u; ++i) {
-        uint32_t cols = (cnt <= 3u) ? cnt : 3u;
-        uint32_t r = (cnt <= 3u) ? 0u : (i / 3u);
-        uint32_t cc = (cnt <= 3u) ? i : (i % 3u);
-        float pw = (264.0f - (float)(cols - 1u) * 4.0f) / (float)cols;
-        float ph = (cnt <= 3u) ? 36.0f : 20.0f;
-        float px = 678.0f + (float)cc * (pw + 4.0f);
-        float py = (cnt <= 3u) ? 86.0f : (82.0f + (float)r * 22.0f);
-        int act = (i == cur);
-        fl_ui_emit_rect(l, px, py, pw, ph, 4.0f, act ? c->accent : c->card_alt);
-        if (!act) { fl_ui_emit_outline(l, px, py, pw, ph, 4.0f, 0.8f, c->border); }
-        fl_ui_emit_text(l, px + pw * 0.5f, py + (cnt <= 3u ? 13.0f : 5.5f),
-                        (cnt <= 3u) ? 9.0f : 7.6f, FL_UI_ALIGN_CENTER,
-                        act ? c->bg : c->text_dim, fl_ui_page_title(ui->active_group, i));
-        fl_ui_add_hit(ui, px, py, pw, ph, FL_HIT_SUBPAGE, (uint16_t)i, 0u);
+    {
+        uint32_t win = (cnt < 6u) ? cnt : 6u;
+        uint32_t start = 0u;
+        if (cnt > 6u && cur >= 3u) {
+            start = cur - 2u;
+            if (start + win > cnt) { start = cnt - win; }
+        }
+        for (i = 0u; i < win; ++i) {
+            uint32_t p = start + i;
+            uint32_t cols = (win <= 3u) ? win : 3u;
+            uint32_t r = (win <= 3u) ? 0u : (i / 3u);
+            uint32_t cc = (win <= 3u) ? i : (i % 3u);
+            float pw = (264.0f - (float)(cols - 1u) * 4.0f) / (float)cols;
+            float ph = (win <= 3u) ? 36.0f : 20.0f;
+            float px = 678.0f + (float)cc * (pw + 4.0f);
+            float py = (win <= 3u) ? 86.0f : (82.0f + (float)r * 22.0f);
+            int act = (p == cur);
+            fl_ui_emit_rect(l, px, py, pw, ph, 4.0f, act ? c->accent : c->card_alt);
+            if (!act) { fl_ui_emit_outline(l, px, py, pw, ph, 4.0f, 0.8f, c->border); }
+            fl_ui_emit_text(l, px + pw * 0.5f, py + (win <= 3u ? 13.0f : 5.5f),
+                            (win <= 3u) ? 9.0f : 7.6f, FL_UI_ALIGN_CENTER,
+                            act ? c->bg : c->text_dim, fl_ui_page_title(ui->active_group, p));
+            fl_ui_add_hit(ui, px, py, pw, ph, FL_HIT_SUBPAGE, (uint16_t)p, 0u);
+        }
     }
 }
 
@@ -469,8 +494,8 @@ void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     draw_param_strip(ui, core, c, out_list);
 
     if (ui->nav_map_open != 0u) {
-        fl_ui_render_nav_map(ui, core, c, out_list);
-    } else {
+        fl_ui_v28_render_nav_map(ui, core, c, out_list);
+    } else if (!fl_ui_v28_try_render(ui, core, seq, c, out_list)) {
         switch (ui->active_group) {
         case FL_UI_GRP_HOME: fl_ui_grp_home_render(ui, core, seq, c, out_list); break;
         case FL_UI_GRP_EDIT: fl_ui_grp_edit_render(ui, core, seq, c, out_list); break;
@@ -654,6 +679,7 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             if (fl_ui_seq_pianoroll_hit(ui, core, seq, h)) { return 1; }
             if (fl_ui_seq_pro_hit(ui, core, seq, h)) { return 1; }
             if (fl_ui_parity_ext_hit(ui, core, seq, h)) { return 1; }
+            if (fl_ui_v28_hit(ui, core, seq, h, x, y)) { return 1; }
             break;
         }
     }

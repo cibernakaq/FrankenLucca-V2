@@ -6,6 +6,7 @@
  * bandlimited waveforms, equal-power cosine/sine crossfade & deterministic DICE. */
 
 #include "fl_v2/fl_engines.h"
+#include "fl_v2/fl_deep_parity.h"
 
 #include <math.h>
 #include <string.h>
@@ -189,17 +190,41 @@ static void wseq_render(void *state, const void *shared, const fl_engine_render_
     uint32_t len_p = (n_steps > 5u) ? (n_steps - 2u) : n_steps;
     uint32_t len_s = (n_steps > 4u) ? ((n_steps / 2u) + 2u) : n_steps;
     uint32_t len_g = (n_steps > 6u) ? (n_steps - 3u) : n_steps;
+    const fl_wseq_user_cfg_t *uw = NULL;
+    uint32_t dir_w = dir_mode, dir_t = dir_mode, dir_p = dir_mode, dir_s = dir_mode, dir_g = dir_mode;
     uint32_t i;
     (void)shared;
 
     if (bank > 3u) { bank = 3u; }
     if (n_steps > FL_WSEQ_MAX_STEP) { n_steps = FL_WSEQ_MAX_STEP; }
+    if (ctx->deep_parity != NULL) {
+        static const float k_sync_mul[8] = { 1.0f, 4.0f, 2.0f, 1.5f, 1.0f, 0.75f, 0.5f, 0.25f };
+        uint32_t slot = ctx->deep_parity->wseq_active_slot % FL_DEEP_WSEQ_SLOTS;
+        uw = &ctx->deep_parity->wseq[slot];
+        rate_hz *= k_sync_mul[uw->sync_div & 7u];
+        len_w = (uw->wave.length >= 1u && uw->wave.length <= FL_DEEP_WSEQ_STEPS) ? uw->wave.length : n_steps;
+        len_t = (uw->timing.length >= 1u && uw->timing.length <= FL_DEEP_WSEQ_STEPS) ? uw->timing.length : n_steps;
+        len_p = (uw->pitch.length >= 1u && uw->pitch.length <= FL_DEEP_WSEQ_STEPS) ? uw->pitch.length : n_steps;
+        len_s = (uw->shape.length >= 1u && uw->shape.length <= FL_DEEP_WSEQ_STEPS) ? uw->shape.length : n_steps;
+        len_g = (uw->prob.length >= 1u && uw->prob.length <= FL_DEEP_WSEQ_STEPS) ? uw->prob.length : n_steps;
+        dir_w = uw->wave.dir & 3u;
+        dir_t = uw->timing.dir & 3u;
+        dir_p = uw->pitch.dir & 3u;
+        dir_s = uw->shape.dir & 3u;
+        dir_g = uw->prob.dir & 3u;
+    }
 
     for (i = 0u; i < frames; ++i) {
         float dur = (v->cur_dur_mul > 0.25f) ? v->cur_dur_mul : 1.0f;
         float step_inc = (rate_hz / dur) / fs;
-        float semi_a = (float)k_usr_semi[bank][v->lane_pitch.step & 15u] * pitch_amt;
-        float semi_b = (float)k_usr_semi[bank][(v->lane_pitch.step + 1u) % len_p] * pitch_amt;
+        uint32_t pi_a = v->lane_pitch.step % len_p;
+        uint32_t pi_b = (v->lane_pitch.step + 1u) % len_p;
+        float semi_a = (uw != NULL)
+            ? (((float)uw->pitch.val[pi_a & 15u] - 24.0f) * pitch_amt)
+            : ((float)k_usr_semi[bank][v->lane_pitch.step & 15u] * pitch_amt);
+        float semi_b = (uw != NULL)
+            ? (((float)uw->pitch.val[pi_b & 15u] - 24.0f) * pitch_amt)
+            : ((float)k_usr_semi[bank][pi_b & 15u] * pitch_amt);
         float fa = f0 * powf(2.0f, semi_a / 12.0f);
         float fb = f0 * powf(2.0f, semi_b / 12.0f);
         float dta = fa / fs;
@@ -207,6 +232,11 @@ static void wseq_render(void *state, const void *shared, const fl_engine_render_
         float pos = v->step_pos;
         float fade_start = 1.0f - (0.05f + 0.90f * xfade);
         float u = (pos > fade_start) ? ((pos - fade_start) / (1.0f - fade_start)) : 0.0f;
+        uint32_t wi_a = v->lane_wave.step % len_w;
+        uint32_t wi_b = (v->lane_wave.step + 1u) % len_w;
+        uint32_t widx_a = (uw != NULL) ? uw->wave.val[wi_a & 15u] : k_usr_wave[bank][v->lane_wave.step & 15u];
+        uint32_t widx_b = (uw != NULL) ? uw->wave.val[wi_b & 15u] : k_usr_wave[bank][wi_b & 15u];
+        uint32_t sh_idx = (uw != NULL) ? uw->shape.val[v->lane_shape.step & 15u] : k_usr_shape[bank][v->lane_shape.step & 15u];
         float ga, gb, wa, wb, shape_g, gate_g, s, side, yl, yr;
 
         if (u < 0.0f) { u = 0.0f; }
@@ -216,9 +246,9 @@ static void wseq_render(void *state, const void *shared, const fl_engine_render_
         if (dta > 0.44f) { dta = 0.44f; }
         if (dtb > 0.44f) { dtb = 0.44f; }
 
-        wa = wseq_wave(k_usr_wave[bank][v->lane_wave.step & 15u], v->ph_a, timbre);
-        wb = wseq_wave(k_usr_wave[bank][(v->lane_wave.step + 1u) % len_w], v->ph_b, timbre);
-        shape_g = wseq_shape_amp(k_usr_shape[bank][v->lane_shape.step & 15u], pos);
+        wa = wseq_wave(widx_a, v->ph_a, timbre);
+        wb = wseq_wave(widx_b, v->ph_b, timbre);
+        shape_g = wseq_shape_amp(sh_idx, pos);
         gate_g = v->cur_gate ? 1.0f : 0.12f;
 
         s = (ga * wa + gb * wb) * shape_g * gate_g;
@@ -239,13 +269,17 @@ static void wseq_render(void *state, const void *shared, const fl_engine_render_
         if (v->step_pos >= 1.0f) {
             uint8_t prob;
             v->step_pos -= floorf(v->step_pos);
-            (void)wseq_advance_lane(&v->lane_wave, len_w, dir_mode, &v->rng);
-            (void)wseq_advance_lane(&v->lane_time, len_t, dir_mode, &v->rng);
-            (void)wseq_advance_lane(&v->lane_pitch, len_p, dir_mode, &v->rng);
-            (void)wseq_advance_lane(&v->lane_shape, len_s, dir_mode, &v->rng);
-            (void)wseq_advance_lane(&v->lane_prob, len_g, dir_mode, &v->rng);
-            v->cur_dur_mul = k_usr_dur[bank][v->lane_time.step & 15u];
-            prob = k_usr_prob[bank][v->lane_prob.step & 15u];
+            (void)wseq_advance_lane(&v->lane_wave, len_w, dir_w, &v->rng);
+            (void)wseq_advance_lane(&v->lane_time, len_t, dir_t, &v->rng);
+            (void)wseq_advance_lane(&v->lane_pitch, len_p, dir_p, &v->rng);
+            (void)wseq_advance_lane(&v->lane_shape, len_s, dir_s, &v->rng);
+            (void)wseq_advance_lane(&v->lane_prob, len_g, dir_g, &v->rng);
+            v->cur_dur_mul = (uw != NULL)
+                ? (0.25f * (float)(uw->timing.val[v->lane_time.step & 15u] ? uw->timing.val[v->lane_time.step & 15u] : 4u))
+                : k_usr_dur[bank][v->lane_time.step & 15u];
+            prob = (uw != NULL)
+                ? uw->prob.val[v->lane_prob.step & 15u]
+                : k_usr_prob[bank][v->lane_prob.step & 15u];
             v->cur_gate = ((wseq_rng(&v->rng) % 100u) < prob) ? 1u : 0u;
         }
     }

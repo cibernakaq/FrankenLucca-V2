@@ -6,9 +6,11 @@
 #include <stdint.h>
 
 #include "fl_v2/fl_arp.h"
+#include "fl_v2/fl_deep_parity.h"
 #include "fl_v2/fl_engine.h"
 #include "fl_v2/fl_fx.h"
 #include "fl_v2/fl_hal.h"
+#include "fl_v2/fl_organic_mod.h"
 #include "fl_v2/fl_params.h"
 #include "fl_v2/fl_play_artic.h"
 #include "fl_v2/fl_smat.h"
@@ -472,6 +474,27 @@ float fl_core_get_track_preset_trim(const fl_core_t *core, uint32_t track_idx);
 void  fl_core_control_all_capture(fl_core_t *core);
 void  fl_core_control_all_apply_offset(fl_core_t *core, fl_param_id_t id, float delta_norm);
 void  fl_core_control_all_restore(fl_core_t *core);
+
+/* v2.8.0: Deep Engine Parity, Organic Mod (TIDE/SWARM), Labyrinth UI shadow, SYNTH-DSL VM.
+ * All v2.8.0 functions return 0 on success, negative on error. */
+int fl_core_get_deep_parity(const fl_core_t *core, uint32_t track, fl_deep_parity_state_t *out);
+int fl_core_set_deep_parity(fl_core_t *core, uint32_t track, const fl_deep_parity_state_t *in);
+int fl_core_set_wseq_lane_step(fl_core_t *core, uint32_t track, uint32_t slot,
+                               uint32_t lane, uint32_t step, uint8_t val);
+int fl_core_set_wseq_meta(fl_core_t *core, uint32_t track, uint32_t active_slot,
+                          uint8_t dir, uint8_t sync_div);
+int fl_core_set_slice_pro(fl_core_t *core, uint32_t track, uint8_t active_slices,
+                          uint8_t time_lock, uint8_t lazy_chop);
+int fl_core_set_labyrinth_cfg(fl_core_t *core, uint32_t track,
+                              uint16_t reg_a, uint16_t reg_b,
+                              uint8_t bits_a, uint8_t bits_b,
+                              uint8_t chained, uint8_t freeze, float corrupt);
+int fl_core_get_organic_mod(const fl_core_t *core, uint32_t track, fl_organic_mod_t *out);
+int fl_core_set_organic_mod_rates(fl_core_t *core, uint32_t track, float r0, float r1, float r2);
+int fl_core_eval_synth_dsl(fl_core_t *core, uint32_t track, const char *script,
+                           char *err_buf, size_t err_cap);
+int fl_core_get_synth_dsl_status(const fl_core_t *core, uint32_t track,
+                                 uint32_t *out_nodes, char *out_last_script, size_t cap);
 
 #ifdef __cplusplus
 }

@@ -22,19 +22,19 @@ extern "C" {
 #define FL_UI_MAX_PTS      3072u
 #define FL_UI_STR_POOL_CAP 12288u
 
-/* Canonical v2.4.0 11-Group x 53-Page Signal-Flow Hierarchy. */
+/* Canonical v2.8.0 11-Group x 106-Fixed (+6 ctx = 112)-Page Signal-Flow Hierarchy. */
 typedef enum fl_ui_group {
-    FL_UI_GRP_HOME  = 0,  /* 5 pages: HOME, MIXER, PARTS, PARTS 2, CLOCK */
-    FL_UI_GRP_EDIT  = 1,  /* 5 pages: OSC, ENG DEEP, DUAL A/B, VOICE/MPE, GENO-DNA */
-    FL_UI_GRP_FLT   = 2,  /* 4 pages: ZDF 1, TWIN FLT 2, FLT FM/ENV, DRAW-EQ 16B */
-    FL_UI_GRP_ENV   = 3,  /* 4 pages: AMP ENV, MOD/ENV3, MSEG-16, SLOPE */
-    FL_UI_GRP_LFO   = 4,  /* 5 pages: LFO 1-2, LFO3/CHAOS, MOTION 16, SMAT 40, MONITOR */
-    FL_UI_GRP_FX    = 5,  /* 6 pages: INS 1-3, SENDS, VOCODER, HOLD=FX16, DISPR/DYNEQ, MASTER */
-    FL_UI_GRP_SCL   = 6,  /* 3 pages: SCALES/LOCK, MICROTUNING, CHORD/KEY */
-    FL_UI_GRP_ARP   = 7,  /* 4 pages: ARP MAIN, EUCLID, CHORD MEM, ARP->SEQ */
-    FL_UI_GRP_SEQ   = 8,  /* 6 pages: STEP 1024, DETAIL/PLOCK, GEN LAB, LIVE GEN, WORK/FORM, AUTO/SMF */
-    FL_UI_GRP_SAVE  = 9,  /* 6 pages: PRESETS, FIND, 72 PHRASES, PROJECTS, MUTATE, WAYPNTS */
-    FL_UI_GRP_SYS   = 10, /* 5 pages: DISPLAY, MIDI/CLK, CC LEARN, ASSETS, DIAG/BENCH */
+    FL_UI_GRP_HOME  = 0,  /* 7 pages: HOME, MIXER, PARTS, PARTS 2, CLOCK, MACROS, PERF */
+    FL_UI_GRP_EDIT  = 1,  /* 14 pages: OSC..NOIS/SUB, WSEQ 4L, SLICE 32, LABYRNTH, B3/SUBH */
+    FL_UI_GRP_FLT   = 2,  /* 6 pages: ZDF 1, TWIN 2, FLT FM, DRAW-EQ, DRV/SAT, KEYTRK */
+    FL_UI_GRP_ENV   = 3,  /* 7 pages: AMP ENV, ENV 3, MSEG-16, SLOPE, MOD ENV, ENV ROUT, VEC ENV */
+    FL_UI_GRP_LFO   = 4,  /* 10 pages: LFO 1-2, CHAOS, MOTION, SMAT 40, MONITOR, LFO 3, SMAT VIA, CORDS 32, TIDE 1-3, SWARM 8 */
+    FL_UI_GRP_FX    = 5,  /* 11 pages: INS 1-3, SENDS, VOCODER, HOLD FX, DISPR, MASTER, INS 1..3, 914/MBS, RTNEURAL */
+    FL_UI_GRP_SCL   = 6,  /* 6 pages: SCALES, TUNING, CHORD, HARMONY, FLAV LCK, KEY/VEL */
+    FL_UI_GRP_ARP   = 7,  /* 6 pages: MAIN 30, EUCLID, CHORD, ARP>SEQ, STRUM/HM, ENTROPY */
+    FL_UI_GRP_SEQ   = 8,  /* 21 pages: STEP 16..MIDI/AUT (SCENE8x8), GENLAB 3, GENLAB 4, ARCHITCT, LABY SEQ, GEN LIVE */
+    FL_UI_GRP_SAVE  = 9,  /* 8 pages: PRESETS, FIND, 72 PHR, PROJECT, MUTATE, WAYPNTS, SNAP Q14, EXPORT */
+    FL_UI_GRP_SYS   = 10, /* 10 pages: DISPLAY..DIAG, SYNTHDSL, AUDIO/WT, BENCH QC */
     FL_UI_GRP_COUNT = 11
 } fl_ui_group_t;
 
@@ -153,7 +153,7 @@ fl_ui_t         *fl_ui_create(void);
 /** Destroy an instance created by `fl_ui_destroy` (`NULL` safe). [Control thread] */
 void             fl_ui_destroy(fl_ui_t *ui);
 
-/* v2.3.0 11-Group x 52-Page navigation API (with repeated-press cycling & per-group memory). */
+/* v2.8.0 11-Group x 106-Fixed (+6 ctx = 112)-Page navigation API (with repeated-press cycling & per-group memory). */
 void             fl_ui_press_group_key(fl_ui_t *ui, fl_ui_group_t grp);
 void             fl_ui_set_group_page(fl_ui_t *ui, fl_ui_group_t grp, uint32_t sub);
 fl_ui_group_t    fl_ui_get_group(const fl_ui_t *ui);

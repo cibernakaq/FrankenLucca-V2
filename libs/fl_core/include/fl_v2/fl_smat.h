@@ -65,7 +65,11 @@ typedef enum fl_mod_src {
     FL_MOD_SRC_VOICE_ID     = 32,
     FL_MOD_SRC_MOTION_3     = 33,
     FL_MOD_SRC_MOTION_4     = 34,
-    FL_MOD_SRC_COUNT        = 35
+    FL_MOD_SRC_TIDE1        = 35,
+    FL_MOD_SRC_TIDE2        = 36,
+    FL_MOD_SRC_TIDE3        = 37,
+    FL_MOD_SRC_SWARM        = 38,
+    FL_MOD_SRC_COUNT        = 39
 } fl_mod_src_t;
 
 typedef enum fl_mod_dst {

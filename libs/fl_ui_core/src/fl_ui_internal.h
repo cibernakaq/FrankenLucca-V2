@@ -114,7 +114,9 @@ typedef enum fl_ui_hit_kind {
     FL_HIT_ARTIC_FLAG  = 87,
     FL_HIT_SEQPRO_ACT  = 88,
     FL_HIT_SCENE_CELL  = 89,
-    FL_HIT_PARITY_ACT  = 90
+    FL_HIT_PARITY_ACT  = 90,
+    FL_HIT_V28_ACT     = 91,
+    FL_HIT_SCENE_ROW   = 92
 } fl_ui_hit_kind_t;
 
 typedef struct fl_ui_hit {
@@ -140,6 +142,30 @@ struct fl_ui {
     uint8_t          scene_sel;
     uint8_t          help_tab;
     uint8_t          ui_rsv0;
+    /* v2.8.0 deep parity / architect / labyrinth / synthdsl per-instance UI cursors */
+    uint8_t          v28_wseq_slot;
+    uint8_t          v28_wseq_lane;
+    uint8_t          v28_slice_sel;
+    uint8_t          v28_vec_stage;
+    uint8_t          v28_arch_style;
+    uint8_t          v28_arch_meter;
+    uint8_t          v28_arch_bars;
+    uint8_t          v28_arch_speac;
+    uint8_t          v28_dsl_preset;
+    uint8_t          v28_gen_mode;
+    uint8_t          v28_lab_bits;
+    uint8_t          v28_lab_chain;
+    uint8_t          v28_lab_freeze;
+    uint8_t          v28_scene_sel_row;
+    uint8_t          v28_scene_sel_col;
+    uint8_t          v28_rsv1;
+    uint16_t         v28_lab_reg_a;
+    uint16_t         v28_lab_reg_b;
+    uint32_t         v28_arch_seed;
+    float            v28_lab_corrupt;
+    float            v28_gen_chaos;
+    float            v28_tide_rates[3];
+    char             v28_dsl_err[64];
     uint8_t          gen_algo;
     uint8_t          gen_cat;
     uint8_t          prst_family;
@@ -366,5 +392,18 @@ void fl_ui_parity_ext_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t 
                              fl_ui_group_t grp, uint32_t sub,
                              const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 int  fl_ui_parity_ext_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h);
+
+/* v2.8.0 Deep Parity, Organic Mod, Architect, Labyrinth, SynthDSL & 112-page NAV map */
+int  fl_ui_v28_try_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_v28_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                   const fl_ui_hit_t *h, float x, float y);
+void fl_ui_v28_render_nav_map(fl_ui_t *ui, const fl_core_t *core,
+                              const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_v28_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
+                         char *out_lbl, size_t lbl_cap, char *out_val, size_t val_cap,
+                         float *out_norm01, float *out_mod_off);
+int  fl_ui_v28_knob_set(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                        uint32_t idx, float norm01);
 
 #endif /* FL_V2_UI_INTERNAL_H */

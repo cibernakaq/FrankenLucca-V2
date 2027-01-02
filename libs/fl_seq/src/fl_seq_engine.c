@@ -31,6 +31,11 @@ static void fl_rng_seed(fl_seq_t *seq, uint32_t seed)
 }
 
 extern uint32_t fl_seq_live_advance_step(fl_seq_track_t *tr, uint32_t rand_u32, int *wrapped);
+extern int      fl_seq_v28_alloc(fl_seq_t *seq, uint32_t seed);
+extern void     fl_seq_v28_free(fl_seq_t *seq);
+extern void     fl_seq_v28_reset(fl_seq_t *seq, uint32_t seed);
+extern void     fl_seq_v28_on_bar(fl_seq_t *seq);
+extern int      fl_seq_v28_step_live(fl_seq_t *seq, uint32_t track, uint8_t *out_note, uint8_t *out_vel);
 
 static uint32_t fl_rng_next_u32(fl_seq_t *seq)
 {
@@ -293,12 +298,19 @@ fl_seq_t *fl_seq_create(double sample_rate, uint32_t seed)
         ? sample_rate : 48000.0;
     seq->bpm = 120.0f;
     seq->swing = 0.0f;
+    if (fl_seq_v28_alloc(seq, seed) != 0) {
+        free(seq);
+        return NULL;
+    }
     fl_seq_reset(seq, seed);
     return seq;
 }
 
 void fl_seq_destroy(fl_seq_t *seq)
 {
+    if (seq != NULL) {
+        fl_seq_v28_free(seq);
+    }
     free(seq);
 }
 
@@ -311,6 +323,7 @@ void fl_seq_reset(fl_seq_t *seq, uint32_t seed)
     fl_rng_seed(seq, seed);
     fl_canon_lane_reset(&seq->canon);
     fl_ccond_reset(&seq->chord_cond);
+    fl_seq_v28_reset(seq, seed);
     seq->sample_pos = 0u;
     seq->notes_triggered = 0u;
     memset(seq->pending_offs, 0, sizeof(seq->pending_offs));
@@ -587,12 +600,28 @@ void fl_seq_process_block(fl_seq_t *seq, fl_core_t *core, uint32_t frames)
                         fl_queue_micro(seq, t, step_idx, delayed_at, next_dur);
                     }
                 } else {
-                    fl_fire_step(seq, core, t, tr, st, fire_sample, next_dur);
+                    uint8_t live_note = 0u, live_vel = 0u;
+                    if (!tr->muted && fl_seq_v28_step_live(seq, t, &live_note, &live_vel)) {
+                        uint64_t gate_len = (uint64_t)(next_dur * 0.55);
+                        if (gate_len < 4u) { gate_len = 4u; }
+                        fl_core_note_on_ch(core, tr->midi_channel, live_note, live_vel);
+                        seq->notes_triggered++;
+                        fl_queue_note_off(seq, tr->midi_channel, live_note, fire_sample + gate_len);
+                    } else {
+                        fl_fire_step(seq, core, t, tr, st, fire_sample, next_dur);
+                    }
                 }
 
                 {
                     int wrapped = 0;
                     uint32_t next_step = fl_seq_live_advance_step(tr, fl_rng_next_u32(seq), &wrapped);
+                    if (t == 0u) {
+                        seq->bar_step_counter++;
+                        if (seq->bar_step_counter >= 16u) {
+                            seq->bar_step_counter = 0u;
+                            fl_seq_v28_on_bar(seq);
+                        }
+                    }
                     if (wrapped) {
                         tr->loop_count++;
                         if (t == 0u && seq->chord_cond.enabled) {
