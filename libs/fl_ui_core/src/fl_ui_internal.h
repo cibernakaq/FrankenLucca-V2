@@ -6,7 +6,7 @@
 
 #include "fl_v2/fl_ui_core.h"
 
-#define FL_UI_MAX_HITS 128u
+#define FL_UI_MAX_HITS 192u
 
 typedef struct fl_ui_colors {
     uint32_t bg;
@@ -62,7 +62,44 @@ typedef enum fl_ui_hit_kind {
     FL_HIT_LG_CTL      = 35,
     FL_HIT_SEND_STEP   = 36,
     FL_HIT_LFO_STEP    = 37,
-    FL_HIT_MSEG_PT     = 38
+    FL_HIT_MSEG_PT     = 38,
+    FL_HIT_NAV_TOGGLE  = 39,
+    FL_HIT_NAV_JUMP    = 40,
+    FL_HIT_DRAWEQ_BAND = 41,
+    FL_HIT_DRAWEQ_PRE  = 42,
+    FL_HIT_PARTS_MODE  = 43,
+    FL_HIT_PARTS_SPLIT = 44,
+    FL_HIT_ENG_STEP    = 45,
+    FL_HIT_ENGB_STEP   = 46,
+    FL_HIT_FLT_MODEL   = 47,
+    FL_HIT_SLOPE_CTL   = 48,
+    FL_HIT_MOT_STEP    = 49,
+    FL_HIT_SMAT_CELL   = 50,
+    FL_HIT_PUNCH_PAD   = 51,
+    FL_HIT_FX_TYPE_SET = 52,
+    FL_HIT_SCALE_CTL   = 53,
+    FL_HIT_SEQ_DETAIL  = 54,
+    FL_HIT_AUTO_PT     = 55,
+    FL_HIT_PHRASE_SEL  = 56,
+    FL_HIT_MUT_GRP     = 57,
+    FL_HIT_MUT_GUARD   = 58,
+    FL_HIT_MUT_INT     = 59,
+    FL_HIT_MUT_ACT     = 60,
+    FL_HIT_WP_CORNER   = 61,
+    FL_HIT_WP_XY       = 62,
+    FL_HIT_PRST_TAG    = 63,
+    FL_HIT_PRST_FAV    = 64,
+    FL_HIT_META_LOAD   = 65,
+    FL_HIT_SYS_BENCH   = 66,
+    FL_HIT_WASM_UNLOAD = 67,
+    FL_HIT_CLOCK_CTL   = 68,
+    FL_HIT_SEND_BUS_FX = 69,
+    FL_HIT_ARP_SEQ_CP  = 70,
+    FL_HIT_SEQ_PAGE    = 71,
+    FL_HIT_GEN_CAT     = 72,
+    FL_HIT_GEN_GO      = 73,
+    FL_HIT_LFO_CTL     = 74,
+    FL_HIT_FX_PG       = 75
 } fl_ui_hit_kind_t;
 
 typedef struct fl_ui_hit {
@@ -74,22 +111,38 @@ typedef struct fl_ui_hit {
 } fl_ui_hit_t;
 
 struct fl_ui {
-    fl_ui_page_t     active_page;
+    fl_ui_group_t    active_group;
     fl_ui_palette_t  palette;
     fl_ui_vis_mode_t vis_mode;
+    uint8_t          nav_map_open;
     uint8_t          smat_page;
     uint8_t          fx_slot_sel;
+    uint8_t          fx_browser_page;
     uint8_t          seq_page;
+    uint8_t          seq_sel_step;
     uint8_t          gen_algo;
+    uint8_t          gen_cat;
     uint8_t          prst_family;
+    uint8_t          prst_tag;
+    uint8_t          phrase_genre;
     uint8_t          tuning_preset;
     uint8_t          route_follow;
-    uint8_t          seq_subview;     /* 0 = PAT, 1 = WORK/FORM */
+    uint8_t          seq_subview;     /* legacy compat */
     uint8_t          arr_form_idx;
     uint8_t          show_nav_tabs;   /* default 0 (OFF on hosts w/ hardware buttons) */
+    uint8_t          punch_latch;
+    uint8_t          punch_latch_mask_lo;
+    uint8_t          punch_latch_mask_hi;
+    uint8_t          mot_lane_sel;
+    uint8_t          mseg_sel_node;
+    uint8_t          arp_copy_mult;
     uint8_t          wf_head;
     uint8_t          hist_head;
-    uint8_t          subpage[FL_UI_PAGE_COUNT];
+    uint8_t          subpage[FL_UI_GRP_COUNT];
+    uint8_t          bench_valid;
+    float            bench_p50_us;
+    float            bench_p99_us;
+    float            bench_margin_pct;
     float            ring_env[40];
     float            spec_env[24];
     float            spec_peak[24];
@@ -104,6 +157,7 @@ struct fl_ui {
     uint32_t         active_preset_id;
     uint16_t         active_drag_kind;
     uint16_t         active_drag_arg0;
+    uint16_t         active_drag_arg1;
     float            drag_start_y;
     float            drag_start_val;
     uint32_t         hit_count;
@@ -181,5 +235,64 @@ void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
 void fl_ui_draw_subpage_pills(fl_ui_t *ui, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 int  fl_ui_render_ext_subpage(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                               const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+
+/* Shared helper to draw a clean 936x384 card frame below the telemetry strip. */
+void fl_ui_draw_card(const fl_ui_colors_t *c, fl_ui_cmd_list_t *l,
+                     const char *title, const char *badge);
+
+/* v2.3.0 [NAV] Signal-Flow Overview Map (fl_ui_nav_map.c) */
+void fl_ui_render_nav_map(fl_ui_t *ui, const fl_core_t *core,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+
+/* v2.3.0 Dynamic 8-encoder context mapping (fl_ui_encoders.c) */
+void fl_ui_get_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
+                         char *out_lbl, size_t lbl_cap,
+                         char *out_val, size_t val_cap,
+                         float *out_norm01, float *out_mod_off);
+void fl_ui_encoder_apply(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                         uint32_t enc_idx, int32_t detents, int fine_mode);
+void fl_ui_knob_drag(fl_ui_t *ui, fl_core_t *core, uint32_t idx, float norm01);
+
+/* v2.3.0 Modular 11-Group x 52-Page renderers & hit dispatchers */
+void fl_ui_grp_home_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_grp_edit_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_grp_home_edit_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                             const fl_ui_hit_t *h, float x, float y);
+
+void fl_ui_grp_flt_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_grp_flt_hit(fl_ui_t *ui, fl_core_t *core, const fl_ui_hit_t *h, float x, float y);
+
+void fl_ui_grp_env_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_grp_lfo_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_grp_env_lfo_hit(fl_ui_t *ui, fl_core_t *core, const fl_ui_hit_t *h, float x, float y);
+
+void fl_ui_grp_fx_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                         const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_grp_fx_hit(fl_ui_t *ui, fl_core_t *core, const fl_ui_hit_t *h, float x, float y);
+
+void fl_ui_grp_scl_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_grp_arp_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_grp_scl_arp_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h);
+
+void fl_ui_grp_seq_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_grp_seq_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                       const fl_ui_hit_t *h, float x, float y);
+
+void fl_ui_grp_save_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_grp_save_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                        const fl_ui_hit_t *h, float x, float y);
+
+void fl_ui_grp_sys_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_grp_sys_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h);
 
 #endif /* FL_V2_UI_INTERNAL_H */

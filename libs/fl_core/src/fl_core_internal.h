@@ -55,6 +55,26 @@ typedef struct fl_perf_state {
     uint8_t              rsv[3];
     float                punch_lp[2];
     float                punch_hp[2];
+
+    /* v2.3.0 Core-First UX state (active mutate cfg, scale lock, 16-band Draw-EQ, favorites). */
+    fl_mutate_config_t   active_mutate_cfg;
+    uint8_t              scale_lock_en;
+    uint8_t              scale_lock_root;
+    uint8_t              scale_lock_id;
+    uint8_t              draweq_enabled[FL_MAX_TRACKS];
+    float                draweq_db[FL_MAX_TRACKS][FL_DRAWEQ_BANDS];
+    float                draweq_q[FL_MAX_TRACKS];
+    FL_ATOMIC(uint32_t)  draweq_dirty[FL_MAX_TRACKS];
+    float                draweq_b0[FL_DRAWEQ_BANDS];
+    float                draweq_b1[FL_DRAWEQ_BANDS];
+    float                draweq_b2[FL_DRAWEQ_BANDS];
+    float                draweq_a1[FL_DRAWEQ_BANDS];
+    float                draweq_a2[FL_DRAWEQ_BANDS];
+    float                draweq_z1[FL_DRAWEQ_BANDS][2];
+    float                draweq_z2[FL_DRAWEQ_BANDS][2];
+    uint8_t              draweq_rt_active;
+    uint8_t              draweq_rsv[3];
+    uint32_t             fav_bits[FL_FAV_WORDS];
 } fl_perf_state_t;
 
 typedef struct fl_user_wasm_slot {

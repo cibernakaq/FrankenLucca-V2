@@ -22,6 +22,7 @@ add_library(fl_presets STATIC
     src/fl_presets_bank_t.c
     src/fl_presets_bank_u.c
     src/fl_presets.c
+    src/fl_fxp.c
     src/fl_meta_preset.c
 )
 add_library(fl::presets ALIAS fl_presets)

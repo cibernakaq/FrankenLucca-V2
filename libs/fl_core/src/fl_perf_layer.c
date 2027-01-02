@@ -36,9 +36,202 @@ void fl_perf_init(fl_core_t *core)
     core->perf.split_note = 60u;
     core->perf.wp_x = 0.0f;
     core->perf.wp_y = 0.0f;
+    fl_mutate_config_default(&core->perf.active_mutate_cfg);
+    core->perf.scale_lock_en = 0u;
+    core->perf.scale_lock_root = 0u;
+    core->perf.scale_lock_id = 0u;
     FL_ATOMIC_INIT(&core->perf.punch_mask, 0u);
     for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        core->perf.draweq_enabled[t] = 1u;
+        core->perf.draweq_q[t] = 1.8f;
+        FL_ATOMIC_INIT(&core->perf.draweq_dirty[t], 0u);
         fl_core_track_capture_baseline(core, t);
+    }
+}
+
+/* --------------------------------- v2.3.0 Core-First UX State Extensions -- */
+static float pf_clampf(float v, float lo, float hi)
+{
+    if (!isfinite(v)) { return lo; }
+    if (v < lo) { return lo; }
+    if (v > hi) { return hi; }
+    return v;
+}
+
+void fl_core_set_mutate_config(fl_core_t *core, const fl_mutate_config_t *cfg)
+{
+    if (core == NULL || cfg == NULL) { return; }
+    core->perf.active_mutate_cfg.group_mask = cfg->group_mask;
+    core->perf.active_mutate_cfg.intensity = pf_clampf(cfg->intensity, 0.05f, 1.0f);
+    core->perf.active_mutate_cfg.guardrails = cfg->guardrails;
+    core->perf.active_mutate_cfg.seed = cfg->seed;
+}
+
+void fl_core_get_mutate_config(const fl_core_t *core, fl_mutate_config_t *out_cfg)
+{
+    if (out_cfg == NULL) { return; }
+    if (core == NULL) { fl_mutate_config_default(out_cfg); return; }
+    *out_cfg = core->perf.active_mutate_cfg;
+}
+
+void fl_core_set_scale_lock(fl_core_t *core, int enabled, uint8_t root_pc, uint8_t scale_id)
+{
+    if (core == NULL) { return; }
+    core->perf.scale_lock_en = enabled ? 1u : 0u;
+    core->perf.scale_lock_root = (uint8_t)(root_pc % 12u);
+    core->perf.scale_lock_id = scale_id;
+}
+
+void fl_core_get_scale_lock(const fl_core_t *core, int *out_en, uint8_t *out_root, uint8_t *out_scale)
+{
+    if (core == NULL) {
+        if (out_en != NULL) { *out_en = 0; }
+        if (out_root != NULL) { *out_root = 0u; }
+        if (out_scale != NULL) { *out_scale = 0u; }
+        return;
+    }
+    if (out_en != NULL) { *out_en = (int)core->perf.scale_lock_en; }
+    if (out_root != NULL) { *out_root = core->perf.scale_lock_root; }
+    if (out_scale != NULL) { *out_scale = core->perf.scale_lock_id; }
+}
+
+void fl_core_set_draweq_band(fl_core_t *core, uint32_t track_idx, uint32_t band, float gain_db)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || band >= FL_DRAWEQ_BANDS) { return; }
+    core->perf.draweq_db[track_idx][band] = pf_clampf(gain_db, -12.0f, 12.0f);
+    FL_ATOMIC_STORE(&core->perf.draweq_dirty[track_idx], 1u, FL_MO_RELEASE);
+}
+
+float fl_core_get_draweq_band(const fl_core_t *core, uint32_t track_idx, uint32_t band)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || band >= FL_DRAWEQ_BANDS) { return 0.0f; }
+    return core->perf.draweq_db[track_idx][band];
+}
+
+void fl_core_set_draweq_q(fl_core_t *core, uint32_t track_idx, float q)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    core->perf.draweq_q[track_idx] = pf_clampf(q, 0.5f, 8.0f);
+    FL_ATOMIC_STORE(&core->perf.draweq_dirty[track_idx], 1u, FL_MO_RELEASE);
+}
+
+float fl_core_get_draweq_q(const fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 1.8f; }
+    return core->perf.draweq_q[track_idx];
+}
+
+void fl_core_set_draweq_enabled(fl_core_t *core, uint32_t track_idx, int enabled)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    core->perf.draweq_enabled[track_idx] = enabled ? 1u : 0u;
+    FL_ATOMIC_STORE(&core->perf.draweq_dirty[track_idx], 1u, FL_MO_RELEASE);
+}
+
+int fl_core_get_draweq_enabled(const fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0; }
+    return (int)core->perf.draweq_enabled[track_idx];
+}
+
+void fl_core_set_draweq_preset(fl_core_t *core, uint32_t track_idx, uint32_t preset_id)
+{
+    static const float k_presets[4][FL_DRAWEQ_BANDS] = {
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { -4.0f,-3.5f,-3.0f,-2.5f,-2.0f,-1.5f,-1.0f,-0.5f, 0.5f, 1.0f, 1.5f, 2.0f, 2.5f, 3.0f, 3.5f, 4.0f },
+        { 3.0f, 2.5f, 2.0f, 1.0f, 0.0f,-1.5f,-3.0f,-4.0f,-4.0f,-2.5f,-1.0f, 0.5f, 1.5f, 2.5f, 3.0f, 3.5f },
+        { -6.0f,-5.0f,-3.0f,-1.0f, 0.5f, 1.5f, 2.5f, 3.0f, 3.5f, 3.5f, 2.5f, 1.5f, 0.5f, 0.0f,-1.0f,-2.0f }
+    };
+    uint32_t b, p = (preset_id < 4u) ? preset_id : 0u;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    for (b = 0u; b < FL_DRAWEQ_BANDS; ++b) {
+        core->perf.draweq_db[track_idx][b] = k_presets[p][b];
+    }
+    FL_ATOMIC_STORE(&core->perf.draweq_dirty[track_idx], 1u, FL_MO_RELEASE);
+}
+
+void fl_core_set_preset_fav(fl_core_t *core, uint32_t preset_id, int fav)
+{
+    uint32_t w, bit;
+    if (core == NULL || preset_id >= (FL_FAV_WORDS * 32u)) { return; }
+    w = preset_id >> 5u;
+    bit = 1u << (preset_id & 31u);
+    if (fav) { core->perf.fav_bits[w] |= bit; }
+    else { core->perf.fav_bits[w] &= ~bit; }
+}
+
+int fl_core_get_preset_fav(const fl_core_t *core, uint32_t preset_id)
+{
+    if (core == NULL || preset_id >= (FL_FAV_WORDS * 32u)) { return 0; }
+    return (core->perf.fav_bits[preset_id >> 5u] & (1u << (preset_id & 31u))) != 0u ? 1 : 0;
+}
+
+static void fl_draweq_update_coeffs_rt(fl_core_t *core)
+{
+    fl_perf_state_t *pf = &core->perf;
+    uint32_t at = core->voice_mgr.active_track;
+    float fs = (float)core->sample_rate;
+    float q = pf_clampf(pf->draweq_q[at], 0.5f, 8.0f);
+    uint32_t b, any = 0u;
+
+    if (pf->draweq_enabled[at] == 0u) {
+        pf->draweq_rt_active = 0u;
+        return;
+    }
+    for (b = 0u; b < FL_DRAWEQ_BANDS; ++b) {
+        float gdb = pf_clampf(pf->draweq_db[at][b], -12.0f, 12.0f);
+        float fc = 31.25f * powf(512.0f, (float)b / (float)(FL_DRAWEQ_BANDS - 1u));
+        float A, w0, cs, alpha, a0, inv_a0;
+        if (fabsf(gdb) < 0.05f) {
+            pf->draweq_b0[b] = 1.0f; pf->draweq_b1[b] = 0.0f; pf->draweq_b2[b] = 0.0f;
+            pf->draweq_a1[b] = 0.0f; pf->draweq_a2[b] = 0.0f;
+            continue;
+        }
+        if (fc > fs * 0.45f) { fc = fs * 0.45f; }
+        any = 1u;
+        A = powf(10.0f, gdb / 40.0f);
+        w0 = FL_PF_TAU * fc / fs;
+        cs = cosf(w0);
+        alpha = sinf(w0) / (2.0f * q);
+        a0 = 1.0f + alpha / A;
+        inv_a0 = 1.0f / a0;
+        pf->draweq_b0[b] = (1.0f + alpha * A) * inv_a0;
+        pf->draweq_b1[b] = (-2.0f * cs) * inv_a0;
+        pf->draweq_b2[b] = (1.0f - alpha * A) * inv_a0;
+        pf->draweq_a1[b] = (-2.0f * cs) * inv_a0;
+        pf->draweq_a2[b] = (1.0f - alpha / A) * inv_a0;
+    }
+    pf->draweq_rt_active = (uint8_t)any;
+}
+
+static void fl_draweq_rt_process(fl_core_t *core, float *out_l, float *out_r, uint32_t frames)
+{
+    fl_perf_state_t *pf = &core->perf;
+    uint32_t at = core->voice_mgr.active_track;
+    uint32_t b, i;
+    if (FL_ATOMIC_LOAD(&pf->draweq_dirty[at], FL_MO_ACQUIRE) != 0u) {
+        FL_ATOMIC_STORE(&pf->draweq_dirty[at], 0u, FL_MO_RELEASE);
+        fl_draweq_update_coeffs_rt(core);
+    }
+    if (!pf->draweq_rt_active) { return; }
+    for (b = 0u; b < FL_DRAWEQ_BANDS; ++b) {
+        float b0 = pf->draweq_b0[b], b1 = pf->draweq_b1[b], b2 = pf->draweq_b2[b];
+        float a1 = pf->draweq_a1[b], a2 = pf->draweq_a2[b];
+        float z1l, z2l, z1r, z2r;
+        if (b0 == 1.0f && b1 == 0.0f && b2 == 0.0f) { continue; }
+        z1l = pf->draweq_z1[b][0]; z2l = pf->draweq_z2[b][0];
+        z1r = pf->draweq_z1[b][1]; z2r = pf->draweq_z2[b][1];
+        for (i = 0u; i < frames; ++i) {
+            float xl = out_l[i], yl = b0 * xl + z1l;
+            float xr = out_r[i], yr = b0 * xr + z1r;
+            z1l = b1 * xl - a1 * yl + z2l;
+            z2l = b2 * xl - a2 * yl;
+            z1r = b1 * xr - a1 * yr + z2r;
+            z2r = b2 * xr - a2 * yr;
+            out_l[i] = yl; out_r[i] = yr;
+        }
+        pf->draweq_z1[b][0] = z1l; pf->draweq_z2[b][0] = z2l;
+        pf->draweq_z1[b][1] = z1r; pf->draweq_z2[b][1] = z2r;
     }
 }
 
@@ -249,6 +442,8 @@ void fl_perf_rt_process(fl_core_t *core, float *out_l, float *out_r, uint32_t fr
         pf->orbit_phase += ((double)pf->orbit_rate_hz * (double)frames) / core->sample_rate;
         if (pf->orbit_phase >= 1.0) { pf->orbit_phase -= floor(pf->orbit_phase); }
     }
+
+    fl_draweq_rt_process(core, out_l, out_r, frames);
 
     if (mask == 0u && pf->punch_mix < 0.001f) {
         pf->stutter_captured = 0u;

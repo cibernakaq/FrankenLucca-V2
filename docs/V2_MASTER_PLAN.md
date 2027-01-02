@@ -99,6 +99,10 @@ En lugar de inflar el conteo hasta `73` con variantes redundantes, V2 prioriza *
 - **Superficie Multi-Táctil Intercambiable:** `PADS 4×8` isomórficos + `KEYS 2-OCT` expresivas + `XY PAD` asignable (estilo Waldorf Iridium / Push 3 / OP-XY).
 - **Sitio Web de Nivel Workstation:** Sitio estático cero-CDN en `site/` con lenguaje obsidian/ámbar/teal (`Light` & `Dark`), stage interactivo de 6 vistas en el hero, explorador de 48 motores con los 8 macros reales y audición WebAudio inmediata, comparativa de 4 columnas, blueprint SBC RPi5/CM5 y base de conocimiento filtrable.
 
+### 5.3 Regla Arquitectónica Fundamental: `WS` (Interfaz Hardware Pura) vs. `DECK` (Estudio Profundo & Composición Flagship)
+- **Modo `WS` (Stage / Live):** `FrankenLucca Studio Pro` funciona estrictamente como interfaz hardware táctil sobre `FrankenLucca V2` Core (`960×600` LCD + controles perimetrales: 11 grupos independientes con ciclado por pulsación repetida, selector `◀ | ENG (Nombre) | ▶`, Live Quad, `T1..T8`, `MUTATE` tap=mutar / long-press=página Core `SAVE › MUTATE`, transporte y superficie táctil). Cero modales redundantes de edición profunda en Android; paridad 1:1 con RPi 5 SBC / Hardware DIY.
+- **Modo `DECK` (Edición Profunda & Composición):** Cockpit visual flagship con gráficos interactivos en vivo y widgets especializados (Dual Bode+FFT arrastrable, Draw-EQ 16B táctil, DAHDSR/MSEG-16 con cabezal vivo, **Tap-to-Map** de modulación por colores con anillos bipolares, editor contextual por familia de motor, rack visual `INS 1→2→3`, timeline `WORK/FORM`, consola vertical 8ch + mastering BS.1770-4 y panel NPU Hexagon), manteniendo estrictamente cero DSP en Kotlin (100% thin-host sobre JNI `fl_core_*` / `fl_seq_*`).
+
 ---
 
 ## 6. Arquitectura V2.0 Flagship & Hoja de Ruta Vertical-Slice (Opción A Aprobada)

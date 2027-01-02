@@ -7,33 +7,33 @@
   const STAGE_VIEWS = {
     ws: {
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS (v2.1.0 · OPD2514)",
-      caption: "Studio Pro WS (v2.1.0, OPD2514) — Clean ≡ CONTROLS | WS | DECK topbar, Dark STELLAR_FREAK + Light DAYLIGHT 960×600 Core LCD & QNN Hexagon HTP NPU."
+      title: "Studio Pro WS (v2.3.0 · OPD2514)",
+      caption: "Studio Pro WS (v2.3.0, OPD2514) — Decoupled 3×3 matrix (EDIT/ENV/LFO · FX/ARP/SEQ · FLT/SAVE/SYS), < | ENG | > picker, 11×52 Core LCD & QNN Hexagon HTP NPU."
     },
     deck: {
       src: "assets/studio_pro_deck.png",
-      title: "Studio Pro DECK (v2.1.0 · OPD2514)",
-      caption: "Deep-edit STUDIO DECK — Signal-flow tabs 1·SEQ/GEN → 7·MIX/MST, LIVE/AUTO tools drawer, CMP A/B, T1–T8 tracks & embedded 960×600 Core LCD."
+      title: "Studio Pro DECK (v2.3.0 · OPD2514)",
+      caption: "Flagship STUDIO DECK — Signal-flow tabs synced to 11×52 Core Display, Draw-EQ 16B, Tap-to-Map mod strip, HOLD=FX punch pads, CMP A/B & T1–T8 tracks."
     },
-    seq: {
-      src: "assets/studio_pro_seq.png",
-      title: "SEQ 1024 & G3:GEN LAB (v2.0.0 Gold · OPD2514)",
-      caption: "8-track 1024-step polymetric sequencer with 17 conditional triggers, SMF .mid Export/Play, 72 Pattern Phrases & G3:GEN LAB."
+    eng: {
+      src: "assets/studio_pro_eng_picker.png",
+      title: "8-Family 78-Engine Picker (v2.3.0 · OPD2514)",
+      caption: "Short tap on ENG opens the live searchable 8-family 78-engine modal; long press (>= 400 ms) jumps to Core EDIT › ENG DEEP."
     },
-    arp: {
-      src: "assets/studio_pro_arp.png",
-      title: "30-Mode Arpeggiator FLA3 v2 (v2.0.0 Gold · OPD2514)",
-      caption: "Real-time 30-mode arpeggiator with Strum, Humanize, Octave Spread, Latch & Chord Memory directly in Core V2."
+    nav: {
+      src: "assets/studio_pro_nav_map.png",
+      title: "11 Groups × 52 Pages [NAV] Map (v2.3.0 · OPD2514)",
+      caption: "Full-canvas Core Signal-Flow Map reachable from [NAV] pill or HOME long-press — zero hidden features across all 52 Core pages."
     },
-    core_home: {
-      src: "assets/core_pages/00_home.png",
-      title: "Core V2 fl_ui_core HOME (960×600 16:10 DAYLIGHT)",
-      caption: "Zero-malloc portable 16:10 vector Core Display (shared across RPi 5, CLAP/VST3 GUI, Android Studio Pro & WASM /demo/)."
+    draweq: {
+      src: "assets/studio_pro_draweq.png",
+      title: "Real 16-Band Draw-EQ DSP (v2.3.0 · OPD2514)",
+      caption: "Real biquad cascade 16-band Draw-EQ inside Core V2 (FLT › DRAW-EQ) with FLAT / TILT+ / SCOOP / VOCAL presets & touch editing."
     },
-    core_fx: {
-      src: "assets/core_pages/05_fx.png",
-      title: "Core V2 fl_ui_core FX & Master Bus (960×600 16:10)",
-      caption: "INS 1–3 slots across 59 studio FX + 16 Live Punch-In FX, 8-band DYNEQ GR meters & BS.1770-4 True-Peak Limiter."
+    deck_flt: {
+      src: "assets/studio_pro_deck_flt.png",
+      title: "DECK 3·FLT — Dual ZDF + 16B Draw-EQ (v2.3.0)",
+      caption: "Interactive ZDF Bode curve paired with finger-drawable 16-band Draw-EQ & synced Core FLT › DRAW-EQ."
     }
   };
 
@@ -41,56 +41,56 @@
     {
       cat: "pro",
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS Faceplate (OPD2514)",
-      desc: "Dark STELLAR_FREAK chassis paired with Light DAYLIGHT 960×600 Core LCD, QNN Hexagon HTP NPU badge, 3D Ring visualizer & 8 rotary encoders."
+      title: "Studio Pro WS Faceplate (v2.3.0 · OPD2514)",
+      desc: "Decoupled 3×3 matrix (EDIT/ENV/LFO · FX/ARP/SEQ · FLT/SAVE/SYS), < | ENG | > switcher, spacious MOD/ZDF/SCL & light DAYLIGHT 960×600 Core LCD."
+    },
+    {
+      cat: "pro",
+      src: "assets/studio_pro_eng_picker.png",
+      title: "8-Family 78-Engine Picker (v2.3.0)",
+      desc: "Short tap on ENG opens the searchable 8-family picker modal; long press (>= 400 ms) opens Core EDIT › ENG DEEP."
+    },
+    {
+      cat: "pro",
+      src: "assets/studio_pro_nav_map.png",
+      title: "11×52 Signal-Flow Map [NAV] (v2.3.0)",
+      desc: "Interactive overview map of all 11 groups & 52 pages in Core V2, reachable via [NAV] breadcrumb or HOME long-press."
+    },
+    {
+      cat: "pro",
+      src: "assets/studio_pro_draweq.png",
+      title: "16-Band Draw-EQ Real DSP (v2.3.0)",
+      desc: "Biquad cascade 16-band Draw-EQ inside Core V2 with touch-editable bands, E1–E8 readout & FLAT/TILT+/SCOOP/VOCAL presets."
     },
     {
       cat: "pro",
       src: "assets/studio_pro_deck.png",
-      title: "Studio Pro DECK Deep Edit",
-      desc: "Signal-flow tabs (1·SEQ/GEN → 7·MIX/MST), LIVE/AUTO tools drawer, T1–T8 tracks, microtuning, NPU assist, CMP A/B, live waveform & harmonic spectrum."
+      title: "Studio Pro DECK Flagship Cockpit (v2.3.0)",
+      desc: "Signal-flow tabs synced to 11×52 Core Display, live waveform & spectrum analyzer, 8 unboxed 3D knobs, CMP A/B & T1–T8 tracks."
     },
     {
       cat: "pro",
-      src: "assets/studio_pro_seq.png",
-      title: "SEQ 1024, 17 Trigs & G3:GEN LAB",
-      desc: "Polymetric 1024-step sequencer with 17 conditional triggers, SMF .mid import/export, 72 Pattern Phrases & Neo-Riemannian Tonnetz."
+      src: "assets/studio_pro_deck_flt.png",
+      title: "DECK 3·FLT — Bode + 16B Draw-EQ",
+      desc: "Dual ZDF Bode curve paired with finger-drawable 16-band parametric EQ & synced Core FLT page."
     },
     {
       cat: "pro",
-      src: "assets/studio_pro_arp.png",
-      title: "30-Mode Arpeggiator (FLA3 v2)",
-      desc: "Full 30-mode real-time ARP modal with Strum, Humanize, Spread, Octave range (1–4) & built-in Chord Memory."
+      src: "assets/studio_pro_deck_mod.png",
+      title: "DECK 5·MOD/NPU — Tap-to-Map & SMAT 40",
+      desc: "Color-coded modulation sources (LFO1/LFO2/ENV3/MSEG/SLOPE/NPU) wired directly to Core SMAT 40."
     },
     {
       cat: "pro",
-      src: "assets/studio_pro_controls.png",
-      title: "Controls & Settings Hub (v2.1.0)",
-      desc: "1,604 presets · 78 engines · .fxp, Audio-to-MIDI (pYIN / Basic Pitch AI), WORK/FORM Arranger, Oboe 48 kHz, HTP NPU & 27 independent themes."
+      src: "assets/studio_pro_deck_fx.png",
+      title: "DECK 6·FX — 3-Slot Rack & HOLD=FX Pads",
+      desc: "Visual insert chain paired with 8 momentary HOLD=FX punch-in pads synced to Core's 59-FX browser."
     },
     {
       cat: "core",
       src: "assets/core_pages/00_home.png",
-      title: "Core LCD PG 1/9 — HOME & 3D Ring",
+      title: "Core LCD 16:10 — HOME & 3D Ring",
       desc: "Portable C11 960×600 DAYLIGHT render: T1–T8 console mixer, BS.1770-4 LUFS/TP readout, 8 engine macros & 3D Ring visualizer."
-    },
-    {
-      cat: "core",
-      src: "assets/core_pages/02_flt.png",
-      title: "Core LCD PG 3/9 — Dual ZDF Bode",
-      desc: "Real-time Dual Zero-Delay Feedback filter transfer curve with Series/Parallel/Split L-R routing & interactive XY node."
-    },
-    {
-      cat: "core",
-      src: "assets/core_pages/05_fx.png",
-      title: "Core LCD PG 6/9 — 59 FX & TP Limiter",
-      desc: "INS 1–3 rack, DISPR group-delay phase view, 8-band DYNEQ GR telemetry & BS.1770-4 LUFS / GR history."
-    },
-    {
-      cat: "core",
-      src: "assets/core_pages/06_seq.png",
-      title: "Core LCD PG 7/9 — SEQ, WORK & GEN",
-      desc: "Standalone embedded sequencer view: PAT/WORK switch, AKSak, FL-PAT, Groove, Poly, Canon, Fill & GEN LAB on 16:10 hardware screens."
     }
   ];
 

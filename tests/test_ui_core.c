@@ -118,9 +118,8 @@ static int test_touch_interactions(void)
         fprintf(stderr, "FAIL: TOUCH_MOVE re-triggered FL_HIT_VIS_CYCLE (got %u)\n", (unsigned)fl_ui_get_vis_mode(ui));
         ok = 0; goto done;
     }
-    /* Test Core-First ARP 30 encoder binding (PG 6, subpage 1) */
-    fl_ui_set_page(ui, FL_UI_PAGE_SEQ);
-    fl_ui_set_subpage(ui, 1u);
+    /* Test Core-First ARP 30 encoder binding (dedicated v2.3.0 ARP group, subpage 0) */
+    fl_ui_set_group_page(ui, FL_UI_GRP_ARP, 0u);
     fl_ui_build_frame(ui, core, seq, list);
     fl_ui_encoder(ui, core, seq, 0u, 15, 0);
     {
@@ -131,12 +130,17 @@ static int test_touch_interactions(void)
             ok = 0; goto done;
         }
     }
+    fl_ui_set_page(ui, FL_UI_PAGE_SEQ);
     fl_ui_set_subpage(ui, 0u);
 
-    /* Enable optional top nav tabs before testing tab tap, then tap FLT tab (index 2) */
-    fl_ui_set_show_nav_tabs(ui, 1);
+    /* Open [NAV] overview map via breadcrumb pill, then jump to FLT (group 2) */
     fl_ui_build_frame(ui, core, seq, list);
-    if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 54.0f + 2.0f * 62.0f + 20.0f, 15.0f) ||
+    if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 200.0f, 15.0f) ||
+        !fl_ui_is_nav_map_open(ui)) {
+        fprintf(stderr, "FAIL: open [NAV] map pill\n"); ok = 0; goto done;
+    }
+    fl_ui_build_frame(ui, core, seq, list);
+    if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 60.0f, 255.0f) ||
         fl_ui_get_page(ui) != FL_UI_PAGE_FLT) {
         fprintf(stderr, "FAIL: tap FLT tab\n"); ok = 0; goto done;
     }
@@ -152,24 +156,24 @@ static int test_touch_interactions(void)
     }
 
     /* FX tab: select INS 2 & DRY */
-    fl_ui_set_page(ui, FL_UI_PAGE_FX);
+    fl_ui_set_group_page(ui, FL_UI_GRP_FX, 0u);
     fl_ui_build_frame(ui, core, seq, list);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 230.0f, 165.0f);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 770.0f, 165.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 300.0f, 236.0f);
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 790.0f, 236.0f);
     if ((int)fl_core_get_param(core, FL_PARAM_PRESET_FX_MODE) != 2) {
         fprintf(stderr, "FAIL: FX DRY mode tap\n"); ok = 0; goto done;
     }
 
-    /* SEQ tab: toggle Step 0 & PLAY (moved to x=130..212 after PAT/WORK toggle) */
-    fl_ui_set_page(ui, FL_UI_PAGE_SEQ);
+    /* SEQ tab: toggle Step 0 & PLAY */
+    fl_ui_set_group_page(ui, FL_UI_GRP_SEQ, 0u);
     fl_ui_build_frame(ui, core, seq, list);
     (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 60.0f, 260.0f);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 171.0f, 158.0f);
-    if (!fl_seq_get_step(seq, 0u, 0u, &st) || !st.active || !fl_seq_is_playing(seq)) {
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 58.0f, 158.0f);
+    if (!fl_seq_get_step(seq, fl_core_get_active_track(core) % FL_SEQ_MAX_TRACKS, 0u, &st) || !st.active || !fl_seq_is_playing(seq)) {
         fprintf(stderr, "FAIL: SEQ step/play tap\n"); ok = 0; goto done;
     }
 
-    /* SEQ tab -> WORK/FORM Macro Arranger sub-view coverage */
+    /* SEQ tab -> WORK/FORM Macro Arranger subpage (subpage 4) coverage */
     {
         fl_macro_arranger_t *arr = fl_macro_arranger_create(UI_SR, 0x4242u);
         if (arr != NULL) {
@@ -177,12 +181,7 @@ static int test_touch_interactions(void)
                 arr, FL_ARR_FORM_ABA, 120.0f, 0u, FL_GEN_SCALE_MINOR_NATURAL, 0x4242u);
             (void)fl_macro_arranger_compose(arr);
             fl_ui_attach_arranger(ui, arr);
-            if (!fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 96.0f, 158.0f)) {
-                fprintf(stderr, "FAIL: WORK sub-view toggle tap\n");
-                fl_ui_attach_arranger(ui, NULL);
-                fl_macro_arranger_destroy(arr);
-                ok = 0; goto done;
-            }
+            fl_ui_set_group_page(ui, FL_UI_GRP_SEQ, 4u);
             fl_ui_build_frame(ui, core, seq, list);
             if (!check_list_valid(list)) {
                 fprintf(stderr, "FAIL: WORK sub-view invalid cmd list\n");
@@ -196,19 +195,11 @@ static int test_touch_interactions(void)
     }
 
     /* SYS tab: pick ICE_LAB palette (index 21 -> row 2, col 3 in 3x9 grid) */
-    fl_ui_set_page(ui, FL_UI_PAGE_SYS);
+    fl_ui_set_group_page(ui, FL_UI_GRP_SYS, 0u);
     fl_ui_build_frame(ui, core, seq, list);
     (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 12.0f + 3.0f * 104.5f + 45.0f, 156.0f + 2.0f * 34.0f + 14.0f);
     if (fl_ui_get_palette(ui) != FL_UI_PAL_ICE_LAB) {
         fprintf(stderr, "FAIL: SYS palette tap\n"); ok = 0; goto done;
-    }
-    /* SYS tab: default nav tabs OFF, tap toggle to turn ON */
-    if (fl_ui_get_show_nav_tabs(ui) != 1) {
-        fprintf(stderr, "FAIL: show_nav_tabs state before toggle\n"); ok = 0; goto done;
-    }
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 400.0f, 344.0f);
-    if (fl_ui_get_show_nav_tabs(ui) != 0) {
-        fprintf(stderr, "FAIL: SYS nav tabs toggle tap\n"); ok = 0; goto done;
     }
 done:
     free(list); fl_ui_destroy(ui); fl_seq_destroy(seq); fl_core_destroy(core);

@@ -18,10 +18,27 @@ extern "C" {
 
 #define FL_UI_WIDTH        960u
 #define FL_UI_HEIGHT       600u
-#define FL_UI_MAX_CMDS     1024u
-#define FL_UI_MAX_PTS      2048u
-#define FL_UI_STR_POOL_CAP 8192u
+#define FL_UI_MAX_CMDS     1536u
+#define FL_UI_MAX_PTS      3072u
+#define FL_UI_STR_POOL_CAP 12288u
 
+/* Canonical v2.3.0 11-Group x 52-Page Signal-Flow Hierarchy. */
+typedef enum fl_ui_group {
+    FL_UI_GRP_HOME  = 0,  /* 4 pages: HOME, MIXER, PARTS, CLOCK */
+    FL_UI_GRP_EDIT  = 1,  /* 5 pages: OSC, ENG DEEP, DUAL A/B, VOICE/MPE, GENO-DNA */
+    FL_UI_GRP_FLT   = 2,  /* 4 pages: ZDF 1, TWIN FLT 2, FLT FM/ENV, DRAW-EQ 16B */
+    FL_UI_GRP_ENV   = 3,  /* 4 pages: AMP ENV, MOD/ENV3, MSEG-16, SLOPE */
+    FL_UI_GRP_LFO   = 4,  /* 5 pages: LFO 1-2, LFO3/CHAOS, MOTION 16, SMAT 40, MONITOR */
+    FL_UI_GRP_FX    = 5,  /* 6 pages: INS 1-3, SENDS, VOCODER, HOLD=FX16, DISPR/DYNEQ, MASTER */
+    FL_UI_GRP_SCL   = 6,  /* 3 pages: SCALES/LOCK, MICROTUNING, CHORD/KEY */
+    FL_UI_GRP_ARP   = 7,  /* 4 pages: ARP MAIN, EUCLID, CHORD MEM, ARP->SEQ */
+    FL_UI_GRP_SEQ   = 8,  /* 6 pages: STEP 1024, DETAIL/PLOCK, GEN LAB, LIVE GEN, WORK/FORM, AUTO/SMF */
+    FL_UI_GRP_SAVE  = 9,  /* 6 pages: PRESETS, FIND, 72 PHRASES, PROJECTS, MUTATE, WAYPNTS */
+    FL_UI_GRP_SYS   = 10, /* 5 pages: DISPLAY, MIDI/CLK, CC LEARN, ASSETS, DIAG/BENCH */
+    FL_UI_GRP_COUNT = 11
+} fl_ui_group_t;
+
+/* Legacy 9-page alias enum retained for source compatibility. */
 typedef enum fl_ui_page {
     FL_UI_PAGE_HOME    = 0,
     FL_UI_PAGE_EDIT    = 1,
@@ -122,6 +139,17 @@ typedef struct fl_ui fl_ui_t;
 fl_ui_t         *fl_ui_create(void);
 /** Destroy an instance created by `fl_ui_destroy` (`NULL` safe). [Control thread] */
 void             fl_ui_destroy(fl_ui_t *ui);
+
+/* v2.3.0 11-Group x 52-Page navigation API (with repeated-press cycling & per-group memory). */
+void             fl_ui_press_group_key(fl_ui_t *ui, fl_ui_group_t grp);
+void             fl_ui_set_group_page(fl_ui_t *ui, fl_ui_group_t grp, uint32_t sub);
+fl_ui_group_t    fl_ui_get_group(const fl_ui_t *ui);
+uint32_t         fl_ui_get_group_page(const fl_ui_t *ui);
+uint32_t         fl_ui_group_page_count(fl_ui_group_t grp);
+const char      *fl_ui_group_name(fl_ui_group_t grp);
+const char      *fl_ui_page_title(fl_ui_group_t grp, uint32_t sub);
+void             fl_ui_toggle_nav_map(fl_ui_t *ui);
+int              fl_ui_is_nav_map_open(const fl_ui_t *ui);
 
 void             fl_ui_set_page(fl_ui_t *ui, fl_ui_page_t page);
 /** Query current state or metadata via `fl_ui_get_page`. [Thread-safe] */

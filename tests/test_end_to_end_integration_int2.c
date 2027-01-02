@@ -203,8 +203,8 @@ static int test_ui_subpages_9x22(void)
             total++;
         }
     }
-    if (total != 23u) {
-        fprintf(stderr, "FAIL: expected 23 total pages/subpages, got %u\n", total);
+    if (total != 45u) {
+        fprintf(stderr, "FAIL: expected 45 legacy-mapped pages/subpages (52 total w/ SCL+ARP), got %u\n", total);
         ok = 0;
     }
 done:

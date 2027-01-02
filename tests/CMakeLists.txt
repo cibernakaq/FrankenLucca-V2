@@ -402,3 +402,23 @@ if(NOT MSVC)
     target_link_libraries(test_motion_auto_tlv PRIVATE m)
 endif()
 add_test(NAME test_motion_auto_tlv COMMAND test_motion_auto_tlv)
+
+# v2.3.0: 11-Group x 52-Page Core Display, [NAV] map, Draw-EQ, Mutate, Scale-Lock & Favorites.
+add_executable(test_ui_groups_52pages
+    test_ui_groups_52pages.c
+)
+target_link_libraries(test_ui_groups_52pages PRIVATE fl::ui_core fl::core fl::engines fl::seq fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_ui_groups_52pages PRIVATE m)
+endif()
+add_test(NAME test_ui_groups_52pages COMMAND test_ui_groups_52pages)
+
+# v2.3.0: Core-First FXP parser, SMF codec, MIDI controller profiles + JOIN, and C bench.
+add_executable(test_fxp_smf_profiles
+    test_fxp_smf_profiles.c
+)
+target_link_libraries(test_fxp_smf_profiles PRIVATE fl::core fl::presets fl::seq fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_fxp_smf_profiles PRIVATE m)
+endif()
+add_test(NAME test_fxp_smf_profiles COMMAND test_fxp_smf_profiles)

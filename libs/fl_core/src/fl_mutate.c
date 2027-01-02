@@ -173,8 +173,14 @@ void fl_core_mutate(fl_core_t *core, uint32_t track_idx, const fl_mutate_config_
     fl_snap_track_shadow(sh, &sh->undo[sh->undo_head]);
     sh->undo_head = (uint8_t)((sh->undo_head + 1u) % FL_MUTATE_UNDO_MAX);
     if (sh->undo_count < FL_MUTATE_UNDO_MAX) { sh->undo_count++; }
-    fl_mutate_config_default(&def);
-    use_cfg = (cfg != NULL) ? cfg : &def;
+    if (cfg != NULL) {
+        use_cfg = cfg;
+    } else if (core->perf.active_mutate_cfg.group_mask != 0u || core->perf.active_mutate_cfg.intensity >= 0.05f) {
+        use_cfg = &core->perf.active_mutate_cfg;
+    } else {
+        fl_mutate_config_default(&def);
+        use_cfg = &def;
+    }
     if (use_cfg->seed != 0u) { sh->mutate_rng ^= use_cfg->seed; }
     fl_mutate_apply_params(core, track_idx, use_cfg, &sh->mutate_rng);
 }

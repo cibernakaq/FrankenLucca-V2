@@ -177,6 +177,10 @@ int  fl_core_get_smat_slot(const fl_core_t *core, uint32_t track_idx, uint32_t s
 /* Smart Mutate, 4-step Undo & Compare A/B (control thread). */
 /** Initialize Smart Mutate config with safe playable defaults. [Thread-safe] */
 void     fl_mutate_config_default(fl_mutate_config_t *cfg);
+/** Persist active Smart Mutate config used when `fl_core_mutate(..., NULL)` is called. [Control thread] */
+void     fl_core_set_mutate_config(fl_core_t *core, const fl_mutate_config_t *cfg);
+/** Read active Smart Mutate config. [Thread-safe] */
+void     fl_core_get_mutate_config(const fl_core_t *core, fl_mutate_config_t *out_cfg);
 /** Apply guardrail-aware patch mutation to `track_idx` and push Undo snapshot. [Control thread] */
 void     fl_core_mutate(fl_core_t *core, uint32_t track_idx, const fl_mutate_config_t *cfg);
 /** Revert last Smart Mutate on `track_idx` (`1` if restored, `0` if empty). [Control thread] */
@@ -377,6 +381,35 @@ void     fl_core_punch_fx_release(fl_core_t *core, uint32_t slot);
 uint32_t fl_core_punch_fx_mask(const fl_core_t *core);
 /** Return short display label for Punch-In FX slot `0..15`. [Thread-safe] */
 const char *fl_core_punch_fx_name(uint32_t slot);
+
+/* Core-First UX state extensions (v2.3.0): Scale-Lock, 16-band Draw-EQ, Preset Favorites. */
+#define FL_DRAWEQ_BANDS 16u
+#define FL_FAV_WORDS    64u
+
+/** Configure global Scale-Lock state for keyboards, SEQ, and GEN. [Control thread] */
+void  fl_core_set_scale_lock(fl_core_t *core, int enabled, uint8_t root_pc, uint8_t scale_id);
+/** Read global Scale-Lock state. [Thread-safe] */
+void  fl_core_get_scale_lock(const fl_core_t *core, int *out_en, uint8_t *out_root, uint8_t *out_scale);
+
+/** Set 16-band peaking Draw-EQ gain (`-12..+12 dB`) on `track_idx` (`0..7`). [Control thread] */
+void  fl_core_set_draweq_band(fl_core_t *core, uint32_t track_idx, uint32_t band, float gain_db);
+/** Read 16-band Draw-EQ gain (`dB`) on `track_idx`. [Thread-safe] */
+float fl_core_get_draweq_band(const fl_core_t *core, uint32_t track_idx, uint32_t band);
+/** Set Draw-EQ Q (`0.5..8.0`) on `track_idx`. [Control thread] */
+void  fl_core_set_draweq_q(fl_core_t *core, uint32_t track_idx, float q);
+/** Read Draw-EQ Q on `track_idx`. [Thread-safe] */
+float fl_core_get_draweq_q(const fl_core_t *core, uint32_t track_idx);
+/** Enable or bypass Draw-EQ on `track_idx`. [Control thread] */
+void  fl_core_set_draweq_enabled(fl_core_t *core, uint32_t track_idx, int enabled);
+/** Query Draw-EQ enabled flag on `track_idx`. [Thread-safe] */
+int   fl_core_get_draweq_enabled(const fl_core_t *core, uint32_t track_idx);
+/** Apply Draw-EQ preset (`0=Flat, 1=Tilt+, 2=Scoop, 3=Vocal`) on `track_idx`. [Control thread] */
+void  fl_core_set_draweq_preset(fl_core_t *core, uint32_t track_idx, uint32_t preset_id);
+
+/** Mark or unmark a factory preset ID as favorite (up to 2048 IDs). [Control thread] */
+void  fl_core_set_preset_fav(fl_core_t *core, uint32_t preset_id, int fav);
+/** Query favorite state for a preset ID (`0` or `1`). [Thread-safe] */
+int   fl_core_get_preset_fav(const fl_core_t *core, uint32_t preset_id);
 
 #ifdef __cplusplus
 }

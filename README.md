@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.2.0`)
+# FrankenLucca V2 Core (`v2.3.0`)
 
 **Clean-room, multi-instance C11/C++17 synthesizer workstation core — `Apache-2.0`, `0%` GPL/AGPL/LGPL.**
 
@@ -43,7 +43,7 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, WORK/FORM)
 
 ---
 
-## Key Specifications (`v2.2.0`)
+## Key Specifications (`v2.3.0`)
 
 | Subsystem | V2 Gold Spec |
 |---|---|
@@ -54,7 +54,7 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, WORK/FORM)
 | **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **25** `GEN LAB` algos, **72** engine/preset-agnostic Pattern Phrases (8 genres), `fl_macro_arranger` (`WORK/FORM`), SMF `.mid` In/Out |
 | **Arpeggiator & Mod** | **30** RT ARP modes (`FLA3 v2` TLV, Strum, Humanize, Oct Spread, 12 Chord Mem), `LFO1–3`, `ENV3`, 2× 16-step `Motion Lanes`, `SMAT 40`, audio-rate ZDF FM |
 | **MIDI & Persistence** | 24-PPQN MIDI Clock Sync (`0xF8/FA/FB/FC` PLL In/Out), `MPE` + Poly/Channel AT, `FLC1` MIDI CC Learn TLV, `FLZ1` lossless LZSS+RLE compression (IEEE 802.3 CRC-32) |
-| **Core Display** | Portable `16:10` `960×600` vector Display List (`libs/fl_ui_core`), **9** pages, **27** palettes (**16 Dark / 11 Light**, default `DAYLIGHT`) |
+| **Core Display** | Portable `16:10` `960×600` vector Display List (`libs/fl_ui_core`), **11 Groups × 52 Pages** with `[NAV]` overview map, repeated-press cycling, real 16B Draw-EQ, **27** palettes (**16 Dark / 11 Light**, default `DAYLIGHT`) |
 | **Audio QA & Bench** | Worst CPU = **`20.83% RT`** (`TIDAL-DS` < `35%` budget); BS.1770-4 parity within `0.04 LU` of `libebur128`; MFCC-20 diversity & no-click verified |
 
 ---
@@ -104,6 +104,7 @@ cmake --build build-wasm --parallel
 - [x] **Wave G5–G6:** READMEs, mobile-responsive `site/`, WASM `/demo/` rebuild, automated GitHub Releases (`v2.0.0 Gold`)
 - [x] **Wave H1–H6 (`v2.1.0`):** `WS | DECK` topbar rule, `<= 800 LOC` modularization + Doxygen `99.6%` + format fuzzers, Wotja-inspired live generative core (`flmix://` URI + cut-up text seed), 5 new engines (`78` / `1,604`), `46/46` CTest PASS, full [`ENGINE_GUIDE.md`](docs/reference/ENGINE_GUIDE.md) & interactive sticky website inspector
 - [x] **v2.2.0 — Core-First Coherence, Live Ergonomics & Green CI:** Core-First `ARP 30` & `LIVE GEN` LCD subpages, native 16-step Motion Lanes & 64-pt `FL-AUTO` TLV (`0x0010`/`0x0011`), 37 MIT factory presets (`1,641` total), acoustic horseshoe 3D donut + anti-loop touch, `RST` baseline fix, live preset readout, 10× long-press quick menus, WASM Live Gen `/demo/`, UserDSP Chip Hub ([USERDSP_CHIP_HUB.md](docs/USERDSP_CHIP_HUB.md)), multi-OS `release.yml`, tutorials `07–08`, and bilingual ES/EN flyers
+- [x] **v2.3.0 — `11 Groups × 52 Pages` Core Display & Core-First Parity:** Full V1-inspired decoupled `11×52` Core LCD (`HOME/EDIT/FLT/ENV/LFO/FX/SCL/ARP/SEQ/SAVE/SYS`) with repeated-press cycling, per-group memory, `[NAV]` overview map, dynamic `E1..E8` encoders, real 16-band Draw-EQ biquad DSP, stored `fl_mutate_config_t`, `scale_lock`, preset favorites bitset, `fl_fxp.c`, `fl_smf.c`, `fl_midi_profiles.c` (8 profiles + `JOIN`), `fl_bench.c` 32-voice stress bench, and `49/49` CTest PASS
 - [ ] **Post-2.0:** Hardware enclosure & `PREEMPT_RT` field kit on Raspberry Pi 5 / CM5, community WASM chip hub
 
 ---
