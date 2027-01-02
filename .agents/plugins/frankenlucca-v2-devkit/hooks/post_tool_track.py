@@ -87,11 +87,21 @@ def main() -> int:
 
     changed = False
     if tool in ("edit_file", "write_file"):
-        path = _norm(str(args.get("Path") or ""))
+        raw_path = str(args.get("Path") or "")
+        path = _norm(raw_path)
         if any(path.endswith(ext) for ext in CODE_EXTS):
             state["zero_gpl_dirty"] = True
             state["reminded_gpl"] = False
             changed = True
+            try:
+                fp = Path(raw_path)
+                if fp.is_file():
+                    loc = len(fp.read_text(encoding="utf-8", errors="ignore").splitlines())
+                    if loc > 750:
+                        state["loc_warning"] = f"{fp.name} is at {loc} LOC (split before 800)"
+                        changed = True
+            except OSError:
+                pass
         if any(m in path for m in DSP_MARKERS):
             state["dsp_dirty"] = True
             state["reminded_dsp"] = False

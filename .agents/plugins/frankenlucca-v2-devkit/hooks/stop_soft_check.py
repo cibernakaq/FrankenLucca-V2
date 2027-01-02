@@ -48,6 +48,12 @@ def main() -> int:
     if state.get("dsp_dirty") and not state.get("reminded_dsp"):
         reminders.append("Core DSP/libs changed: run python tools/run_qa.py --build-dir <dir>.")
         state["reminded_dsp"] = True
+    if state.get("loc_warning"):
+        reminders.append(f"LOC guardrail: {state['loc_warning']}.")
+        state.pop("loc_warning", None)
+    if state.get("unwired_header"):
+        reminders.append(f"Check end-to-end wiring for new header: {state['unwired_header']}.")
+        state.pop("unwired_header", None)
     if state.get("android_test_dirty") and not state.get("reminded_tablet"):
         reminders.append(
             "Law #8: restore signed Release APK on OPD2514 (org.frankenlucca.studiopro, no DEBUGGABLE)."

@@ -1200,3 +1200,18 @@ This document records the peer-reviewed literature, governing equations, discret
   - **`914FB` (`FL_FX_914FB`):** 14 parallel bands following the classic half-octave resonant filter bank layout: 1 lowpass end-band ($125\,\text{Hz}$), 12 bandpass TPT SVFs ($125, 175, 250, 350, 500, 700, 1000, 1400, 2000, 2800, 4000, 5600\,\text{Hz}$), and 1 highpass end-band ($5600\,\text{Hz}$), with $f_c$ strictly clamped to $< 0.42 f_s$ and bounded resonance $R \in [0.18, 0.90]$. Parameters `p0` = spectral tilt, `p1` = resonance/Q, `p2` = odd/even comb balance.
   - **`MB-SPLT` (`FL_FX_MB_SPLT`):** Phase-coherent 3-band `LR4` crossover splitting input at $f_{\text{lo}} \in [80, 600]\,\text{Hz}$ and $f_{\text{hi}} \in [1200, 8000]\,\text{Hz}$ into Low, Mid, and High bands via cascaded Butterworth biquads (`Direct Form II Transposed`), applying independent soft `tanh` harmonic saturation + tilt/band gain (`p0` = crossover shift, `p1` = mid/high drive, `p2` = low/high balance) before coherent recombination and output clamping (`[-2.0, +2.0]`).
   - **RT Guarantees:** Zero mutable globals, zero heap allocation in `process()`, finite/denormal protection, `FS`-invariant bilinear warping $g = \tan(\pi f_c / f_s)$.
+
+## 85. v2.6.0 Flagship Architecture: Dual-Engine Routing, Binaural Voice Spread, Per-Note Locks, Linear-Angle 1024-pt FFT & Playing Techniques
+- **Sources:** `libs/fl_core/src/fl_voice_render.c`, `libs/fl_core/src/fl_play_artic.c`, `libs/fl_core/src/fl_arp.c`, `libs/fl_ui_core/src/fl_ui_fft.c`, `libs/fl_ui_core/src/fl_ui_vis3d.c` (`Apache-2.0`, `CLEAN_ROOM_V2`).
+- **Literature & Mathematical Basis:**
+  1. J. M. Chowning, "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation," *J. Audio Eng. Soc.*, vol. 21, no. 7, pp. 526–534, 1973 (dual-engine `FM A→B`, `RING A×B`, and `FM Alg Morph` continuous crossfade).
+  2. V. Zavalishin, *The Art of VA Filter Design*, rev. 2.1.2, 2018 (bounded `tanh` saturation in `SERIES A→B` cascade & soft-limited cross-mod stability).
+  3. C. Roads, *Microsound*, MIT Press, 2001 (per-grain pitch/pan stochastic scatter in `MI-BEADS`).
+  4. J. Engel et al., "DDSP: Differentiable Digital Signal Processing," *ICLR*, 2020 (harmonic-plus-filtered-noise conceptual alignment in spectral/resynthesis workflows).
+  5. J. W. Cooley and J. W. Tukey, "An algorithm for the machine calculation of complex Fourier series," *Math. Comp.*, vol. 19, pp. 297–301, 1965 (1024-pt Hann FFT yielding `46.875 Hz/bin` at `48 kHz` for accurate `32 Hz–16 kHz` acoustic mapping with parabolic low-bin interpolation).
+- **Invariants & Bounds:**
+  - **Linear-angle 3D Donut:** `u = |atan2(cos θ, sin θ)| / π ∈ [0, 1]` replaces the pole-bunching `sin θ` projection, mapping `32 Hz` bass linearly at front (`+π/2`) to `16 kHz` air at back (`−π/2`).
+  - **Binaural Spread (`FL_PARAM_VOICE_BINAURAL`):** Even/odd voice pairs receive opposing `±6 cents` detune and `±0.45` pan offsets, strictly clamped to `[-1, +1]`.
+  - **Per-Note `FLAV_LOCK` (`FL_TLV_TAG_FLAV_LOCK = 0x0013u`):** Sparse MIDI-note-indexed overrides (`cutoff_oct`, `detune_cents`, `macro0_off`, `pan_off`, `gain_db`) validated with `isfinite()` and zero RT allocation.
+  - **6-bit SMAT Source Packing:** `FL_MOD_SRC_VOICE_ID = 32` uses 6-bit packing (`slot[5:0] | src[11:6] | dst[16:12] | via[21:17] | curve[24:22] | pol[26:25] | bypass[27] | trk[30:28]`) inside the lock-free SPSC event queue.
+

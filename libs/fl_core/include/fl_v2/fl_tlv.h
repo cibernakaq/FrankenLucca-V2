@@ -31,6 +31,8 @@ extern "C" {
 #define FL_TLV_TAG_SMAT_SLEW    0x0008u
 #define FL_TLV_TAG_MOTION_LANE  0x0010u
 #define FL_TLV_TAG_AUTO_LANE    0x0011u
+#define FL_TLV_TAG_PLAY_ARTIC   0x0012u
+#define FL_TLV_TAG_FLAV_LOCK    0x0013u
 
 typedef enum fl_tlv_status {
     FL_TLV_OK                      = 0,
@@ -81,6 +83,12 @@ typedef struct fl_tlv_snapshot {
     uint8_t        auto_target_param_id;
     float          auto_rate_bars;
     float          auto_points[FL_AUTO_LANE_POINTS];
+    uint8_t        has_play_artic;
+    uint8_t        pa_bytes[12];
+    float          pa_strike_pos;
+    uint8_t        flav_lock_count;
+    uint8_t        flav_lock_notes[16];
+    float          flav_lock_vals[16][5]; /* cutoff_oct, detune_ct, macro0, pan, gain_db */
 } fl_tlv_snapshot_t;
 
 /** Schema-validated serializer/parser `fl_tlv_crc32`. [Control thread] */

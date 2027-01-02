@@ -181,6 +181,8 @@ int       fl_seq_set_track_loop(fl_seq_t *seq, uint32_t track, uint16_t start, u
 /** Apply live velocity bias, probability multiplier, and gate multiplier. [Control thread] */
 int       fl_seq_set_track_live_bias(fl_seq_t *seq, uint32_t track, int8_t vel_bias,
                                      float prob_scale, float gate_scale);
+/** Unified SPICE & DICE non-destructive live variation on `track`. [Control thread] */
+int       fl_seq_apply_spice_dice(fl_seq_t *seq, uint32_t track, float spice01, uint32_t seed);
 /** Configure chord-condition follower lane. [Control thread] */
 int       fl_seq_set_chord_cond(fl_seq_t *seq, const fl_chord_cond_t *cc);
 /** Configure contrapuntal canon delay lane. [Control thread] */

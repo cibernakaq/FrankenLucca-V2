@@ -84,6 +84,34 @@ int fl_seq_set_track_live_bias(fl_seq_t *seq, uint32_t track, int8_t vel_bias,
     return 1;
 }
 
+int fl_seq_apply_spice_dice(fl_seq_t *seq, uint32_t track, float spice01, uint32_t seed)
+{
+    fl_seq_track_t *tr;
+    uint32_t s, rng;
+    float sp;
+    if (seq == NULL || track >= FL_SEQ_MAX_TRACKS) { return 0; }
+    tr = &seq->tracks[track];
+    sp = isfinite(spice01) ? (spice01 < 0.0f ? 0.0f : (spice01 > 1.0f ? 1.0f : spice01)) : 0.0f;
+    rng = seed ? seed : 0x591CE001u;
+    for (s = 0u; s < tr->length && s < FL_SEQ_MAX_STEPS; ++s) {
+        fl_seq_step_t *st = &tr->steps[s];
+        int dv;
+        rng ^= rng << 13u; rng ^= rng >> 17u; rng ^= rng << 5u;
+        if (!st->active) { continue; }
+        dv = (int)((rng & 0x1Fu) - 16);
+        dv = (int)((float)dv * sp * 1.5f);
+        {
+            int nv = (int)st->velocity + dv;
+            st->velocity = (uint8_t)(nv < 12 ? 12 : (nv > 127 ? 127 : nv));
+        }
+        if (sp > 0.35f) {
+            float p = 1.0f - ((float)((rng >> 8u) & 0xFFu) / 255.0f) * (sp - 0.30f) * 0.8f;
+            st->probability = (p < 0.15f) ? 0.15f : (p > 1.0f ? 1.0f : p);
+        }
+    }
+    return 1;
+}
+
 int fl_seq_set_chord_cond(fl_seq_t *seq, const fl_chord_cond_t *cc)
 {
     if (seq == NULL || cc == NULL) {

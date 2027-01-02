@@ -269,22 +269,23 @@ void fl_ui_grp_env_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_ENV];
-    if (sub == 1u) { render_env_mod3(core, c, l); }
+    if (sub == 0u) { fl_ui_render_env(ui, core, seq, c, l); }
+    else if (sub == 1u) { render_env_mod3(core, c, l); }
     else if (sub == 2u) { render_env_mseg(ui, core, c, l); }
     else if (sub == 3u) { render_env_slope(ui, c, l); }
-    else { fl_ui_render_env(ui, core, seq, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_ENV, sub, c, l); }
 }
 
 void fl_ui_grp_lfo_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_LFO];
-    (void)seq;
-    if (sub == 1u) { render_lfo_chaos(core, c, l); }
+    if (sub == 0u) { render_lfo_12(core, c, l); }
+    else if (sub == 1u) { render_lfo_chaos(core, c, l); }
     else if (sub == 2u) { render_lfo_motion(ui, core, c, l); }
     else if (sub == 3u) { render_lfo_smat(ui, core, c, l); }
     else if (sub == 4u) { render_lfo_monitor(core, c, l); }
-    else { render_lfo_12(core, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_LFO, sub, c, l); }
 }
 
 int fl_ui_grp_env_lfo_hit(fl_ui_t *ui, fl_core_t *core, const fl_ui_hit_t *h, float x, float y)

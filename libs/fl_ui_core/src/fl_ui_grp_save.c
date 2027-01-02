@@ -281,12 +281,13 @@ void fl_ui_grp_save_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *s
                            const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_SAVE];
-    if (sub == 1u) { render_save_find(ui, core, c, l); }
+    if (sub == 0u) { fl_ui_render_presets(ui, core, seq, c, l); }
+    else if (sub == 1u) { render_save_find(ui, core, c, l); }
     else if (sub == 2u) { render_save_phrases(ui, c, l); }
     else if (sub == 3u) { render_save_projects(ui, c, l); }
     else if (sub == 4u) { render_save_mutate(ui, core, c, l); }
     else if (sub == 5u) { render_save_waypnts(ui, core, c, l); }
-    else { fl_ui_render_presets(ui, core, seq, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_SAVE, sub, c, l); }
 }
 
 int fl_ui_grp_save_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,

@@ -85,26 +85,45 @@ static const fl_ui_colors_t k_palettes[FL_UI_PAL_COUNT] = {
       0x3730A3FFu, 0xC25A08FFu, 0x0E7490FFu, 0xBE123CFFu, 0x131C30FFu, 0x475569FFu, 0xC9D6E8FFu },
     /* 26 SAGE_MONO (Soft Sage Paper Light) */
     { 0xEFF2ECFFu, 0xE1E6DCFFu, 0xFAFBF8FFu, 0xF4F6F1FFu, 0xB2BCAAFFu,
-      0x2D6A4FFFu, 0xB45309FFu, 0x1D4ED8FFu, 0xB91C1CFFu, 0x18211BFFu, 0x4A5A4FFFu, 0xCFD6C8FFu }
+      0x2D6A4FFFu, 0xB45309FFu, 0x1D4ED8FFu, 0xB91C1CFFu, 0x18211BFFu, 0x4A5A4FFFu, 0xCFD6C8FFu },
+    /* 27 DUSK_SLATE (v2.6.0 DEFAULT — cool low-glare slate, zero eye strain in dark room) */
+    { 0x1E2530FFu, 0x262F3CFFu, 0x2E3847FFu, 0x364253FFu, 0x4B5A70FFu,
+      0x64B5F6FFu, 0xF4A261FFu, 0xE9C46AFFu, 0xEF6C74FFu, 0xE6EDF6FFu, 0x9FB0C4FFu, 0x2A3443FFu },
+    /* 28 WARM_DUSK (warm taupe night studio) */
+    { 0x241F1CFFu, 0x2D2723FFu, 0x37302BFFu, 0x413933FFu, 0x5A4F47FFu,
+      0xE89B54FFu, 0x7AB8C4FFu, 0xDFC164FFu, 0xE06C65FFu, 0xEDE5DCFFu, 0xAA9E91FFu, 0x322B26FFu },
+    /* 29 DIM_PARCHMENT (low-luminance muted paper, 45% brightness of DAYLIGHT) */
+    { 0x6E6A61FFu, 0x615D55FFu, 0x7B776DFFu, 0x868176FFu, 0x4D4A43FFu,
+      0xF5B971FFu, 0x7CE0E8FFu, 0xFFE082FFu, 0xFF8A80FFu, 0x1A1814FFu, 0x332F28FFu, 0x5A564EFFu },
+    /* 30 TWILIGHT_MIST (blue-grey overcast dusk) */
+    { 0x252D38FFu, 0x2E3745FFu, 0x374252FFu, 0x404D60FFu, 0x54647BFFu,
+      0x7DD3FCFFu, 0xFBBF24FFu, 0x86EFACFFu, 0xFCA5A5FFu, 0xE2EAF2FFu, 0x94A6BAFFu, 0x313B4AFFu },
+    /* 31 NIGHT_MOSS (desaturated forest green low-glare) */
+    { 0x1D2520FFu, 0x242F28FFu, 0x2D3A31FFu, 0x36453BFFu, 0x4A5E50FFu,
+      0x6EE7B7FFu, 0xF6AD55FFu, 0xE2E87AFFu, 0xF07178FFu, 0xE3EEE6FFu, 0x90A898FFu, 0x28342CFFu },
+    /* 32 STUDIO_INDIGO (deep muted indigo mastering suite) */
+    { 0x1E2030FFu, 0x26293CFFu, 0x2F3249FFu, 0x383C57FFu, 0x4E5377FFu,
+      0xA5B4FCFFu, 0x38BDF8FFu, 0xFCD34DFFu, 0xFB7185FFu, 0xE8EBFAFFu, 0x9BA1C4FFu, 0x2B2E44FFu }
 };
 
 static const char *const k_palette_names[FL_UI_PAL_COUNT] = {
     "FREAK", "LEVIA", "TITAN", "WALNUT", "PROPHET", "BUCHLA", "JUNO",
     "ELEKTRON", "AMBER CRT", "HICONTRST", "DAYLIGHT", "OP-FIELD", "PARCHMNT",
     "SILVER", "SLATE", "GRAPHITE", "NOCTURNE", "TANGERIN", "MINT OLED", "LILAC", "CREAM",
-    "ICE LAB", "NORDIC", "SOLAR", "PAPER INK", "SKY STDO", "SAGE MONO"
+    "ICE LAB", "NORDIC", "SOLAR", "PAPER INK", "SKY STDO", "SAGE MONO",
+    "DUSK SLAT", "WARM DUSK", "DIM PARCH", "TWILIGHT", "NIGHT MOS", "STD INDIG"
 };
 
 const fl_ui_colors_t *fl_ui_get_colors(fl_ui_palette_t pal)
 {
     if ((int)pal < 0 || pal >= FL_UI_PAL_COUNT) {
-        return &k_palettes[FL_UI_PAL_FREAK];
+        return &k_palettes[FL_UI_PAL_DUSK_SLATE];
     }
     return &k_palettes[pal];
 }
 
 const char *fl_ui_palette_name(fl_ui_palette_t pal)
 {
-    if ((int)pal < 0 || pal >= FL_UI_PAL_COUNT) { return "FREAK"; }
+    if ((int)pal < 0 || pal >= FL_UI_PAL_COUNT) { return "DUSK SLAT"; }
     return k_palette_names[pal];
 }

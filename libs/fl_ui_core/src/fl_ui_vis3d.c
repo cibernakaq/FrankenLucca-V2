@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* FL-Provenance: CLEAN_ROOM_V2 */
-/* Clean-room isometric 3D radial ring (flat donut in silence!) & 3D spectral waterfall
- * driven by real 256-pt Hann FFT log-frequency bands (zero mutable globals). */
+/* Clean-room isometric 3D radial ring (flat donut in silence, linear-angle 1024-pt FFT
+ * spanning 32 Hz..16 kHz) & 3D spectral waterfall (zero mutable globals). */
 
 #include "fl_ui_internal.h"
 
 #include <math.h>
 #include <string.h>
+
+#define FL_VIS_PI 3.14159265358979323846f
 
 static uint32_t fl_ui_lerp_color(uint32_t c0, uint32_t c1, float t)
 {
@@ -33,42 +35,57 @@ void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_
     float rx_in  = w * 0.25f;
     float ry_in  = h * 0.115f;
     float max_h  = h * 0.34f;
-    float base_h = h * 0.095f; /* Uniform crisp flat donut height in silence */
+    float base_h = h * 0.090f; /* Uniform crisp flat donut height in silence */
+    int is_modern = (ui == NULL || ui->vis_style == FL_UI_VIS_STYLE_MODERN);
     uint32_t i;
 
-    /* Real L/R 20-band log-frequency FFT mapped onto acoustic horseshoe:
-     *   Front center (+PI/2) = lowest bass (attenuated unless very energetic)
-     *   Left/Right arcs      = rising mids (L on left, R on right)
-     *   Back center  (-PI/2) = highest treble (perceptually boosted) */
-    fl_ui_fft256_log_bands_mono(scope_l, n_samples, bands_l, k_half);
-    fl_ui_fft256_log_bands_mono(scope_r != NULL ? scope_r : scope_l, n_samples, bands_r, k_half);
+    /* 1024-pt Hann log-FFT (32 Hz..16 kHz, 46.9 Hz/bin @ 48 kHz) mapped linearly by angle:
+     *   Front center (+PI/2) -> u = 0.0 (32 Hz bass)
+     *   Left / Right arcs    -> u = 0.5 (mids, L on left, R on right)
+     *   Back center  (-PI/2) -> u = 1.0 (16 kHz air)
+     * Linear angular distance eliminates the sin(theta) pole bunching bug. */
+    if (n_samples >= 512u || is_modern) {
+        fl_ui_fft1024_log_bands_mono(scope_l, n_samples, bands_l, k_half);
+        fl_ui_fft1024_log_bands_mono(scope_r != NULL ? scope_r : scope_l, n_samples, bands_r, k_half);
+    } else {
+        fl_ui_fft256_log_bands_mono(scope_l, n_samples, bands_l, k_half);
+        fl_ui_fft256_log_bands_mono(scope_r != NULL ? scope_r : scope_l, n_samples, bands_r, k_half);
+    }
 
     for (i = 0u; i < k_bars; ++i) {
         float ang = (float)i * (6.2831853f / (float)k_bars);
-        /* dist_back: 0.0 at front center (+PI/2), 1.0 at back center (-PI/2) */
         float sa = sinf(ang);
         float ca = cosf(ang);
-        float dist_back = (1.0f - sa) * 0.5f;
-        uint32_t b = (uint32_t)fl_ui_clampf(dist_back * (float)(k_half - 1u) + 0.5f, 0.0f, (float)(k_half - 1u));
-        float raw = (ca <= 0.0f) ? bands_l[b] : bands_r[b];
-        float u = (float)b / (float)(k_half - 1u);
-        /* Perceptual knee: bass stays modest in front unless energy is high; treble lifts back center. */
-        float bass_shaped = powf(fl_ui_clampf(raw, 0.0f, 1.0f), 1.55f) * 0.56f;
-        float treb_shaped = fl_ui_clampf(raw * (0.85f + 0.45f * u), 0.0f, 1.0f);
-        target[i] = bass_shaped * (1.0f - u) + treb_shaped * u;
+        /* Linear angular distance from front center (+PI/2): 0 at front, 1 at back */
+        float dtheta = fabsf(atan2f(ca, sa));
+        float u = fl_ui_clampf(dtheta / FL_VIS_PI, 0.0f, 1.0f);
+        float bf = u * (float)(k_half - 1u);
+        uint32_t b0 = (uint32_t)floorf(bf);
+        uint32_t b1 = (b0 + 1u < k_half) ? (b0 + 1u) : (k_half - 1u);
+        float frac = bf - (float)b0;
+        const float *arr = (ca <= 0.0f) ? bands_l : bands_r;
+        float raw = arr[b0] * (1.0f - frac) + arr[b1] * frac;
+        /* Perceptual bass/treble contour: flat in silence, clean harmonic lift on play. */
+        float bass_k = powf(fl_ui_clampf(raw, 0.0f, 1.0f), 1.35f) * 0.72f;
+        float treb_k = fl_ui_clampf(raw * (0.90f + 0.35f * u), 0.0f, 1.0f);
+        target[i] = bass_k * (1.0f - u) + treb_k * u;
     }
 
     if (ui != NULL) {
         for (i = 0u; i < k_bars; ++i) {
             float cur = ui->ring_env[i];
             float next = (target[i] > cur)
-                ? (cur + (target[i] - cur) * 0.68f)
+                ? (cur + (target[i] - cur) * 0.70f)
                 : (cur * 0.80f);
-            ui->ring_env[i] = (next < 0.004f) ? 0.0f : fl_ui_clampf(next, 0.0f, 1.0f);
+            float pk = ui->ring_peak[i];
+            if (next < 0.004f) { next = 0.0f; }
+            ui->ring_env[i] = fl_ui_clampf(next, 0.0f, 1.0f);
+            pk = (next >= pk) ? next : (pk - 0.014f);
+            ui->ring_peak[i] = (pk < 0.005f) ? 0.0f : fl_ui_clampf(pk, 0.0f, 1.0f);
         }
     }
 
-    /* Subtle dark recessed base disc + center hole */
+    /* Recessed acoustic disc + clean center well */
     fl_ui_emit_circle(l, cx, cy + 4.0f, ry_out * 1.12f, c->grid);
     fl_ui_emit_circle(l, cx, cy + 2.0f, ry_in * 1.02f, c->bg);
 
@@ -79,11 +96,13 @@ void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_
         float ca = cosf(ang);
         float sa = sinf(ang);
         float amp = (ui != NULL) ? ui->ring_env[idx] : target[idx];
+        float pk = (ui != NULL) ? ui->ring_peak[idx] : 0.0f;
         float bar_h = base_h + amp * max_h;
         float x0, y0, x1, y1, xt0, yt0;
-        float grad = 0.5f + 0.5f * sa;
-        uint32_t col = fl_ui_lerp_color(c->accent, c->accent2, grad);
-        uint32_t rim = fl_ui_lerp_color(col, 0xFFFFFFFFu, (amp > 0.02f) ? 0.42f : 0.24f);
+        float dtheta = fabsf(atan2f(ca, sa));
+        float u = fl_ui_clampf(dtheta / FL_VIS_PI, 0.0f, 1.0f);
+        uint32_t col = fl_ui_lerp_color(c->accent2, c->accent, u);
+        uint32_t rim = fl_ui_lerp_color(col, 0xFFFFFFFFu, (amp > 0.02f) ? 0.45f : 0.22f);
 
         x0 = cx + ca * rx_in;
         y0 = cy + sa * ry_in;
@@ -92,12 +111,16 @@ void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_
         xt0 = x1;
         yt0 = y1 - bar_h;
 
-        /* Uniform vertical wall + crisp top rim (perfect flat donut when amp == 0) */
-        fl_ui_emit_line(l, x1, y1, xt0, yt0, 8.2f, col);
-        fl_ui_emit_line(l, x0, y0 - bar_h, xt0, yt0, 3.8f, rim);
+        fl_ui_emit_line(l, x1, y1, xt0, yt0, is_modern ? 7.6f : 8.2f, col);
+        fl_ui_emit_line(l, x0, y0 - bar_h, xt0, yt0, 3.6f, rim);
+
+        if (is_modern && pk > 0.03f && pk > amp + 0.01f) {
+            float py_pk = y1 - (base_h + pk * max_h);
+            fl_ui_emit_line(l, x0, y0 - (base_h + pk * max_h), xt0, py_pk, 2.0f, c->warn);
+        }
     }
 
-    /* Outer guide baseline rim */
+    /* Outer guide rim + axis labels */
     {
         float px[41], py[41];
         for (i = 0u; i <= k_bars; ++i) {
@@ -106,6 +129,10 @@ void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_
             py[i] = cy + sinf(ang) * ry_out;
         }
         fl_ui_emit_poly(l, px, py, k_bars + 1u, 1.2f, c->border);
+    }
+    if (is_modern) {
+        fl_ui_emit_text(l, cx, y + h - 8.0f, 8.2f, FL_UI_ALIGN_CENTER, c->text_dim, "32 Hz · BASS");
+        fl_ui_emit_text(l, cx, y + 6.0f, 8.2f, FL_UI_ALIGN_CENTER, c->accent, "16 kHz · AIR");
     }
 }
 
@@ -118,7 +145,7 @@ void fl_ui_draw_vis3d_waterfall(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_co
     float raw[24];
     uint32_t r, b;
 
-    fl_ui_fft256_log_bands(scope_l, scope_r, n_samples, raw, k_bins);
+    fl_ui_fft1024_log_bands(scope_l, scope_r, n_samples, raw, k_bins);
     if (ui != NULL) {
         uint8_t head = (uint8_t)((ui->wf_head + 1u) % k_rows);
         ui->wf_head = head;
@@ -128,10 +155,9 @@ void fl_ui_draw_vis3d_waterfall(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_co
         }
     }
 
-    /* Draw back-to-front isometric spectral slices */
     for (r = 0u; r < k_rows; ++r) {
         float px[24], py[24];
-        float depth = (float)r / (float)(k_rows - 1u); /* 0 = back, 1 = front */
+        float depth = (float)r / (float)(k_rows - 1u);
         float row_y = y + h * (0.28f + 0.62f * depth);
         float x_pad = w * (0.14f * (1.0f - depth) + 0.04f);
         float span_w = w - 2.0f * x_pad;

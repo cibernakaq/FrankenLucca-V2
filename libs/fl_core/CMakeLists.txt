@@ -23,10 +23,12 @@ add_library(fl_core STATIC
     src/fl_bench.c
     src/fl_compress.c
     src/fl_core_ext.c
+    src/fl_play_artic.c
     src/fl_perf_layer.c
     src/fl_mutate.c
     src/fl_tlv.c
     src/fl_core.c
+    src/fl_core_process.c
 )
 add_library(fl::core ALIAS fl_core)
 add_library(fl_v2_core ALIAS fl_core)

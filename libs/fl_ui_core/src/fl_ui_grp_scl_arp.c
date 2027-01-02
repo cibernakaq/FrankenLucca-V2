@@ -136,10 +136,10 @@ void fl_ui_grp_scl_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_SCL];
-    (void)seq;
-    if (sub == 1u) { render_scl_tuning(ui, core, c, l); }
+    if (sub == 0u) { render_scl_scales(ui, core, c, l); }
+    else if (sub == 1u) { render_scl_tuning(ui, core, c, l); }
     else if (sub == 2u) { render_scl_chord(ui, core, c, l); }
-    else { render_scl_scales(ui, core, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_SCL, sub, c, l); }
 }
 
 static void render_arp_euclid_feel(fl_ui_t *ui, const fl_core_t *core,
@@ -207,10 +207,11 @@ void fl_ui_grp_arp_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_ARP];
-    if (sub == 1u) { render_arp_euclid_feel(ui, core, c, l); }
+    if (sub == 0u) { fl_ui_render_arp(ui, core, c, l); }
+    else if (sub == 1u) { render_arp_euclid_feel(ui, core, c, l); }
     else if (sub == 2u) { render_scl_chord(ui, core, c, l); }
     else if (sub == 3u) { render_arp_to_seq(ui, core, seq, c, l); }
-    else { fl_ui_render_arp(ui, core, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_ARP, sub, c, l); }
 }
 
 int fl_ui_grp_scl_arp_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h)

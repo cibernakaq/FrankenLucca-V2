@@ -106,6 +106,18 @@ typedef struct fl_arp_active_note {
     uint32_t rem_samples;
 } fl_arp_active_note_t;
 
+typedef struct fl_arp_vis_telemetry {
+    uint32_t step_counter;
+    uint32_t euclid_step;
+    uint32_t pattern_idx;
+    uint32_t held_count;
+    uint32_t triggers_fired;
+    uint8_t  last_note;
+    uint8_t  last_vel;
+    uint8_t  enabled;
+    uint8_t  mode;
+} fl_arp_vis_telemetry_t;
+
 typedef struct fl_arp {
     double               sample_rate;
     fl_arp_config_t      cfg;
@@ -122,7 +134,9 @@ typedef struct fl_arp {
     uint32_t             rng_state;
     uint32_t             triggers_fired;
     int8_t               bounce_dir;
-    uint8_t              rsv[3];
+    uint8_t              last_note;
+    uint8_t              last_vel;
+    uint8_t              rsv;
 } fl_arp_t;
 
 /** Initialize an arpeggiator instance with explicit sample rate and PRNG seed. [Control thread] */

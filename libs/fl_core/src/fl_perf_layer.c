@@ -210,12 +210,24 @@ void fl_core_flav_lock_set_note(fl_core_t *core, uint8_t midi_note, float cutoff
     e.pan_off = pan_off;
     e.gain_db = gain_db;
     fl_flav_lock_set(&core->perf.flav_lock, midi_note, &e);
+    {
+        uint32_t t;
+        for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+            fl_flav_lock_set(&core->voice_mgr.tracks[t].flav_lock, midi_note, &e);
+        }
+    }
 }
 
 void fl_core_flav_lock_clear_note(fl_core_t *core, uint8_t midi_note)
 {
     if (core == NULL) { return; }
     fl_flav_lock_clear(&core->perf.flav_lock, midi_note);
+    {
+        uint32_t t;
+        for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+            fl_flav_lock_clear(&core->voice_mgr.tracks[t].flav_lock, midi_note);
+        }
+    }
 }
 
 static void fl_draweq_update_coeffs_rt(fl_core_t *core)

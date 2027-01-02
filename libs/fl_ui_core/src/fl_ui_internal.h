@@ -106,7 +106,14 @@ typedef enum fl_ui_hit_kind {
     FL_HIT_PARTS2_CH   = 79,
     FL_HIT_PARTS2_OCT  = 80,
     FL_HIT_PARTS2_RNG  = 81,
-    FL_HIT_PHRASE_ACT  = 82
+    FL_HIT_PHRASE_ACT  = 82,
+    FL_HIT_SYS_VIS_STYLE = 83,
+    FL_HIT_PROLL_CELL  = 84,
+    FL_HIT_PROLL_OCT   = 85,
+    FL_HIT_ARTIC_STR   = 86,
+    FL_HIT_ARTIC_FLAG  = 87,
+    FL_HIT_SEQPRO_ACT  = 88,
+    FL_HIT_SCENE_CELL  = 89
 } fl_ui_hit_kind_t;
 
 typedef struct fl_ui_hit {
@@ -119,14 +126,17 @@ typedef struct fl_ui_hit {
 
 struct fl_ui {
     fl_ui_group_t    active_group;
-    fl_ui_palette_t  palette;
-    fl_ui_vis_mode_t vis_mode;
+    fl_ui_palette_t   palette;
+    fl_ui_vis_mode_t  vis_mode;
+    fl_ui_vis_style_t vis_style;
     uint8_t          nav_map_open;
     uint8_t          smat_page;
     uint8_t          fx_slot_sel;
     uint8_t          fx_browser_page;
     uint8_t          seq_page;
     uint8_t          seq_sel_step;
+    uint8_t          pr_base_note;
+    uint8_t          scene_sel;
     uint8_t          gen_algo;
     uint8_t          gen_cat;
     uint8_t          prst_family;
@@ -157,11 +167,15 @@ struct fl_ui {
     float            bench_p99_us;
     float            bench_margin_pct;
     float            ring_env[40];
+    float            ring_peak[40];
     float            spec_env[24];
     float            spec_peak[24];
     float            waterfall[12][24];
     float            lufs_hist[48];
     float            gr_hist[48];
+    uint8_t          arp_walk[32];
+    uint8_t          arp_walk_head;
+    uint32_t         arp_last_trig;
     fl_macro_arranger_t *arr;
     fl_live_gen_t    *lg;
     char             lg_seed_text[48];
@@ -199,11 +213,15 @@ void fl_ui_emit_text(fl_ui_cmd_list_t *l, float x, float y, float font_px,
 
 float fl_ui_zdf_mag_approx(float freq_hz, float cutoff_hz, float reso_01, int mode);
 
-/* Clean-room FFT 256-pt Hann analyzer & scope helpers (fl_ui_fft.c) */
+/* Clean-room FFT 256-pt & 1024-pt Hann analyzers & scope helpers (fl_ui_fft.c) */
 void     fl_ui_fft256_log_bands(const float *sl, const float *sr, uint32_t n,
                                 float *out_bands, uint32_t n_bands);
 void     fl_ui_fft256_log_bands_mono(const float *sig, uint32_t n,
                                      float *out_bands, uint32_t n_bands);
+void     fl_ui_fft1024_log_bands(const float *sl, const float *sr, uint32_t n,
+                                 float *out_bands, uint32_t n_bands);
+void     fl_ui_fft1024_log_bands_mono(const float *sig, uint32_t n,
+                                      float *out_bands, uint32_t n_bands);
 uint32_t fl_ui_find_zero_crossing(const float *buf, uint32_t n);
 float    fl_ui_stereo_correlation(const float *sl, const float *sr, uint32_t n);
 
@@ -214,6 +232,20 @@ void fl_ui_draw_vis3d_ring(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_
 void fl_ui_draw_vis3d_waterfall(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
                                 const float *scope_l, const float *scope_r, uint32_t n_samples,
                                 float x, float y, float w, float h);
+
+/* v2.6.0 Modern HD visualizer suite (fl_ui_vis_modern.c) & animated ARP vis (fl_ui_arp_vis.c) */
+void fl_ui_vis_draw_modern_scope(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+                                 const float *sl, const float *sr, uint32_t n,
+                                 float x, float y, float w, float h);
+void fl_ui_vis_draw_modern_rta(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+                               const float *sl, const float *sr, uint32_t n,
+                               float x, float y, float w, float h);
+void fl_ui_vis_draw_modern_xy(fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
+                              const float *sl, const float *sr, uint32_t n,
+                              float x, float y, float w, float h);
+void fl_ui_arp_draw_vis(fl_ui_t *ui, const fl_core_t *core, uint32_t track,
+                        const fl_arp_config_t *cfg, const fl_ui_colors_t *c,
+                        fl_ui_cmd_list_t *l, float cx, float cy, float rad);
 
 /* Page renderers */
 void fl_ui_render_home(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
@@ -307,5 +339,17 @@ int  fl_ui_grp_save_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
 void fl_ui_grp_sys_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
 int  fl_ui_grp_sys_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h);
+
+/* v2.6.0 Wave 4: Core LCD Piano Roll, 16-page SEQ Pro & 90+6 Parity Extension Pages */
+void fl_ui_seq_pianoroll_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                                const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_seq_pianoroll_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h);
+void fl_ui_seq_pro_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                          uint32_t sub, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_seq_pro_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h);
+void fl_ui_parity_ext_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                             fl_ui_group_t grp, uint32_t sub,
+                             const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_parity_ext_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h);
 
 #endif /* FL_V2_UI_INTERNAL_H */

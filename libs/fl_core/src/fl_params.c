@@ -71,7 +71,11 @@ static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
     { FL_PARAM_DS_FLT1_TYPE,     0x00A5u, "DS Flt1 Type",    "enum",  0.0f,    10.0f,    0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_DS_FLT2_TYPE,     0x00A6u, "DS Flt2 Type",    "enum",  0.0f,    10.0f,    5.0f,   5.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_DS_WS_TYPE,       0x00A7u, "DS Waveshaper",   "enum",  0.0f,    7.0f,     1.0f,   1.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
-    { FL_PARAM_DS_CROSS_MOD,     0x00A8u, "DS Cross Mod",    "norm",  0.0f,    1.0f,     0.15f,  0.15f,  FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED }
+    { FL_PARAM_DS_CROSS_MOD,     0x00A8u, "DS Cross Mod",    "norm",  0.0f,    1.0f,     0.15f,  0.15f,  FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_DUAL_ROUTE,       0x00B0u, "Dual Route",      "enum",  0.0f,    3.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
+    { FL_PARAM_VOICE_BINAURAL,   0x00B1u, "Voice Binaural",  "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_ARP_ENTROPY,      0x00B2u, "Arp Entropy",     "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FM_ALG_MORPH,     0x00B3u, "FM Alg Morph",    "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED }
 };
 
 uint32_t fl_param_count(void)

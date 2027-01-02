@@ -22,7 +22,11 @@ typedef enum fl_guitar_art {
     FL_GTR_BEND      = 7,
     FL_GTR_VIBRATO   = 8,
     FL_GTR_DEAD_NOTE = 9,
-    FL_GTR_ART_COUNT = 10
+    FL_GTR_STRUM_DN  = 10,
+    FL_GTR_STRUM_UP  = 11,
+    FL_GTR_RASGUEO   = 12,
+    FL_GTR_REPIQUE   = 13,
+    FL_GTR_ART_COUNT = 14
 } fl_guitar_art_t;
 
 typedef struct fl_guitar_art_params {

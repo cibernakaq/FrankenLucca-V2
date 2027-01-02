@@ -48,8 +48,8 @@ static int test_all_pages_and_palettes(void)
     int ok = 1;
 
     if (!core || !seq || !ui || !list) { ok = 0; goto done; }
-    if (fl_ui_get_palette(ui) != FL_UI_PAL_DAYLIGHT || FL_UI_PAL_COUNT != 27) {
-        fprintf(stderr, "FAIL: default palette expected DAYLIGHT(10) and 27 total palettes\n");
+    if (fl_ui_get_palette(ui) != FL_UI_PAL_DUSK_SLATE || FL_UI_PAL_COUNT != 33) {
+        fprintf(stderr, "FAIL: default palette expected DUSK_SLATE(27) and 33 total palettes\n");
         ok = 0; goto done;
     }
     fl_core_set_smat_slot_ex(core, 0u, 0u, FL_MOD_SRC_LFO1, FL_MOD_DST_FILTER_CUTOFF,
@@ -93,8 +93,8 @@ static int test_touch_interactions(void)
     int ok = 1;
 
     if (!core || !seq || !ui || !list) { ok = 0; goto done; }
-    if (fl_ui_get_palette(ui) != FL_UI_PAL_DAYLIGHT || FL_UI_PAL_COUNT != 27) {
-        fprintf(stderr, "FAIL: default palette expected DAYLIGHT(10) and 27 total palettes\n");
+    if (fl_ui_get_palette(ui) != FL_UI_PAL_DUSK_SLATE || FL_UI_PAL_COUNT != 33) {
+        fprintf(stderr, "FAIL: default palette expected DUSK_SLATE(27) and 33 total palettes\n");
         ok = 0; goto done;
     }
     fl_ui_build_frame(ui, core, seq, list);
@@ -194,11 +194,11 @@ static int test_touch_interactions(void)
         }
     }
 
-    /* SYS tab: pick ICE_LAB palette (index 21 -> row 2, col 3 in 3x9 grid) */
+    /* SYS tab: pick DUSK_SLATE palette (index 27 -> row 2, col 5 in 3x11 grid) */
     fl_ui_set_group_page(ui, FL_UI_GRP_SYS, 0u);
     fl_ui_build_frame(ui, core, seq, list);
-    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 12.0f + 3.0f * 104.5f + 45.0f, 156.0f + 2.0f * 34.0f + 14.0f);
-    if (fl_ui_get_palette(ui) != FL_UI_PAL_ICE_LAB) {
+    (void)fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 12.0f + 5.0f * 85.4f + 40.0f, 156.0f + 2.0f * 34.0f + 14.0f);
+    if (fl_ui_get_palette(ui) != FL_UI_PAL_DUSK_SLATE) {
         fprintf(stderr, "FAIL: SYS palette tap\n"); ok = 0; goto done;
     }
 done:
@@ -290,6 +290,6 @@ int main(void)
     if (!test_touch_interactions())     { return 1; }
     if (!test_encoders_and_isolation()) { return 1; }
     if (!test_rgba_rasterizer())        { return 1; }
-    printf("test_ui_core: PASS (9 pages x 27 palettes, nav tabs, touch, 12 enc, isolation, RGBA8888)\n");
+    printf("test_ui_core: PASS (9 pages x 33 palettes, nav tabs, touch, 12 enc, isolation, RGBA8888)\n");
     return 0;
 }

@@ -92,11 +92,12 @@ void fl_ui_grp_sys_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_SYS];
-    if (sub == 1u) { render_sys_midi(ui, core, c, l); }
+    if (sub == 0u) { fl_ui_render_sys(ui, core, seq, c, l); }
+    else if (sub == 1u) { render_sys_midi(ui, core, c, l); }
     else if (sub == 2u) { render_sys_cc(c, l); }
     else if (sub == 3u) { render_sys_assets(ui, core, c, l); }
-    else if (sub == 4u) { render_sys_diag(ui, core, c, l); }
-    else { fl_ui_render_sys(ui, core, seq, c, l); }
+    else if (sub == 6u) { render_sys_diag(ui, core, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_SYS, sub, c, l); }
 }
 
 int fl_ui_grp_sys_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_hit_t *h)

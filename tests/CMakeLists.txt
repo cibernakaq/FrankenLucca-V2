@@ -452,3 +452,43 @@ if(NOT MSVC)
     target_link_libraries(test_v25_flagship_loudness PRIVATE m)
 endif()
 add_test(NAME test_v25_flagship_loudness COMMAND test_v25_flagship_loudness)
+
+# v2.6.0 Wave 2: 1024-pt FFT Donut accuracy, 33 palettes (DUSK SLATE default), MODERN/CLASSIC & 7 animated ARP vis.
+add_executable(test_vis_fft_and_arp_v26
+    test_vis_fft_and_arp_v26.c
+)
+target_link_libraries(test_vis_fft_and_arp_v26 PRIVATE fl::core fl::seq fl::ui_core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_vis_fft_and_arp_v26 PRIVATE m)
+endif()
+add_test(NAME test_vis_fft_and_arp_v26 COMMAND test_vis_fft_and_arp_v26)
+
+# v2.6.0 Wave 3: 14 string articulations, keyswitch, Note Repeat, 2 ms Flam, HH Choke & TLV.
+add_executable(test_play_artic_v26
+    test_play_artic_v26.c
+)
+target_link_libraries(test_play_artic_v26 PRIVATE fl::core fl::engines fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_play_artic_v26 PRIVATE m)
+endif()
+add_test(NAME test_play_artic_v26 COMMAND test_play_artic_v26)
+
+# v2.6.0 Wave 4: 90 fixed + 6 contextual = 96 Core LCD pages, Piano Roll & 16 SEQ views.
+add_executable(test_seq_pro_pages_v26
+    test_seq_pro_pages_v26.c
+)
+target_link_libraries(test_seq_pro_pages_v26 PRIVATE fl::core fl::seq fl::ui_core fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_seq_pro_pages_v26 PRIVATE m)
+endif()
+add_test(NAME test_seq_pro_pages_v26 COMMAND test_seq_pro_pages_v26)
+
+# v2.6.0 Wave 5: Flagship Synth Learnings (Dual Route, Binaural, VOICE_ID, ARP Entropy, FLAV_LOCK TLV, SPICE&DICE).
+add_executable(test_v26_flagship_dsp
+    test_v26_flagship_dsp.c
+)
+target_link_libraries(test_v26_flagship_dsp PRIVATE fl::core fl::seq fl::engines fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_v26_flagship_dsp PRIVATE m)
+endif()
+add_test(NAME test_v26_flagship_dsp COMMAND test_v26_flagship_dsp)

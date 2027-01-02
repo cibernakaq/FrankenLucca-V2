@@ -6,7 +6,7 @@ Welcome to **FrankenLucca V2**, a clean-room, multi-instance synthesizer worksta
 
 ```mermaid
 flowchart LR
-    CORE["FrankenLucca V2 Core (Apache-2.0)\n78 Engines · 61 FX · 11x53 Display\nSMAT 32x64 · MICRO 77 · 8T · SEQ 1024"]
+    CORE["FrankenLucca V2 Core (Apache-2.0)\n78 Engines · 71 Params · 61 FX · 96 LCD Pages\n33 Palettes (Dusk Slate) · 14 Playing Techs"]
     DAW["Desktop DAW Plugins\nCLAP 1.2.9 + CLAP_EXT_GUI + VST3"]
     PRO["FrankenLucca Studio Pro\nAndroid WS+DECK + Hexagon HTP NPU"]
     WEB["WebAssembly /demo/ V2\nReal 809 KB AudioWorklet + Core LCD"]
@@ -34,7 +34,8 @@ flowchart LR
 
 - [V1 vs. V2 Parity Matrix](../V1_VS_V2_PARITY_MATRIX.md) — Direct benchmark against **Felucca Unleashed V1** and **FrankenLucca Studio V1**.
 - [Synthesis Engine Specification Guide](../reference/ENGINE_GUIDE.md) — Sumilla, key features, best instruments & musical uses, 8 macros, and limitations for all 78 engines.
-- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, families, TLV tags, 67 parameters, 61 FX, and all 78 engines (2,501 presets).
+- [Engines, Parameters & Preset Catalog](../reference/ENGINES_AND_PARAMS.md) — Exact IDs, families, TLV tags, 71 parameters, 61 FX, and all 78 engines (2,501 presets).
+- [UserDSP WASM Tutorials (05a C11 / 05b Faust & PlugData)](../tutorials/05_USER_DSP_WASM.md) — Build portable sandboxed `wasm3` chips from C11, Faust `.dsp`, or PlugData/Heavy `.pd`.
 - [Hardware SBC Architecture](../HARDWARE_SBC_ARCHITECTURE.md) — Raspberry Pi 5 / CM5 `PREEMPT_RT`, 12 encoders & `DRM/KMS + GLES3`.
 - [Academic References](../ACADEMIC_REFERENCES.md) — 83 peer-reviewed DSP verification entries and stability guards.
 - [Env, LFO, Filter & FX Academic Audit](../ENV_LFO_FX_ACADEMIC_AUDIT.md) — Verification of `fl_env`, `fl_lfo`, `fl_zdf_filter` & all `fl_fx` processors.

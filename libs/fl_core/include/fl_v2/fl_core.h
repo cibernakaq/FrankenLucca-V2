@@ -10,6 +10,7 @@
 #include "fl_v2/fl_fx.h"
 #include "fl_v2/fl_hal.h"
 #include "fl_v2/fl_params.h"
+#include "fl_v2/fl_play_artic.h"
 #include "fl_v2/fl_smat.h"
 #include "fl_v2/fl_tlv.h"
 #include "fl_v2/fl_tuning.h"
@@ -220,9 +221,16 @@ typedef struct fl_loudness_telemetry {
     float true_peak_hold_db;
 } fl_loudness_telemetry_t;
 
-#define FL_SCOPE_RING_SIZE 256u
+#define FL_SCOPE_RING_SIZE 2048u
 
 /* Lock-free telemetry. */
+/** Read real-time ARP animation telemetry for `track` (`0..7`). [Thread-safe] */
+void fl_core_get_arp_telemetry(const fl_core_t *core, uint32_t track,
+                               fl_arp_vis_telemetry_t *out);
+/** Set expressive string/percussion playing techniques on `track` (`0..7`). [Control thread] */
+int  fl_core_set_play_artic(fl_core_t *core, uint32_t track, const fl_play_artic_cfg_t *cfg);
+/** Read expressive string/percussion playing techniques on `track` (`0..7`). [Thread-safe] */
+int  fl_core_get_play_artic(const fl_core_t *core, uint32_t track, fl_play_artic_cfg_t *out);
 /** Return number of registered synthesis engines (`73` in v2.0.0, `78` in v2.1.0). [Thread-safe] */
 uint32_t    fl_core_engine_count(const fl_core_t *core);
 /** Return display name of engine `idx`. [Thread-safe] */

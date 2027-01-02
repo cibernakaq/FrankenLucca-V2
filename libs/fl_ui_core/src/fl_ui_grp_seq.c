@@ -109,28 +109,6 @@ static void render_seq_detail(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t
     }
 }
 
-static void render_seq_genlab(fl_ui_t *ui, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
-{
-    static const char *const k_gl[8] = {
-        "EUCLID", "AKSAK", "POLY", "CANON", "FL-PAT", "MARKOV", "L-SYS", "CA-1D"
-    };
-    uint32_t i;
-    fl_ui_draw_card(c, l, "GEN LAB 40 ALGORITHMIC SEQUENCING", "TAP ALGORITHM & GENERATE");
-    for (i = 0u; i < 8u; ++i) {
-        uint32_t col = i & 3u, row = i >> 2u;
-        float x = 32.0f + (float)col * 226.0f;
-        float y = 230.0f + (float)row * 74.0f;
-        int act = (ui->gen_algo == i);
-        fl_ui_emit_rect(l, x, y, 212.0f, 60.0f, 6.0f, act ? c->accent : c->bg);
-        fl_ui_emit_outline(l, x, y, 212.0f, 60.0f, 6.0f, 1.0f, act ? c->accent : c->border);
-        fl_ui_emit_text(l, x + 106.0f, y + 22.0f, 13.0f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, k_gl[i]);
-        fl_ui_add_hit(ui, x, y, 212.0f, 60.0f, FL_HIT_GEN_ALGO, (uint16_t)i, 0u);
-    }
-    fl_ui_emit_rect(l, 32.0f, 404.0f, 896.0f, 64.0f, 8.0f, c->accent2);
-    fl_ui_emit_text(l, 480.0f, 428.0f, 17.0f, FL_UI_ALIGN_CENTER, c->bg, "GENERATE PATTERN -> ACTIVE TRACK");
-    fl_ui_add_hit(ui, 32.0f, 404.0f, 896.0f, 64.0f, FL_HIT_GEN_RUN, 0u, 0u);
-}
-
 static void render_seq_auto(fl_ui_t *ui, const fl_core_t *core,
                             const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
@@ -157,12 +135,13 @@ void fl_ui_grp_seq_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_SEQ];
-    if (sub == 1u) { render_seq_detail(ui, core, seq, c, l); }
-    else if (sub == 2u) { render_seq_genlab(ui, c, l); }
-    else if (sub == 3u) { fl_ui_render_livegen(ui, core, seq, c, l); }
-    else if (sub == 4u) { fl_ui_render_arranger(ui, core, seq, c, l); }
-    else if (sub == 5u) { render_seq_auto(ui, core, c, l); }
-    else { render_seq_step(ui, core, seq, c, l); }
+    if (sub == 0u) { render_seq_step(ui, core, seq, c, l); }
+    else if (sub == 1u) { fl_ui_seq_pianoroll_render(ui, core, seq, c, l); }
+    else if (sub == 2u) { render_seq_detail(ui, core, seq, c, l); }
+    else if (sub == 11u) { fl_ui_render_livegen(ui, core, seq, c, l); }
+    else if (sub == 12u) { fl_ui_render_arranger(ui, core, seq, c, l); }
+    else if (sub == 15u) { render_seq_auto(ui, core, c, l); }
+    else { fl_ui_seq_pro_render(ui, core, seq, sub, c, l); }
 }
 
 int fl_ui_grp_seq_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,

@@ -12,8 +12,10 @@
 #include "fl_v2/fl_auto_lane.h"
 #include "fl_v2/fl_engine.h"
 #include "fl_v2/fl_env.h"
+#include "fl_v2/fl_flav_lock.h"
 #include "fl_v2/fl_lfo.h"
 #include "fl_v2/fl_params.h"
+#include "fl_v2/fl_play_artic.h"
 #include "fl_v2/fl_slope_gen.h"
 #include "fl_v2/fl_smat.h"
 #include "fl_v2/fl_spsc.h"
@@ -112,6 +114,8 @@ typedef struct fl_track_cfg {
     float    lfo3_rate_hz;
     uint8_t  lfo3_shape;
     uint8_t  rsv_m[3];
+    fl_play_artic_cfg_t play_artic;
+    fl_flav_lock_table_t flav_lock;
     FL_ATOMIC(uint32_t) preset_trim_bits;
 } fl_track_cfg_t;
 

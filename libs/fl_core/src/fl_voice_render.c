@@ -179,6 +179,7 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
             double cyc = fmod(((double)v->age * 0.125) + (double)mgr->note_counter * (bpm_cur / 960.0), 1.0);
             srcs[FL_MOD_SRC_BPM_PHASE] = (float)cyc;
             srcs[FL_MOD_SRC_CHAOS] = sinf((float)(cyc * 6.28318530718) + lfo1_val * 2.1f + lfo2_val * 1.7f);
+            srcs[FL_MOD_SRC_VOICE_ID] = ((float)vi / (float)(FL_MAX_VOICES - 1u)) * 2.0f - 1.0f;
         }
         fl_smat_eval_rt(&trk->smat, srcs, dsts, (double)chunk / mgr->sample_rate);
         /* 1-pole TPT slew smoothing on SMAT 40 destinations (~2 ms zip-free control). */
@@ -201,16 +202,58 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
             fl_lfo_set_rate(&v->lfo1, mod_rate);
         }
 
+        float artic_gain = 1.0f;
+        float fl_pan_off = 0.0f;
+        float fl_det_off = 0.0f;
+        float fl_cut_off = 0.0f;
+        float fl_m0_off = 0.0f;
+        float binaural = fl_vr_clampf(trk->params[FL_PARAM_VOICE_BINAURAL], 0.0f, 1.0f);
+        float alg_morph = fl_vr_clampf(trk->params[FL_PARAM_FM_ALG_MORPH], 0.0f, 1.0f);
+        /* v2.6.0 Wave 5: Waldorf Iridium MK2 Per-Note Parameter Locks (FLAV_LOCK) */
+        {
+            const fl_flav_lock_entry_t *flk = &trk->flav_lock.entries[v->note & 0x7Fu];
+            if (flk->active) {
+                fl_det_off = flk->detune_cents;
+                fl_pan_off = flk->pan_off;
+                fl_cut_off = flk->cutoff_off_oct * 0.25f;
+                fl_m0_off = flk->macro0_off;
+                artic_gain *= powf(10.0f, fl_vr_clampf(flk->gain_db, -12.0f, 12.0f) * 0.05f);
+            }
+        }
+        /* v2.6.0 Wave 5: ASM Leviasynth Binaural opposing L/R voice detune & pan spread */
+        if (binaural > 0.001f) {
+            float sign = (vi & 1u) ? 1.0f : -1.0f;
+            fl_det_off += sign * 6.0f * binaural;
+            fl_pan_off += sign * 0.45f * binaural;
+        }
         memset(&rctx, 0, sizeof(rctx));
         pitch_midi = v->current_midi + v->bend_semitones + dsts[FL_MOD_DST_PITCH_SEMITONES] * 12.0f;
+        /* v2.6.0 Wave 3: Expressive String Articulations + AT->Palm Mute + MW->Pinch Harmonic */
+        {
+            const fl_play_artic_cfg_t *pa = &trk->play_artic;
+            if (pa->string_art == 2u) { pitch_midi += 12.0f; } /* HARMONIC */
+            else if (pa->string_art == 7u) { pitch_midi += 2.0f * (v->age < 120u ? ((float)v->age / 120.0f) : 1.0f); } /* BEND +2 */
+            else if (pa->string_art == 8u || pa->string_art == 13u) { /* VIBRATO / REPIQUE */
+                pitch_midi += 0.22f * sinf((float)v->age * 0.08f);
+            }
+            if (pa->mw_pinch_hrm && v->mod_wheel > 0.35f) {
+                pitch_midi += (v->mod_wheel > 0.72f) ? 12.0f : 7.0f;
+            }
+            if (pa->string_art == 1u || pa->string_art == 9u) { /* PALM MUTE / DEAD NOTE */
+                artic_gain = (pa->string_art == 9u) ? 0.55f : 0.78f;
+            }
+            if (pa->at_palm_mute && v->pressure > 0.25f) {
+                artic_gain *= fl_vr_clampf(1.0f - (v->pressure - 0.25f) * 0.55f, 0.35f, 1.0f);
+            }
+        }
         rctx.freq_hz = fl_tuning_midi_to_hz(&mgr->tuning, pitch_midi);
         rctx.detune_cents = trk->params[FL_PARAM_OSC_DETUNE_CENTS] +
                             dsts[FL_MOD_DST_DETUNE_CENTS] * 100.0f +
-                            v->flavour_seed * flavour * 12.0f;
+                            v->flavour_seed * flavour * 12.0f + fl_det_off;
         rctx.waveform = trk->params[FL_PARAM_OSC_WAVEFORM];
         rctx.pulse_width = fl_vr_clampf(trk->params[FL_PARAM_OSC_PULSE_WIDTH] + dsts[FL_MOD_DST_PULSE_WIDTH] * 0.4f, 0.05f, 0.95f);
-        rctx.mod_cutoff = env_mod_val * 0.5f;
-        rctx.mod_timbre = fl_vr_clampf(v->slide + v->flavour_seed * flavour * 0.04f, 0.0f, 1.0f);
+        rctx.mod_cutoff = env_mod_val * 0.5f + fl_cut_off;
+        rctx.mod_timbre = fl_vr_clampf(v->slide + v->flavour_seed * flavour * 0.04f + alg_morph * 0.35f, 0.0f, 1.0f);
         rctx.aftertouch = fl_vr_clampf(v->pressure, 0.0f, 1.0f);
         rctx.velocity = v->velocity;
         rctx.sample_rate = mgr->sample_rate;
@@ -228,7 +271,7 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         }
         fl_vr_fill_macros(trk->params, &rctx);
         for (d = 0u; d < 4u; ++d) {
-            rctx.macro[d] = fl_vr_clampf(rctx.macro[d] + dsts[FL_MOD_DST_MACRO_0 + d] * 0.5f, 0.0f, 1.0f);
+            rctx.macro[d] = fl_vr_clampf(rctx.macro[d] + dsts[FL_MOD_DST_MACRO_0 + d] * 0.5f + ((d == 0u) ? fl_m0_off : 0.0f), 0.0f, 1.0f);
             rctx.macro[4u + d] = fl_vr_clampf(rctx.macro[4u + d] + dsts[FL_MOD_DST_MACRO_4 + d] * 0.5f, 0.0f, 1.0f);
         }
 
@@ -248,24 +291,40 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
             morph = fl_vr_clampf(trk->params[FL_PARAM_ENGINE_MORPH] + dsts[FL_MOD_DST_ENGINE_MORPH] * 0.5f, 0.0f, 1.0f);
             vt_b = (v->engine_b_idx < mgr->engine_count) ? mgr->engines[v->engine_b_idx] : NULL;
             if (vt_b != NULL && vt_b->voice_render != NULL && morph > 0.001f) {
+                uint32_t droute = (uint32_t)floorf(fl_vr_clampf(trk->params[FL_PARAM_DUAL_ROUTE], 0.0f, 3.0f) + 0.5f);
                 float ga = cosf(morph * (float)FL_HALF_PI);
                 float gb = sinf(morph * (float)FL_HALF_PI) * fl_engine_loudness_trim(v->engine_b_idx);
+                float trim_b = fl_engine_loudness_trim(v->engine_b_idx);
                 memset(b_l, 0, chunk * sizeof(float));
                 memset(b_r, 0, chunk * sizeof(float));
                 vt_b->voice_render(fl_vr_state_b(mgr, vi), mgr->engine_shared[v->engine_b_idx],
                                    &rctx, b_l, b_r, chunk);
+                /* v2.6.0 Wave 5: MiniFreak 49 Dual-Engine Routing (0=MORPH, 1=RING, 2=FM, 3=SERIES) */
                 for (s = 0u; s < chunk; ++s) {
-                    v_l[s] = v_l[s] * ga + b_l[s] * gb;
-                    v_r[s] = v_r[s] * ga + b_r[s] * gb;
+                    float al = v_l[s], ar = v_r[s];
+                    float bl = b_l[s], br = b_r[s];
+                    if (droute == 1u) { /* RING A x B */
+                        v_l[s] = al * (1.0f - morph) + (al * bl * trim_b * 1.4f) * morph;
+                        v_r[s] = ar * (1.0f - morph) + (ar * br * trim_b * 1.4f) * morph;
+                    } else if (droute == 2u) { /* FM A -> B */
+                        v_l[s] = al * (1.0f - morph) + tanhf(bl * trim_b + al * 2.2f * morph) * 0.72f * morph;
+                        v_r[s] = ar * (1.0f - morph) + tanhf(br * trim_b + ar * 2.2f * morph) * 0.72f * morph;
+                    } else if (droute == 3u) { /* SERIES A -> B */
+                        v_l[s] = tanhf((al + bl * trim_b * morph) * (1.0f + morph * 0.85f)) * 0.75f;
+                        v_r[s] = tanhf((ar + br * trim_b * morph) * (1.0f + morph * 0.85f)) * 0.75f;
+                    } else { /* 0: Equal-Power MORPH */
+                        v_l[s] = al * ga + bl * gb;
+                        v_r[s] = ar * ga + br * gb;
+                    }
                 }
             }
         }
 
-        pan = fl_vr_clampf(v->pan + dsts[FL_MOD_DST_PAN] + v->flavour_seed * flavour * 0.15f, -1.0f, 1.0f);
+        pan = fl_vr_clampf(v->pan + dsts[FL_MOD_DST_PAN] + v->flavour_seed * flavour * 0.15f + fl_pan_off, -1.0f, 1.0f);
         theta = (float)FL_HALF_PI_HALF * (pan + 1.0f);
         gain_l = cosf(theta);
         gain_r = sinf(theta);
-        amp_mod = fl_vr_clampf(1.0f + dsts[FL_MOD_DST_AMP_GAIN], 0.0f, 2.0f);
+        amp_mod = fl_vr_clampf(1.0f + dsts[FL_MOD_DST_AMP_GAIN], 0.0f, 2.0f) * artic_gain;
 
         for (s = 0u; s < chunk; ++s) {
             float g = amp_env[s] * v->velocity * amp_mod * master_gain;

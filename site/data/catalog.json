@@ -1,6 +1,6 @@
 {
   "engineCount": 78,
-  "paramCount": 67,
+  "paramCount": 71,
   "presetCount": 2501,
   "categories": [
     "Bass",
@@ -3869,6 +3869,46 @@
       "min": 0.0,
       "max": 1.0,
       "default": 0.15
+    },
+    {
+      "id": 67,
+      "enum": "FL_PARAM_DUAL_ROUTE",
+      "tag": "0x00B0",
+      "name": "Dual Route",
+      "unit": "enum",
+      "min": 0.0,
+      "max": 3.0,
+      "default": 0.0
+    },
+    {
+      "id": 68,
+      "enum": "FL_PARAM_VOICE_BINAURAL",
+      "tag": "0x00B1",
+      "name": "Voice Binaural",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    {
+      "id": 69,
+      "enum": "FL_PARAM_ARP_ENTROPY",
+      "tag": "0x00B2",
+      "name": "Arp Entropy",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    {
+      "id": 70,
+      "enum": "FL_PARAM_FM_ALG_MORPH",
+      "tag": "0x00B3",
+      "name": "FM Alg Morph",
+      "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0
     }
   ],
   "presets": [

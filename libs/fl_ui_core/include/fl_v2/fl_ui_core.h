@@ -80,8 +80,21 @@ typedef enum fl_ui_palette {
     FL_UI_PAL_PAPER_INK     = 24,
     FL_UI_PAL_SKY_STUDIO    = 25,
     FL_UI_PAL_SAGE_MONO     = 26,
-    FL_UI_PAL_COUNT         = 27
+    /* v2.6.0 Dim / Night Studio palettes (low glare paired with dark chassis) */
+    FL_UI_PAL_DUSK_SLATE    = 27,
+    FL_UI_PAL_WARM_DUSK     = 28,
+    FL_UI_PAL_DIM_PARCHMENT = 29,
+    FL_UI_PAL_TWILIGHT_MIST = 30,
+    FL_UI_PAL_NIGHT_MOSS    = 31,
+    FL_UI_PAL_STUDIO_INDIGO = 32,
+    FL_UI_PAL_COUNT         = 33
 } fl_ui_palette_t;
+
+typedef enum fl_ui_vis_style {
+    FL_UI_VIS_STYLE_MODERN  = 0,
+    FL_UI_VIS_STYLE_CLASSIC = 1,
+    FL_UI_VIS_STYLE_COUNT   = 2
+} fl_ui_vis_style_t;
 
 typedef enum fl_ui_vis_mode {
     FL_UI_VIS_RADIAL    = 0,
@@ -162,6 +175,10 @@ fl_ui_palette_t  fl_ui_get_palette(const fl_ui_t *ui);
 void             fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode);
 /** Query current state or metadata via `fl_ui_get_vis_mode`. [Thread-safe] */
 fl_ui_vis_mode_t fl_ui_get_vis_mode(const fl_ui_t *ui);
+
+void             fl_ui_set_vis_style(fl_ui_t *ui, fl_ui_vis_style_t style);
+/** Query current state or metadata via `fl_ui_get_vis_style`. [Thread-safe] */
+fl_ui_vis_style_t fl_ui_get_vis_style(const fl_ui_t *ui);
 
 void             fl_ui_set_show_nav_tabs(fl_ui_t *ui, int show);
 /** Query current state or metadata via `fl_ui_get_show_nav_tabs`. [Thread-safe] */

@@ -140,10 +140,11 @@ void fl_ui_grp_flt_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_FLT];
-    if (sub == 1u) { render_flt_twin(ui, core, c, l); }
+    if (sub == 0u) { fl_ui_render_flt(ui, core, seq, c, l); }
+    else if (sub == 1u) { render_flt_twin(ui, core, c, l); }
     else if (sub == 2u) { render_flt_fm_env(core, c, l); }
     else if (sub == 3u) { render_flt_draweq(ui, core, c, l); }
-    else { fl_ui_render_flt(ui, core, seq, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_FLT, sub, c, l); }
 }
 
 int fl_ui_grp_flt_hit(fl_ui_t *ui, fl_core_t *core, const fl_ui_hit_t *h, float x, float y)

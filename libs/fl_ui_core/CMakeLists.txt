@@ -15,9 +15,14 @@ add_library(fl_ui_core STATIC
     src/fl_ui_grp_seq.c
     src/fl_ui_grp_save.c
     src/fl_ui_grp_sys.c
+    src/fl_ui_seq_pianoroll.c
+    src/fl_ui_seq_pro_pages.c
+    src/fl_ui_grp_parity_ext.c
     src/fl_ui_page_arranger.c
     src/fl_ui_page_arp.c
     src/fl_ui_page_livegen.c
+    src/fl_ui_arp_vis.c
+    src/fl_ui_vis_modern.c
     src/fl_ui_vis3d.c
     src/fl_ui_raster.c
 )

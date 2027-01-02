@@ -325,6 +325,34 @@ size_t fl_core_save_state(const fl_core_t *core, uint8_t *buf, size_t capacity)
     for (i = 0u; i < FL_AUTO_LANE_POINTS; ++i) {
         snap.auto_points[i] = core->voice_mgr.tracks[t].auto_lane.points[i];
     }
+    snap.has_play_artic = 1u;
+    {
+        const fl_play_artic_cfg_t *pa = &core->play_artic_shadow[t];
+        snap.pa_bytes[0] = pa->string_art;
+        snap.pa_bytes[1] = pa->keyswitch_en;
+        snap.pa_bytes[2] = pa->at_palm_mute;
+        snap.pa_bytes[3] = pa->mw_pinch_hrm;
+        snap.pa_bytes[4] = pa->note_repeat_div;
+        snap.pa_bytes[5] = pa->flam_en;
+        snap.pa_bytes[6] = pa->hh_choke_en;
+        snap.pa_bytes[7] = pa->pad_16lvl_en;
+        snap.pa_bytes[8] = pa->choke_group;
+        snap.pa_strike_pos = pa->strike_pos;
+    }
+    {
+        uint32_t mn;
+        for (mn = 0u; mn < 128u && snap.flav_lock_count < 16u; ++mn) {
+            const fl_flav_lock_entry_t *fe = &core->voice_mgr.tracks[t].flav_lock.entries[mn];
+            if (!fe->active) { continue; }
+            uint32_t s = snap.flav_lock_count++;
+            snap.flav_lock_notes[s] = (uint8_t)mn;
+            snap.flav_lock_vals[s][0] = fe->cutoff_off_oct;
+            snap.flav_lock_vals[s][1] = fe->detune_cents;
+            snap.flav_lock_vals[s][2] = fe->macro0_off;
+            snap.flav_lock_vals[s][3] = fe->pan_off;
+            snap.flav_lock_vals[s][4] = fe->gain_db;
+        }
+    }
     return fl_tlv_encode_snapshot(&snap, buf, capacity);
 }
 
@@ -388,6 +416,30 @@ fl_tlv_status_t fl_core_load_state(fl_core_t *core, const uint8_t *buf, size_t l
                                      (uint32_t)snap.auto_target_param_id, snap.auto_rate_bars);
         for (i = 0u; i < FL_AUTO_LANE_POINTS; ++i) {
             fl_core_set_auto_lane_point(core, t, i, snap.auto_points[i]);
+        }
+    }
+    if (snap.has_play_artic) {
+        fl_play_artic_cfg_t pa;
+        fl_play_artic_default(&pa);
+        pa.string_art      = snap.pa_bytes[0];
+        pa.keyswitch_en    = snap.pa_bytes[1];
+        pa.at_palm_mute    = snap.pa_bytes[2];
+        pa.mw_pinch_hrm    = snap.pa_bytes[3];
+        pa.note_repeat_div = snap.pa_bytes[4];
+        pa.flam_en         = snap.pa_bytes[5];
+        pa.hh_choke_en     = snap.pa_bytes[6];
+        pa.pad_16lvl_en    = snap.pa_bytes[7];
+        pa.choke_group     = snap.pa_bytes[8];
+        pa.strike_pos      = snap.pa_strike_pos;
+        (void)fl_core_set_play_artic(core, t, &pa);
+    }
+    {
+        uint32_t fi;
+        for (fi = 0u; fi < snap.flav_lock_count && fi < 16u; ++fi) {
+            fl_core_flav_lock_set_note(
+                core, snap.flav_lock_notes[fi],
+                snap.flav_lock_vals[fi][0], snap.flav_lock_vals[fi][1],
+                snap.flav_lock_vals[fi][3], snap.flav_lock_vals[fi][4]);
         }
     }
     return FL_TLV_OK;

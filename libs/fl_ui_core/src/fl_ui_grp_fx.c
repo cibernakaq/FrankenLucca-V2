@@ -172,8 +172,9 @@ void fl_ui_grp_fx_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq
     else if (sub == 1u) { render_fx_sends(ui, core, c, l); }
     else if (sub == 2u) { render_fx_vocoder(ui, c, l); }
     else if (sub == 3u) { render_fx_punch16(ui, core, c, l); }
+    else if (sub == 4u) { fl_ui_render_fx(ui, core, seq, c, l); }
     else if (sub == 5u) { render_fx_master(ui, core, c, l); }
-    else { fl_ui_render_fx(ui, core, seq, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_FX, sub, c, l); }
 }
 
 int fl_ui_grp_fx_hit(fl_ui_t *ui, fl_core_t *core, const fl_ui_hit_t *h, float x, float y)

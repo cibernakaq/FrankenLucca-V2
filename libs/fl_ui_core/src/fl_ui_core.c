@@ -16,21 +16,22 @@ static const char *const k_grp_names[FL_UI_GRP_COUNT] = {
 };
 
 static const uint8_t k_grp_counts[FL_UI_GRP_COUNT] = {
-    5u, 5u, 4u, 4u, 5u, 6u, 3u, 4u, 6u, 6u, 5u /* Sum = 53 pages */
+    7u, 10u, 6u, 6u, 8u, 10u, 6u, 6u, 16u, 8u, 7u /* Sum = 90 fixed (+6 ctx = 96) */
 };
 
-static const char *const k_grp_titles[FL_UI_GRP_COUNT][6] = {
-    { "HOME", "MIXER", "PARTS", "PARTS 2", "CLOCK", "" },
-    { "OSC", "ENG DEEP", "DUAL A/B", "VOICE", "DNA", "" },
-    { "ZDF 1", "TWIN 2", "FLT FM", "DRAW-EQ", "", "" },
-    { "AMP ENV", "ENV 3", "MSEG-16", "SLOPE", "", "" },
-    { "LFO 1-2", "CHAOS", "MOTION", "SMAT 40", "MONITOR", "" },
-    { "INS 1-3", "SENDS", "VOCODER", "HOLD FX", "DISPR", "MASTER" },
-    { "SCALES", "TUNING", "CHORD", "", "", "" },
-    { "MAIN 30", "EUCLID", "CHORD", "ARP>SEQ", "", "" },
-    { "STEP", "DETAIL", "GEN LAB", "LIVEGEN", "WORK", "AUTO/SMF" },
-    { "PRESETS", "FIND", "72 PHR", "PROJECT", "MUTATE", "WAYPNTS" },
-    { "DISPLAY", "MIDI", "CC LRN", "ASSETS", "DIAG", "" }
+static const char *const k_grp_titles[FL_UI_GRP_COUNT][16] = {
+    { "HOME", "MIXER", "PARTS", "PARTS 2", "CLOCK", "MACROS", "PERF" },
+    { "OSC", "ENG DEEP", "DUAL A/B", "VOICE", "DNA", "UNISON", "ARTIC", "ENG CTX", "PITCH", "NOIS/SUB" },
+    { "ZDF 1", "TWIN 2", "FLT FM", "DRAW-EQ", "DRV/SAT", "KEYTRK" },
+    { "AMP ENV", "ENV 3", "MSEG-16", "SLOPE", "MOD ENV", "ENV ROUT" },
+    { "LFO 1-2", "CHAOS", "MOTION", "SMAT 40", "MONITOR", "LFO 3", "SMAT VIA", "CORDS 32" },
+    { "INS 1-3", "SENDS", "VOCODER", "HOLD FX", "DISPR", "MASTER", "INS 1", "INS 2", "INS 3", "914/MBS" },
+    { "SCALES", "TUNING", "CHORD", "HARMONY", "FLAV LCK", "KEY/VEL" },
+    { "MAIN 30", "EUCLID", "CHORD", "ARP>SEQ", "STRUM/HM", "ENTROPY" },
+    { "STEP 16", "PIANOROL", "DETAIL", "PAT/LEN", "AKSAK/SW", "MOD/SPIC", "CANON 4H", "CHORD CN",
+      "GENLAB 1", "GENLAB 2", "GEN EDIT", "LIVEGEN", "WORK/FRM", "SCENE4x4", "UTIL/CAP", "MIDI/AUT" },
+    { "PRESETS", "FIND", "72 PHR", "PROJECT", "MUTATE", "WAYPNTS", "SNAP Q14", "EXPORT" },
+    { "DISPLAY", "MIDI", "CC LRN", "ASSETS", "AUDIO/IO", "CTRL ALL", "DIAG" }
 };
 
 /* Legacy 9-page to 11-group mapping */
@@ -164,8 +165,10 @@ fl_ui_t *fl_ui_create(void)
     fl_ui_t *ui = (fl_ui_t *)calloc(1u, sizeof(*ui));
     if (ui != NULL) {
         ui->active_group = FL_UI_GRP_HOME;
-        ui->palette = FL_UI_PAL_DAYLIGHT;
+        ui->palette = FL_UI_PAL_DUSK_SLATE;
         ui->vis_mode = FL_UI_VIS_RADIAL;
+        ui->vis_style = FL_UI_VIS_STYLE_MODERN;
+        ui->pr_base_note = 48u;
         ui->selected_phrase = -1;
     }
     return ui;
@@ -267,7 +270,7 @@ void fl_ui_set_palette(fl_ui_t *ui, fl_ui_palette_t pal)
 {
     if (ui != NULL && (int)pal >= 0 && pal < FL_UI_PAL_COUNT) { ui->palette = pal; }
 }
-fl_ui_palette_t fl_ui_get_palette(const fl_ui_t *ui) { return ui ? ui->palette : FL_UI_PAL_DAYLIGHT; }
+fl_ui_palette_t fl_ui_get_palette(const fl_ui_t *ui) { return ui ? ui->palette : FL_UI_PAL_DUSK_SLATE; }
 void fl_ui_attach_arranger(fl_ui_t *ui, fl_macro_arranger_t *arr) { if (ui != NULL) { ui->arr = arr; } }
 void fl_ui_attach_live_gen(fl_ui_t *ui, fl_live_gen_t *lg) { if (ui != NULL) { ui->lg = lg; } }
 void fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode)
@@ -275,6 +278,11 @@ void fl_ui_set_vis_mode(fl_ui_t *ui, fl_ui_vis_mode_t mode)
     if (ui != NULL && (int)mode >= 0 && mode < FL_UI_VIS_COUNT) { ui->vis_mode = mode; }
 }
 fl_ui_vis_mode_t fl_ui_get_vis_mode(const fl_ui_t *ui) { return ui ? ui->vis_mode : FL_UI_VIS_RADIAL; }
+void fl_ui_set_vis_style(fl_ui_t *ui, fl_ui_vis_style_t style)
+{
+    if (ui != NULL && (int)style >= 0 && style < FL_UI_VIS_STYLE_COUNT) { ui->vis_style = style; }
+}
+fl_ui_vis_style_t fl_ui_get_vis_style(const fl_ui_t *ui) { return ui ? ui->vis_style : FL_UI_VIS_STYLE_MODERN; }
 void fl_ui_set_show_nav_tabs(fl_ui_t *ui, int show) { if (ui != NULL) { ui->show_nav_tabs = show ? 1u : 0u; } }
 int fl_ui_get_show_nav_tabs(const fl_ui_t *ui) { return ui ? (int)ui->show_nav_tabs : 0; }
 
@@ -596,6 +604,10 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             fl_core_set_route_follow(core, ui->route_follow);
             return 1;
         case FL_HIT_SYS_NAVTABS: ui->show_nav_tabs = ui->show_nav_tabs ? 0u : 1u; return 1;
+        case FL_HIT_SYS_VIS_STYLE:
+            ui->vis_style = (ui->vis_style == FL_UI_VIS_STYLE_MODERN)
+                ? FL_UI_VIS_STYLE_CLASSIC : FL_UI_VIS_STYLE_MODERN;
+            return 1;
         case FL_HIT_ARP_CTL:
         case FL_HIT_ARP_MODE:
         case FL_HIT_ARP_CHORD:   return fl_ui_arp_handle_hit(core, h);
@@ -639,6 +651,9 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             if (fl_ui_grp_seq_hit(ui, core, seq, h, x, y)) { return 1; }
             if (fl_ui_grp_save_hit(ui, core, seq, h, x, y)) { return 1; }
             if (fl_ui_grp_sys_hit(ui, core, seq, h)) { return 1; }
+            if (fl_ui_seq_pianoroll_hit(ui, core, seq, h)) { return 1; }
+            if (fl_ui_seq_pro_hit(ui, core, seq, h)) { return 1; }
+            if (fl_ui_parity_ext_hit(ui, core, seq, h)) { return 1; }
             break;
         }
     }

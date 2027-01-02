@@ -78,6 +78,11 @@ typedef enum fl_param_id {
     FL_PARAM_DS_FLT2_TYPE     = 64,
     FL_PARAM_DS_WS_TYPE       = 65,
     FL_PARAM_DS_CROSS_MOD     = 66,
+    /* v2.6.0 Wave 5: Flagship Synth Learnings (MiniFreak 49 / Leviasynth) */
+    FL_PARAM_DUAL_ROUTE       = 67,
+    FL_PARAM_VOICE_BINAURAL   = 68,
+    FL_PARAM_ARP_ENTROPY      = 69,
+    FL_PARAM_FM_ALG_MORPH     = 70,
     FL_PARAM_COUNT
 } fl_param_id_t;
 

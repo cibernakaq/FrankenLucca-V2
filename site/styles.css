@@ -342,11 +342,16 @@ dialog#lightbox img { width: 100%; height: auto; max-height: 74vh; object-fit: c
 
 .menu-toggle { display: none; }
 
+/* Smartphone & safe-area polish (v2.6.0) */
+.hero > *, .explorer-layout > *, .grid-2 > *, .grid-3 > *, .metrics > *, .macro-grid > * { min-width: 0; }
+.wrap { padding-inline: max(20px, env(safe-area-inset-left)); }
+p, li, td, th, h1, h2, h3, code { overflow-wrap: anywhere; }
+
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; max-width: 100vw; }
-  .wrap { padding: 0 14px; }
+  .wrap { padding-inline: max(20px, env(safe-area-inset-left)); }
   .band { padding: 34px 0; }
-  .topbar-in { padding: 10px 14px; gap: 10px; }
+  .topbar-in { padding-inline: max(18px, env(safe-area-inset-left)); gap: 10px; }
   .menu-toggle { display: inline-flex; }
   .nav-links {
     display: none;

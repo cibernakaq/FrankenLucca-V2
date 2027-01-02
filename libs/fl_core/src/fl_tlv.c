@@ -110,6 +110,13 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
     if (snap->has_auto_lane) {
         payload_bytes += (4u + 8u + (size_t)FL_AUTO_LANE_POINTS * 4u); /* AUTO_LANE */
     }
+    if (snap->has_play_artic) {
+        payload_bytes += (4u + 16u); /* PLAY_ARTIC: 12B flags + 4B strike_pos */
+    }
+    if (snap->flav_lock_count > 0u) {
+        uint32_t fln = snap->flav_lock_count > 16u ? 16u : snap->flav_lock_count;
+        payload_bytes += (size_t)fln * (4u + 24u); /* 4B hdr + 1B note + 3B pad + 5*4B f32 */
+    }
     total_bytes = FL_TLV_HEADER_BYTES + payload_bytes;
 
     if (buf == NULL || capacity < total_bytes) {
@@ -257,6 +264,27 @@ size_t fl_tlv_encode_snapshot(const fl_tlv_snapshot_t *snap, uint8_t *buf, size_
             fl_put_f32_le(buf + off + 12u + p * 4u, snap->auto_points[p]);
         }
         off += (size_t)(4u + al_len);
+    }
+    if (snap->has_play_artic) {
+        fl_put_le16(buf + off, FL_TLV_TAG_PLAY_ARTIC);
+        fl_put_le16(buf + off + 2u, 16u);
+        memcpy(buf + off + 4u, snap->pa_bytes, 12u);
+        fl_put_f32_le(buf + off + 16u, snap->pa_strike_pos);
+        off += 20u;
+    }
+    {
+        uint32_t fln = snap->flav_lock_count > 16u ? 16u : snap->flav_lock_count;
+        uint32_t fi, fk;
+        for (fi = 0u; fi < fln; ++fi) {
+            fl_put_le16(buf + off, FL_TLV_TAG_FLAV_LOCK);
+            fl_put_le16(buf + off + 2u, 24u);
+            buf[off + 4u] = (uint8_t)(snap->flav_lock_notes[fi] & 0x7Fu);
+            buf[off + 5u] = 0u; buf[off + 6u] = 0u; buf[off + 7u] = 0u;
+            for (fk = 0u; fk < 5u; ++fk) {
+                fl_put_f32_le(buf + off + 8u + fk * 4u, snap->flav_lock_vals[fi][fk]);
+            }
+            off += 28u;
+        }
     }
 
     crc = fl_tlv_crc32(buf + FL_TLV_HEADER_BYTES, payload_bytes);
@@ -580,6 +608,32 @@ fl_tlv_status_t fl_tlv_decode_snapshot(const uint8_t *buf, size_t len, fl_tlv_sn
             tmp.auto_target_param_id = pid;
             tmp.auto_rate_bars = rb;
             tmp.has_auto_lane = 1u;
+            break;
+        }
+        case FL_TLV_TAG_PLAY_ARTIC: {
+            float sp;
+            if (rec_len != 16u) { return FL_TLV_ERR_BAD_RECORD_LEN; }
+            sp = fl_get_f32_le(rec + 12u);
+            if (!isfinite(sp)) { return FL_TLV_ERR_NON_FINITE; }
+            if (sp < 0.05f || sp > 0.95f) { return FL_TLV_ERR_OUT_OF_RANGE; }
+            memcpy(tmp.pa_bytes, rec, 12u);
+            tmp.pa_strike_pos = sp;
+            tmp.has_play_artic = 1u;
+            break;
+        }
+        case FL_TLV_TAG_FLAV_LOCK: {
+            uint32_t fk;
+            if (rec_len != 24u) { return FL_TLV_ERR_BAD_RECORD_LEN; }
+            if (tmp.flav_lock_count < 16u) {
+                uint32_t slot = tmp.flav_lock_count;
+                tmp.flav_lock_notes[slot] = (uint8_t)(rec[0] & 0x7Fu);
+                for (fk = 0u; fk < 5u; ++fk) {
+                    float fv = fl_get_f32_le(rec + 4u + fk * 4u);
+                    if (!isfinite(fv)) { return FL_TLV_ERR_NON_FINITE; }
+                    tmp.flav_lock_vals[slot][fk] = fv;
+                }
+                tmp.flav_lock_count++;
+            }
             break;
         }
         default:

@@ -423,22 +423,24 @@ void fl_ui_grp_home_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *s
                            const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_HOME];
-    if (sub == 1u) { render_home_mixer(ui, core, c, l); }
+    if (sub == 0u) { fl_ui_render_home(ui, core, seq, c, l); }
+    else if (sub == 1u) { render_home_mixer(ui, core, c, l); }
     else if (sub == 2u) { render_home_parts(ui, core, c, l); }
     else if (sub == 3u) { render_home_parts2(ui, core, c, l); }
     else if (sub == 4u) { render_home_clock(ui, core, seq, c, l); }
-    else { fl_ui_render_home(ui, core, seq, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_HOME, sub, c, l); }
 }
 
 void fl_ui_grp_edit_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                            const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_EDIT];
-    if (sub == 1u) { render_edit_deep(ui, core, c, l); }
+    if (sub == 0u) { fl_ui_render_edit(ui, core, seq, c, l); }
+    else if (sub == 1u) { render_edit_deep(ui, core, c, l); }
     else if (sub == 2u) { render_edit_dual(ui, core, c, l); }
     else if (sub == 3u) { render_edit_voice(core, c, l); }
     else if (sub == 4u) { render_edit_dna(ui, core, c, l); }
-    else { fl_ui_render_edit(ui, core, seq, c, l); }
+    else { fl_ui_parity_ext_render(ui, core, seq, FL_UI_GRP_EDIT, sub, c, l); }
 }
 
 int fl_ui_grp_home_edit_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,

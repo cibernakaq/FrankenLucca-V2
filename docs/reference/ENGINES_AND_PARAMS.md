@@ -3,7 +3,7 @@
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
 - **Registered Engines:** `78`
-- **Typed Core Parameters (`fl_param_id_t`):** `67`
+- **Typed Core Parameters (`fl_param_id_t`):** `71`
 - **Factory Presets (`.rodata`):** `2501`
 
 ## Synthesis Engines
@@ -160,6 +160,10 @@
 | 64 | `FL_PARAM_DS_FLT2_TYPE` | `0x00A6` | DS Flt2 Type | `0..10` | `5` | enum |
 | 65 | `FL_PARAM_DS_WS_TYPE` | `0x00A7` | DS Waveshaper | `0..7` | `1` | enum |
 | 66 | `FL_PARAM_DS_CROSS_MOD` | `0x00A8` | DS Cross Mod | `0..1` | `0.15` | norm |
+| 67 | `FL_PARAM_DUAL_ROUTE` | `0x00B0` | Dual Route | `0..3` | `0` | enum |
+| 68 | `FL_PARAM_VOICE_BINAURAL` | `0x00B1` | Voice Binaural | `0..1` | `0` | norm |
+| 69 | `FL_PARAM_ARP_ENTROPY` | `0x00B2` | Arp Entropy | `0..1` | `0` | norm |
+| 70 | `FL_PARAM_FM_ALG_MORPH` | `0x00B3` | FM Alg Morph | `0..1` | `0` | norm |
 
 ## Preset Distribution by Category
 

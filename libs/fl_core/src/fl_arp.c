@@ -311,6 +311,8 @@ static void fl_arp_emit_note(fl_arp_t *arp, fl_core_t *core, fl_voice_mgr_t *vm,
     arp->active[free_idx].channel = ch;
     arp->active[free_idx].note = note;
     arp->active[free_idx].rem_samples = gate_samples;
+    arp->last_note = note;
+    arp->last_vel = vel;
     fl_arp_send_on(core, vm, ch, note, vel);
     arp->triggers_fired++;
 }
@@ -589,7 +591,15 @@ static void fl_arp_process_block_impl(fl_arp_t *arp, fl_core_t *core, fl_voice_m
             uint32_t rat = (uint32_t)arp->cfg.ratchet;
             uint32_t sub_dur = step_dur / rat;
             if (sub_dur < 1u) { sub_dur = 1u; }
-            fl_arp_trigger_step(arp, core, vm, ch, sub_dur);
+            /* v2.6.0 Wave 5: ASM Leviasynth ARP ENTROPY (stochastic rest / oct / vel). */
+            {
+                float ent = (vm != NULL && track < FL_MAX_TRACKS)
+                    ? fl_arp_clampf(vm->tracks[track].params[FL_PARAM_ARP_ENTROPY], 0.0f, 1.0f, 0.0f) : 0.0f;
+                float r01 = (float)(fl_arp_xorshift32(&arp->rng_state) & 0xFFFFu) / 65535.0f;
+                if (ent <= 0.01f || r01 > ent * 0.45f) {
+                    fl_arp_trigger_step(arp, core, vm, ch, sub_dur);
+                }
+            }
             arp->sub_idx++;
             if (arp->sub_idx >= rat) {
                 arp->sub_idx = 0u;

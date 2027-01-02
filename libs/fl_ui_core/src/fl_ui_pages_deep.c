@@ -345,18 +345,19 @@ void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     (void)seq;
 
     fl_core_get_loudness_telemetry(core, &loud);
-    fl_ui_emit_text(l, 16.0f, 140.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent, "CORE DISPLAY PALETTE (27 THEMES: 16 DARK / 11 LIGHT)");
+    fl_ui_emit_text(l, 16.0f, 140.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent,
+                    "CORE DISPLAY PALETTE (33 THEMES: 16 DARK / 6 DUSK / 11 LIGHT)");
     for (i = 0u; i < (uint32_t)FL_UI_PAL_COUNT; ++i) {
-        uint32_t row = i / 9u;
-        uint32_t col = i % 9u;
-        float px = 12.0f + (float)col * 104.5f;
+        uint32_t row = i / 11u;
+        uint32_t col = i % 11u;
+        float px = 12.0f + (float)col * 85.4f;
         float py = 156.0f + (float)row * 34.0f;
         int act = ((uint32_t)ui->palette == i);
-        fl_ui_emit_rect(l, px, py, 99.0f, 29.0f, 5.0f, act ? c->accent : c->card);
-        fl_ui_emit_outline(l, px, py, 99.0f, 29.0f, 5.0f, 1.0f, act ? c->accent : c->border);
-        fl_ui_emit_text(l, px + 49.5f, py + 9.5f, 8.8f, FL_UI_ALIGN_CENTER,
+        fl_ui_emit_rect(l, px, py, 81.5f, 29.0f, 5.0f, act ? c->accent : c->card);
+        fl_ui_emit_outline(l, px, py, 81.5f, 29.0f, 5.0f, 1.0f, act ? c->accent : c->border);
+        fl_ui_emit_text(l, px + 40.75f, py + 10.0f, 7.6f, FL_UI_ALIGN_CENTER,
                         act ? c->bg : c->text, fl_ui_palette_name((fl_ui_palette_t)i));
-        fl_ui_add_hit(ui, px, py, 99.0f, 29.0f, FL_HIT_SYS_PAL, (uint16_t)i, 0u);
+        fl_ui_add_hit(ui, px, py, 81.5f, 29.0f, FL_HIT_SYS_PAL, (uint16_t)i, 0u);
     }
 
     fl_ui_emit_text(l, 16.0f, 264.0f, 10.0f, FL_UI_ALIGN_LEFT, c->accent2, "MICROTUNING PRESET");
@@ -381,6 +382,14 @@ void fl_ui_render_sys(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
                     ui->show_nav_tabs ? c->bg : c->text,
                     ui->show_nav_tabs ? "TOP NAV TABS: ON" : "TOP NAV TABS: OFF");
     fl_ui_add_hit(ui, 284.0f, 326.0f, 260.0f, 38.0f, FL_HIT_SYS_NAVTABS, 0u, 0u);
+
+    fl_ui_emit_rect(l, 556.0f, 326.0f, 260.0f, 38.0f, 6.0f,
+                    (ui->vis_style == FL_UI_VIS_STYLE_MODERN) ? c->accent : c->card);
+    fl_ui_emit_outline(l, 556.0f, 326.0f, 260.0f, 38.0f, 6.0f, 1.0f, c->border);
+    fl_ui_emit_text(l, 686.0f, 340.0f, 10.5f, FL_UI_ALIGN_CENTER,
+                    (ui->vis_style == FL_UI_VIS_STYLE_MODERN) ? c->bg : c->text,
+                    (ui->vis_style == FL_UI_VIS_STYLE_MODERN) ? "VIS: MODERN HD" : "VIS: CLASSIC");
+    fl_ui_add_hit(ui, 556.0f, 326.0f, 260.0f, 38.0f, FL_HIT_SYS_VIS_STYLE, 0u, 0u);
 
     fl_ui_emit_rect(l, 12.0f, 378.0f, 936.0f, 168.0f, 8.0f, c->card);
     fl_ui_emit_outline(l, 12.0f, 378.0f, 936.0f, 168.0f, 8.0f, 1.0f, c->border);

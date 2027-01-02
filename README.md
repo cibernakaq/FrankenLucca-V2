@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.5.0`)
+# FrankenLucca V2 Core (`v2.6.0`)
 
 **Clean-room, multi-instance C11/C++17 synthesizer workstation core — `Apache-2.0`, `0%` GPL/AGPL/LGPL.**
 
@@ -54,7 +54,9 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 31 GEN LAB, Sce
 | **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **31** `GEN LAB` algos, **72** Pattern Phrases w/ preview, `Scene Matrix 4×4`, `fl_macro_arranger` (`WORK/FORM`), `Harmony Brain`, SMF `.mid` In/Out |
 | **Arpeggiator & Mod** | **30** RT ARP modes (`FLA3 v2` TLV), `LFO1–3`, `ENV3`, 2× 16-step `Motion Lanes`, `32` Live Cords, `SMAT 32×64`, audio-rate ZDF FM |
 | **MIDI & Persistence** | 24-PPQN MIDI Clock Sync (`0xF8/FA/FB/FC` PLL In/Out), `MPE` + Poly/Channel AT, `FLC1` MIDI CC Learn TLV, `FLZ1` lossless LZSS+RLE compression (IEEE 802.3 CRC-32) |
-| **Core Display** | Portable `16:10` `960×600` vector Display List (`libs/fl_ui_core`), **11 Groups × 53 Pages** (`PARTS + PARTS 2` draggable split), `[NAV]` overview map, real 16B Draw-EQ, **27** palettes (**16 Dark / 11 Light**, default `DAYLIGHT`) |
+| **Core Display** | Portable `16:10` `960×600` vector Display List (`libs/fl_ui_core`), **11 Groups × 90 fixed + 6 ctx = 96 Pages** (Piano Roll + 16 `SEQ` views), `[NAV]` map, 1024-pt Hann FFT linear-angle Donut, `MODERN HD | CLASSIC`, **7** animated ARP visualizers, **33** palettes (**16 Dark / 6 Dusk / 11 Light**, default **`DUSK SLATE`**) |
+| **Playing Techniques** | **14** string articulations (`NORMAL..REPIQUE`), opt-in `C1–C#2` keyswitches, `AT→Palm Mute`, `MW→Pinch Harmonic`, RT **Note Repeat** (`OFF..1/64`), **`2 ms` Flam**, **`HH CHK*`** (`42/44→46`), `16-Levels` & TLV `0x0012u` |
+| **Flagship DSP (v2.6.0)** | MiniFreak `DUAL_ROUTE` (`MORPH/RING/FM/SERIES`), Leviasynth `VOICE_BINAURAL`, `FL_MOD_SRC_VOICE_ID`, `ARP_ENTROPY`, `FM_ALG_MORPH`, Iridium MK2 sparse `FLAV_LOCK` (`0x0013u`), unified `SPICE & DICE` |
 | **Audio QA & Bench** | Worst CPU = **`20.83% RT`** (`TIDAL-DS` < `35%` budget); BS.1770-4 parity within `0.04 LU` of `libebur128`; MFCC-20 diversity & no-click verified |
 
 ---

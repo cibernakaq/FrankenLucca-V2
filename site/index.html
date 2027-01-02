@@ -20,6 +20,7 @@
         <a href="#explorer">78 Engines</a>
         <a href="#gallery">Visual Tour</a>
         <a href="#compare">V1 vs V2</a>
+        <a href="#flagships">Flagships</a>
         <a href="#hardware">RPi5 SBC</a>
         <a href="#docs">Manuals</a>
         <a href="#download">Deploy</a>
@@ -65,17 +66,17 @@
 
       <div class="stage-card">
         <div class="stage-screen">
-          <img id="heroImg" src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.5.0 WS faceplate running live on OPD2514 tablet">
+          <img id="heroImg" src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.6.0 WS faceplate running live on OPD2514 tablet">
         </div>
         <div class="stage-cap">
-          <span id="stageCaption">Studio Pro WS (v2.5.0, OPD2514) — V1-faithful 3D keycaps, 28-tooth knurled knobs, 3-tab encoders, recessed OCT-/OCT+, 11×53 LCD &amp; QNN Hexagon HTP NPU.</span>
+          <span id="stageCaption">Studio Pro WS (v2.6.0, OPD2514) — Dusk Slate LCD, 1024-pt FFT Donut, 7 animated ARP vis, centered 3-tab encoders, SYS↔SCL, OCT LEDs &amp; 11×96 pages.</span>
           <button id="stageZoom" class="btn sm" type="button">Expand</button>
         </div>
         <div class="stage-tabs" id="stageTabs">
-          <button class="stage-tab active" data-mode="ws" type="button">WS v2.5.0</button>
+          <button class="stage-tab active" data-mode="ws" type="button">WS v2.6.0</button>
           <button class="stage-tab" data-mode="deck" type="button">DECK Cockpit</button>
           <button class="stage-tab" data-mode="eng" type="button">78 Engines</button>
-          <button class="stage-tab" data-mode="nav" type="button">11×53 [NAV]</button>
+          <button class="stage-tab" data-mode="nav" type="button">11×96 [NAV]</button>
           <button class="stage-tab" data-mode="draweq" type="button">Draw-EQ 16B</button>
           <button class="stage-tab" data-mode="deck_flt" type="button">DECK 3·FLT</button>
         </div>
@@ -293,6 +294,82 @@
           </table>
         </div>
         <p class="mut" style="margin-top:10px">Read the complete feature-by-feature breakdown in <a href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/V1_VS_V2_PARITY_MATRIX.md">docs/V1_VS_V2_PARITY_MATRIX.md</a>.</p>
+      </div>
+    </section>
+
+    <!-- 5b. Flagship Synthesizer Comparison -->
+    <section id="flagships" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Flagship Synthesizer Comparison (v2.6.0)</h2>
+            <p>How <strong>FrankenLucca V2 + Studio Pro</strong> stacks up against industry-leading hardware &amp; software flagships — and what v2.6.0 integrates from each.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th class="hl">FrankenLucca V2 + Pro</th>
+                <th>Arturia MiniFreak 49</th>
+                <th>Waldorf Iridium MK2</th>
+                <th>ASM Leviasynth</th>
+                <th>Pigments 6 / Serum 2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Synthesis Engines</strong></td>
+                <td class="hl"><strong>78 engines</strong> (2,501 presets)</td>
+                <td>Dual digital + analog VCF</td>
+                <td>5 engines × 3 oscillators</td>
+                <td>8-osc algorithmic FM/PM</td>
+                <td>4–5 multi-engine slots</td>
+              </tr>
+              <tr>
+                <td><strong>Dual-Engine Routing</strong></td>
+                <td class="hl">MORPH · RING A×B · FM A→B · SERIES</td>
+                <td>Osc1→Osc2 / Audio-In</td>
+                <td>Layer / Split / Filter</td>
+                <td>Alg Morph A↔B</td>
+                <td>Parallel / Bus</td>
+              </tr>
+              <tr>
+                <td><strong>Voice / Per-Note Locks</strong></td>
+                <td class="hl">Binaural · VOICE_ID · Sparse FLAV_LOCK</td>
+                <td>Poly / Paraphonic</td>
+                <td>Per-note layers &amp; timbre</td>
+                <td>Binaural detune + pan</td>
+                <td>Per-voice Mod</td>
+              </tr>
+              <tr>
+                <td><strong>Playing Techniques</strong></td>
+                <td class="hl">14 String Artics · KS · NR · Flam · HH Chk*</td>
+                <td>MPE / Aftertouch</td>
+                <td>MPE / Poly AT</td>
+                <td>Poly AT / Macro</td>
+                <td>MPE / Glide</td>
+              </tr>
+              <tr>
+                <td><strong>Display &amp; Sequencer</strong></td>
+                <td class="hl">96 LCD pages · FFT 1024 · Piano Roll · 33 palettes</td>
+                <td>OLED · 64-step seq</td>
+                <td>Touch LCD · 32-step</td>
+                <td>OLED · ARP Entropy</td>
+                <td>Vector UI · Arp/Seq</td>
+              </tr>
+              <tr>
+                <td><strong>License &amp; Portability</strong></td>
+                <td class="hl"><strong>Apache-2.0 Core</strong> · RPi 5 · DAW · WASM · Android</td>
+                <td>Closed HW + Plugin</td>
+                <td>Closed HW</td>
+                <td>Closed HW</td>
+                <td>Proprietary Desktop</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 

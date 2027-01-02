@@ -6,6 +6,7 @@
 
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_flav_lock.h"
+#include "fl_v2/fl_play_artic.h"
 #include "fl_v2/fl_tuning_micro77.h"
 #include "fl_track_dsp.h"
 #include "fl_v2/fl_fx.h"
@@ -178,6 +179,12 @@ struct fl_core {
     fl_arp_t              arp[FL_MAX_TRACKS];
     fl_arp_config_t       arp_shadow[FL_MAX_TRACKS];
     FL_ATOMIC(uint32_t)   arp_dirty[FL_MAX_TRACKS];
+    FL_ATOMIC(uint32_t)   arp_tel[FL_MAX_TRACKS][6];
+    /* v2.6.0 Wave 3: Per-track String & Percussion Playing Techniques */
+    fl_play_artic_cfg_t   play_artic_cfg[FL_MAX_TRACKS];
+    fl_play_artic_rt_t    play_artic_rt[FL_MAX_TRACKS];
+    FL_ATOMIC(uint32_t)   play_artic_dirty[FL_MAX_TRACKS];
+    fl_play_artic_cfg_t   play_artic_shadow[FL_MAX_TRACKS];
     FL_ATOMIC(uint32_t)   rompler_zone_count;
     void                 *rompler_bank_owned;
     fl_user_wasm_slot_t   user_wasm[FL_MAX_TRACKS];
@@ -192,6 +199,7 @@ struct fl_core {
 static inline uint32_t fl_f2u(float v) { uint32_t b = 0u; memcpy(&b, &v, sizeof(b)); return b; }
 static inline float    fl_u2f(uint32_t b) { float v = 0.0f; memcpy(&v, &b, sizeof(v)); return v; }
 
+void fl_core_drain_events(fl_core_t *core);
 void fl_send_bus_init(fl_core_t *core, double sample_rate);
 void fl_send_bus_process(fl_core_t *core,
                          float send_l[FL_SEND_BUS_COUNT][FL_VOICE_SUBBLOCK],

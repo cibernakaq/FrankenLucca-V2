@@ -76,18 +76,8 @@ void fl_ui_render_arp(fl_ui_t *ui, const fl_core_t *core,
                     cfg.latch ? c->bg : c->text, cfg.latch ? "LATCH: ON" : "LATCH: OFF");
     fl_ui_add_hit(ui, 156.0f, 150.0f, 122.0f, 34.0f, FL_HIT_ARP_CTL, 1u, 0u);
 
-    fl_ui_emit_outline(l, cx - rad, cy - rad, rad * 2.0f, rad * 2.0f, rad, 1.5f, c->grid);
-    for (i = 0u; i < n; ++i) {
-        float ang = -1.5707963f + 6.2831853f * ((float)i / (float)n);
-        float px = cx + cosf(ang) * rad;
-        float py = cy + sinf(ang) * rad;
-        int hit = (((i + 1u) * k) / n) > ((i * k) / n);
-        fl_ui_emit_circle(l, px, py, hit ? 7.5f : 3.5f, hit ? c->accent : c->grid);
-    }
-    (void)snprintf(buf, sizeof(buf), "E(%u,%u)", k, n);
-    fl_ui_emit_text(l, cx, cy - 10.0f, 18.0f, FL_UI_ALIGN_CENTER, c->text, buf);
-    (void)snprintf(buf, sizeof(buf), "T%u · FLA3 v2", at + 1u);
-    fl_ui_emit_text(l, cx, cy + 16.0f, 9.5f, FL_UI_ALIGN_CENTER, c->accent2, buf);
+    /* 7 animated mode-aware visualizers driven by real-time ARP telemetry */
+    fl_ui_arp_draw_vis(ui, core, at, &cfg, c, l, cx, cy, rad);
 
     /* Euclid K / N / Ratchet / Spread steppers */
     (void)snprintf(buf, sizeof(buf), "%u", k);
