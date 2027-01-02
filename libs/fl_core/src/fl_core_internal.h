@@ -5,6 +5,8 @@
 #define FL_V2_CORE_INTERNAL_H
 
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_flav_lock.h"
+#include "fl_v2/fl_tuning_micro77.h"
 #include "fl_track_dsp.h"
 #include "fl_v2/fl_fx.h"
 #include "fl_v2/fl_simd.h"
@@ -28,6 +30,14 @@ typedef struct fl_waypnt_corner {
 typedef struct fl_perf_state {
     uint8_t              parts_mode;
     uint8_t              split_note;
+    uint8_t              parts_layer_mask;
+    uint8_t              parts_rsv;
+    uint8_t              part_split_zone[FL_MAX_TRACKS];
+    uint8_t              part_enabled[FL_MAX_TRACKS];
+    uint8_t              part_midi_ch[FL_MAX_TRACKS];
+    int8_t               part_transpose[FL_MAX_TRACKS];
+    uint8_t              part_key_lo[FL_MAX_TRACKS];
+    uint8_t              part_key_hi[FL_MAX_TRACKS];
     uint8_t              has_baseline[FL_MAX_TRACKS];
     uint8_t              has_rst_undo[FL_MAX_TRACKS];
     uint32_t             active_preset_id[FL_MAX_TRACKS];
@@ -75,6 +85,7 @@ typedef struct fl_perf_state {
     uint8_t              draweq_rt_active;
     uint8_t              draweq_rsv[3];
     uint32_t             fav_bits[FL_FAV_WORDS];
+    fl_flav_lock_table_t flav_lock;
 } fl_perf_state_t;
 
 typedef struct fl_user_wasm_slot {

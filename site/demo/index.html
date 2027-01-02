@@ -43,7 +43,7 @@
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <h2 style="margin:0;font-size:18px">FrankenLucca V2 <span style="color:var(--accent)">WASM Workstation</span></h2>
-          <span class="badge" id="badgeStats">Apache-2.0 · 78 Engines · 1,641 Presets · 59 FX</span>
+          <span class="badge" id="badgeStats">Apache-2.0 · 78 Engines · 2,501 Presets · 61 FX</span>
         </div>
         <div id="status" class="mut">Initializing real C11 WebAssembly Core Display &amp; Engine…</div>
       </div>
@@ -62,6 +62,18 @@
 
     <div class="screen-box">
       <canvas id="coreLcd" width="960" height="600"></canvas>
+    </div>
+
+    <div class="card row" id="grpBar" style="justify-content:center;gap:5px;padding:8px">
+      <button id="btnPgPrev">PG-</button>
+      <button data-grp="0">HOME</button><button data-grp="1">EDIT</button>
+      <button data-grp="2">FLT</button><button data-grp="3">ENV</button>
+      <button data-grp="4">LFO</button><button data-grp="5">FX</button>
+      <button data-grp="6">SCL</button><button data-grp="7">ARP</button>
+      <button data-grp="8">SEQ</button><button data-grp="9">SAVE</button>
+      <button data-grp="10">SYS</button>
+      <button id="btnPgNext">PG+</button>
+      <button id="btnNavMap" class="primary">[NAV]</button>
     </div>
 
     <div class="card row">
@@ -250,6 +262,27 @@
           o.textContent = uiMod.UTF8ToString(uiMod._fl_demo_meta_preset_name(i));
           selMeta.appendChild(o);
         }
+        const selPal = document.getElementById("selPalette");
+        const palCnt = uiMod._fl_demo_ui_palette_count();
+        selPal.innerHTML = "";
+        for (let i = 0; i < palCnt; i++) {
+          const o = document.createElement("option");
+          o.value = String(i);
+          o.textContent = uiMod.UTF8ToString(uiMod._fl_demo_ui_palette_name(i));
+          selPal.appendChild(o);
+        }
+        selPal.value = "10"; // Daylight default
+        uiMod._fl_demo_ui_set_palette(uiCtx, 10);
+        document.querySelectorAll("#grpBar button[data-grp]").forEach((btn) => {
+          btn.onclick = () => {
+            const g = parseInt(btn.getAttribute("data-grp"), 10);
+            uiMod._fl_demo_ui_press_group_key(uiCtx, g);
+            renderLcd();
+          };
+        });
+        document.getElementById("btnPgPrev").onclick = () => { uiMod._fl_demo_ui_step_page(uiCtx, -1); renderLcd(); };
+        document.getElementById("btnPgNext").onclick = () => { uiMod._fl_demo_ui_step_page(uiCtx, 1); renderLcd(); };
+        document.getElementById("btnNavMap").onclick = () => { uiMod._fl_demo_ui_toggle_nav_map(uiCtx); renderLcd(); };
         refreshMacroLabels(0);
         renderLcd();
         status.textContent = "Core Display LIVE (real C11 WASM). Click Start Audio to activate AudioWorklet playback.";
@@ -305,6 +338,14 @@
       send({ type: "undo" });
     };
     document.getElementById("btnSeq").onclick = (e) => {
+      if (uiMod && uiMod._fl_demo_ui_is_phrase_page(uiCtx)) {
+        const pv = uiMod._fl_demo_ui_phrase_preview_toggle(uiCtx);
+        renderLcd();
+        e.target.textContent = pv ? "Pause Prev" : "Play Seq";
+        e.target.classList.toggle("active", !!pv);
+        send({ type: pv ? "phrasePreviewToggle" : "phrasePreviewStop" });
+        return;
+      }
       seqOn = !seqOn;
       e.target.textContent = seqOn ? "Stop Seq" : "Play Seq";
       e.target.classList.toggle("active", seqOn);

@@ -34,14 +34,22 @@ void fl_perf_init(fl_core_t *core)
     memset(&core->perf, 0, sizeof(core->perf));
     core->perf.parts_mode = (uint8_t)FL_PARTS_LAYER;
     core->perf.split_note = 60u;
+    core->perf.parts_layer_mask = 0x01u;
     core->perf.wp_x = 0.0f;
     core->perf.wp_y = 0.0f;
     fl_mutate_config_default(&core->perf.active_mutate_cfg);
+    fl_flav_lock_init(&core->perf.flav_lock);
     core->perf.scale_lock_en = 0u;
     core->perf.scale_lock_root = 0u;
     core->perf.scale_lock_id = 0u;
     FL_ATOMIC_INIT(&core->perf.punch_mask, 0u);
     for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        core->perf.part_split_zone[t] = (t == 0u) ? FL_SPLIT_ZONE_LOW : FL_SPLIT_ZONE_HI;
+        core->perf.part_enabled[t] = (t == 0u) ? 1u : 0u;
+        core->perf.part_midi_ch[t] = FL_CH_MODE_FOLW;
+        core->perf.part_transpose[t] = 0;
+        core->perf.part_key_lo[t] = 0u;
+        core->perf.part_key_hi[t] = 127u;
         core->perf.draweq_enabled[t] = 1u;
         core->perf.draweq_q[t] = 1.8f;
         FL_ATOMIC_INIT(&core->perf.draweq_dirty[t], 0u);
@@ -166,6 +174,50 @@ int fl_core_get_preset_fav(const fl_core_t *core, uint32_t preset_id)
     return (core->perf.fav_bits[preset_id >> 5u] & (1u << (preset_id & 31u))) != 0u ? 1 : 0;
 }
 
+int fl_core_set_tuning_micro77(fl_core_t *core, uint32_t scale_idx,
+                               uint8_t root_note, float ref_a4_hz)
+{
+    fl_tuning_table_t tbl;
+    uint32_t seq;
+    if (core == NULL || !fl_micro77_load(&tbl, scale_idx, root_note, ref_a4_hz)) { return 0; }
+    seq = FL_ATOMIC_LOAD(&core->tuning_seq, FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->tuning_seq, seq + 1u, FL_MO_RELEASE);
+    core->shadow_tuning = tbl;
+    FL_ATOMIC_STORE(&core->tuning_seq, seq + 2u, FL_MO_RELEASE);
+    return 1;
+}
+
+int fl_core_load_tuning_kbm(fl_core_t *core, const char *kbm_text, size_t len)
+{
+    fl_kbm_map_t kbm;
+    uint32_t seq;
+    if (core == NULL || !fl_kbm_parse(&kbm, kbm_text, len)) { return 0; }
+    seq = FL_ATOMIC_LOAD(&core->tuning_seq, FL_MO_RELAXED);
+    FL_ATOMIC_STORE(&core->tuning_seq, seq + 1u, FL_MO_RELEASE);
+    fl_tuning_apply_kbm(&core->shadow_tuning, &kbm);
+    FL_ATOMIC_STORE(&core->tuning_seq, seq + 2u, FL_MO_RELEASE);
+    return 1;
+}
+
+void fl_core_flav_lock_set_note(fl_core_t *core, uint8_t midi_note, float cutoff_oct,
+                                float detune_ct, float pan_off, float gain_db)
+{
+    fl_flav_lock_entry_t e;
+    if (core == NULL) { return; }
+    memset(&e, 0, sizeof(e));
+    e.cutoff_off_oct = cutoff_oct;
+    e.detune_cents = detune_ct;
+    e.pan_off = pan_off;
+    e.gain_db = gain_db;
+    fl_flav_lock_set(&core->perf.flav_lock, midi_note, &e);
+}
+
+void fl_core_flav_lock_clear_note(fl_core_t *core, uint8_t midi_note)
+{
+    if (core == NULL) { return; }
+    fl_flav_lock_clear(&core->perf.flav_lock, midi_note);
+}
+
 static void fl_draweq_update_coeffs_rt(fl_core_t *core)
 {
     fl_perf_state_t *pf = &core->perf;
@@ -236,6 +288,40 @@ static void fl_draweq_rt_process(fl_core_t *core, float *out_l, float *out_r, ui
 }
 
 /* ----------------------------------------------------------- PARTS Mode -- */
+static void fl_perf_apply_part_bounds(fl_core_t *core, uint32_t t)
+{
+    uint8_t sp = core->perf.split_note;
+    uint8_t lo = core->perf.part_key_lo[t];
+    uint8_t hi = core->perf.part_key_hi[t];
+    fl_parts_mode_t mode = (fl_parts_mode_t)core->perf.parts_mode;
+    uint8_t pm = (uint8_t)mode;
+    if (mode == FL_PARTS_SPLIT) {
+        uint8_t z = core->perf.part_split_zone[t];
+        if (z == FL_SPLIT_ZONE_LOW) {
+            lo = 0u;
+            hi = (uint8_t)(sp > 0u ? sp - 1u : 0u);
+        } else if (z == FL_SPLIT_ZONE_HI) {
+            lo = sp;
+            hi = 127u;
+        } else if (z == FL_SPLIT_ZONE_FULL) {
+            lo = 0u;
+            hi = 127u;
+        } else {
+            lo = 127u;
+            hi = 0u; /* OFF sentinel inside split */
+        }
+    }
+    core->voice_mgr.tracks[t].part_mode = pm;
+    core->voice_mgr.tracks[t].split_zone = core->perf.part_split_zone[t];
+    core->voice_mgr.tracks[t].ch_mode = core->perf.part_midi_ch[t];
+    core->voice_mgr.tracks[t].transpose = core->perf.part_transpose[t];
+    core->voice_mgr.tracks[t].layer_member = (uint8_t)((core->perf.parts_layer_mask >> t) & 1u);
+    core->voice_mgr.tracks[t].midi_channel = (core->perf.part_midi_ch[t] >= 1u && core->perf.part_midi_ch[t] <= 16u)
+        ? (uint8_t)(core->perf.part_midi_ch[t] - 1u) : (uint8_t)t;
+    core->voice_mgr.tracks[t].key_lo = lo;
+    core->voice_mgr.tracks[t].key_hi = hi;
+}
+
 void fl_core_parts_set_mode(fl_core_t *core, fl_parts_mode_t mode, uint8_t split_note)
 {
     uint32_t t;
@@ -243,17 +329,7 @@ void fl_core_parts_set_mode(fl_core_t *core, fl_parts_mode_t mode, uint8_t split
     core->perf.parts_mode = (uint8_t)((uint32_t)mode % (uint32_t)FL_PARTS_COUNT);
     core->perf.split_note = (uint8_t)(split_note & 0x7Fu);
     for (t = 0u; t < FL_MAX_TRACKS; ++t) {
-        if (mode == FL_PARTS_MONO) {
-            fl_core_set_track_part(core, t, FL_PART_NORMAL, (uint8_t)t, 0u, 127u);
-        } else if (mode == FL_PARTS_LAYER) {
-            fl_core_set_track_part(core, t, FL_PART_LAYER, 0u, 0u, 127u);
-        } else if (mode == FL_PARTS_SPLIT) {
-            uint8_t lo = (t == 0u) ? 0u : core->perf.split_note;
-            uint8_t hi = (t == 0u) ? (uint8_t)(core->perf.split_note > 0u ? core->perf.split_note - 1u : 0u) : 127u;
-            fl_core_set_track_part(core, t, FL_PART_SPLIT, 0u, lo, hi);
-        } else {
-            fl_core_set_track_part(core, t, FL_PART_ROUND_ROBIN, 0u, 0u, 127u);
-        }
+        fl_perf_apply_part_bounds(core, t);
     }
 }
 
@@ -265,6 +341,120 @@ fl_parts_mode_t fl_core_parts_get_mode(const fl_core_t *core)
 uint8_t fl_core_parts_get_split_note(const fl_core_t *core)
 {
     return core ? core->perf.split_note : 60u;
+}
+
+void fl_core_parts_set_layer_mask(fl_core_t *core, uint8_t mask)
+{
+    uint32_t t;
+    if (core == NULL) { return; }
+    if (mask == 0u) { mask = 0x01u; }
+    core->perf.parts_layer_mask = mask;
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        fl_perf_apply_part_bounds(core, t);
+    }
+}
+
+uint8_t fl_core_parts_get_layer_mask(const fl_core_t *core)
+{
+    return core ? core->perf.parts_layer_mask : 0x01u;
+}
+
+void fl_core_parts_set_track_zone(fl_core_t *core, uint32_t track_idx, uint8_t zone)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    core->perf.part_split_zone[track_idx] = (uint8_t)(zone & 3u);
+    fl_perf_apply_part_bounds(core, track_idx);
+}
+
+uint8_t fl_core_parts_get_track_zone(const fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return FL_SPLIT_ZONE_OFF; }
+    return core->perf.part_split_zone[track_idx];
+}
+
+int fl_core_parts_set_track_enabled(fl_core_t *core, uint32_t track_idx, int enabled)
+{
+    uint32_t t, on_cnt = 0u, i;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0; }
+    if (!enabled) {
+        for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+            if (core->perf.part_enabled[t] != 0u) { on_cnt++; }
+        }
+        if (on_cnt <= 1u && core->perf.part_enabled[track_idx] != 0u) {
+            return 0; /* Enforce MIN 1 PART ON */
+        }
+        for (i = 0u; i < FL_MAX_VOICES; ++i) {
+            fl_voice_t *v = &core->voice_mgr.voices[i];
+            if (v->track_idx == (uint8_t)track_idx && v->state == FL_VOICE_ACTIVE) {
+                v->state = FL_VOICE_RELEASING;
+                fl_env_dadsr_gate_off(&v->env_amp);
+                fl_env_dadsr_gate_off(&v->env_mod);
+                fl_env_dadsr_gate_off(&v->env_aux);
+                fl_env_mseg_gate_off(&v->mseg);
+                fl_slope_gen_gate_off(&v->slope_gen);
+            }
+        }
+    }
+    core->perf.part_enabled[track_idx] = enabled ? 1u : 0u;
+    fl_core_set_track_enabled(core, track_idx, enabled ? 1 : 0);
+    return 1;
+}
+
+int fl_core_parts_get_track_enabled(const fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0; }
+    return (int)core->perf.part_enabled[track_idx];
+}
+
+void fl_core_parts_set_track_ch_mode(fl_core_t *core, uint32_t track_idx, uint8_t ch_mode)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    if (ch_mode > FL_CH_MODE_OMNI) { ch_mode = FL_CH_MODE_FOLW; }
+    core->perf.part_midi_ch[track_idx] = ch_mode;
+    fl_perf_apply_part_bounds(core, track_idx);
+}
+
+uint8_t fl_core_parts_get_track_ch_mode(const fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return FL_CH_MODE_FOLW; }
+    return core->perf.part_midi_ch[track_idx];
+}
+
+void fl_core_parts_set_track_transpose(fl_core_t *core, uint32_t track_idx, int8_t semis)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    if (semis < -24) { semis = -24; }
+    if (semis > 24) { semis = 24; }
+    core->perf.part_transpose[track_idx] = semis;
+    fl_perf_apply_part_bounds(core, track_idx);
+}
+
+int8_t fl_core_parts_get_track_transpose(const fl_core_t *core, uint32_t track_idx)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0; }
+    return core->perf.part_transpose[track_idx];
+}
+
+void fl_core_parts_set_track_key_range(fl_core_t *core, uint32_t track_idx, uint8_t lo, uint8_t hi)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    lo &= 0x7Fu;
+    hi &= 0x7Fu;
+    if (hi < lo) { uint8_t tmp = lo; lo = hi; hi = tmp; }
+    core->perf.part_key_lo[track_idx] = lo;
+    core->perf.part_key_hi[track_idx] = hi;
+    fl_perf_apply_part_bounds(core, track_idx);
+}
+
+void fl_core_parts_get_track_key_range(const fl_core_t *core, uint32_t track_idx, uint8_t *out_lo, uint8_t *out_hi)
+{
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) {
+        if (out_lo != NULL) { *out_lo = 0u; }
+        if (out_hi != NULL) { *out_hi = 127u; }
+        return;
+    }
+    if (out_lo != NULL) { *out_lo = core->perf.part_key_lo[track_idx]; }
+    if (out_hi != NULL) { *out_hi = core->perf.part_key_hi[track_idx]; }
 }
 
 /* ------------------------------------------------- RST 1-Tap + Undo API -- */

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* FL-Provenance: CLEAN_ROOM_V2 */
-/* v2.3.0 Group 5 (FX: 6p) — INS 1-3 (59 FX), Sends+Bus, Vocoder, HOLD=FX 16, DISPR/DYNEQ, Master. */
+/* v2.3.0 Group 5 (FX: 6p) — INS 1-3 (61 FX), Sends+Bus, Vocoder, HOLD=FX 16, DISPR/DYNEQ, Master. */
 
 #include "fl_ui_internal.h"
 #include "fl_v2/fl_fx.h"
@@ -16,7 +16,7 @@ static void render_fx_rack(fl_ui_t *ui, const fl_core_t *core,
     int pfx = (int)fl_core_get_param(core, FL_PARAM_PRESET_FX_MODE);
     fl_param_id_t active_base = k_fxb[ui->fx_slot_sel % 3u];
     int cur_fx = (int)fl_core_get_param(core, active_base);
-    uint32_t i, start = (uint32_t)ui->fx_browser_page * 20u;
+    uint32_t i, start = (uint32_t)ui->fx_browser_page * 16u;
     char buf[48];
     fl_ui_draw_card(c, l, "INSERT FX RACK (INS 1 -> 2 -> 3)", "SELECT SLOT & TAP FX");
 
@@ -37,24 +37,24 @@ static void render_fx_rack(fl_ui_t *ui, const fl_core_t *core,
         fl_ui_emit_text(l, mx + 31.0f, 230.0f, 9.5f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, k_fxm[i]);
         fl_ui_add_hit(ui, mx, 218.0f, 62.0f, 36.0f, FL_HIT_FX_MODE, (uint16_t)i, 0u);
     }
-    /* Paged 59-FX browser (20 per page) */
-    for (i = 0u; i < 20u && (start + i) < (uint32_t)FL_FX_TYPE_COUNT; ++i) {
+    /* Paged 61-FX browser (16 per page x 4 pages) */
+    for (i = 0u; i < 16u && (start + i) < (uint32_t)FL_FX_TYPE_COUNT; ++i) {
         uint32_t fx_id = start + i;
-        uint32_t col = i % 5u, row = i / 5u;
-        float fx = 32.0f + (float)col * 180.0f;
+        uint32_t col = i & 3u, row = i >> 2u;
+        float fx = 32.0f + (float)col * 226.0f;
         float fy = 272.0f + (float)row * 48.0f;
         int act = (cur_fx == (int)fx_id);
-        fl_ui_emit_rect(l, fx, fy, 172.0f, 40.0f, 5.0f, act ? c->accent : c->bg);
-        fl_ui_emit_outline(l, fx, fy, 172.0f, 40.0f, 5.0f, 1.0f, act ? c->accent : c->border);
-        fl_ui_emit_text(l, fx + 86.0f, fy + 14.0f, 9.5f, FL_UI_ALIGN_CENTER,
+        fl_ui_emit_rect(l, fx, fy, 216.0f, 40.0f, 5.0f, act ? c->accent : c->bg);
+        fl_ui_emit_outline(l, fx, fy, 216.0f, 40.0f, 5.0f, 1.0f, act ? c->accent : c->border);
+        fl_ui_emit_text(l, fx + 108.0f, fy + 14.0f, 9.8f, FL_UI_ALIGN_CENTER,
                         act ? c->bg : c->text, fl_fx_type_name((fl_fx_type_t)fx_id));
-        fl_ui_add_hit(ui, fx, fy, 172.0f, 40.0f, FL_HIT_FX_TYPE_SET, (uint16_t)fx_id, 0u);
+        fl_ui_add_hit(ui, fx, fy, 216.0f, 40.0f, FL_HIT_FX_TYPE_SET, (uint16_t)fx_id, 0u);
     }
-    for (i = 0u; i < 3u; ++i) {
+    for (i = 0u; i < 4u; ++i) {
         float px = 32.0f + (float)i * 116.0f;
         int act = (ui->fx_browser_page == i);
         fl_ui_emit_rect(l, px, 474.0f, 108.0f, 30.0f, 5.0f, act ? c->accent2 : c->card_alt);
-        (void)snprintf(buf, sizeof(buf), "FX PG %u/3", i + 1u);
+        (void)snprintf(buf, sizeof(buf), "FX PG %u/4", i + 1u);
         fl_ui_emit_text(l, px + 54.0f, 483.0f, 9.5f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, buf);
         fl_ui_add_hit(ui, px, 474.0f, 108.0f, 30.0f, FL_HIT_FX_PG, (uint16_t)i, 0u);
     }
@@ -187,7 +187,7 @@ int fl_ui_grp_fx_hit(fl_ui_t *ui, fl_core_t *core, const fl_ui_hit_t *h, float x
         return 1;
     }
     case FL_HIT_FX_PG:
-        ui->fx_browser_page = (uint8_t)(h->arg0 % 3u);
+        ui->fx_browser_page = (uint8_t)(h->arg0 & 3u);
         return 1;
     case FL_HIT_SEND_BUS_FX: {
         fl_send_bus_cfg_t cfg;

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* FL-Provenance: ORIGINAL_SOLO_AUTHORED (relicensed from V1 by sole author cibernakaq) */
-/* QA-2 / Wave G2 exhaustive FX sweep across all 59 V2 stereo FX types +
+/* QA-2 / Wave G2 + v2.4.0 exhaustive FX sweep across all 61 V2 stereo FX types +
  * 16 momentary Live Punch-In FX + reset isolation + audible wet delta. */
 
 #include "fl_v2/fl_core.h"
@@ -21,8 +21,8 @@ int main(void)
     float l[BLOCK], r[BLOCK];
     uint32_t t, i;
     if (ins == NULL) { return 1; }
-    if ((uint32_t)FL_FX_TYPE_COUNT != 59u) {
-        fprintf(stderr, "FAIL: expected 59 FX types, got %u\n", (uint32_t)FL_FX_TYPE_COUNT);
+    if ((uint32_t)FL_FX_TYPE_COUNT != 61u) {
+        fprintf(stderr, "FAIL: expected 61 FX types, got %u\n", (uint32_t)FL_FX_TYPE_COUNT);
         free(ins);
         return 1;
     }
@@ -98,6 +98,6 @@ int main(void)
         fl_core_destroy(core);
     }
 
-    printf("PASS: test_fx_all_v2_exhaustive (59 FX types + 16 Live Punch-In FX)\n");
+    printf("PASS: test_fx_all_v2_exhaustive (61 FX types + 16 Live Punch-In FX)\n");
     return 0;
 }

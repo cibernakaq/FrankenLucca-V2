@@ -88,7 +88,21 @@ const fl_preset_t *fl_preset_get(uint32_t index)
     if (index < FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 4u + FL_PRESET_H4_COUNT) {
         return &k_fl_presets_bank_t[index - (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 4u)];
     }
-    return &k_fl_presets_bank_u[index - (FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT + FL_PRESET_BANK_SIZE * 4u + FL_PRESET_H4_COUNT)];
+    {
+        const uint32_t v24_base = FL_PRESET_BASE_COUNT + FL_TIDAL_DS_PRESET_COUNT +
+                                  FL_PRESET_BANK_SIZE * 4u + FL_PRESET_H4_COUNT +
+                                  FL_PRESET_MIT_HG_COUNT;
+        if (index < v24_base) {
+            return &k_fl_presets_bank_u[index - (v24_base - FL_PRESET_MIT_HG_COUNT)];
+        }
+        index -= v24_base;
+        if (index < 150u) { return &k_fl_presets_bank_v[index]; }
+        if (index < 300u) { return &k_fl_presets_bank_w[index - 150u]; }
+        if (index < 450u) { return &k_fl_presets_bank_x[index - 300u]; }
+        if (index < 600u) { return &k_fl_presets_bank_y[index - 450u]; }
+        if (index < 750u) { return &k_fl_presets_bank_z[index - 600u]; }
+        return &k_fl_presets_bank_z2[index - 750u];
+    }
 }
 
 const fl_preset_t *fl_preset_find_by_name(const char *name)

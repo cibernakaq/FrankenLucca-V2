@@ -16,7 +16,7 @@ void fl_ui_render_nav_map(fl_ui_t *ui, const fl_core_t *core,
     /* Solid backdrop covering main stage */
     fl_ui_emit_rect(l, 8.0f, 134.0f, 944.0f, 416.0f, 10.0f, c->panel);
     fl_ui_emit_outline(l, 8.0f, 134.0f, 944.0f, 416.0f, 10.0f, 1.8f, c->accent);
-    (void)snprintf(hdr, sizeof(hdr), "SIGNAL-FLOW MAP  [NAV]  ·  11 GROUPS / 52 PAGES");
+    (void)snprintf(hdr, sizeof(hdr), "SIGNAL-FLOW MAP  [NAV]  ·  11 GROUPS / 53 PAGES");
     fl_ui_emit_text(l, 26.0f, 146.0f, 11.5f, FL_UI_ALIGN_LEFT, c->accent, hdr);
 
     /* Close button */

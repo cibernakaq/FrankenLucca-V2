@@ -69,7 +69,7 @@ static fl_param_id_t knob_param_for_ctx(const fl_ui_t *ui, uint32_t idx)
         }
         break;
     case FL_UI_GRP_HOME:
-        if (sub == 3u) {
+        if (sub == 4u) {
             static const fl_param_id_t k_ck[8] = {
                 FL_PARAM_BPM, FL_PARAM_MASTER_GAIN, FL_PARAM_FILTER_CUTOFF, FL_PARAM_FILTER_RESO,
                 FL_PARAM_FX_MIX, FL_PARAM_VOICE_FLAVOUR, FL_PARAM_ENV_RELEASE_MS, FL_PARAM_MASTER_LIMITER

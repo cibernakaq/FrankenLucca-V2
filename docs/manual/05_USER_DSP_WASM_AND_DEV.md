@@ -23,7 +23,12 @@ Every change runs these verification checks before merging:
 | **Strict Warnings** | CMake Release (`/W4 /WX`, `-Wall -Wextra -Wpedantic -Werror`) | Zero warnings across Core, Engines, Seq, WASM, CLAP, VST3 |
 | **Sanitizers** | `ASan + UBSan` & `TSan` | Zero memory errors, undefined behavior, or data races |
 | **Audio Quality Gate** | `test_audio_quality_gate` | ITU-R BS.1770-4 loudness, SFDR aliasing, MFCC-20 diversity |
-| **Factory Preset Audit** | `test_preset_bank_audit --full-960` | `960/960` presets within Dual-Regime LUFS & True-Peak bounds |
+| **Factory Preset Audit** | `test_preset_bank_audit` | All presets within Dual-Regime LUFS & True-Peak bounds |
+
+## Declarative `FL-SCRIPT` & `SYNTH-DSL` VM
+
+- **`FL-SCRIPT` (`libs/fl_core/src/fl_script.c`):** Safe text directives (`ENGINE`, `PARAM`, `MACRO`, `FILTER`, `FX`, `SMAT`, `PARTS`, `MUTATE`) for reproducible patch scripting with zero RT heap allocation.
+- **`SYNTH-DSL` (`libs/fl_core/src/fl_synth_dsl.c`):** Bounded `<= 32`-node float32 audio graph VM (`CONST/SIN/SAW/TRI/NOISE/ADD/MUL/LPF/FOLD/TANH/OUT`) compiled straight into pre-allocated voice buffers.
 
 ## Regenerating Reference Sheets & Website Data
 

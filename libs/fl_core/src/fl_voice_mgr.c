@@ -311,7 +311,7 @@ void fl_voice_mgr_set_track_part(fl_voice_mgr_t *mgr, uint32_t track_idx,
         return;
     }
     t = &mgr->tracks[track_idx];
-    t->part_mode = (part_mode <= FL_PART_SPLIT) ? part_mode : FL_PART_NORMAL;
+    t->part_mode = (part_mode <= FL_PART_DUEL) ? part_mode : FL_PART_NORMAL;
     t->midi_channel = (uint8_t)(midi_ch & 0x0Fu);
     t->key_lo = (uint8_t)(key_lo & 0x7Fu);
     t->key_hi = (uint8_t)(key_hi & 0x7Fu);
@@ -521,22 +521,23 @@ void fl_voice_mgr_note_on_track(fl_voice_mgr_t *mgr, uint32_t track_idx,
     v->pressure = ch->pressure;
     v->slide = ch->slide;
     v->mod_wheel = ch->mod_wheel;
-    v->target_midi = (float)n;
-    if (trk->has_last_note && trk->params[FL_PARAM_PORTAMENTO_MS] > 0.0f) {
-        v->current_midi = trk->last_note_midi;
-    } else {
-        v->current_midi = (float)n;
+    {
+        int tn = (int)n + (int)trk->transpose;
+        float tf = (float)(tn < 0 ? 0 : (tn > 127 ? 127 : tn));
+        v->target_midi = tf;
+        v->current_midi = (trk->has_last_note && trk->params[FL_PARAM_PORTAMENTO_MS] > 0.0f)
+            ? trk->last_note_midi : tf;
+        trk->last_note_midi = tf;
+        mgr->last_note_midi = tf;
     }
-    trk->last_note_midi = (float)n;
     trk->has_last_note = 1u;
-    mgr->last_note_midi = (float)n;
     mgr->has_last_note = 1u;
 
     v->age = ++mgr->note_counter;
     v->flavour_seed = fl_vm_hash_bipolar(idx * 31u + (uint32_t)v->age * 17u);
     v->rand_seed = fl_vm_hash_bipolar((uint32_t)v->age * 0x9E37u + (uint32_t)n);
     v->state = FL_VOICE_ACTIVE;
-    v->pan = 0.0f;
+    v->pan = (trk->part_mode == FL_PART_DUEL) ? ((track_idx & 1u) ? 0.95f : -0.95f) : 0.0f;
 
     fl_vm_sync_voice_env(v, trk->params);
     fl_vm_sync_voice_lfo(v, trk->params);
@@ -632,27 +633,45 @@ void fl_voice_mgr_note_on(fl_voice_mgr_t *mgr, uint8_t channel, uint8_t note, fl
 
     for (t = 0u; t < FL_MAX_TRACKS; ++t) {
         const fl_track_cfg_t *trk = &mgr->tracks[t];
-        if (!trk->enabled || n < trk->key_lo || n > trk->key_hi) {
-            continue;
-        }
-        if (trk->midi_channel == ch_idx || trk->part_mode == FL_PART_LAYER || trk->part_mode == FL_PART_SPLIT) {
+        int in_range = (trk->key_lo <= trk->key_hi) && (n >= trk->key_lo && n <= trk->key_hi);
+        int ch_ok = (trk->ch_mode == FL_CH_MODE_OMNI) || (trk->midi_channel == ch_idx) ||
+                    (trk->ch_mode == FL_CH_MODE_FOLW && t == mgr->active_track);
+        if (!trk->enabled || !in_range) { continue; }
+        if (trk->part_mode == FL_PART_LAYER) {
+            if (trk->layer_member || t == mgr->active_track || ch_ok) {
+                fl_voice_mgr_note_on_track(mgr, t, ch_idx, n, velocity_01);
+                triggered++;
+            }
+        } else if (trk->part_mode == FL_PART_SPLIT || trk->part_mode == FL_PART_DUEL) {
+            fl_voice_mgr_note_on_track(mgr, t, ch_idx, n, velocity_01);
+            triggered++;
+        } else if (trk->part_mode == FL_PART_XFADE) {
+            float pos = (float)t / (float)(FL_MAX_TRACKS - 1u);
+            float w = 1.0f - fabsf(velocity_01 - pos) * 1.4f;
+            if (w > 0.05f) {
+                fl_voice_mgr_note_on_track(mgr, t, ch_idx, n, velocity_01 * (w > 1.0f ? 1.0f : w));
+                triggered++;
+            }
+        } else if (ch_ok) {
             fl_voice_mgr_note_on_track(mgr, t, ch_idx, n, velocity_01);
             triggered++;
         }
     }
-    /* Single-track MPE mode or Round-Robin parts mode. */
+    /* Round-Robin or Random-Robin across eligible tracks. */
     if (triggered == 0u) {
-        uint32_t rr_tracks[FL_MAX_TRACKS];
-        uint32_t rr_n = 0u;
+        uint32_t rr_tracks[FL_MAX_TRACKS], rr_n = 0u;
+        uint8_t is_rnd = 0u;
         for (t = 0u; t < FL_MAX_TRACKS; ++t) {
             const fl_track_cfg_t *trk = &mgr->tracks[t];
-            if (trk->enabled && trk->part_mode == FL_PART_ROUND_ROBIN &&
-                n >= trk->key_lo && n <= trk->key_hi) {
+            if (trk->enabled && (trk->part_mode == FL_PART_ROUND_ROBIN || trk->part_mode == FL_PART_RND_ROBIN) &&
+                trk->key_lo <= trk->key_hi && n >= trk->key_lo && n <= trk->key_hi) {
                 rr_tracks[rr_n++] = t;
+                if (trk->part_mode == FL_PART_RND_ROBIN) { is_rnd = 1u; }
             }
         }
         if (rr_n > 0u) {
-            uint32_t pick = rr_tracks[mgr->rr_cursor % rr_n];
+            uint32_t h = (uint32_t)(mgr->note_counter * 0x9E3779B1u + n * 131u);
+            uint32_t pick = rr_tracks[(is_rnd ? h : mgr->rr_cursor) % rr_n];
             mgr->rr_cursor = (mgr->rr_cursor + 1u) % rr_n;
             fl_voice_mgr_note_on_track(mgr, pick, ch_idx, n, velocity_01);
             triggered = 1u;

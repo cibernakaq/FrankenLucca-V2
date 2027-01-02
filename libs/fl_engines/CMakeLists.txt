@@ -40,6 +40,8 @@ add_library(fl_engines STATIC
     src/fl_engine_hyper8.c
     src/fl_vitalis_fft.c
     src/fl_engine_vitalis.c
+    src/fl_eng_vitalis_ext.c
+    src/fl_eng_guitar_art.c
     src/fl_tapetron_tables.c
     src/fl_engine_tapetron.c
     src/fl_engine_add512.c

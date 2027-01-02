@@ -25,6 +25,12 @@ extern const fl_preset_t k_fl_presets_bank_r[80u];
 extern const fl_preset_t k_fl_presets_bank_s[80u];
 extern const fl_preset_t k_fl_presets_bank_t[100u];
 extern const fl_preset_t k_fl_presets_bank_u[FL_PRESET_MIT_HG_COUNT];
+extern const fl_preset_t k_fl_presets_bank_v[150u];
+extern const fl_preset_t k_fl_presets_bank_w[150u];
+extern const fl_preset_t k_fl_presets_bank_x[150u];
+extern const fl_preset_t k_fl_presets_bank_y[150u];
+extern const fl_preset_t k_fl_presets_bank_z[150u];
+extern const fl_preset_t k_fl_presets_bank_z2[110u];
 
 typedef struct fl_tidal_ds_preset_cfg {
     uint8_t scene_mode;

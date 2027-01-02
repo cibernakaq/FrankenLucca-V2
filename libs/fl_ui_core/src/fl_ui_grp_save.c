@@ -8,6 +8,8 @@
 #include "fl_v2/fl_seq_phrases.h"
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static const char *const k_mut_grp[8] = {
     "OSC", "FLT", "ENV", "MOD", "FX", "ARP", "DEEP", "SPACE"
@@ -51,35 +53,134 @@ static void render_save_find(fl_ui_t *ui, const fl_core_t *core,
     }
 }
 
+static void phrase_ensure_backup(fl_ui_t *ui, const fl_seq_t *seq, uint32_t trk)
+{
+    if (ui == NULL || seq == NULL || ui->phrase_backup_valid != 0u) { return; }
+    if (ui->phrase_backup_trk == NULL) {
+        ui->phrase_backup_trk = (fl_seq_track_t *)malloc(sizeof(fl_seq_track_t));
+    }
+    if (ui->phrase_backup_trk == NULL) { return; }
+    memcpy(ui->phrase_backup_trk, &seq->tracks[trk], sizeof(fl_seq_track_t));
+    ui->phrase_backup_trk_idx = (uint8_t)trk;
+    ui->phrase_prev_playing = (uint8_t)(fl_seq_is_playing(seq) ? 1u : 0u);
+    ui->phrase_backup_valid = 1u;
+}
+
+int fl_ui_is_phrase_page(const fl_ui_t *ui)
+{
+    return (ui != NULL && ui->active_group == FL_UI_GRP_SAVE &&
+            ui->subpage[FL_UI_GRP_SAVE] == 2u) ? 1 : 0;
+}
+
+void fl_ui_phrase_restore_if_needed(fl_ui_t *ui, fl_seq_t *seq)
+{
+    if (ui == NULL || seq == NULL || !ui->phrase_backup_valid) { return; }
+    if (fl_ui_is_phrase_page(ui)) { return; }
+    if (ui->phrase_backup_trk != NULL && ui->phrase_backup_trk_idx < FL_SEQ_MAX_TRACKS) {
+        memcpy(&seq->tracks[ui->phrase_backup_trk_idx], ui->phrase_backup_trk, sizeof(fl_seq_track_t));
+    }
+    ui->phrase_backup_valid = 0u;
+    ui->phrase_preview_active = 0u;
+}
+
+int fl_ui_phrase_preview_toggle(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq)
+{
+    uint32_t trk;
+    if (ui == NULL || core == NULL || seq == NULL || ui->selected_phrase < 0) { return 0; }
+    trk = fl_core_get_active_track(core) % FL_SEQ_MAX_TRACKS;
+    if (ui->phrase_preview_active && fl_seq_is_playing(seq)) {
+        fl_seq_set_playing(seq, 0, core);
+        ui->phrase_preview_active = 0u;
+        return 0;
+    }
+    phrase_ensure_backup(ui, seq, trk);
+    (void)fl_seq_load_phrase(seq, trk, (uint32_t)ui->selected_phrase);
+    fl_seq_set_playing(seq, 1, core);
+    ui->phrase_preview_active = 1u;
+    return 1;
+}
+
+void fl_ui_phrase_preview_stop(fl_ui_t *ui, fl_seq_t *seq)
+{
+    if (ui == NULL || seq == NULL) { return; }
+    fl_seq_set_playing(seq, 0, NULL);
+    ui->phrase_preview_active = 0u;
+    if (ui->phrase_backup_valid && ui->phrase_backup_trk != NULL &&
+        ui->phrase_backup_trk_idx < FL_SEQ_MAX_TRACKS) {
+        memcpy(&seq->tracks[ui->phrase_backup_trk_idx], ui->phrase_backup_trk, sizeof(fl_seq_track_t));
+        ui->phrase_backup_valid = 0u;
+    }
+}
+
+void fl_ui_phrase_commit_to_seq(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq)
+{
+    uint32_t trk;
+    if (ui == NULL || core == NULL || seq == NULL || ui->selected_phrase < 0) { return; }
+    trk = fl_core_get_active_track(core) % FL_SEQ_MAX_TRACKS;
+    (void)fl_seq_load_phrase(seq, trk, (uint32_t)ui->selected_phrase);
+    ui->phrase_backup_valid = 0u;
+    ui->phrase_preview_active = 0u;
+}
+
 static void render_save_phrases(fl_ui_t *ui, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t g, p;
-    char buf[48];
-    fl_ui_draw_card(c, l, "72 PATTERN PHRASES (8 GENRES x 9)", "ENGINE-AGNOSTIC (NEVER ALTERS SOUND)");
+    char buf[64];
+    int has_sel = (ui->selected_phrase >= 0 && ui->selected_phrase < 72);
+    fl_ui_draw_card(c, l, "72 PATTERN PHRASES (8 GENRES x 9)", "TAP TO SELECT · PLAY PREVIEW · LOAD -> SEQ");
     for (g = 0u; g < 8u; ++g) {
         float x = 32.0f + (float)g * 112.0f;
         int act = (ui->phrase_genre == g);
-        fl_ui_emit_rect(l, x, 218.0f, 104.0f, 32.0f, 5.0f, act ? c->accent : c->card_alt);
-        fl_ui_emit_text(l, x + 52.0f, 228.0f, 8.8f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text,
+        fl_ui_emit_rect(l, x, 206.0f, 104.0f, 30.0f, 5.0f, act ? c->accent : c->card_alt);
+        fl_ui_emit_text(l, x + 52.0f, 215.5f, 8.8f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text,
                         fl_seq_phrase_genre_name(g));
-        fl_ui_add_hit(ui, x, 218.0f, 104.0f, 32.0f, FL_HIT_PHRASE_SEL, 100u, (uint16_t)g);
+        fl_ui_add_hit(ui, x, 206.0f, 104.0f, 30.0f, FL_HIT_PHRASE_SEL, 100u, (uint16_t)g);
     }
     for (p = 0u; p < 9u; ++p) {
         uint32_t idx = (uint32_t)ui->phrase_genre * 9u + p;
         const char *pn = fl_seq_phrase_name(idx);
         uint32_t col = p % 3u, row = p / 3u;
         float x = 32.0f + (float)col * 304.0f;
-        float y = 266.0f + (float)row * 82.0f;
-        fl_ui_emit_rect(l, x, y, 288.0f, 68.0f, 7.0f, c->bg);
-        fl_ui_emit_outline(l, x, y, 288.0f, 68.0f, 7.0f, 1.0f, c->border);
+        float y = 248.0f + (float)row * 74.0f;
+        int is_sel = (ui->selected_phrase == (int16_t)idx);
+        fl_ui_emit_rect(l, x, y, 288.0f, 64.0f, 7.0f, is_sel ? c->card_alt : c->bg);
+        fl_ui_emit_outline(l, x, y, 288.0f, 64.0f, 7.0f, is_sel ? 2.4f : 1.0f,
+                           is_sel ? c->accent : c->border);
         (void)snprintf(buf, sizeof(buf), "#%02u %s", idx + 1u, pn ? pn : "PHRASE");
-        fl_ui_emit_text(l, x + 16.0f, y + 18.0f, 11.5f, FL_UI_ALIGN_LEFT, c->accent2, buf);
+        fl_ui_emit_text(l, x + 14.0f, y + 14.0f, 11.2f, FL_UI_ALIGN_LEFT,
+                        is_sel ? c->accent : c->accent2, buf);
         (void)snprintf(buf, sizeof(buf), "%u steps · %s",
                        (unsigned)fl_seq_phrase_length(idx),
                        fl_seq_phrase_is_poly(idx) ? "POLY" : "MONO");
-        fl_ui_emit_text(l, x + 16.0f, y + 40.0f, 9.5f, FL_UI_ALIGN_LEFT, c->text_dim, buf);
-        fl_ui_add_hit(ui, x, y, 288.0f, 68.0f, FL_HIT_PHRASE_SEL, (uint16_t)idx, 0u);
+        fl_ui_emit_text(l, x + 14.0f, y + 36.0f, 9.2f, FL_UI_ALIGN_LEFT,
+                        is_sel ? c->text : c->text_dim, buf);
+        if (is_sel) {
+            int pv = (ui->phrase_preview_active != 0u);
+            fl_ui_emit_rect(l, x + 214.0f, y + 10.0f, 64.0f, 20.0f, 4.0f, pv ? c->warn : c->accent);
+            fl_ui_emit_text(l, x + 246.0f, y + 14.5f, 8.2f, FL_UI_ALIGN_CENTER, c->bg,
+                            pv ? "PREVIEW" : "SEL");
+        }
+        fl_ui_add_hit(ui, x, y, 288.0f, 64.0f, FL_HIT_PHRASE_SEL, (uint16_t)idx, 0u);
     }
+
+    /* Bottom action strip: PREVIEW / STOP / LOAD -> SEQ */
+    fl_ui_emit_rect(l, 32.0f, 478.0f, 280.0f, 44.0f, 7.0f,
+                    has_sel ? (ui->phrase_preview_active ? c->warn : c->accent) : c->card_alt);
+    fl_ui_emit_text(l, 172.0f, 494.0f, 12.0f, FL_UI_ALIGN_CENTER,
+                    has_sel ? c->bg : c->text_dim,
+                    ui->phrase_preview_active ? "PREVIEW PAUSE ||" : "PREVIEW PLAY >");
+    fl_ui_add_hit(ui, 32.0f, 478.0f, 280.0f, 44.0f, FL_HIT_PHRASE_ACT, 0u, 0u);
+
+    fl_ui_emit_rect(l, 330.0f, 478.0f, 180.0f, 44.0f, 7.0f,
+                    ui->phrase_backup_valid ? c->danger : c->card_alt);
+    fl_ui_emit_text(l, 420.0f, 494.0f, 12.0f, FL_UI_ALIGN_CENTER,
+                    ui->phrase_backup_valid ? c->bg : c->text_dim, "STOP []");
+    fl_ui_add_hit(ui, 330.0f, 478.0f, 180.0f, 44.0f, FL_HIT_PHRASE_ACT, 1u, 0u);
+
+    fl_ui_emit_rect(l, 528.0f, 478.0f, 388.0f, 44.0f, 7.0f, has_sel ? c->accent2 : c->card_alt);
+    fl_ui_emit_text(l, 722.0f, 494.0f, 12.0f, FL_UI_ALIGN_CENTER,
+                    has_sel ? c->bg : c->text_dim, "LOAD -> SEQ (COMMIT)");
+    fl_ui_add_hit(ui, 528.0f, 478.0f, 388.0f, 44.0f, FL_HIT_PHRASE_ACT, 2u, 0u);
 }
 
 static void render_save_projects(fl_ui_t *ui, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
@@ -201,7 +302,16 @@ int fl_ui_grp_save_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
         return 1;
     case FL_HIT_PHRASE_SEL:
         if (h->arg0 == 100u) { ui->phrase_genre = (uint8_t)(h->arg1 & 7u); return 1; }
-        if (seq != NULL) { (void)fl_seq_load_phrase(seq, at % FL_SEQ_MAX_TRACKS, h->arg0); }
+        ui->selected_phrase = (int16_t)(h->arg0 % 72u);
+        if (ui->phrase_preview_active && seq != NULL) {
+            phrase_ensure_backup(ui, seq, at % FL_SEQ_MAX_TRACKS);
+            (void)fl_seq_load_phrase(seq, at % FL_SEQ_MAX_TRACKS, (uint32_t)ui->selected_phrase);
+        }
+        return 1;
+    case FL_HIT_PHRASE_ACT:
+        if (h->arg0 == 0u) { (void)fl_ui_phrase_preview_toggle(ui, core, seq); }
+        else if (h->arg0 == 1u) { fl_ui_phrase_preview_stop(ui, seq); }
+        else { fl_ui_phrase_commit_to_seq(ui, core, seq); }
         return 1;
     case FL_HIT_META_LOAD:
         (void)fl_meta_preset_apply_factory(core, seq, h->arg0);

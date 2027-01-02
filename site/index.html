@@ -56,25 +56,25 @@
         </div>
         <div class="metrics">
           <div class="metric"><strong id="statEngines">78</strong><span>Orthogonal Engines</span></div>
-          <div class="metric"><strong id="statPresets">1,641</strong><span>Audited Presets</span></div>
-          <div class="metric"><strong>59 + 16</strong><span>Studio &amp; Punch-In FX</span></div>
+          <div class="metric"><strong id="statPresets">2,501</strong><span>Audited Presets</span></div>
+          <div class="metric"><strong>61 + 16</strong><span>Studio &amp; Punch-In FX</span></div>
           <div class="metric"><strong>0% GPL</strong><span>Verified SPDX Audit</span></div>
         </div>
       </div>
 
       <div class="stage-card">
         <div class="stage-screen">
-          <img id="heroImg" src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.3.0 WS faceplate running live on OPD2514 tablet">
+          <img id="heroImg" src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.4.0 WS faceplate running live on OPD2514 tablet">
         </div>
         <div class="stage-cap">
-          <span id="stageCaption">Studio Pro WS (v2.3.0, OPD2514) — Decoupled 3×3 matrix (EDIT/ENV/LFO · FX/ARP/SEQ · FLT/SAVE/SYS), &lt; | ENG | &gt; picker, 11×52 Core LCD &amp; QNN Hexagon HTP NPU.</span>
+          <span id="stageCaption">Studio Pro WS (v2.4.0, OPD2514) — 3-tab CONTEXT|DEEP|MACROS encoders, 56dp OLED rails, PARTS+PARTS 2, 11×53 Core LCD &amp; QNN Hexagon HTP NPU.</span>
           <button id="stageZoom" class="btn sm" type="button">Expand</button>
         </div>
         <div class="stage-tabs" id="stageTabs">
-          <button class="stage-tab active" data-mode="ws" type="button">WS v2.3.0</button>
+          <button class="stage-tab active" data-mode="ws" type="button">WS v2.4.0</button>
           <button class="stage-tab" data-mode="deck" type="button">DECK Cockpit</button>
           <button class="stage-tab" data-mode="eng" type="button">78 Engines</button>
-          <button class="stage-tab" data-mode="nav" type="button">11×52 [NAV]</button>
+          <button class="stage-tab" data-mode="nav" type="button">11×53 [NAV]</button>
           <button class="stage-tab" data-mode="draweq" type="button">Draw-EQ 16B</button>
           <button class="stage-tab" data-mode="deck_flt" type="button">DECK 3·FLT</button>
         </div>
@@ -138,12 +138,12 @@
       </div>
     </section>
 
-    <!-- 3. Interactive 78-Engine & 1,641-Preset Explorer -->
+    <!-- 3. Interactive 78-Engine & 2,501-Preset Explorer -->
     <section id="explorer" class="band">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>Interactive 78-Engine &amp; 1,641-Preset Explorer</h2>
+            <h2>Interactive 78-Engine &amp; 2,501-Preset Explorer</h2>
             <p>Generated straight from <code>fl_engine_registry.c</code>, <code>fl_engine_meta.c</code> &amp; <code>engine_guide_data.py</code>. Click any engine card to inspect its summary, key features, best instruments, honest limitations, 8 macros, presets, or trigger a quick WebAudio preview.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -195,19 +195,19 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>Visual Tour &amp; Live v2.3.0 Captures</h2>
-            <p>Real screenshots captured directly from <strong>FrankenLucca Studio Pro v2.3.0</strong> on physical tablet <code>OPD2514</code> and rendered from <code>libs/fl_ui_core</code> (<code>960×600</code> 16:10, <strong>11 Groups × 52 Pages</strong>). Click any screenshot to zoom full-size.</p>
+            <h2>Visual Tour &amp; Live v2.4.0 Captures</h2>
+            <p>Real screenshots captured directly from <strong>FrankenLucca Studio Pro v2.4.0</strong> on physical tablet <code>OPD2514</code> and rendered from <code>libs/fl_ui_core</code> (<code>960×600</code> 16:10, <strong>11 Groups × 53 Pages</strong>). Click any screenshot to zoom full-size.</p>
           </div>
         </div>
         <div class="card" style="margin-bottom:16px;padding:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
             <div>
               <span class="tag emerald">Live Hardware Capture · OPD2514</span>
-              <strong style="margin-left:8px">FrankenLucca Studio Pro v2.3.0 (<code>WS</code> Faceplate)</strong>
+              <strong style="margin-left:8px">FrankenLucca Studio Pro v2.4.0 (<code>WS</code> Faceplate)</strong>
             </div>
-            <span class="mut">≡ CONTROLS | WS | DECK · 11×52 Core Display · 78 Engines · 1,641 Presets · 59+16 FX · 16B Draw-EQ</span>
+            <span class="mut">≡ CONTROLS | WS | DECK · 11×53 Core Display · 78 Engines · 2,501 Presets · 61+16 FX · SMAT 32×64</span>
           </div>
-          <img src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.3.0 running live on OPD2514 tablet with Hexagon HTP NPU active" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);display:block">
+          <img src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.4.0 running live on OPD2514 tablet with Hexagon HTP NPU active" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);display:block">
         </div>
         <div id="galleryFilters" class="filter-bar">
           <button class="fpill active" data-gcat="all" type="button">All (9)</button>
@@ -250,14 +250,14 @@
                 <td><strong>Engines, Presets &amp; Kits</strong></td>
                 <td>~73 engines (some overlap)</td>
                 <td>Remote browser via SysEx</td>
-                <td><strong>78 orthogonal engines · 1,641 presets · 16 FLM2 kits · 19 CC0 .sf2</strong></td>
-                <td>Shared 78 / 1,641 / 16 via typed JNI + TLV</td>
+                <td><strong>78 orthogonal engines · 2,501 presets · 16 FLM2 kits · 19 CC0 .sf2</strong></td>
+                <td>Shared 78 / 2,501 / 16 via typed JNI + TLV</td>
               </tr>
               <tr>
                 <td><strong>Workstation DSP &amp; FX</strong></td>
                 <td>Multi-track + legacy FX/ZDF</td>
                 <td>Remote parameter panels</td>
-                <td><strong>8T (0% idle), SSS, ENG A+B, SMAT 40, Dual ZDF, 59 FX + 16 Punch-In, BS.1770-4 TP</strong></td>
+                <td><strong>8T (0% idle), PARTS+PARTS 2, SMAT 32×64, Dual ZDF, 61 FX + 16 Punch-In, BS.1770-4 TP</strong></td>
                 <td>Live Macro/Mod rings, MUTATE/UNDO, CMP A/B</td>
               </tr>
               <tr>

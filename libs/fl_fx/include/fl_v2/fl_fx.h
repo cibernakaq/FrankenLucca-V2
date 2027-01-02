@@ -72,6 +72,8 @@ typedef enum fl_fx_type {
     FL_FX_JUNO_CHORUS = 56,
     FL_FX_SPACE_ECHO  = 57,
     FL_FX_DUB_DELAY   = 58,
+    FL_FX_914FB       = 59,
+    FL_FX_MB_SPLT     = 60,
     FL_FX_TYPE_COUNT
 } fl_fx_type_t;
 
@@ -575,6 +577,21 @@ typedef struct fl_fx_space_st {
     uint32_t wpos[2];
 } fl_fx_space_st_t;
 
+typedef struct fl_fx_v24_st {
+    float ic1[2][12];
+    float ic2[2][12];
+    float lp_ic1[2], lp_ic2[2];
+    float hp_ic1[2], hp_ic2[2];
+    float lr_z1[2][8], lr_z2[2][8];
+} fl_fx_v24_st_t;
+
+void fl_fx_914fb_process_f32(fl_fx_v24_st_t *st, float *io_l, float *io_r,
+                             uint32_t frames, float fs,
+                             float p0, float p1, float p2, float wet_mix);
+void fl_fx_mb_splt_process_f32(fl_fx_v24_st_t *st, float *io_l, float *io_r,
+                               uint32_t frames, float fs,
+                               float p0, float p1, float p2, float wet_mix);
+
 typedef union fl_fx_studio_mem {
     fl_fdn8_st_t        fdn8;
     fl_bbd_mod_st_t     bbd;
@@ -603,6 +620,7 @@ typedef union fl_fx_studio_mem {
     fl_fx_fmod_st_t     fmod;
     fl_fx_dyn_ext_st_t  dyne;
     fl_fx_space_st_t    spc;
+    fl_fx_v24_st_t      v24;
 } fl_fx_studio_mem_t;
 
 /** Reset `fl_fdn8_reset` internal states without reallocating. [RT-safe] */

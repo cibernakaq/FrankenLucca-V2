@@ -16,11 +16,11 @@ static const char *const k_grp_names[FL_UI_GRP_COUNT] = {
 };
 
 static const uint8_t k_grp_counts[FL_UI_GRP_COUNT] = {
-    4u, 5u, 4u, 4u, 5u, 6u, 3u, 4u, 6u, 6u, 5u /* Sum = 52 pages */
+    5u, 5u, 4u, 4u, 5u, 6u, 3u, 4u, 6u, 6u, 5u /* Sum = 53 pages */
 };
 
 static const char *const k_grp_titles[FL_UI_GRP_COUNT][6] = {
-    { "HOME", "MIXER", "PARTS", "CLOCK", "", "" },
+    { "HOME", "MIXER", "PARTS", "PARTS 2", "CLOCK", "" },
     { "OSC", "ENG DEEP", "DUAL A/B", "VOICE", "DNA", "" },
     { "ZDF 1", "TWIN 2", "FLT FM", "DRAW-EQ", "", "" },
     { "AMP ENV", "ENV 3", "MSEG-16", "SLOPE", "", "" },
@@ -166,10 +166,17 @@ fl_ui_t *fl_ui_create(void)
         ui->active_group = FL_UI_GRP_HOME;
         ui->palette = FL_UI_PAL_DAYLIGHT;
         ui->vis_mode = FL_UI_VIS_RADIAL;
+        ui->selected_phrase = -1;
     }
     return ui;
 }
-void fl_ui_destroy(fl_ui_t *ui) { free(ui); }
+void fl_ui_destroy(fl_ui_t *ui)
+{
+    if (ui != NULL) {
+        free(ui->phrase_backup_trk);
+        free(ui);
+    }
+}
 
 /* ------------------------ v2.3.0 11-Group x 52-Page Navigation API ------- */
 uint32_t fl_ui_group_page_count(fl_ui_group_t grp)
@@ -499,9 +506,16 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             fl_core_set_draweq_band(core, fl_core_get_active_track(core), ui->active_drag_arg0, norm * 24.0f - 12.0f);
             return 1;
         }
+        if (ui->active_drag_kind == FL_HIT_PARTS_SPLIT) {
+            float t = fl_ui_clampf((x - 32.0f) / 896.0f, 0.0f, 1.0f);
+            uint8_t sp = (uint8_t)(24.0f + t * 72.0f + 0.5f); /* C1 (24) .. C7 (96) */
+            fl_core_parts_set_mode(core, FL_PARTS_SPLIT, sp);
+            return 1;
+        }
         return 0;
     }
     if (kind != FL_UI_TOUCH_DOWN) { return 0; }
+    fl_ui_phrase_restore_if_needed(ui, seq);
 
     for (i = ui->hit_count; i > 0u; --i) {
         const fl_ui_hit_t *h = &ui->hits[i - 1u];
@@ -635,4 +649,23 @@ void fl_ui_encoder(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
                    uint32_t enc_idx, int32_t detents, int fine_mode)
 {
     fl_ui_encoder_apply(ui, core, seq, enc_idx, detents, fine_mode);
+}
+
+void fl_ui_get_active_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
+                                char *out_lbl, uint32_t lbl_cap,
+                                char *out_val, uint32_t val_cap,
+                                float *out_norm01, float *out_mod_off)
+{
+    if (ui == NULL || core == NULL || out_lbl == NULL || out_val == NULL ||
+        out_norm01 == NULL || out_mod_off == NULL) {
+        return;
+    }
+    fl_ui_get_knob_info(ui, core, idx, out_lbl, (size_t)lbl_cap,
+                        out_val, (size_t)val_cap, out_norm01, out_mod_off);
+}
+
+void fl_ui_set_active_knob(fl_ui_t *ui, fl_core_t *core, uint32_t idx, float norm01)
+{
+    if (ui == NULL || core == NULL) { return; }
+    fl_ui_knob_drag(ui, core, idx, norm01);
 }

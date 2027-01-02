@@ -34,7 +34,6 @@ FL_DEMO_EXPORT fl_demo_ctx_t *fl_demo_create(double sample_rate)
 {
     fl_demo_ctx_t *ctx = (fl_demo_ctx_t *)calloc(1u, sizeof(*ctx));
     fl_core_config_t cfg;
-    fl_gen_config_t gcfg;
     double sr = (isfinite(sample_rate) && sample_rate >= 8000.0 && sample_rate <= 192000.0)
         ? sample_rate : 48000.0;
 
@@ -57,12 +56,8 @@ FL_DEMO_EXPORT fl_demo_ctx_t *fl_demo_create(double sample_rate)
     fl_live_gen_init(&ctx->lg, 0x464C3232ULL);
     fl_ui_attach_live_gen(ctx->ui, &ctx->lg);
     (void)fl_preset_apply(ctx->core, 0u);
-    fl_gen_config_default(&gcfg, FL_GEN_ALGO_FL_PAT_V2);
-    gcfg.length = 16u;
-    gcfg.pulses = 5u;
-    gcfg.root_note = 48u;
-    gcfg.scale = FL_GEN_SCALE_PENTATONIC_MINOR;
-    (void)fl_gen_generate_track(ctx->seq, 0u, &gcfg);
+    /* Leave step sequencer empty on boot so pressing PLAY is silent until programmed. */
+    fl_seq_set_bpm(ctx->seq, 120.0f);
     return ctx;
 }
 
@@ -234,7 +229,75 @@ FL_DEMO_EXPORT void fl_demo_ui_set_page(fl_demo_ctx_t *ctx, uint32_t page)
 {
     if (ctx != NULL && ctx->ui != NULL && page < (uint32_t)FL_UI_PAGE_COUNT) {
         fl_ui_set_page(ctx->ui, (fl_ui_page_t)page);
+        fl_ui_phrase_restore_if_needed(ctx->ui, ctx->seq);
     }
+}
+
+FL_DEMO_EXPORT void fl_demo_ui_press_group_key(fl_demo_ctx_t *ctx, uint32_t grp)
+{
+    if (ctx != NULL && ctx->ui != NULL && grp < (uint32_t)FL_UI_GRP_COUNT) {
+        fl_ui_press_group_key(ctx->ui, (fl_ui_group_t)grp);
+        fl_ui_phrase_restore_if_needed(ctx->ui, ctx->seq);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_ui_step_page(fl_demo_ctx_t *ctx, int32_t delta)
+{
+    if (ctx != NULL && ctx->ui != NULL) {
+        fl_ui_step_page(ctx->ui, delta);
+        fl_ui_phrase_restore_if_needed(ctx->ui, ctx->seq);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_ui_toggle_nav_map(fl_demo_ctx_t *ctx)
+{
+    if (ctx != NULL && ctx->ui != NULL) {
+        fl_ui_toggle_nav_map(ctx->ui);
+        fl_ui_phrase_restore_if_needed(ctx->ui, ctx->seq);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_ui_set_draweq_band(fl_demo_ctx_t *ctx, uint32_t band, float gain_db)
+{
+    if (ctx != NULL && ctx->core != NULL && band < FL_DRAWEQ_BANDS) {
+        fl_core_set_draweq_band(ctx->core, fl_core_get_active_track(ctx->core), band, gain_db);
+    }
+}
+
+FL_DEMO_EXPORT int fl_demo_ui_is_phrase_page(const fl_demo_ctx_t *ctx)
+{
+    return (ctx != NULL && ctx->ui != NULL) ? fl_ui_is_phrase_page(ctx->ui) : 0;
+}
+
+FL_DEMO_EXPORT int fl_demo_ui_phrase_preview_toggle(fl_demo_ctx_t *ctx)
+{
+    if (ctx == NULL || ctx->ui == NULL || ctx->core == NULL || ctx->seq == NULL) { return 0; }
+    return fl_ui_phrase_preview_toggle(ctx->ui, ctx->core, ctx->seq);
+}
+
+FL_DEMO_EXPORT void fl_demo_ui_phrase_preview_stop(fl_demo_ctx_t *ctx)
+{
+    if (ctx != NULL && ctx->ui != NULL && ctx->seq != NULL) {
+        fl_ui_phrase_preview_stop(ctx->ui, ctx->seq);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_ui_phrase_commit_to_seq(fl_demo_ctx_t *ctx)
+{
+    if (ctx != NULL && ctx->ui != NULL && ctx->core != NULL && ctx->seq != NULL) {
+        fl_ui_phrase_commit_to_seq(ctx->ui, ctx->core, ctx->seq);
+    }
+}
+
+FL_DEMO_EXPORT uint32_t fl_demo_ui_palette_count(void)
+{
+    return (uint32_t)FL_UI_PAL_COUNT;
+}
+
+FL_DEMO_EXPORT const char *fl_demo_ui_palette_name(uint32_t pal)
+{
+    const char *n = fl_ui_palette_name((fl_ui_palette_t)(pal % (uint32_t)FL_UI_PAL_COUNT));
+    return (n != NULL) ? n : "Palette";
 }
 
 FL_DEMO_EXPORT void fl_demo_ui_set_palette(fl_demo_ctx_t *ctx, uint32_t pal)

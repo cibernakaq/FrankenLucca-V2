@@ -22,9 +22,9 @@ extern "C" {
 #define FL_UI_MAX_PTS      3072u
 #define FL_UI_STR_POOL_CAP 12288u
 
-/* Canonical v2.3.0 11-Group x 52-Page Signal-Flow Hierarchy. */
+/* Canonical v2.4.0 11-Group x 53-Page Signal-Flow Hierarchy. */
 typedef enum fl_ui_group {
-    FL_UI_GRP_HOME  = 0,  /* 4 pages: HOME, MIXER, PARTS, CLOCK */
+    FL_UI_GRP_HOME  = 0,  /* 5 pages: HOME, MIXER, PARTS, PARTS 2, CLOCK */
     FL_UI_GRP_EDIT  = 1,  /* 5 pages: OSC, ENG DEEP, DUAL A/B, VOICE/MPE, GENO-DNA */
     FL_UI_GRP_FLT   = 2,  /* 4 pages: ZDF 1, TWIN FLT 2, FLT FM/ENV, DRAW-EQ 16B */
     FL_UI_GRP_ENV   = 3,  /* 4 pages: AMP ENV, MOD/ENV3, MSEG-16, SLOPE */
@@ -192,6 +192,18 @@ void fl_ui_attach_arranger(fl_ui_t *ui, fl_macro_arranger_t *arr);
 
 /* Optional non-owning pointer to Live Generative engine for PG 6 LIVE sub-view. */
 void fl_ui_attach_live_gen(fl_ui_t *ui, fl_live_gen_t *lg);
+
+/* v2.4.0 SAVE > 72 PHR non-destructive preview & Studio Pro CONTEXT encoder tab API. */
+int  fl_ui_is_phrase_page(const fl_ui_t *ui);
+int  fl_ui_phrase_preview_toggle(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq);
+void fl_ui_phrase_preview_stop(fl_ui_t *ui, fl_seq_t *seq);
+void fl_ui_phrase_commit_to_seq(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq);
+void fl_ui_phrase_restore_if_needed(fl_ui_t *ui, fl_seq_t *seq);
+void fl_ui_get_active_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
+                                char *out_lbl, uint32_t lbl_cap,
+                                char *out_val, uint32_t val_cap,
+                                float *out_norm01, float *out_mod_off);
+void fl_ui_set_active_knob(fl_ui_t *ui, fl_core_t *core, uint32_t idx, float norm01);
 
 /* Optional clean-room software RGBA8888 fallback rasterizer (zero malloc). */
 void fl_ui_rasterize_rgba8888(const fl_ui_cmd_list_t *list, uint8_t *rgba_out,

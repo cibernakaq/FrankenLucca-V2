@@ -38,7 +38,7 @@ Generate instant musical patterns per track or as a harmonized 4-track ensemble 
 ## 5. `FLM2` Meta-Presets & Microtuning
 
 - **`FLM2` Bundles:** Package an entire core sound (`FLV2` TLV) plus its sequencer pattern (`FLS2` v2 TLV) and CRC-32 checksum into one instant kit. **16 curated factory Meta-Presets** ship ready to play (including `Terrain Pulse Kit`, `Supersaw Anthem Seq`, `Sitar Jawari Raga`, and `ChordMem Deep House`).
-- **Microtuning:** Switch instantly across 7 built-in temperaments (`12-TET`, `Just 5-Limit`, `Pythagorean`, `19-TET`, `24-TET`, `31-TET`, `Bohlen-Pierce`), import custom **Scala `.scl`** scales, or slave to **`MTS-ESP`** (`0BSD`).
+- **Microtuning:** Switch instantly across **77 built-in scales (`MICRO 77`)**, load custom **Scala `.scl` & `.kbm` keyboard mappings**, or slave to **`MTS-ESP`** (`0BSD`).
 
 ## 6. Clean-Room Macro Arranger (`WORK/FORM`) & 30-Mode Arpeggiator
 

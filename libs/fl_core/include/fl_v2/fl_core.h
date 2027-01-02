@@ -335,23 +335,62 @@ void     fl_core_unload_user_wasm(fl_core_t *core, uint32_t track_idx);
 /** Query whether a UserDSP `.wasm` module is currently loaded (`0` or `1`). [Thread-safe] */
 int      fl_core_is_user_wasm_loaded(const fl_core_t *core, uint32_t track_idx);
 
-/* Performance Layer API (INT-5: PARTS, RST+Undo, WAYPNTS 4-corner, HOLD=FX 16). */
+/* Performance Layer API (INT-5: PARTS/PARTS 2, RST+Undo, WAYPNTS 4-corner, HOLD=FX 16). */
 typedef enum fl_parts_mode {
     FL_PARTS_MONO        = 0,
     FL_PARTS_LAYER       = 1,
     FL_PARTS_SPLIT       = 2,
     FL_PARTS_ROUND_ROBIN = 3,
-    FL_PARTS_COUNT       = 4
+    FL_PARTS_RND_ROBIN   = 4,
+    FL_PARTS_XFADE       = 5,
+    FL_PARTS_DUEL        = 6,
+    FL_PARTS_COUNT       = 7
 } fl_parts_mode_t;
 
 #define FL_PUNCH_FX_COUNT 16u
 
-/** Set keyboard multi-part routing mode (`MONO`, `LAYER`, `SPLIT`, `ROUND_ROBIN`). [Control thread] */
+#ifndef FL_SPLIT_ZONE_OFF
+#define FL_SPLIT_ZONE_OFF   0u
+#define FL_SPLIT_ZONE_LOW   1u
+#define FL_SPLIT_ZONE_HI    2u
+#define FL_SPLIT_ZONE_FULL  3u
+#endif
+
+#ifndef FL_CH_MODE_FOLW
+#define FL_CH_MODE_FOLW     0u
+#define FL_CH_MODE_OMNI     17u
+#endif
+
+/** Set keyboard multi-part routing mode (`MONO/LAYER/SPLIT/R-RBN/RND-R/XFADE/DUEL`). [Control thread] */
 void            fl_core_parts_set_mode(fl_core_t *core, fl_parts_mode_t mode, uint8_t split_note);
 /** Return active keyboard multi-part mode. [Thread-safe] */
 fl_parts_mode_t fl_core_parts_get_mode(const fl_core_t *core);
 /** Return active split point MIDI note (`0..127`). [Thread-safe] */
 uint8_t         fl_core_parts_get_split_note(const fl_core_t *core);
+/** Set 8-bit `T1..T8` LAYER membership mask. [Control thread] */
+void            fl_core_parts_set_layer_mask(fl_core_t *core, uint8_t mask);
+/** Return 8-bit `T1..T8` LAYER membership mask. [Thread-safe] */
+uint8_t         fl_core_parts_get_layer_mask(const fl_core_t *core);
+/** Set per-track SPLIT zone (`0=OFF, 1=LOW, 2=HI, 3=FULL`). [Control thread] */
+void            fl_core_parts_set_track_zone(fl_core_t *core, uint32_t track_idx, uint8_t zone);
+/** Get per-track SPLIT zone. [Thread-safe] */
+uint8_t         fl_core_parts_get_track_zone(const fl_core_t *core, uint32_t track_idx);
+/** Enable/disable part (enforces MIN 1 PART ON; releases voices on off). [Control thread] */
+int             fl_core_parts_set_track_enabled(fl_core_t *core, uint32_t track_idx, int enabled);
+/** Get part enabled state (`0` or `1`). [Thread-safe] */
+int             fl_core_parts_get_track_enabled(const fl_core_t *core, uint32_t track_idx);
+/** Set per-track MIDI channel mode (`0=FOLW, 1..16=CH1..16, 17=OMNI`). [Control thread] */
+void            fl_core_parts_set_track_ch_mode(fl_core_t *core, uint32_t track_idx, uint8_t ch_mode);
+/** Get per-track MIDI channel mode. [Thread-safe] */
+uint8_t         fl_core_parts_get_track_ch_mode(const fl_core_t *core, uint32_t track_idx);
+/** Set per-track transpose (`-24..+24` semitones). [Control thread] */
+void            fl_core_parts_set_track_transpose(fl_core_t *core, uint32_t track_idx, int8_t semis);
+/** Get per-track transpose (`-24..+24`). [Thread-safe] */
+int8_t          fl_core_parts_get_track_transpose(const fl_core_t *core, uint32_t track_idx);
+/** Set per-track key range (`0..127`). [Control thread] */
+void            fl_core_parts_set_track_key_range(fl_core_t *core, uint32_t track_idx, uint8_t lo, uint8_t hi);
+/** Get per-track key range. [Thread-safe] */
+void            fl_core_parts_get_track_key_range(const fl_core_t *core, uint32_t track_idx, uint8_t *out_lo, uint8_t *out_hi);
 
 /** Save current track parameters as baseline for 1-tap `RST`. [Control thread] */
 void fl_core_track_capture_baseline(fl_core_t *core, uint32_t track_idx);
@@ -384,7 +423,7 @@ const char *fl_core_punch_fx_name(uint32_t slot);
 
 /* Core-First UX state extensions (v2.3.0): Scale-Lock, 16-band Draw-EQ, Preset Favorites. */
 #define FL_DRAWEQ_BANDS 16u
-#define FL_FAV_WORDS    64u
+#define FL_FAV_WORDS    96u
 
 /** Configure global Scale-Lock state for keyboards, SEQ, and GEN. [Control thread] */
 void  fl_core_set_scale_lock(fl_core_t *core, int enabled, uint8_t root_pc, uint8_t scale_id);
@@ -406,10 +445,18 @@ int   fl_core_get_draweq_enabled(const fl_core_t *core, uint32_t track_idx);
 /** Apply Draw-EQ preset (`0=Flat, 1=Tilt+, 2=Scoop, 3=Vocal`) on `track_idx`. [Control thread] */
 void  fl_core_set_draweq_preset(fl_core_t *core, uint32_t track_idx, uint32_t preset_id);
 
-/** Mark or unmark a factory preset ID as favorite (up to 2048 IDs). [Control thread] */
+/** Mark or unmark a factory preset ID as favorite (up to 3072 IDs). [Control thread] */
 void  fl_core_set_preset_fav(fl_core_t *core, uint32_t preset_id, int fav);
 /** Query favorite state for a preset ID (`0` or `1`). [Thread-safe] */
 int   fl_core_get_preset_fav(const fl_core_t *core, uint32_t preset_id);
+
+/* v2.4.0 MICRO 77 + .kbm & FLAV_LOCK Core API wrappers. */
+int  fl_core_set_tuning_micro77(fl_core_t *core, uint32_t scale_idx,
+                                uint8_t root_note, float ref_a4_hz);
+int  fl_core_load_tuning_kbm(fl_core_t *core, const char *kbm_text, size_t len);
+void fl_core_flav_lock_set_note(fl_core_t *core, uint8_t midi_note, float cutoff_oct,
+                                float detune_ct, float pan_off, float gain_db);
+void fl_core_flav_lock_clear_note(fl_core_t *core, uint8_t midi_note);
 
 #ifdef __cplusplus
 }

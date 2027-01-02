@@ -52,33 +52,162 @@ static void render_home_mixer(fl_ui_t *ui, const fl_core_t *core,
     }
 }
 
+static void fmt_midi_note(uint8_t note, char *out, size_t cap)
+{
+    static const char *const k_nm[12] = {
+        "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"
+    };
+    int oct = ((int)note / 12) - 1;
+    (void)snprintf(out, cap, "%s%d", k_nm[note % 12u], oct);
+}
+
 static void render_home_parts(fl_ui_t *ui, const fl_core_t *core,
                               const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
-    static const char *const k_pm[4] = { "MONO CH", "LAYER ALL", "SPLIT KEY", "ROUND-ROBIN" };
+    static const char *const k_pm[7] = {
+        "MONO", "LAYER", "SPLIT", "R-RBN", "RND-R", "XFADE", "DUEL"
+    };
+    static const char *const k_zn[4] = { "OFF", "LOW", "HI", "FULL" };
     fl_parts_mode_t pm = fl_core_parts_get_mode(core);
     uint8_t sp = fl_core_parts_get_split_note(core);
+    uint8_t lmask = fl_core_parts_get_layer_mask(core);
     uint32_t i;
-    char buf[72];
-    fl_ui_draw_card(c, l, "PARTS PLAY ALLOCATION (T1-T8)", "TAP MODE OR SPLIT BAR");
-    for (i = 0u; i < 4u; ++i) {
-        float bx = 32.0f + (float)i * 224.0f;
+    char nbuf[16], buf[96];
+    float t_norm = fl_ui_clampf(((float)sp - 24.0f) / 72.0f, 0.0f, 1.0f);
+    float thumb_x = 96.0f + t_norm * 768.0f;
+
+    fl_ui_draw_card(c, l, "PARTS PLAY ALLOCATION (T1-T8 · 7 MODES)", "DRAG SPLIT C1..C7 OR TOGGLE T1-T8");
+    for (i = 0u; i < 7u; ++i) {
+        float bx = 32.0f + (float)i * 129.0f;
         int act = ((uint32_t)pm == i);
-        fl_ui_emit_rect(l, bx, 224.0f, 206.0f, 74.0f, 7.0f, act ? c->accent : c->card_alt);
-        fl_ui_emit_outline(l, bx, 224.0f, 206.0f, 74.0f, 7.0f, 1.5f, act ? c->accent : c->border);
-        fl_ui_emit_text(l, bx + 103.0f, 252.0f, 13.0f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, k_pm[i]);
-        fl_ui_add_hit(ui, bx, 224.0f, 206.0f, 74.0f, FL_HIT_PARTS_MODE, (uint16_t)i, 0u);
+        fl_ui_emit_rect(l, bx, 206.0f, 121.0f, 44.0f, 6.0f, act ? c->accent : c->card_alt);
+        fl_ui_emit_outline(l, bx, 206.0f, 121.0f, 44.0f, 6.0f, act ? 2.0f : 1.0f,
+                           act ? c->accent : c->border);
+        fl_ui_emit_text(l, bx + 60.5f, 222.0f, 11.5f, FL_UI_ALIGN_CENTER,
+                        act ? c->bg : c->text, k_pm[i]);
+        fl_ui_add_hit(ui, bx, 206.0f, 121.0f, 44.0f, FL_HIT_PARTS_MODE, (uint16_t)i, 0u);
     }
-    (void)snprintf(buf, sizeof(buf), "SPLIT POINT: MIDI #%u  |  T1: 0..%u  |  T2..T8: %u..127",
-                   (unsigned)sp, (unsigned)(sp > 0u ? sp - 1u : 0u), (unsigned)sp);
-    fl_ui_emit_text(l, 32.0f, 340.0f, 12.0f, FL_UI_ALIGN_LEFT, c->accent2, buf);
-    fl_ui_emit_rect(l, 32.0f, 384.0f, 896.0f, 64.0f, 6.0f, c->bg);
-    fl_ui_emit_rect(l, 32.0f, 384.0f, 896.0f * ((float)sp / 127.0f), 64.0f, 6.0f, c->accent);
-    fl_ui_emit_rect(l, 32.0f + 896.0f * ((float)sp / 127.0f), 384.0f,
-                    896.0f * (1.0f - (float)sp / 127.0f), 64.0f, 6.0f, c->accent2);
-    fl_ui_add_hit(ui, 32.0f, 384.0f, 896.0f, 64.0f, FL_HIT_PARTS_SPLIT, 0u, 0u);
-    fl_ui_emit_text(l, 32.0f, 472.0f, 10.5f, FL_UI_ALIGN_LEFT, c->text_dim,
-                    "Tap split bar to set key boundary between T1 (Lower) and T2-T8 (Upper).");
+
+    fmt_midi_note(sp, nbuf, sizeof(nbuf));
+    (void)snprintf(buf, sizeof(buf), "SPLIT POINT: %s (#%u)  |  LOW: C-1..#%u  |  HIGH: #%u..G9",
+                   nbuf, (unsigned)sp, (unsigned)(sp > 0u ? sp - 1u : 0u), (unsigned)sp);
+    fl_ui_emit_text(l, 32.0f, 268.0f, 11.5f, FL_UI_ALIGN_LEFT, c->accent2, buf);
+
+    /* Nudge -1 / Draggable Split Slider (C1..C7) / Nudge +1 */
+    fl_ui_emit_rect(l, 32.0f, 294.0f, 54.0f, 58.0f, 6.0f, c->card_alt);
+    fl_ui_emit_outline(l, 32.0f, 294.0f, 54.0f, 58.0f, 6.0f, 1.0f, c->accent);
+    fl_ui_emit_text(l, 59.0f, 316.0f, 13.0f, FL_UI_ALIGN_CENTER, c->accent, "-1");
+    fl_ui_add_hit(ui, 32.0f, 294.0f, 54.0f, 58.0f, FL_HIT_PARTS_NUDGE, 0u, 0u);
+
+    fl_ui_emit_rect(l, 96.0f, 294.0f, 768.0f, 58.0f, 8.0f, c->bg);
+    fl_ui_emit_rect(l, 96.0f, 294.0f, 768.0f * t_norm, 58.0f, 8.0f, c->accent);
+    fl_ui_emit_rect(l, 96.0f + 768.0f * t_norm, 294.0f,
+                    768.0f * (1.0f - t_norm), 58.0f, 8.0f, c->accent2);
+    fl_ui_emit_outline(l, 96.0f, 294.0f, 768.0f, 58.0f, 8.0f, 1.5f, c->border);
+    /* Thumb handle */
+    fl_ui_emit_rect(l, thumb_x - 22.0f, 288.0f, 44.0f, 70.0f, 8.0f, c->warn);
+    fl_ui_emit_outline(l, thumb_x - 22.0f, 288.0f, 44.0f, 70.0f, 8.0f, 2.0f, c->bg);
+    fl_ui_emit_text(l, thumb_x, 316.0f, 11.5f, FL_UI_ALIGN_CENTER, c->bg, nbuf);
+    fl_ui_add_hit(ui, 96.0f, 288.0f, 768.0f, 70.0f, FL_HIT_PARTS_SPLIT, 0u, 0u);
+
+    fl_ui_emit_rect(l, 874.0f, 294.0f, 54.0f, 58.0f, 6.0f, c->card_alt);
+    fl_ui_emit_outline(l, 874.0f, 294.0f, 54.0f, 58.0f, 6.0f, 1.0f, c->accent2);
+    fl_ui_emit_text(l, 901.0f, 316.0f, 13.0f, FL_UI_ALIGN_CENTER, c->accent2, "+1");
+    fl_ui_add_hit(ui, 874.0f, 294.0f, 54.0f, 58.0f, FL_HIT_PARTS_NUDGE, 1u, 0u);
+
+    /* Per-part LAYER mask or SPLIT zone row */
+    fl_ui_emit_text(l, 32.0f, 376.0f, 10.5f, FL_UI_ALIGN_LEFT, c->text_dim,
+                    (pm == FL_PARTS_SPLIT)
+                        ? "PER-TRACK SPLIT ZONE (TAP TO CYCLE: OFF / LOW / HI / FULL)"
+                        : "PER-TRACK LAYER MASK (TAP TO INCLUDE IN LAYER / ENSEMBLE)");
+    for (i = 0u; i < 8u; ++i) {
+        float tx = 32.0f + (float)i * 113.0f;
+        uint8_t z = fl_core_parts_get_track_zone(core, i);
+        int member = ((lmask >> i) & 1u) != 0u;
+        int on = (pm == FL_PARTS_SPLIT) ? (z != FL_SPLIT_ZONE_OFF) : member;
+        uint32_t fill = !on ? c->bg : ((pm == FL_PARTS_SPLIT && z == FL_SPLIT_ZONE_HI) ? c->accent2 : c->accent);
+        fl_ui_emit_rect(l, tx, 398.0f, 105.0f, 76.0f, 6.0f, fill);
+        fl_ui_emit_outline(l, tx, 398.0f, 105.0f, 76.0f, 6.0f, 1.2f, on ? fill : c->border);
+        (void)snprintf(buf, sizeof(buf), "T%u", i + 1u);
+        fl_ui_emit_text(l, tx + 52.5f, 412.0f, 13.0f, FL_UI_ALIGN_CENTER, on ? c->bg : c->text, buf);
+        fl_ui_emit_text(l, tx + 52.5f, 442.0f, 10.5f, FL_UI_ALIGN_CENTER,
+                        on ? c->bg : c->text_dim,
+                        (pm == FL_PARTS_SPLIT) ? k_zn[z & 3u] : (member ? "IN" : "OFF"));
+        fl_ui_add_hit(ui, tx, 398.0f, 105.0f, 76.0f, FL_HIT_PARTS_TZONE, (uint16_t)i, 0u);
+    }
+    fl_ui_emit_text(l, 32.0f, 496.0f, 10.0f, FL_UI_ALIGN_LEFT, c->text_dim,
+                    "Press HOME again for PARTS 2 (ON/OFF, MIDI Ch, Octave -2..+2, Key Range Lo..Hi).");
+}
+
+static void render_home_parts2(fl_ui_t *ui, const fl_core_t *core,
+                               const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
+{
+    uint32_t t;
+    char buf[32], lo_s[16], hi_s[16];
+    fl_ui_draw_card(c, l, "PARTS 2 — MULTITIMBRAL MATRIX (T1-T8)", "MIN 1 PART ON · 0% IDLE DSP WHEN OFF");
+
+    fl_ui_emit_text(l, 60.0f, 200.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text_dim, "PART");
+    fl_ui_emit_text(l, 152.0f, 200.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text_dim, "POWER");
+    fl_ui_emit_text(l, 290.0f, 200.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text_dim, "MIDI CH");
+    fl_ui_emit_text(l, 456.0f, 200.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text_dim, "OCTAVE (-2..+2)");
+    fl_ui_emit_text(l, 736.0f, 200.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text_dim, "KEY RANGE (LO .. HI)");
+
+    for (t = 0u; t < 8u; ++t) {
+        float y = 220.0f + (float)t * 38.0f;
+        int en = fl_core_parts_get_track_enabled(core, t);
+        uint8_t chm = fl_core_parts_get_track_ch_mode(core, t);
+        int8_t tr = fl_core_parts_get_track_transpose(core, t);
+        uint8_t lo = 0u, hi = 127u;
+        fl_core_parts_get_track_key_range(core, t, &lo, &hi);
+        fmt_midi_note(lo, lo_s, sizeof(lo_s));
+        fmt_midi_note(hi, hi_s, sizeof(hi_s));
+
+        (void)snprintf(buf, sizeof(buf), "T%u", t + 1u);
+        fl_ui_emit_text(l, 60.0f, y + 9.0f, 12.0f, FL_UI_ALIGN_CENTER, en ? c->accent : c->text_dim, buf);
+
+        fl_ui_emit_rect(l, 102.0f, y + 2.0f, 100.0f, 29.0f, 5.0f, en ? c->accent : c->bg);
+        fl_ui_emit_outline(l, 102.0f, y + 2.0f, 100.0f, 29.0f, 5.0f, 1.0f, en ? c->accent : c->border);
+        fl_ui_emit_text(l, 152.0f, y + 10.0f, 10.0f, FL_UI_ALIGN_CENTER,
+                        en ? c->bg : c->text_dim, en ? "ON" : "OFF");
+        fl_ui_add_hit(ui, 102.0f, y + 2.0f, 100.0f, 29.0f, FL_HIT_PARTS2_EN, (uint16_t)t, 0u);
+
+        if (chm == FL_CH_MODE_FOLW) { (void)snprintf(buf, sizeof(buf), "FOLW"); }
+        else if (chm == FL_CH_MODE_OMNI) { (void)snprintf(buf, sizeof(buf), "OMNI"); }
+        else { (void)snprintf(buf, sizeof(buf), "CH %u", (unsigned)chm); }
+        fl_ui_emit_rect(l, 224.0f, y + 2.0f, 132.0f, 29.0f, 5.0f, c->card_alt);
+        fl_ui_emit_outline(l, 224.0f, y + 2.0f, 132.0f, 29.0f, 5.0f, 1.0f, c->border);
+        fl_ui_emit_text(l, 290.0f, y + 10.0f, 10.0f, FL_UI_ALIGN_CENTER, c->accent2, buf);
+        fl_ui_add_hit(ui, 224.0f, y + 2.0f, 132.0f, 29.0f, FL_HIT_PARTS2_CH, (uint16_t)t, 0u);
+
+        fl_ui_emit_rect(l, 378.0f, y + 2.0f, 44.0f, 29.0f, 4.0f, c->card_alt);
+        fl_ui_emit_text(l, 400.0f, y + 10.0f, 11.0f, FL_UI_ALIGN_CENTER, c->text, "-");
+        fl_ui_add_hit(ui, 378.0f, y + 2.0f, 44.0f, 29.0f, FL_HIT_PARTS2_OCT, (uint16_t)t, 0u);
+        (void)snprintf(buf, sizeof(buf), "%+d OCT", (int)tr / 12);
+        fl_ui_emit_rect(l, 426.0f, y + 2.0f, 64.0f, 29.0f, 4.0f, c->bg);
+        fl_ui_emit_text(l, 458.0f, y + 10.0f, 10.0f, FL_UI_ALIGN_CENTER, c->warn, buf);
+        fl_ui_emit_rect(l, 494.0f, y + 2.0f, 44.0f, 29.0f, 4.0f, c->card_alt);
+        fl_ui_emit_text(l, 516.0f, y + 10.0f, 11.0f, FL_UI_ALIGN_CENTER, c->text, "+");
+        fl_ui_add_hit(ui, 494.0f, y + 2.0f, 44.0f, 29.0f, FL_HIT_PARTS2_OCT, (uint16_t)t, 1u);
+
+        /* Key Range Lo-/+ | Readout | Hi-/+ */
+        fl_ui_emit_rect(l, 566.0f, y + 2.0f, 52.0f, 29.0f, 4.0f, c->card_alt);
+        fl_ui_emit_text(l, 592.0f, y + 10.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text, "LO-");
+        fl_ui_add_hit(ui, 566.0f, y + 2.0f, 52.0f, 29.0f, FL_HIT_PARTS2_RNG, (uint16_t)t, 0u);
+        fl_ui_emit_rect(l, 622.0f, y + 2.0f, 52.0f, 29.0f, 4.0f, c->card_alt);
+        fl_ui_emit_text(l, 648.0f, y + 10.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text, "LO+");
+        fl_ui_add_hit(ui, 622.0f, y + 2.0f, 52.0f, 29.0f, FL_HIT_PARTS2_RNG, (uint16_t)t, 1u);
+
+        (void)snprintf(buf, sizeof(buf), "%s .. %s", lo_s, hi_s);
+        fl_ui_emit_rect(l, 678.0f, y + 2.0f, 126.0f, 29.0f, 4.0f, c->bg);
+        fl_ui_emit_text(l, 741.0f, y + 10.0f, 10.0f, FL_UI_ALIGN_CENTER, c->text, buf);
+
+        fl_ui_emit_rect(l, 808.0f, y + 2.0f, 52.0f, 29.0f, 4.0f, c->card_alt);
+        fl_ui_emit_text(l, 834.0f, y + 10.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text, "HI-");
+        fl_ui_add_hit(ui, 808.0f, y + 2.0f, 52.0f, 29.0f, FL_HIT_PARTS2_RNG, (uint16_t)t, 2u);
+        fl_ui_emit_rect(l, 864.0f, y + 2.0f, 52.0f, 29.0f, 4.0f, c->card_alt);
+        fl_ui_emit_text(l, 890.0f, y + 10.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text, "HI+");
+        fl_ui_add_hit(ui, 864.0f, y + 2.0f, 52.0f, 29.0f, FL_HIT_PARTS2_RNG, (uint16_t)t, 3u);
+    }
 }
 
 static void render_home_clock(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
@@ -296,7 +425,8 @@ void fl_ui_grp_home_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *s
     uint32_t sub = ui->subpage[FL_UI_GRP_HOME];
     if (sub == 1u) { render_home_mixer(ui, core, c, l); }
     else if (sub == 2u) { render_home_parts(ui, core, c, l); }
-    else if (sub == 3u) { render_home_clock(ui, core, seq, c, l); }
+    else if (sub == 3u) { render_home_parts2(ui, core, c, l); }
+    else if (sub == 4u) { render_home_clock(ui, core, seq, c, l); }
     else { fl_ui_render_home(ui, core, seq, c, l); }
 }
 
@@ -318,11 +448,63 @@ int fl_ui_grp_home_edit_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
     (void)y;
     switch ((fl_ui_hit_kind_t)h->kind) {
     case FL_HIT_PARTS_MODE:
-        fl_core_parts_set_mode(core, (fl_parts_mode_t)(h->arg0 % 4u), fl_core_parts_get_split_note(core));
+        fl_core_parts_set_mode(core, (fl_parts_mode_t)(h->arg0 % (uint16_t)FL_PARTS_COUNT),
+                               fl_core_parts_get_split_note(core));
         return 1;
     case FL_HIT_PARTS_SPLIT: {
-        uint8_t sp = (uint8_t)fl_ui_clampf(((x - h->x) / h->w) * 127.0f, 12.0f, 108.0f);
+        float t = fl_ui_clampf((x - 96.0f) / 768.0f, 0.0f, 1.0f);
+        uint8_t sp = (uint8_t)(24.0f + t * 72.0f + 0.5f);
         fl_core_parts_set_mode(core, FL_PARTS_SPLIT, sp);
+        ui->active_drag_kind = FL_HIT_PARTS_SPLIT;
+        return 1;
+    }
+    case FL_HIT_PARTS_NUDGE: {
+        int sp = (int)fl_core_parts_get_split_note(core) + ((h->arg0 != 0u) ? 1 : -1);
+        if (sp < 24) { sp = 24; }
+        if (sp > 96) { sp = 96; }
+        fl_core_parts_set_mode(core, FL_PARTS_SPLIT, (uint8_t)sp);
+        return 1;
+    }
+    case FL_HIT_PARTS_TZONE: {
+        uint32_t t = h->arg0 & 7u;
+        if (fl_core_parts_get_mode(core) == FL_PARTS_SPLIT) {
+            uint8_t z = (uint8_t)((fl_core_parts_get_track_zone(core, t) + 1u) & 3u);
+            fl_core_parts_set_track_zone(core, t, z);
+        } else {
+            uint8_t mask = (uint8_t)(fl_core_parts_get_layer_mask(core) ^ (1u << t));
+            fl_core_parts_set_layer_mask(core, mask);
+        }
+        return 1;
+    }
+    case FL_HIT_PARTS2_EN: {
+        uint32_t t = h->arg0 & 7u;
+        int cur = fl_core_parts_get_track_enabled(core, t);
+        (void)fl_core_parts_set_track_enabled(core, t, cur ? 0 : 1);
+        return 1;
+    }
+    case FL_HIT_PARTS2_CH: {
+        uint32_t t = h->arg0 & 7u;
+        uint8_t chm = (uint8_t)((fl_core_parts_get_track_ch_mode(core, t) + 1u) % 18u);
+        fl_core_parts_set_track_ch_mode(core, t, chm);
+        return 1;
+    }
+    case FL_HIT_PARTS2_OCT: {
+        uint32_t t = h->arg0 & 7u;
+        int tr = (int)fl_core_parts_get_track_transpose(core, t) + ((h->arg1 != 0u) ? 12 : -12);
+        if (tr < -24) { tr = -24; }
+        if (tr > 24) { tr = 24; }
+        fl_core_parts_set_track_transpose(core, t, (int8_t)tr);
+        return 1;
+    }
+    case FL_HIT_PARTS2_RNG: {
+        uint32_t t = h->arg0 & 7u;
+        uint8_t lo = 0u, hi = 127u;
+        fl_core_parts_get_track_key_range(core, t, &lo, &hi);
+        if (h->arg1 == 0u && lo >= 6u) { lo = (uint8_t)(lo - 6u); }
+        else if (h->arg1 == 1u && lo + 6u <= hi) { lo = (uint8_t)(lo + 6u); }
+        else if (h->arg1 == 2u && hi >= lo + 6u) { hi = (uint8_t)(hi - 6u); }
+        else if (h->arg1 == 3u && hi <= 121u) { hi = (uint8_t)(hi + 6u); }
+        fl_core_parts_set_track_key_range(core, t, lo, hi);
         return 1;
     }
     case FL_HIT_CLOCK_CTL:

@@ -59,6 +59,16 @@ FL_DEMO_EXPORT int            fl_demo_load_tuning_scl(fl_demo_ctx_t *ctx,
                                                       float ref_a4_hz);
 
 FL_DEMO_EXPORT void           fl_demo_ui_set_page(fl_demo_ctx_t *ctx, uint32_t page);
+FL_DEMO_EXPORT void           fl_demo_ui_press_group_key(fl_demo_ctx_t *ctx, uint32_t grp);
+FL_DEMO_EXPORT void           fl_demo_ui_step_page(fl_demo_ctx_t *ctx, int32_t delta);
+FL_DEMO_EXPORT void           fl_demo_ui_toggle_nav_map(fl_demo_ctx_t *ctx);
+FL_DEMO_EXPORT void           fl_demo_ui_set_draweq_band(fl_demo_ctx_t *ctx, uint32_t band, float gain_db);
+FL_DEMO_EXPORT int            fl_demo_ui_is_phrase_page(const fl_demo_ctx_t *ctx);
+FL_DEMO_EXPORT int            fl_demo_ui_phrase_preview_toggle(fl_demo_ctx_t *ctx);
+FL_DEMO_EXPORT void           fl_demo_ui_phrase_preview_stop(fl_demo_ctx_t *ctx);
+FL_DEMO_EXPORT void           fl_demo_ui_phrase_commit_to_seq(fl_demo_ctx_t *ctx);
+FL_DEMO_EXPORT uint32_t       fl_demo_ui_palette_count(void);
+FL_DEMO_EXPORT const char    *fl_demo_ui_palette_name(uint32_t pal);
 FL_DEMO_EXPORT void           fl_demo_ui_set_palette(fl_demo_ctx_t *ctx, uint32_t pal);
 FL_DEMO_EXPORT int            fl_demo_ui_touch(fl_demo_ctx_t *ctx, uint32_t kind,
                                                float x960, float y600);

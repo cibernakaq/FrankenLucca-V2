@@ -6,7 +6,7 @@ Welcome to **FrankenLucca V2**, a clean-room, multi-instance synthesizer worksta
 
 ```mermaid
 flowchart LR
-    CORE["FrankenLucca V2 Core (Apache-2.0)\n78 Engines · 1,641 Presets · 59 FX · 16 FLM2\n8T · Dual ZDF · SEQ 1024 · Live Gen · 30 ARP"]
+    CORE["FrankenLucca V2 Core (Apache-2.0)\n78 Engines · 61 FX · 11x53 Display\nSMAT 32x64 · MICRO 77 · 8T · SEQ 1024"]
     DAW["Desktop DAW Plugins\nCLAP 1.2.9 + CLAP_EXT_GUI + VST3"]
     PRO["FrankenLucca Studio Pro\nAndroid WS+DECK + Hexagon HTP NPU"]
     WEB["WebAssembly /demo/ V2\nReal 809 KB AudioWorklet + Core LCD"]

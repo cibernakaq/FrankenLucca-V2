@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.3.0`)
+# FrankenLucca V2 Core (`v2.4.0`)
 
 **Clean-room, multi-instance C11/C++17 synthesizer workstation core — `Apache-2.0`, `0%` GPL/AGPL/LGPL.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Engines](https://img.shields.io/badge/Engines-78-00b894.svg)](docs/reference/ENGINE_GUIDE.md)
-[![Presets](https://img.shields.io/badge/Presets-1%2C641-0984e3.svg)](docs/reference/ENGINES_AND_PARAMS.md)
-[![Studio FX](https://img.shields.io/badge/Studio%20FX-59%20%2B%2016%20Punch--In-fdcb6e.svg)](docs/ACADEMIC_REFERENCES.md)
+[![Presets](https://img.shields.io/badge/Presets-2%2C501-0984e3.svg)](docs/reference/ENGINES_AND_PARAMS.md)
+[![Studio FX](https://img.shields.io/badge/Studio%20FX-61%20%2B%2016%20Punch--In-fdcb6e.svg)](docs/ACADEMIC_REFERENCES.md)
 [![Zero GPL](https://img.shields.io/badge/Zero--GPL%20Audit-0%20Violations-2ecc71.svg)](tools/audit_zero_gpl.py)
 
 🌐 **Website & Live Interactive Browser Demo:** [cibernakaq.github.io/FrankenLucca-V2](https://cibernakaq.github.io/FrankenLucca-V2/) · [Try WASM `/demo/`](https://cibernakaq.github.io/FrankenLucca-V2/demo/)  
@@ -31,14 +31,14 @@ One shared core (`libs/fl_*`) + portable `16:10` `960×600` vector Core Display 
 Every subsystem, UI page, and manual chapter follows the acoustic signal flow:
 
 ```text
-MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, WORK/FORM)
-  → OSC / ENGINE A+B (78 clean-room engines, cross-morph, ROMPLER-SF 19 CC0 .sf2)
-  → FILTERS (Dual ZDF 1–2, 9 topologies, audio-rate FM)
+MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 31 GEN LAB, Scene Matrix 4×4, WORK/FORM)
+  → OSC / ENGINE A+B (78 clean-room engines, VITALIS Audio→WT/32pt/64B, 10 Guitar Arts, ROMPLER-SF 19 CC0 .sf2)
+  → FILTERS (Dual ZDF 1–2, 9 topologies, audio-rate FM, MICRO 77 + .kbm, FLAV_LOCK)
   → AMP & ENVS (ADSR, ENV3, MSEG)
-  → MOD (LFO1–3, Motion Lanes x2, Quad SlopeGen, SMAT 40, NPU Latent XY)
-  → INS FX 1–3 (59 Studio FX) & 3 Global Send/Return Buses + 16 HOLD=FX Punch-In
-  → MIXER (T1–T8, SSS tail preservation, Smart Mutate / Undo / Compare A/B)
-  → MASTER BUS (EQ, Comp, ITU-R BS.1770-4 4× FIR True-Peak Limiter)
+  → MOD (LFO1–3, Motion Lanes x2, 32 Live Cords, Quad SlopeGen, SMAT 32×64, NPU Latent XY)
+  → INS FX 1–3 (61 Studio FX incl. 914FB & MB-SPLT) & 3 Global Send/Return Buses + 16 HOLD=FX Punch-In
+  → MIXER (T1–T8, 16-Ch GM Backing Bus, 7-mode PARTS+PARTS 2, SSS, Smart Mutate / Undo / Compare A/B)
+  → MASTER BUS (EQ, Comp, ITU-R BS.1770-4 4× FIR True-Peak Limiter, optional HOA2 9ch aux)
 ```
 
 ---

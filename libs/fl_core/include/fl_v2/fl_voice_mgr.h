@@ -32,6 +32,17 @@ extern "C" {
 #define FL_PART_LAYER       1u
 #define FL_PART_SPLIT       2u
 #define FL_PART_ROUND_ROBIN 3u
+#define FL_PART_RND_ROBIN   4u
+#define FL_PART_XFADE       5u
+#define FL_PART_DUEL        6u
+
+#define FL_SPLIT_ZONE_OFF   0u
+#define FL_SPLIT_ZONE_LOW   1u
+#define FL_SPLIT_ZONE_HI    2u
+#define FL_SPLIT_ZONE_FULL  3u
+
+#define FL_CH_MODE_FOLW     0u
+#define FL_CH_MODE_OMNI     17u
 
 typedef enum fl_voice_state {
     FL_VOICE_IDLE      = 0,
@@ -68,6 +79,10 @@ typedef struct fl_track_cfg {
     uint8_t  key_hi;
     uint8_t  part_mode;
     uint8_t  has_last_note;
+    uint8_t  split_zone;
+    uint8_t  ch_mode;
+    int8_t   transpose;
+    uint8_t  layer_member;
     float    volume;
     float    pan;
     uint32_t active_engine_idx;

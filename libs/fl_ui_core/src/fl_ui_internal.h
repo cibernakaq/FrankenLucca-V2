@@ -99,7 +99,14 @@ typedef enum fl_ui_hit_kind {
     FL_HIT_GEN_CAT     = 72,
     FL_HIT_GEN_GO      = 73,
     FL_HIT_LFO_CTL     = 74,
-    FL_HIT_FX_PG       = 75
+    FL_HIT_FX_PG       = 75,
+    FL_HIT_PARTS_NUDGE = 76,
+    FL_HIT_PARTS_TZONE = 77,
+    FL_HIT_PARTS2_EN   = 78,
+    FL_HIT_PARTS2_CH   = 79,
+    FL_HIT_PARTS2_OCT  = 80,
+    FL_HIT_PARTS2_RNG  = 81,
+    FL_HIT_PHRASE_ACT  = 82
 } fl_ui_hit_kind_t;
 
 typedef struct fl_ui_hit {
@@ -125,6 +132,12 @@ struct fl_ui {
     uint8_t          prst_family;
     uint8_t          prst_tag;
     uint8_t          phrase_genre;
+    int16_t          selected_phrase;
+    uint8_t          phrase_preview_active;
+    uint8_t          phrase_backup_valid;
+    uint8_t          phrase_backup_trk_idx;
+    uint8_t          phrase_prev_playing;
+    fl_seq_track_t  *phrase_backup_trk;
     uint8_t          tuning_preset;
     uint8_t          route_follow;
     uint8_t          seq_subview;     /* legacy compat */

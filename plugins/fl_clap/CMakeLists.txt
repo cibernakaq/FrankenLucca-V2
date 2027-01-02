@@ -2,6 +2,7 @@
 add_library(fl_clap_obj OBJECT
     src/fl_clap_plugin.c
     src/fl_clap_gui.c
+    src/fl_hoa2_aux.c
 )
 target_link_libraries(fl_clap_obj PUBLIC fl::core fl::hal fl::engines fl::ui_core fl::seq fl::presets clap PRIVATE fl_v2_warnings)
 set_target_properties(fl_clap_obj PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -65,7 +66,7 @@ if(FL_V2_BUILD_VST3)
         OUTPUT_NAME "FrankenLuccaV2"
         SUPPORTS_ALL_NOTE_EXPRESSIONS ON
         BUNDLE_IDENTIFIER "org.frankenlucca.v2.vst3"
-        BUNDLE_VERSION "2.0.0"
+        BUNDLE_VERSION "2.4.0"
     )
     if(MSVC AND TARGET base-sdk-vst3)
         target_compile_definitions(base-sdk-vst3 PUBLIC NOMINMAX)
@@ -93,7 +94,7 @@ if(APPLE AND FL_V2_BUILD_AUV2)
             TARGET FrankenLuccaV2_auv2
             OUTPUT_NAME "FrankenLuccaV2"
             BUNDLE_IDENTIFIER "org.frankenlucca.v2.auv2"
-            BUNDLE_VERSION "2.0.0"
+            BUNDLE_VERSION "2.4.0"
             MANUFACTURER_NAME "FrankenLucca"
             MANUFACTURER_CODE "FLuc"
             SUBTYPE_CODE "FLv2"

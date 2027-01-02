@@ -31,11 +31,12 @@ int main(void)
 
     CHECK(core != NULL && seq != NULL && ui != NULL && list != NULL);
 
-    /* 1. Verify exact 11 groups and 52 total pages. */
+    /* 1. Verify exact 11 groups and 53 total pages (HOME = 5p with PARTS 2). */
     for (g = 0u; g < (uint32_t)FL_UI_GRP_COUNT; ++g) {
         total_pages += fl_ui_group_page_count((fl_ui_group_t)g);
     }
-    CHECK(total_pages == 52u);
+    CHECK(total_pages == 53u);
+    CHECK(fl_ui_group_page_count(FL_UI_GRP_HOME) == 5u);
 
     /* 2. Verify repeated-press cycling & per-group memory (ENV & LFO decoupled!). */
     fl_ui_press_group_key(ui, FL_UI_GRP_ENV);
@@ -104,10 +105,55 @@ int main(void)
     CHECK(fl_core_get_preset_fav(core, 42u) == 1);
     CHECK(fl_core_get_preset_fav(core, 43u) == 0);
 
+    /* 7. v2.4.0 PARTS (7 modes + split drag) & PARTS 2 (MIN 1 ON, ch, transpose, key range). */
+    fl_core_parts_set_mode(core, FL_PARTS_DUEL, 60u);
+    CHECK(fl_core_parts_get_mode(core) == FL_PARTS_DUEL);
+    fl_core_parts_set_mode(core, FL_PARTS_XFADE, 60u);
+    CHECK(fl_core_parts_get_mode(core) == FL_PARTS_XFADE);
+    fl_core_parts_set_mode(core, FL_PARTS_SPLIT, 60u);
+    fl_ui_set_group_page(ui, FL_UI_GRP_HOME, 2u); /* PARTS */
+    fl_ui_build_frame(ui, core, seq, list);
+    CHECK(fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 480.0f, 320.0f) == 1);
+    CHECK(fl_ui_touch(ui, core, seq, FL_UI_TOUCH_MOVE, 640.0f, 320.0f) == 1);
+    CHECK(fl_core_parts_get_split_note(core) > 60u);
+    CHECK(fl_core_parts_set_track_enabled(core, 0u, 0) == 0); /* MIN 1 PART ON enforced */
+    CHECK(fl_core_parts_set_track_enabled(core, 1u, 1) == 1);
+    fl_core_parts_set_track_ch_mode(core, 1u, FL_CH_MODE_OMNI);
+    CHECK(fl_core_parts_get_track_ch_mode(core, 1u) == FL_CH_MODE_OMNI);
+    fl_core_parts_set_track_transpose(core, 1u, 12);
+    CHECK(fl_core_parts_get_track_transpose(core, 1u) == 12);
+    fl_core_parts_set_track_key_range(core, 1u, 36u, 84u);
+    {
+        uint8_t lo = 0u, hi = 0u;
+        fl_core_parts_get_track_key_range(core, 1u, &lo, &hi);
+        CHECK(lo == 36u && hi == 84u);
+    }
+
+    /* 8. v2.4.0 SAVE > 72 PHR selection highlight, non-destructive preview, restore, commit. */
+    fl_seq_clear_track(seq, 0u);
+    fl_ui_set_group_page(ui, FL_UI_GRP_SAVE, 2u);
+    CHECK(fl_ui_is_phrase_page(ui) == 1);
+    fl_ui_build_frame(ui, core, seq, list);
+    CHECK(fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 120.0f, 275.0f) == 1); /* Select phrase #0 */
+    {
+        fl_seq_step_t st;
+        CHECK(fl_seq_get_step(seq, 0u, 0u, &st) == 1 && st.active == 0u); /* Selection must NOT overwrite seq! */
+    }
+    CHECK(fl_ui_phrase_preview_toggle(ui, core, seq) == 1);
+    CHECK(fl_seq_is_playing(seq) == 1);
+    fl_ui_phrase_preview_stop(ui, seq);
+    CHECK(fl_seq_is_playing(seq) == 0);
+    {
+        fl_seq_step_t st;
+        CHECK(fl_seq_get_step(seq, 0u, 0u, &st) == 1 && st.active == 0u); /* Stop restores empty track! */
+    }
+    fl_ui_phrase_commit_to_seq(ui, core, seq);
+    CHECK(seq->tracks[0].length >= 16u);
+
     free(list);
     fl_ui_destroy(ui);
     fl_seq_destroy(seq);
     fl_core_destroy(core);
-    printf("PASS test_ui_groups_52pages (11 groups, %u pages, [NAV], Draw-EQ, Mutate, ScaleLock, Fav)\n", total_pages);
+    printf("PASS test_ui_groups_52pages (11 groups, %u pages, PARTS 1/2, 72 PHR preview, [NAV], Draw-EQ, Mutate, ScaleLock, Fav)\n", total_pages);
     return 0;
 }

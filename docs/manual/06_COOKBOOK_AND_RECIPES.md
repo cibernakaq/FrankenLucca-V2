@@ -3,10 +3,10 @@
 Five fast, practical recipes that showcase what **FrankenLucca V2** and **Studio Pro** do best—each takes under 3 minutes to dial in.
 
 ## Recipe 1: Dual-Engine Cross-Morph Ambient Pad
-**Goal:** Evolving glass-to-atmosphere pad using `ENG A+B` and `SMAT 40`.
+**Goal:** Evolving glass-to-atmosphere pad using `ENG A+B` and `SMAT 32×64`.
 1. Set **Track 1** Engine A to **`VITALIS`** (Engine `5`) and Engine B to **`FBM-DRONE`** (Engine `54`).
 2. Switch **Dual ZDF** routing to `PARALLEL` with Filter 1 on **SEM Morph** (`3.8 kHz`) and Filter 2 on **LP** (`1.2 kHz`).
-3. Set `Engine Morph = 0.45`, `Voice Flavour = 0.35`, and route **`LFO2` (0.18 Hz Sine)** → `Morph` in **`SMAT 40`**.
+3. Set `Engine Morph = 0.45`, `Voice Flavour = 0.35`, and route **`LFO2` (0.18 Hz Sine)** → `Morph` in **`SMAT 32×64`**.
 4. Insert **`INS 1 = FEM 3D`** (`Mix 0.42`) and **`INS 2 = SPFRZ`** (`Mix 0.25`). Hold a minor-9 chord and hear the timbre breathe indefinitely.
 
 ## Recipe 2: 17-Trig Polyrhythmic Techno Groove

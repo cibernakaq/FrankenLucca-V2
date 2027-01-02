@@ -422,3 +422,23 @@ if(NOT MSVC)
     target_link_libraries(test_fxp_smf_profiles PRIVATE m)
 endif()
 add_test(NAME test_fxp_smf_profiles COMMAND test_fxp_smf_profiles)
+
+# v2.4.0: SMAT 32x64, MICRO 77 + .kbm, 61 FX (914FB/MB-SPLT), FLAV_LOCK, FL-SCRIPT & SYNTH-DSL.
+add_executable(test_v24_core_parity
+    test_v24_core_parity.c
+)
+target_link_libraries(test_v24_core_parity PRIVATE fl::core fl::fx fl::engines fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_v24_core_parity PRIVATE m)
+endif()
+add_test(NAME test_v24_core_parity COMMAND test_v24_core_parity)
+
+# v2.4.0 Wave 5: GEN LAB 31, Scene Matrix 4x4, 32 Live Cords, 16-Ch GM, VITALIS ext, Guitar10 & 2501 presets.
+add_executable(test_v25_wave5_parity
+    test_v25_wave5_parity.c
+)
+target_link_libraries(test_v25_wave5_parity PRIVATE fl::core fl::seq fl::engines fl::presets fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_v25_wave5_parity PRIVATE m)
+endif()
+add_test(NAME test_v25_wave5_parity COMMAND test_v25_wave5_parity)

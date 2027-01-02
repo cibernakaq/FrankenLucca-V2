@@ -169,6 +169,16 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         srcs[FL_MOD_SRC_ENV_AUX] = env_aux_val;
         srcs[FL_MOD_SRC_MOTION_1] = trk->motion[0].cur_val;
         srcs[FL_MOD_SRC_MOTION_2] = trk->motion[1].cur_val;
+        srcs[FL_MOD_SRC_VEL_INV] = 1.0f - v->velocity;
+        for (d = 0u; d < 8u; ++d) {
+            srcs[FL_MOD_SRC_MACRO_0 + d] = trk->params[(uint32_t)FL_PARAM_MACRO_0 + d];
+        }
+        {
+            double bpm_cur = (double)fl_vr_clampf(trk->params[FL_PARAM_BPM], 40.0f, 240.0f);
+            double cyc = fmod(((double)v->age * 0.125) + (double)mgr->note_counter * (bpm_cur / 960.0), 1.0);
+            srcs[FL_MOD_SRC_BPM_PHASE] = (float)cyc;
+            srcs[FL_MOD_SRC_CHAOS] = sinf((float)(cyc * 6.28318530718) + lfo1_val * 2.1f + lfo2_val * 1.7f);
+        }
         fl_smat_eval_rt(&trk->smat, srcs, dsts, (double)chunk / mgr->sample_rate);
         /* 1-pole TPT slew smoothing on SMAT 40 destinations (~2 ms zip-free control). */
         {
@@ -218,6 +228,7 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         fl_vr_fill_macros(trk->params, &rctx);
         for (d = 0u; d < 4u; ++d) {
             rctx.macro[d] = fl_vr_clampf(rctx.macro[d] + dsts[FL_MOD_DST_MACRO_0 + d] * 0.5f, 0.0f, 1.0f);
+            rctx.macro[4u + d] = fl_vr_clampf(rctx.macro[4u + d] + dsts[FL_MOD_DST_MACRO_4 + d] * 0.5f, 0.0f, 1.0f);
         }
 
         memset(v_l, 0, chunk * sizeof(float));

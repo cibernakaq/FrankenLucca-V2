@@ -4,6 +4,12 @@ add_library(fl_core STATIC
     src/fl_engine_polyblep.c
     src/fl_smat.c
     src/fl_tuning.c
+    src/fl_tuning_micro77.c
+    src/fl_flav_lock.c
+    src/fl_script.c
+    src/fl_synth_dsl.c
+    src/fl_live_cords.c
+    src/fl_gm_bus.c
     src/fl_voice_mgr.c
     src/fl_voice_render.c
     src/fl_track_dsp.c

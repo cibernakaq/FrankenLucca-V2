@@ -49,6 +49,10 @@ class FrankenLuccaV2Processor extends AudioWorkletProcessor {
             case "seqPlay": m._fl_demo_seq_set_playing(this.ctx, msg.playing ? 1 : 0); break;
             case "seqBpm": m._fl_demo_seq_set_bpm(this.ctx, msg.bpm); break;
             case "seqFill": m._fl_demo_seq_set_fill(this.ctx, msg.active ? 1 : 0); break;
+            case "drawEqBand": m._fl_demo_ui_set_draweq_band(this.ctx, msg.band | 0, msg.gainDb || 0); break;
+            case "phrasePreviewToggle": m._fl_demo_ui_phrase_preview_toggle(this.ctx); break;
+            case "phrasePreviewStop": m._fl_demo_ui_phrase_preview_stop(this.ctx); break;
+            case "phraseCommit": m._fl_demo_ui_phrase_commit_to_seq(this.ctx); break;
             case "gen":
                 m._fl_demo_gen_track(this.ctx, msg.track | 0, msg.algo | 0,
                     msg.seed | 0, msg.length | 0, msg.scale | 0);
