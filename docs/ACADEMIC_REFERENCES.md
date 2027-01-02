@@ -1215,3 +1215,9 @@ This document records the peer-reviewed literature, governing equations, discret
   - **Per-Note `FLAV_LOCK` (`FL_TLV_TAG_FLAV_LOCK = 0x0013u`):** Sparse MIDI-note-indexed overrides (`cutoff_oct`, `detune_cents`, `macro0_off`, `pan_off`, `gain_db`) validated with `isfinite()` and zero RT allocation.
   - **6-bit SMAT Source Packing:** `FL_MOD_SRC_VOICE_ID = 32` uses 6-bit packing (`slot[5:0] | src[11:6] | dst[16:12] | via[21:17] | curve[24:22] | pol[26:25] | bypass[27] | trk[30:28]`) inside the lock-free SPSC event queue.
 
+
+## 86. v2.6.1 — DDSP Zero-Phase Harmonics + Filtered Noise & Flagship Upgrades
+- **DDSP (Differentiable Digital Signal Processing):** Engel, Hantrakul, Gu & Roberts (ICLR 2020), *DDSP: Differentiable Digital Signal Processing*. Implemented as a clean-room additive harmonic bank with differentiable power-law tilt ($a_k \propto k^{-\alpha}$, $\alpha \in [0.6, 2.4]$) plus 4-band time-varying ZDF-SVF filtered noise inside `RAVE-AI` (`model == 11`, `lx > 0.60`), preserving strict RT isolation and zero heap allocations.
+- **Continuous FM/PM Algorithm Morphing:** Cross-interpolates adjacency matrices (`mod_in[dst]`, `carrier_mask`, `fb_op`) between adjacent DX7 algorithms `alg_idx` and `(alg_idx + 1) & 31` in `FM6-DX` via `FL_PARAM_FM_ALG_MORPH`, and extends DAG topology morphing in `HYPER8`.
+- **Per-Grain Atomic Parameterisation (`MI-BEADS`):** Extends Roads (2001) *Microsound* grain descriptors with independent per-grain pitch trajectory (`pitch_slope`), skewed asymmetric Hann window (`env_skew`), and 1-pole TPT brightness filter (`lp_g`, `lp_z`).
+- **Parallel Insert FX Routing (`FL_PARAM_FX_ROUTING = 71`):** Processes active `INS 1..3` slots from identical dry stack copies and sums with equal-power $1/\sqrt{N}$ normalization.

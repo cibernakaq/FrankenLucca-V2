@@ -55,6 +55,26 @@ int main(void)
     fl_ui_toggle_nav_map(ui);
     fl_ui_build_frame(ui, core, seq, list);
     CHECK(list->cmd_count > 100u && list->cmd_count <= FL_UI_MAX_CMDS, "NAV map renders cleanly");
+    fl_ui_toggle_nav_map(ui);
+
+    /* v2.6.1: Verify real kernel hits (AKSAK, CANON, CHORD COND, SCENE 4x4, FX ROUTING) */
+    fl_ui_set_group_page(ui, FL_UI_GRP_SEQ, 4u); /* AKSAK/SW */
+    fl_ui_build_frame(ui, core, seq, list);
+    CHECK(fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 320.0f, 250.0f) == 1, "AKSAK chip hit");
+    fl_ui_touch(ui, core, seq, FL_UI_TOUCH_UP, 320.0f, 250.0f);
+    CHECK(seq->tracks[0].aksak_mode != 0u, "AKSAK mode actually updated on seq");
+
+    fl_ui_set_group_page(ui, FL_UI_GRP_SEQ, 6u); /* CANON 4H */
+    fl_ui_build_frame(ui, core, seq, list);
+    CHECK(fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 320.0f, 270.0f) == 1, "CANON chip hit");
+    fl_ui_touch(ui, core, seq, FL_UI_TOUCH_UP, 320.0f, 270.0f);
+    CHECK(seq->canon.master_on == 1u, "CANON enabled on seq");
+
+    fl_ui_set_group_page(ui, FL_UI_GRP_SYS, 4u); /* AUDIO/IO -> INS FX PARALLEL toggle */
+    fl_ui_build_frame(ui, core, seq, list);
+    CHECK(fl_ui_touch(ui, core, seq, FL_UI_TOUCH_DOWN, 120.0f, 346.0f) == 1, "FX routing toggle hit");
+    fl_ui_touch(ui, core, seq, FL_UI_TOUCH_UP, 120.0f, 346.0f);
+    CHECK(fl_core_get_param(core, FL_PARAM_FX_ROUTING) >= 0.5f, "FX_ROUTING switched to PARALLEL");
 
     free(list);
     fl_ui_destroy(ui);

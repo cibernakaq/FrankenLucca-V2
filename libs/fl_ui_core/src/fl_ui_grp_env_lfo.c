@@ -14,7 +14,9 @@
 static const char *const k_src_nm[FL_MOD_SRC_COUNT] = {
     "OFF", "ENV_A", "ENV_M", "MSEG", "LFO1", "LFO2", "VEL",
     "PRESS", "SLIDE", "PITCH", "KEY", "MW", "FLAV", "RND",
-    "SLOPE", "NPU_X", "NPU_Y", "LFO3", "ENV3", "MOT1", "MOT2"
+    "SLOPE", "NPU_X", "NPU_Y", "LFO3", "ENV3", "MOT1", "MOT2",
+    "VEL_I", "MAC1", "MAC2", "MAC3", "MAC4", "MAC5", "MAC6",
+    "MAC7", "MAC8", "BPM_P", "CHAOS", "VID", "MOT3", "MOT4"
 };
 static const char *const k_dst_nm[FL_MOD_DST_COUNT] = {
     "OFF", "PITCH", "DETUN", "PW", "AMP", "PAN", "LFO1R",
@@ -78,6 +80,12 @@ static void render_env_mseg(fl_ui_t *ui, const fl_core_t *core,
     (void)snprintf(buf, sizeof(buf), "A %.0fms · D %.0fms · S %d%% · R %.0fms  ·  BPM Sync Active",
                    (double)atk, (double)dec, (int)(sus * 100.0f), (double)rel);
     fl_ui_emit_text(l, 36.0f, 502.0f, 10.0f, FL_UI_ALIGN_LEFT, c->text_dim, buf);
+    if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+        uint32_t pi = ui->hist_head & 15u;
+        fl_ui_emit_line(l, px[pi], 226.0f, px[pi], 482.0f, 1.0f, c->warn & 0xFFFFFF66u);
+        fl_ui_emit_circle(l, px[pi], py[pi], 7.0f, c->warn);
+        fl_ui_emit_text(l, 922.0f, 232.0f, 8.2f, FL_UI_ALIGN_RIGHT, c->warn, "LIVE PHASE");
+    }
 }
 
 static void render_env_slope(fl_ui_t *ui, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
@@ -106,7 +114,7 @@ static void render_env_slope(fl_ui_t *ui, const fl_ui_colors_t *c, fl_ui_cmd_lis
     }
 }
 
-static void render_lfo_12(const fl_core_t *core, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
+static void render_lfo_12(const fl_ui_t *ui, const fl_core_t *core, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     float r1 = fl_core_get_param(core, FL_PARAM_LFO1_RATE_HZ);
     float r2 = fl_core_get_param(core, FL_PARAM_LFO2_RATE_HZ);
@@ -124,6 +132,11 @@ static void render_lfo_12(const fl_core_t *core, const fl_ui_colors_t *c, fl_ui_
         py[i] = 298.0f - sinf(t * 2.0f * FL_UI_PI * (1.0f + r1 * 0.25f)) * 40.0f;
     }
     fl_ui_emit_poly(l, px, py, 64u, 2.5f, c->accent);
+    if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+        uint32_t ci1 = (uint32_t)(ui->hist_head * 3u) & 63u;
+        fl_ui_emit_line(l, px[ci1], 228.0f, px[ci1], 350.0f, 1.1f, c->warn & 0xFFFFFF77u);
+        fl_ui_emit_circle(l, px[ci1], py[ci1], 6.0f, c->warn);
+    }
     fl_ui_emit_rect(l, 32.0f, 372.0f, 896.0f, 130.0f, 6.0f, c->bg);
     fl_ui_emit_outline(l, 32.0f, 372.0f, 896.0f, 130.0f, 6.0f, 1.0f, c->border);
     (void)snprintf(buf, sizeof(buf), "LFO 2 (TRIANGLE)  ·  %.2f Hz", (double)r2);
@@ -134,6 +147,11 @@ static void render_lfo_12(const fl_core_t *core, const fl_ui_colors_t *c, fl_ui_
         py[i] = 446.0f - tri * 40.0f;
     }
     fl_ui_emit_poly(l, px, py, 64u, 2.5f, c->accent2);
+    if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+        uint32_t ci2 = (uint32_t)(ui->hist_head * 5u) & 63u;
+        fl_ui_emit_line(l, px[ci2], 376.0f, px[ci2], 498.0f, 1.1f, c->warn & 0xFFFFFF77u);
+        fl_ui_emit_circle(l, px[ci2], py[ci2], 6.0f, c->warn);
+    }
 }
 
 static void render_lfo_chaos(const fl_core_t *core, const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
@@ -166,16 +184,21 @@ static void render_lfo_chaos(const fl_core_t *core, const fl_ui_colors_t *c, fl_
 static void render_lfo_motion(fl_ui_t *ui, const fl_core_t *core,
                               const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
-    uint32_t at = fl_core_get_active_track(core), lane = ui->mot_lane_sel & 1u, s;
+    uint32_t at = fl_core_get_active_track(core), lane = ui->mot_lane_sel & 3u, s;
     char buf[48];
-    (void)snprintf(buf, sizeof(buf), "LANE %u (SMAT #%u MOT%u)", lane + 1u, 19u + lane, lane + 1u);
-    fl_ui_draw_card(c, l, "16-STEP BIPOLAR MOTION LANES", buf);
-    fl_ui_emit_rect(l, 32.0f, 218.0f, 110.0f, 28.0f, 5.0f, lane == 0u ? c->accent : c->card_alt);
-    fl_ui_emit_text(l, 87.0f, 227.0f, 9.5f, FL_UI_ALIGN_CENTER, lane == 0u ? c->bg : c->text, "MOT 1");
-    fl_ui_add_hit(ui, 32.0f, 218.0f, 110.0f, 28.0f, FL_HIT_LFO_CTL, 0u, 0u);
-    fl_ui_emit_rect(l, 150.0f, 218.0f, 110.0f, 28.0f, 5.0f, lane == 1u ? c->accent2 : c->card_alt);
-    fl_ui_emit_text(l, 205.0f, 227.0f, 9.5f, FL_UI_ALIGN_CENTER, lane == 1u ? c->bg : c->text, "MOT 2");
-    fl_ui_add_hit(ui, 150.0f, 218.0f, 110.0f, 28.0f, FL_HIT_LFO_CTL, 1u, 0u);
+    (void)snprintf(buf, sizeof(buf), "LANE %u (MOT%u)", lane + 1u, lane + 1u);
+    fl_ui_draw_card(c, l, "16-STEP BIPOLAR MOTION LANES (1..4)", buf);
+    {
+        uint32_t ml;
+        for (ml = 0u; ml < 4u; ++ml) {
+            float mx = 32.0f + (float)ml * 102.0f;
+            int act = (lane == ml);
+            (void)snprintf(buf, sizeof(buf), "MOT %u", ml + 1u);
+            fl_ui_emit_rect(l, mx, 218.0f, 94.0f, 28.0f, 5.0f, act ? ((ml & 1u) ? c->accent2 : c->accent) : c->card_alt);
+            fl_ui_emit_text(l, mx + 47.0f, 227.0f, 9.5f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, buf);
+            fl_ui_add_hit(ui, mx, 218.0f, 94.0f, 28.0f, FL_HIT_LFO_CTL, (uint16_t)ml, 0u);
+        }
+    }
 
     fl_ui_emit_rect(l, 32.0f, 258.0f, 896.0f, 240.0f, 6.0f, c->bg);
     fl_ui_emit_line(l, 32.0f, 378.0f, 928.0f, 378.0f, 1.2f, c->grid);
@@ -280,7 +303,7 @@ void fl_ui_grp_lfo_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t sub = ui->subpage[FL_UI_GRP_LFO];
-    if (sub == 0u) { render_lfo_12(core, c, l); }
+    if (sub == 0u) { render_lfo_12(ui, core, c, l); }
     else if (sub == 1u) { render_lfo_chaos(core, c, l); }
     else if (sub == 2u) { render_lfo_motion(ui, core, c, l); }
     else if (sub == 3u) { render_lfo_smat(ui, core, c, l); }
@@ -307,12 +330,12 @@ int fl_ui_grp_env_lfo_hit(fl_ui_t *ui, fl_core_t *core, const fl_ui_hit_t *h, fl
         fl_core_set_slope_gen(core, at, h->arg0 & 3u, 1.0f, 0.5f, 0.5f, 0.2f, 0.0f);
         return 1;
     case FL_HIT_LFO_CTL:
-        ui->mot_lane_sel = (uint8_t)(h->arg0 & 1u);
+        ui->mot_lane_sel = (uint8_t)(h->arg0 & 3u);
         return 1;
     case FL_HIT_MOT_STEP: {
         float v = fl_ui_clampf((1.0f - (y - h->y) / h->h) * 2.0f - 1.0f, -1.0f, 1.0f);
-        fl_core_set_motion_step(core, at, h->arg1 & 1u, h->arg0 & 15u, v);
-        fl_core_set_motion_config(core, at, h->arg1 & 1u, 1, 16u, 0.25f, 0.25f);
+        fl_core_set_motion_step(core, at, h->arg1 & 3u, h->arg0 & 15u, v);
+        fl_core_set_motion_config(core, at, h->arg1 & 3u, 1, 16u, 0.25f, 0.25f);
         return 1;
     }
     case FL_HIT_SMAT_CELL: {

@@ -7,9 +7,96 @@
 #include "fl_ui_internal.h"
 #include "fl_v2/fl_gen_editor.h"
 #include "fl_v2/fl_gen_lab.h"
+#include "fl_v2/fl_scene_matrix.h"
 #include "fl_v2/fl_seq_kernels.h"
 
 #include <stdio.h>
+
+static uint32_t sp_rng_next(uint32_t *s)
+{
+    uint32_t x = *s ? *s : 0x5EED2610u;
+    x ^= x << 13u; x ^= x >> 17u; x ^= x << 5u;
+    *s = x; return x;
+}
+
+static void apply_gen_edit_op(fl_seq_t *seq, uint32_t track, uint32_t op)
+{
+    uint32_t len = (seq->tracks[track].length >= 1u && seq->tracks[track].length <= 64u)
+                   ? seq->tracks[track].length : 16u;
+    uint32_t i, rng = 0x2610C0DEu ^ (track * 7919u) ^ (op * 31u);
+    fl_seq_step_t tmp[64];
+    for (i = 0u; i < len; ++i) {
+        if (!fl_seq_get_step(seq, track, i, &tmp[i])) {
+            tmp[i].active = 0u;
+        }
+    }
+    switch (op) {
+    case 0u: /* SHIFT -1 */
+        for (i = 0u; i < len; ++i) { (void)fl_seq_set_step(seq, track, i, &tmp[(i + 1u) % len]); }
+        break;
+    case 1u: /* SHIFT +1 */
+        for (i = 0u; i < len; ++i) { (void)fl_seq_set_step(seq, track, i, &tmp[(i + len - 1u) % len]); }
+        break;
+    case 2u: /* INVERT (pitch around MIDI 60) */
+        for (i = 0u; i < len; ++i) {
+            if (tmp[i].active) {
+                int n = 120 - (int)tmp[i].note;
+                if (n < 24) { n = 24; }
+                if (n > 96) { n = 96; }
+                tmp[i].note = (uint8_t)n;
+                (void)fl_seq_set_step(seq, track, i, &tmp[i]);
+            }
+        }
+        break;
+    case 3u: /* MIRROR (reverse time) */
+        for (i = 0u; i < len; ++i) { (void)fl_seq_set_step(seq, track, i, &tmp[len - 1u - i]); }
+        break;
+    case 4u: /* THIN 25% */
+        for (i = 0u; i < len; ++i) {
+            if (tmp[i].active && (sp_rng_next(&rng) & 3u) == 0u) {
+                tmp[i].active = 0u;
+                (void)fl_seq_set_step(seq, track, i, &tmp[i]);
+            }
+        }
+        break;
+    case 5u: /* DENSIFY */
+        for (i = 0u; i < len; ++i) {
+            if (!tmp[i].active && (i & 1u) == 0u) {
+                tmp[i].active = 1u;
+                tmp[i].note = (uint8_t)(48u + (sp_rng_next(&rng) % 12u));
+                tmp[i].velocity = 88u;
+                tmp[i].gate_pct = 65u;
+                tmp[i].probability = 0.85f;
+                (void)fl_seq_set_step(seq, track, i, &tmp[i]);
+            }
+        }
+        break;
+    case 6u: /* HUMANIZE (vel + micro_ticks) */
+        for (i = 0u; i < len; ++i) {
+            if (tmp[i].active) {
+                int dv = (int)(sp_rng_next(&rng) % 25u) - 12;
+                int v = (int)tmp[i].velocity + dv;
+                if (v < 24) { v = 24; }
+                if (v > 127) { v = 127; }
+                tmp[i].velocity = (uint8_t)v;
+                tmp[i].micro_ticks = (int8_t)((int)(sp_rng_next(&rng) % 17u) - 8);
+                (void)fl_seq_set_step(seq, track, i, &tmp[i]);
+            }
+        }
+        break;
+    case 7u: /* TRANS +2 */
+    default:
+        for (i = 0u; i < len; ++i) {
+            if (tmp[i].active) {
+                int n = (int)tmp[i].note + 2;
+                if (n > 108) { n = 108; }
+                tmp[i].note = (uint8_t)n;
+                (void)fl_seq_set_step(seq, track, i, &tmp[i]);
+            }
+        }
+        break;
+    }
+}
 
 static void draw_grid_chips(fl_ui_t *ui, fl_ui_cmd_list_t *l, const fl_ui_colors_t *c,
                             const char *const *labels, uint32_t count, uint32_t cols,
@@ -39,36 +126,54 @@ void fl_ui_seq_pro_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
 
     if (sub == 3u) { /* PAT/LEN */
         static const char *const k_lens[8] = { "8 ST", "12 ST", "16 ST", "24 ST", "32 ST", "64 ST", "128 ST", "1024 ST" };
+        static const uint32_t k_lv[8] = { 8u, 12u, 16u, 24u, 32u, 64u, 128u, 1024u };
         uint32_t cur_step = seq ? fl_seq_track_step_index(seq, at) : 0u;
-        (void)snprintf(buf, sizeof(buf), "T%u · STEP #%u", at + 1u, cur_step + 1u);
+        uint32_t cur_len = seq ? seq->tracks[at].length : 16u;
+        uint32_t sel_len = 2u, li;
+        for (li = 0u; li < 8u; ++li) { if (k_lv[li] == cur_len) { sel_len = li; } }
+        (void)snprintf(buf, sizeof(buf), "T%u · LEN %u · STEP #%u", at + 1u, cur_len, cur_step + 1u);
         fl_ui_draw_card(c, l, "PATTERN LENGTH, CLOCK RATIO & TRACK UTIL", buf);
-        draw_grid_chips(ui, l, c, k_lens, 8u, 4u, 232.0f, 2u, 10u);
+        draw_grid_chips(ui, l, c, k_lens, 8u, 4u, 232.0f, sel_len, 10u);
     } else if (sub == 4u) { /* AKSAK/SW */
         static const char *const k_ak[8] = {
-            "4/4 OFF", "5/8 (2+3)", "7/8 (223)", "7/8 (322)", "9/8 (2223)", "11/8", "13/8", "15/8"
+            "4/4 OFF", "7/8 (223)", "7/8 (322)", "7/8 (232)", "9/8 (2223)", "9/8 (3222)", "8/8 (332)", "11/8 (22322)"
         };
         float sw = seq ? fl_seq_get_swing(seq) : 0.0f;
-        (void)snprintf(buf, sizeof(buf), "FS2002 SWING %.0f%%", (double)(sw * 100.0f));
+        uint32_t am = seq ? (uint32_t)seq->tracks[at].aksak_mode : 0u;
+        (void)snprintf(buf, sizeof(buf), "AKSAK: %s · FS2002 SWING %.0f%%",
+                       fl_aksak_mode_name((uint8_t)am), (double)(sw * 100.0f));
         fl_ui_draw_card(c, l, "AKSAK ASYMMETRIC METERS & FS2002 SWING", buf);
-        draw_grid_chips(ui, l, c, k_ak, 8u, 4u, 232.0f, 0u, 20u);
+        draw_grid_chips(ui, l, c, k_ak, 8u, 4u, 232.0f, am, 20u);
         fl_ui_emit_text(l, 32.0f, 380.0f, 11.0f, FL_UI_ALIGN_LEFT, c->accent2,
-                        "Micro-timing powered by fl_seq_kernels.h (Bresenham M:N polyrhythm + Aksak odd meters).");
+                        "Live odd meters wired directly to fl_seq_set_track_aksak() + FS2002 swing.");
     } else if (sub == 5u) { /* MOD/SPICE */
-        static const char *const k_sp[4] = { "SPICE 25%", "SPICE 50%", "DICE RHYTHM", "RESET LANE" };
-        fl_ui_draw_card(c, l, "MOTION MOD LANES & SPICE / DICE", "LIVE PROBABILISTIC");
+        static const char *const k_sp[4] = { "SPICE 25%", "SPICE 50%", "DICE 85%", "RESET BIAS" };
+        float ps = seq ? seq->tracks[at].prob_scale : 1.0f;
+        (void)snprintf(buf, sizeof(buf), "T%u · PROB x%.2f", at + 1u, (double)ps);
+        fl_ui_draw_card(c, l, "MOTION MOD LANES & SPICE / DICE", buf);
         draw_grid_chips(ui, l, c, k_sp, 4u, 4u, 250.0f, 99u, 30u);
         fl_ui_emit_text(l, 32.0f, 340.0f, 11.5f, FL_UI_ALIGN_LEFT, c->text_dim,
-                        "SPICE bends step velocity/probability live; DICE reshuffles rhythmic accents non-destructively.");
+                        "SPICE bends step velocity/probability live; DICE reshuffles accents non-destructively.");
     } else if (sub == 6u) { /* CANON 4H */
-        static const char *const k_cn[4] = { "UNISON +0", "FIFTH +7", "OCTAVE +12", "MIRROR INV" };
-        fl_ui_draw_card(c, l, "4-HEAD CANON & POLYRHYTHMIC DELAYS", "fl_seq_kernels.h");
-        draw_grid_chips(ui, l, c, k_cn, 4u, 4u, 250.0f, 0u, 40u);
+        static const char *const k_cn[4] = { "UNISON +0", "FIFTH +7", "OCTAVE +12", "REV MIRROR" };
+        uint32_t act_cn = 0u;
+        if (seq && seq->canon.master_on) {
+            if (seq->canon.head[1].dir == FL_CANON_REV) { act_cn = 3u; }
+            else if (seq->canon.head[1].transpose == 12) { act_cn = 2u; }
+            else if (seq->canon.head[1].transpose == 7) { act_cn = 1u; }
+        }
+        fl_ui_draw_card(c, l, "4-HEAD CANON & POLYRHYTHMIC DELAYS",
+                        (seq && seq->canon.master_on) ? "CANON: ACTIVE" : "CANON: BYPASS");
+        draw_grid_chips(ui, l, c, k_cn, 4u, 4u, 250.0f, act_cn, 40u);
     } else if (sub == 7u) { /* CHORD COND */
         static const char *const k_cc[8] = {
             "I-IV-V-I", "ii-V-I", "I-vi-IV-V", "i-bVII-bVI", "DORIAN", "PHRYG", "NEOR-PRL", "SUSPEND"
         };
-        fl_ui_draw_card(c, l, "CHORD CONDUCTOR (18 QUALITIES / 8 PROGS)", "AUTO-HARMONIZE");
-        draw_grid_chips(ui, l, c, k_cc, 8u, 4u, 240.0f, 0u, 50u);
+        uint32_t p_idx = seq ? (uint32_t)(seq->chord_cond.preset_idx & 7u) : 0u;
+        (void)snprintf(buf, sizeof(buf), "PROG #%u · %s", p_idx + 1u,
+                       (seq && seq->chord_cond.enabled) ? "FOLLOW ON" : "OFF");
+        fl_ui_draw_card(c, l, "CHORD CONDUCTOR (18 QUALITIES / 8 PROGS)", buf);
+        draw_grid_chips(ui, l, c, k_cc, 8u, 4u, 240.0f, p_idx, 50u);
     } else if (sub == 8u) { /* GENLAB 1 (0..15) */
         static const char *const k_g1[16] = {
             "EUCLID", "AKSAK", "POLY MN", "CANON", "FL-PAT", "MARKOV", "L-SYS", "CA-1D",
@@ -94,11 +199,11 @@ void fl_ui_seq_pro_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *se
         static const char *const k_ge[8] = {
             "SHIFT -1", "SHIFT +1", "INVERT", "MIRROR", "THIN 25%", "DENSIFY", "HUMANIZE", "TRANS +2"
         };
-        fl_ui_draw_card(c, l, "UNIVERSAL GEN EDITOR (NON-DESTRUCTIVE)", "fl_gen_editor.h");
+        fl_ui_draw_card(c, l, "UNIVERSAL GEN EDITOR (NON-DESTRUCTIVE)", "APPLIES LIVE TO TRACK");
         draw_grid_chips(ui, l, c, k_ge, 8u, 4u, 240.0f, 99u, 140u);
     } else if (sub == 13u) { /* SCENE 4x4 */
         uint32_t sc;
-        fl_ui_draw_card(c, l, "SCENE MATRIX 4x4 — LIVE LAUNCHER", "TAP SCENE TO LAUNCH");
+        fl_ui_draw_card(c, l, "SCENE MATRIX 4x4 — LIVE LAUNCHER", "LAUNCHES TRACK MUTE SCENE");
         for (sc = 0u; sc < 16u; ++sc) {
             uint32_t col = sc & 3u, row = sc >> 2u;
             float x = 32.0f + (float)col * 226.0f;
@@ -121,28 +226,98 @@ int fl_ui_seq_pro_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, const fl_ui_h
 {
     uint32_t at = fl_core_get_active_track(core) % FL_SEQ_MAX_TRACKS;
     if (h->kind == FL_HIT_SCENE_CELL) {
-        ui->scene_sel = (uint8_t)(h->arg0 & 15u);
+        uint32_t sc = (uint32_t)(h->arg0 & 15u);
+        ui->scene_sel = (uint8_t)sc;
+        if (seq != NULL) {
+            /* Progressive 8-track mute mask per scene via fl_scene_matrix_t. */
+            fl_scene_matrix_t sm;
+            uint32_t t;
+            uint8_t mute_mask = (uint8_t)((sc == 0u) ? 0x00u : ((sc * 19u) & 0xFEu));
+            fl_scene_matrix_init(&sm, 0x2610u + sc);
+            fl_scene_matrix_set_clip(&sm, sc >> 2u, sc & 3u, mute_mask, 4u, FL_CLIP_FOLLOW_LOOP, 0x2610u + sc);
+            fl_scene_matrix_launch_scene(&sm, sc & 3u);
+            for (t = 0u; t < FL_SEQ_MAX_TRACKS; ++t) {
+                (void)fl_seq_set_track_mute(seq, t, ((mute_mask >> t) & 1u) ? 1 : 0);
+            }
+        }
         return 1;
     }
-    if (h->kind != FL_HIT_SEQPRO_ACT) { return 0; }
+    if (h->kind != FL_HIT_SEQPRO_ACT || seq == NULL) { return 0; }
 
-    if (h->arg0 >= 10u && h->arg0 < 18u && seq != NULL) {
+    if (h->arg0 >= 10u && h->arg0 < 18u) {
         static const uint32_t k_len_vals[8] = { 8u, 12u, 16u, 24u, 32u, 64u, 128u, 1024u };
-        fl_seq_set_track_length(seq, at, k_len_vals[h->arg0 - 10u]);
+        (void)fl_seq_set_track_length(seq, at, k_len_vals[h->arg0 - 10u]);
+        return 1;
+    }
+    if (h->arg0 >= 20u && h->arg0 < 28u) {
+        (void)fl_seq_set_track_aksak(seq, at, (uint8_t)(h->arg0 - 20u));
+        return 1;
+    }
+    if (h->arg0 >= 30u && h->arg0 < 34u) {
+        if (h->arg0 == 30u) { (void)fl_seq_apply_spice_dice(seq, at, 0.25f, 0x26100025u + at); }
+        else if (h->arg0 == 31u) { (void)fl_seq_apply_spice_dice(seq, at, 0.50f, 0x26100050u + at); }
+        else if (h->arg0 == 32u) { (void)fl_seq_apply_spice_dice(seq, at, 0.85f, 0x26100085u + at); }
+        else { (void)fl_seq_set_track_live_bias(seq, at, 0, 1.0f, 1.0f); }
+        return 1;
+    }
+    if (h->arg0 >= 40u && h->arg0 < 44u) {
+        fl_canon_lane_t cn;
+        fl_canon_lane_reset(&cn);
+        cn.master_on = 1u;
+        cn.head[0].enabled = 1u;
+        cn.head[0].speed_idx = 3u; /* 1x */
+        cn.head[0].dir = FL_CANON_FWD;
+        cn.head[0].vel_scale = 100u;
+        cn.head[1].enabled = 1u;
+        cn.head[1].speed_idx = 3u;
+        cn.head[1].vel_scale = 80u;
+        cn.head[1].offset = 2u;
+        cn.head[1].transpose = (int8_t)((h->arg0 == 41u) ? 7 : ((h->arg0 == 42u) ? 12 : 0));
+        cn.head[1].dir = (uint8_t)((h->arg0 == 43u) ? FL_CANON_REV : FL_CANON_FWD);
+        (void)fl_seq_set_canon_lane(seq, &cn);
+        return 1;
+    }
+    if (h->arg0 >= 50u && h->arg0 < 58u) {
+        fl_chord_cond_t cc;
+        fl_ccond_load_preset(&cc, (uint32_t)(h->arg0 - 50u));
+        cc.enabled = 1u;
+        cc.follow_mask = 0xFFu;
+        (void)fl_seq_set_chord_cond(seq, &cc);
         return 1;
     }
     if (h->arg0 >= 100u && h->arg0 < 131u) {
         ui->gen_algo = (uint8_t)((h->arg0 - 100u) % (uint32_t)FL_GEN_ALGO_COUNT);
         return 1;
     }
-    if (h->arg0 >= 140u && h->arg0 < 148u && seq != NULL) {
-        fl_gen_config_t gcfg;
-        fl_gen_config_default(&gcfg, (fl_gen_algo_t)ui->gen_algo);
-        (void)fl_gen_generate_track(seq, at, &gcfg);
+    if (h->arg0 >= 140u && h->arg0 < 148u) {
+        apply_gen_edit_op(seq, at, (uint32_t)(h->arg0 - 140u));
         return 1;
     }
-    if (h->arg0 == 160u && seq != NULL) {
-        fl_seq_clear_track(seq, at);
+    if (h->arg0 == 160u) { fl_seq_clear_track(seq, at); return 1; }
+    if (h->arg0 == 161u) { /* DOUBLE 2x */
+        uint32_t old_len = seq->tracks[at].length;
+        uint32_t new_len = old_len * 2u;
+        uint32_t s;
+        if (new_len > FL_SEQ_MAX_STEPS) { new_len = FL_SEQ_MAX_STEPS; }
+        (void)fl_seq_set_track_length(seq, at, new_len);
+        for (s = 0u; s < old_len && (old_len + s) < new_len; ++s) {
+            fl_seq_step_t st;
+            if (fl_seq_get_step(seq, at, s, &st)) {
+                (void)fl_seq_set_step(seq, at, old_len + s, &st);
+            }
+        }
+        return 1;
+    }
+    if (h->arg0 == 162u) { apply_gen_edit_op(seq, at, 1u); return 1; } /* ROTATE +1 */
+    if (h->arg0 == 163u) { /* RND VEL */
+        uint32_t len = seq->tracks[at].length, s, rng = 0x2610BEEFu ^ at;
+        for (s = 0u; s < len && s < 128u; ++s) {
+            fl_seq_step_t st;
+            if (fl_seq_get_step(seq, at, s, &st) && st.active) {
+                st.velocity = (uint8_t)(48u + (sp_rng_next(&rng) % 79u));
+                (void)fl_seq_set_step(seq, at, s, &st);
+            }
+        }
         return 1;
     }
     return 1;

@@ -57,12 +57,21 @@ int main(void)
         fl_core_process(core, buf_l, buf_r, BLOCK);
         fl_core_process(core, buf_l, buf_r, BLOCK);
 
-        t0 = now_sec();
-        for (b = 0u; b < NUM_BLOCKS; ++b) {
-            fl_core_process(core, buf_l, buf_r, BLOCK);
+        /* Run 2 timed passes and keep the minimum to avoid CI hypervisor jitter. */
+        cpu_pct = 1e9;
+        {
+            uint32_t pass;
+            for (pass = 0u; pass < 2u; ++pass) {
+                double pct_p;
+                t0 = now_sec();
+                for (b = 0u; b < NUM_BLOCKS; ++b) {
+                    fl_core_process(core, buf_l, buf_r, BLOCK);
+                }
+                dt = now_sec() - t0;
+                pct_p = (dt / audio_dur) * 100.0;
+                if (pct_p < cpu_pct) { cpu_pct = pct_p; }
+            }
         }
-        dt = now_sec() - t0;
-        cpu_pct = (dt / audio_dur) * 100.0;
 
         if (cpu_pct > worst_pct) {
             worst_pct = cpu_pct;

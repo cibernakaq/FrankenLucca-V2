@@ -170,11 +170,11 @@ int fl_core_set_smat_slew(fl_core_t *core, uint32_t track_idx, uint32_t slot,
     return fl_smat_set_slot_slew(&core->voice_mgr.tracks[track_idx].smat, slot, rise_ms, fall_ms);
 }
 
-/* ------------------------------------ Motion Lanes 1-2 & FL-AUTO Lane -- */
+/* ------------------------------------ Motion Lanes 1-4 & FL-AUTO Lane -- */
 void fl_core_set_motion_step(fl_core_t *core, uint32_t track_idx, uint32_t lane_idx,
                              uint32_t step_idx, float val_bipolar)
 {
-    if (core == NULL || track_idx >= FL_MAX_TRACKS || lane_idx >= 2u || step_idx >= FL_MOTION_STEPS) {
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || lane_idx >= FL_MOTION_LANE_COUNT || step_idx >= FL_MOTION_STEPS) {
         return;
     }
     core->voice_mgr.tracks[track_idx].motion[lane_idx].steps[step_idx] =
@@ -184,7 +184,7 @@ void fl_core_set_motion_step(fl_core_t *core, uint32_t track_idx, uint32_t lane_
 float fl_core_get_motion_step(const fl_core_t *core, uint32_t track_idx, uint32_t lane_idx,
                               uint32_t step_idx)
 {
-    if (core == NULL || track_idx >= FL_MAX_TRACKS || lane_idx >= 2u || step_idx >= FL_MOTION_STEPS) {
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || lane_idx >= FL_MOTION_LANE_COUNT || step_idx >= FL_MOTION_STEPS) {
         return 0.0f;
     }
     return core->voice_mgr.tracks[track_idx].motion[lane_idx].steps[step_idx];
@@ -194,7 +194,7 @@ void fl_core_set_motion_config(fl_core_t *core, uint32_t track_idx, uint32_t lan
                                int enabled, uint32_t length, float div_beats, float smooth)
 {
     fl_motion_lane_t *ln;
-    if (core == NULL || track_idx >= FL_MAX_TRACKS || lane_idx >= 2u) { return; }
+    if (core == NULL || track_idx >= FL_MAX_TRACKS || lane_idx >= FL_MOTION_LANE_COUNT) { return; }
     ln = &core->voice_mgr.tracks[track_idx].motion[lane_idx];
     ln->enabled = enabled ? 1u : 0u;
     if (length < 1u) { length = 1u; }

@@ -117,7 +117,7 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         {
             uint32_t ml;
             double bpm = (double)fl_vr_clampf(trk->params[FL_PARAM_BPM], 40.0f, 240.0f);
-            for (ml = 0u; ml < 2u; ++ml) {
+            for (ml = 0u; ml < FL_MOTION_LANE_COUNT; ++ml) {
                 fl_motion_lane_t *ln = &trk->motion[ml];
                 if (ln->enabled && ln->length >= 1u) {
                     uint32_t len = (ln->length <= FL_MOTION_STEPS) ? ln->length : FL_MOTION_STEPS;
@@ -170,6 +170,8 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         srcs[FL_MOD_SRC_ENV_AUX] = env_aux_val;
         srcs[FL_MOD_SRC_MOTION_1] = trk->motion[0].cur_val;
         srcs[FL_MOD_SRC_MOTION_2] = trk->motion[1].cur_val;
+        srcs[FL_MOD_SRC_MOTION_3] = trk->motion[2].cur_val;
+        srcs[FL_MOD_SRC_MOTION_4] = trk->motion[3].cur_val;
         srcs[FL_MOD_SRC_VEL_INV] = 1.0f - v->velocity;
         for (d = 0u; d < 8u; ++d) {
             srcs[FL_MOD_SRC_MACRO_0 + d] = trk->params[(uint32_t)FL_PARAM_MACRO_0 + d];
@@ -228,19 +230,59 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         }
         memset(&rctx, 0, sizeof(rctx));
         pitch_midi = v->current_midi + v->bend_semitones + dsts[FL_MOD_DST_PITCH_SEMITONES] * 12.0f;
-        /* v2.6.0 Wave 3: Expressive String Articulations + AT->Palm Mute + MW->Pinch Harmonic */
+        /* v2.6.1: Expressive String Articulations (14) + AT->Palm Mute + MW->Pinch Harmonic */
         {
             const fl_play_artic_cfg_t *pa = &trk->play_artic;
-            if (pa->string_art == 2u) { pitch_midi += 12.0f; } /* HARMONIC */
-            else if (pa->string_art == 7u) { pitch_midi += 2.0f * (v->age < 120u ? ((float)v->age / 120.0f) : 1.0f); } /* BEND +2 */
-            else if (pa->string_art == 8u || pa->string_art == 13u) { /* VIBRATO / REPIQUE */
+            float age_ramp = (v->age < 240u) ? ((float)v->age / 240.0f) : 1.0f;
+            switch (pa->string_art) {
+            case 1u: /* PALM MUTE */
+                artic_gain *= 0.78f;
+                fl_cut_off -= 0.25f;
+                break;
+            case 2u: /* HARMONIC */
+                pitch_midi += 12.0f;
+                break;
+            case 3u: /* SLIDE UP (-2 -> 0 st over ~50 ms) */
+                pitch_midi -= 2.0f * (1.0f - age_ramp);
+                break;
+            case 4u: /* SLIDE DN (+2 -> 0 st over ~50 ms) */
+                pitch_midi += 2.0f * (1.0f - age_ramp);
+                break;
+            case 5u: /* HAMMER-ON (softer attack) */
+                artic_gain *= (0.65f + 0.35f * age_ramp);
+                break;
+            case 6u: /* PULL-OFF (lighter transient + slight brightness dip) */
+                artic_gain *= 0.86f;
+                fl_cut_off -= 0.10f;
+                break;
+            case 7u: /* BEND +2 */
+                pitch_midi += 2.0f * (v->age < 120u ? ((float)v->age / 120.0f) : 1.0f);
+                break;
+            case 8u: /* VIBRATO */
+            case 13u: /* REPIQUE */
                 pitch_midi += 0.22f * sinf((float)v->age * 0.08f);
+                break;
+            case 9u: /* DEAD NOTE */
+                artic_gain *= 0.55f;
+                fl_cut_off -= 0.40f;
+                break;
+            case 10u: /* STRUM DN */
+                pitch_midi -= 0.04f * (float)(vi & 3u);
+                fl_pan_off += ((float)(vi & 3u) - 1.5f) * 0.10f;
+                break;
+            case 11u: /* STRUM UP */
+                pitch_midi += 0.04f * (float)(vi & 3u);
+                fl_pan_off -= ((float)(vi & 3u) - 1.5f) * 0.10f;
+                break;
+            case 12u: /* RASGUEO (bright rhythmic burst feel) */
+                artic_gain *= (0.85f + 0.18f * sinf((float)v->age * 0.25f));
+                fl_cut_off += 0.18f;
+                break;
+            default:
+                break;
             }
             if (pa->mw_pinch_hrm && v->mod_wheel > 0.35f) {
                 pitch_midi += (v->mod_wheel > 0.72f) ? 12.0f : 7.0f;
-            }
-            if (pa->string_art == 1u || pa->string_art == 9u) { /* PALM MUTE / DEAD NOTE */
-                artic_gain = (pa->string_art == 9u) ? 0.55f : 0.78f;
             }
             if (pa->at_palm_mute && v->pressure > 0.25f) {
                 artic_gain *= fl_vr_clampf(1.0f - (v->pressure - 0.25f) * 0.55f, 0.35f, 1.0f);
@@ -273,6 +315,17 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
         for (d = 0u; d < 4u; ++d) {
             rctx.macro[d] = fl_vr_clampf(rctx.macro[d] + dsts[FL_MOD_DST_MACRO_0 + d] * 0.5f + ((d == 0u) ? fl_m0_off : 0.0f), 0.0f, 1.0f);
             rctx.macro[4u + d] = fl_vr_clampf(rctx.macro[4u + d] + dsts[FL_MOD_DST_MACRO_4 + d] * 0.5f, 0.0f, 1.0f);
+        }
+        /* v2.6.1: Strike position offset on physical percussion engines (PLATE-2D/PHISEM/MODAL-BAR) */
+        if (v->engine_idx == 14u || v->engine_idx == 22u || v->engine_idx == 50u || v->engine_idx == 52u) {
+            float sp_off = (trk->play_artic.strike_pos - 0.35f) * 0.6f;
+            rctx.macro[2] = fl_vr_clampf(rctx.macro[2] + sp_off, 0.0f, 1.0f);
+        }
+        if (trk->play_artic.string_art == 5u || trk->play_artic.string_art == 10u ||
+            trk->play_artic.string_art == 11u || trk->play_artic.string_art == 12u) {
+            float pick_boost = (trk->play_artic.string_art == 12u) ? 0.22f :
+                               ((trk->play_artic.string_art == 5u) ? -0.10f : 0.12f);
+            rctx.mod_timbre = fl_vr_clampf(rctx.mod_timbre + pick_boost, 0.0f, 1.0f);
         }
 
         float g_eng_a = fl_engine_loudness_trim(v->engine_idx);

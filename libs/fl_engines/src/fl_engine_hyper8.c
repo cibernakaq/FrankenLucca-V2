@@ -103,6 +103,9 @@ static void h8_v_render(void *state, const void *shared,
     f0 = ctx->freq_hz * flm_exp2f(ctx->detune_cents * (1.0f / 1200.0f));
 
     m_morph = flm_clampf(ctx->macro[0], 0.0f, 1.0f);
+    if (ctx->track_params != NULL && ctx->track_param_count > (uint32_t)FL_PARAM_FM_ALG_MORPH) {
+        m_morph = flm_clampf(m_morph + ctx->track_params[FL_PARAM_FM_ALG_MORPH] * 0.85f, 0.0f, 1.0f);
+    }
     m_mod   = flm_clampf(ctx->macro[1], 0.0f, 1.0f);
     m_ratio = flm_clampf(ctx->macro[2], 0.0f, 1.0f);
     m_wave  = flm_clampf(ctx->macro[3], 0.0f, 1.0f);

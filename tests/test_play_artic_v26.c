@@ -73,6 +73,12 @@ int main(void)
     }
     fl_core_note_off(core, FL_MIDI_HH_CLOSED);
 
+    /* 5. v2.6.1: auto-activation by canonical engine family */
+    fl_play_artic_auto_for_engine(76u, &cfg); /* STRING-BBD */
+    CHECK(cfg.string_art == 0u && cfg.at_palm_mute == 1u && cfg.mw_pinch_hrm == 1u, "auto string artic");
+    fl_play_artic_auto_for_engine(74u, &cfg); /* X0X-KIT */
+    CHECK(cfg.string_art == 0u && cfg.hh_choke_en == 1u && cfg.choke_group == 1u, "auto perc artic");
+
     fl_core_destroy(core);
     printf("PASS: test_play_artic_v26\n");
     return 0;

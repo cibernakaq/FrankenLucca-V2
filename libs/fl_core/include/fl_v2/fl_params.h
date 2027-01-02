@@ -83,6 +83,8 @@ typedef enum fl_param_id {
     FL_PARAM_VOICE_BINAURAL   = 68,
     FL_PARAM_ARP_ENTROPY      = 69,
     FL_PARAM_FM_ALG_MORPH     = 70,
+    /* v2.6.1: Per-track Insert FX Routing (0 = SERIES, 1 = PARALLEL) */
+    FL_PARAM_FX_ROUTING       = 71,
     FL_PARAM_COUNT
 } fl_param_id_t;
 

@@ -113,7 +113,8 @@ typedef enum fl_ui_hit_kind {
     FL_HIT_ARTIC_STR   = 86,
     FL_HIT_ARTIC_FLAG  = 87,
     FL_HIT_SEQPRO_ACT  = 88,
-    FL_HIT_SCENE_CELL  = 89
+    FL_HIT_SCENE_CELL  = 89,
+    FL_HIT_PARITY_ACT  = 90
 } fl_ui_hit_kind_t;
 
 typedef struct fl_ui_hit {
@@ -137,6 +138,8 @@ struct fl_ui {
     uint8_t          seq_sel_step;
     uint8_t          pr_base_note;
     uint8_t          scene_sel;
+    uint8_t          help_tab;
+    uint8_t          ui_rsv0;
     uint8_t          gen_algo;
     uint8_t          gen_cat;
     uint8_t          prst_family;

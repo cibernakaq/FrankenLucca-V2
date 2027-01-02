@@ -208,6 +208,12 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
         trk->motion[1].length = 16u;
         trk->motion[1].div_beats = 0.5f;
         trk->motion[1].smooth = 0.35f;
+        trk->motion[2].length = 16u;
+        trk->motion[2].div_beats = 0.25f;
+        trk->motion[2].smooth = 0.20f;
+        trk->motion[3].length = 16u;
+        trk->motion[3].div_beats = 1.0f;
+        trk->motion[3].smooth = 0.45f;
         fl_auto_lane_init(&trk->auto_lane);
         fl_smat_init(&trk->smat);
         for (i = 0u; i < (uint32_t)FL_PARAM_COUNT; ++i) {

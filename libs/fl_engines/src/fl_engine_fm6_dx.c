@@ -139,6 +139,8 @@ static void fm6_render(void *state, const void *shared, const fl_engine_render_c
     float f0 = (isfinite(ctx->freq_hz) && ctx->freq_hz >= 20.0f) ? ctx->freq_hz : 220.0f;
     uint32_t alg_idx = (uint32_t)(fm6_c01(ctx->macro[0], 0.0f) * 31.99f);
     const fl_fm6_alg_t *alg = &k_fm6_algs[alg_idx];
+    const fl_fm6_alg_t *alg_b = &k_fm6_algs[(alg_idx + 1u) & 31u];
+    float alg_morph = 0.0f;
     float ratio_spread = 0.5f + fm6_c01(ctx->macro[1], 0.5f) * 3.5f;
     float mod_idx = 0.15f + fm6_c01(ctx->macro[2], 0.45f) * 3.8f;
     float fb_amt = fm6_c01(ctx->macro[3], 0.25f) * 1.45f;
@@ -151,6 +153,9 @@ static void fm6_render(void *state, const void *shared, const fl_engine_render_c
     float dec[FL_FM6_OPS];
     uint32_t i, op, src;
     (void)shared;
+    if (ctx->track_params != NULL && ctx->track_param_count > (uint32_t)FL_PARAM_FM_ALG_MORPH) {
+        alg_morph = fm6_c01(ctx->track_params[FL_PARAM_FM_ALG_MORPH], 0.0f);
+    }
 
     ratios[0] = 1.0f;
     ratios[1] = floorf(1.0f + ratio_spread * 0.5f);
@@ -160,7 +165,9 @@ static void fm6_render(void *state, const void *shared, const fl_engine_render_c
     ratios[5] = floorf(2.0f + ratio_spread * 1.5f);
 
     for (op = 0u; op < FL_FM6_OPS; ++op) {
-        float is_car = (alg->carrier_mask & (1u << op)) ? 1.0f : 0.0f;
+        float car_a = (alg->carrier_mask & (1u << op)) ? 1.0f : 0.0f;
+        float car_b = (alg_b->carrier_mask & (1u << op)) ? 1.0f : 0.0f;
+        float is_car = car_a * (1.0f - alg_morph) + car_b * alg_morph;
         float t_s = (is_car > 0.5f) ? (1.2f + decay_m * 4.0f) : (0.18f + decay_m * 2.2f);
         dec[op] = expf(-1.0f / (fs * t_s));
     }
@@ -169,36 +176,46 @@ static void fm6_render(void *state, const void *shared, const fl_engine_render_c
         float op_out[FL_FM6_OPS];
         float lfo = sinf(v->lfo_ph * FL_FM6_TAU) * lfo_amt;
         float sum_l = 0.0f, sum_r = 0.0f;
-        int n_car = 0;
+        float n_car = 0.0f;
 
         for (op = FL_FM6_OPS; op-- > 0u; ) {
             float mod = 0.0f;
             float inc = flm_clampf((f0 * ratios[op] * (1.0f + lfo)) / fs, 0.0001f, 0.42f);
-            float y;
+            float y, cg;
             if (op == alg->fb_op) {
-                mod += v->fb_prev * fb_amt;
+                mod += v->fb_prev * fb_amt * (1.0f - alg_morph);
+            }
+            if (op == alg_b->fb_op && alg_morph > 0.001f) {
+                mod += v->fb_prev * fb_amt * alg_morph;
             }
             for (src = op + 1u; src < FL_FM6_OPS; ++src) {
-                if ((alg->mod_in[op] & (1u << src)) != 0u) {
-                    mod += op_out[src] * mod_idx;
+                float wa = ((alg->mod_in[op] & (1u << src)) != 0u) ? 1.0f : 0.0f;
+                float wb = ((alg_b->mod_in[op] & (1u << src)) != 0u) ? 1.0f : 0.0f;
+                float w = wa * (1.0f - alg_morph) + wb * alg_morph;
+                if (w > 0.001f) {
+                    mod += op_out[src] * mod_idx * w;
                 }
             }
             y = sinf((v->ph[op] * FL_FM6_TAU) + mod) * (0.2f + 0.8f * v->env[op]);
-            if (op == alg->fb_op) { v->fb_prev = 0.5f * (v->fb_prev + y); }
+            if (op == alg->fb_op || (op == alg_b->fb_op && alg_morph > 0.001f)) {
+                v->fb_prev = 0.5f * (v->fb_prev + y);
+            }
             op_out[op] = y;
             v->ph[op] += inc;
             if (v->ph[op] >= 1.0f) { v->ph[op] -= floorf(v->ph[op]); }
             v->env[op] *= dec[op];
 
-            if ((alg->carrier_mask & (1u << op)) != 0u) {
+            cg = (((alg->carrier_mask & (1u << op)) != 0u) ? (1.0f - alg_morph) : 0.0f) +
+                 (((alg_b->carrier_mask & (1u << op)) != 0u) ? alg_morph : 0.0f);
+            if (cg > 0.001f) {
                 float p = ((op & 1u) == 0u) ? (0.5f - 0.35f * width) : (0.5f + 0.35f * width);
-                sum_l += y * (1.0f - p);
-                sum_r += y * p;
-                n_car++;
+                sum_l += y * cg * (1.0f - p);
+                sum_r += y * cg * p;
+                n_car += cg;
             }
         }
-        if (n_car > 0) {
-            float inv = 1.15f / (float)n_car;
+        if (n_car > 0.01f) {
+            float inv = 1.15f / n_car;
             sum_l *= inv; sum_r *= inv;
         }
         {

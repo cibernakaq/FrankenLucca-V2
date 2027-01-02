@@ -58,10 +58,33 @@ void fl_play_artic_auto_for_engine(uint32_t engine_id, fl_play_artic_cfg_t *out)
 {
     if (out == NULL) { return; }
     fl_play_artic_default(out);
-    /* Keep string_art=FL_GTR_NORMAL (unity-gain neutral) so factory preset loudness
-     * never drifts; auto-enable expressive AT/MW controllers for plucked/bowed engines
-     * and choke groups for drum/percussion engines based on canonical ID ranges. */
-    (void)engine_id;
+    /* Keep string_art = 0 (NORMAL, unity-gain neutral) so factory preset loudness
+     * never shifts; auto-enable expressive controllers by canonical engine ID. */
+    switch (engine_id) {
+    case 13u: /* PIANO-PM */
+    case 15u: /* WIND-BOW */
+    case 39u: /* WGUIDE-K */
+    case 53u: /* SYMP-SITAR */
+    case 64u: /* MI-RINGS */
+    case 67u: /* MI-ELEMENTS */
+    case 76u: /* STRING-BBD */
+        out->at_palm_mute = 1u;
+        out->mw_pinch_hrm = 1u;
+        break;
+    case 14u: /* PLATE-2D */
+    case 22u: /* PHISEM */
+    case 30u: /* DRUMSYN */
+    case 50u: /* MODAL-BAR */
+    case 52u: /* MEMBRANE-DR */
+    case 70u: /* SLICE */
+    case 74u: /* X0X-KIT */
+        out->hh_choke_en = 1u;
+        out->choke_group = 1u;
+        out->strike_pos = 0.35f;
+        break;
+    default:
+        break;
+    }
 }
 
 const char *fl_play_artic_name(uint32_t art_idx)

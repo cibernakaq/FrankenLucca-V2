@@ -332,6 +332,13 @@ static void rave_v_render(void *state, const void *shared,
             fmt_bump += 0.52f * eld_w * flm_expf(-1.25f * oct_d2 * oct_d2);
         }
         w = raw * fmt_bump * aa;
+        /* v2.6.1: DDSP Harmonics+Noise zero-phase spectral tilt mode when model == 11 and lx > 0.6 */
+        if (model == 11u && lx_cur > 0.60f) {
+            float ddsp_blend = flm_clampf((lx_cur - 0.60f) * 2.5f, 0.0f, 1.0f);
+            float alpha = 0.6f + 1.8f * (1.0f - harm_cur);
+            float ddsp_w = flm_powf((float)(k + 1u), -alpha) * fmt_bump * aa;
+            w = w * (1.0f - ddsp_blend) + ddsp_w * ddsp_blend;
+        }
         if (k == 0u) {
             w = flm_maxf(w, 0.52f);
         } else {

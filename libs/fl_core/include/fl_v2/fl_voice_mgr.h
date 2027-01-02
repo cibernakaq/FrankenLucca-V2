@@ -61,6 +61,7 @@ typedef struct fl_mpe_channel {
 } fl_mpe_channel_t;
 
 #define FL_MOTION_STEPS 16u
+#define FL_MOTION_LANE_COUNT 4u
 
 typedef struct fl_motion_lane {
     uint8_t enabled;
@@ -109,7 +110,7 @@ typedef struct fl_track_cfg {
     float    slope_shift;
     uint8_t  mseg_bpm_sync;
     float    mseg_div_beats;
-    fl_motion_lane_t motion[2];
+    fl_motion_lane_t motion[FL_MOTION_LANE_COUNT];
     fl_auto_lane_t   auto_lane;
     float    lfo3_rate_hz;
     uint8_t  lfo3_shape;

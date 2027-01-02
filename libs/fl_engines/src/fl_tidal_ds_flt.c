@@ -211,56 +211,75 @@ static void tds_cfg_flt(tds_flt_state_t *f, int flt_type, float fc_hz,
     }
 }
 
-static void tds_step_flt(tds_flt_state_t *f, int flt_type, float fc_hz,
-                         float reso_01, double sr,
-                         float in_l, float in_r, float *out_l, float *out_r)
+static void tds_step_comb_block(tds_flt_state_t *f, float fc_hz, float reso_01, double sr,
+                                const float *in_l, const float *in_r,
+                                float *out_l, float *out_r, uint32_t frames)
 {
-    if (flt_type == TDS_FLT_COMB) {
-        double delay_s = sr / (double)(fc_hz > 52.0f ? fc_hz : 52.0f);
-        uint32_t d_int, r0, r1;
-        float frac, dl, dr, fb, yl, yr;
-        if (delay_s < 4.0) { delay_s = 4.0; }
-        if (delay_s > (double)(TDS_COMB_MAX - 4u)) { delay_s = (double)(TDS_COMB_MAX - 4u); }
-        d_int = (uint32_t)delay_s;
-        frac = (float)(delay_s - (double)d_int);
-        r0 = (f->comb_w + TDS_COMB_MAX - d_int) & (TDS_COMB_MAX - 1u);
-        r1 = (r0 + TDS_COMB_MAX - 1u) & (TDS_COMB_MAX - 1u);
-        dl = f->comb_buf_l[r0] + (f->comb_buf_l[r1] - f->comb_buf_l[r0]) * frac;
-        dr = f->comb_buf_r[r0] + (f->comb_buf_r[r1] - f->comb_buf_r[r0]) * frac;
+    double delay_s = sr / (double)(fc_hz > 52.0f ? fc_hz : 52.0f);
+    uint32_t d_int, i;
+    float frac, fb;
+    if (delay_s < 4.0) { delay_s = 4.0; }
+    if (delay_s > (double)(TDS_COMB_MAX - 4u)) { delay_s = (double)(TDS_COMB_MAX - 4u); }
+    d_int = (uint32_t)delay_s;
+    frac = (float)(delay_s - (double)d_int);
+    fb = tds_clampf(0.15f + 0.77f * reso_01, 0.0f, 0.92f);
+    for (i = 0u; i < frames; ++i) {
+        uint32_t r0 = (f->comb_w + TDS_COMB_MAX - d_int) & (TDS_COMB_MAX - 1u);
+        uint32_t r1 = (r0 + TDS_COMB_MAX - 1u) & (TDS_COMB_MAX - 1u);
+        float dl = f->comb_buf_l[r0] + (f->comb_buf_l[r1] - f->comb_buf_l[r0]) * frac;
+        float dr = f->comb_buf_r[r0] + (f->comb_buf_r[r1] - f->comb_buf_r[r0]) * frac;
+        float yl, yr;
         f->comb_lp_l += 0.42f * (dl - f->comb_lp_l);
         f->comb_lp_r += 0.42f * (dr - f->comb_lp_r);
-        fb = tds_clampf(0.15f + 0.77f * reso_01, 0.0f, 0.92f);
-        yl = tanhf(in_l + f->comb_lp_l * fb);
-        yr = tanhf(in_r + f->comb_lp_r * fb);
+        yl = flm_tanhf(in_l[i] + f->comb_lp_l * fb);
+        yr = flm_tanhf(in_r[i] + f->comb_lp_r * fb);
         f->comb_buf_l[f->comb_w] = yl;
         f->comb_buf_r[f->comb_w] = yr;
         f->comb_w = (f->comb_w + 1u) & (TDS_COMB_MAX - 1u);
-        *out_l = 0.65f * yl + 0.35f * in_l;
-        *out_r = 0.65f * yr + 0.35f * in_r;
+        out_l[i] = 0.65f * yl + 0.35f * in_l[i];
+        out_r[i] = 0.65f * yr + 0.35f * in_r[i];
+    }
+}
+
+static void tds_step_flt_block(tds_flt_state_t *f, int flt_type, float fc_hz,
+                               float reso_01, double sr,
+                               const float *in_l, const float *in_r,
+                               float *out_l, float *out_r, uint32_t frames)
+{
+    uint32_t i;
+    if (flt_type == TDS_FLT_COMB) {
+        tds_step_comb_block(f, fc_hz, reso_01, sr, in_l, in_r, out_l, out_r, frames);
         return;
     }
-
     if (flt_type == TDS_FLT_FORMANT) {
-        float l = 0.45f * fl_zdf_process_sample(&f->fmt_l[0], in_l) +
-                  0.35f * fl_zdf_process_sample(&f->fmt_l[1], in_l) +
-                  0.22f * fl_zdf_process_sample(&f->fmt_l[2], in_l);
-        float r = 0.45f * fl_zdf_process_sample(&f->fmt_r[0], in_r) +
-                  0.35f * fl_zdf_process_sample(&f->fmt_r[1], in_r) +
-                  0.22f * fl_zdf_process_sample(&f->fmt_r[2], in_r);
-        *out_l = (l * 1.1f + in_l * 0.2f);
-        *out_r = (r * 1.1f + in_r * 0.2f);
+        for (i = 0u; i < frames; ++i) {
+            float l = 0.45f * fl_zdf_process_sample(&f->fmt_l[0], in_l[i]) +
+                      0.35f * fl_zdf_process_sample(&f->fmt_l[1], in_l[i]) +
+                      0.22f * fl_zdf_process_sample(&f->fmt_l[2], in_l[i]);
+            float r = 0.45f * fl_zdf_process_sample(&f->fmt_r[0], in_r[i]) +
+                      0.35f * fl_zdf_process_sample(&f->fmt_r[1], in_r[i]) +
+                      0.22f * fl_zdf_process_sample(&f->fmt_r[2], in_r[i]);
+            out_l[i] = l * 1.1f + in_l[i] * 0.2f;
+            out_r[i] = r * 1.1f + in_r[i] * 0.2f;
+        }
         return;
     }
+    fl_zdf_process_block(&f->zdf_l, in_l, out_l, frames);
+    fl_zdf_process_block(&f->zdf_r, in_r, out_r, frames);
+    if (flt_type == TDS_FLT_HP24) {
+        fl_zdf_process_block(&f->zdf2_l, out_l, out_l, frames);
+        fl_zdf_process_block(&f->zdf2_r, out_r, out_r, frames);
+    }
+}
 
-    {
-        float yl = fl_zdf_process_sample(&f->zdf_l, in_l);
-        float yr = fl_zdf_process_sample(&f->zdf_r, in_r);
-        if (flt_type == TDS_FLT_HP24) {
-            yl = fl_zdf_process_sample(&f->zdf2_l, yl);
-            yr = fl_zdf_process_sample(&f->zdf2_r, yr);
-        }
-        *out_l = yl;
-        *out_r = yr;
+static void tds_ws_block(float *io_l, float *io_r, uint32_t frames,
+                         int ws_type, float drive, tds_scene_state_t *sc)
+{
+    uint32_t i;
+    if (ws_type == TDS_WS_BYPASS) { return; }
+    for (i = 0u; i < frames; ++i) {
+        io_l[i] = tds_eval_ws_sample(io_l[i], ws_type, drive, &sc->ws_l, &sc->ws_d_x1_l, &sc->ws_d_x2_l);
+        io_r[i] = tds_eval_ws_sample(io_r[i], ws_type, drive, &sc->ws_r, &sc->ws_d_x1_r, &sc->ws_d_x2_r);
     }
 }
 
@@ -273,13 +292,14 @@ void fl_tidal_ds_process_filters(tds_scene_state_t *sc,
                                  float *buf_r,
                                  uint32_t frames)
 {
-    uint32_t i;
+    float a_l[TDS_SUBBLOCK], a_r[TDS_SUBBLOCK];
+    float b_l[TDS_SUBBLOCK], b_r[TDS_SUBBLOCK];
+    uint32_t i, lut_i, n = (frames <= TDS_SUBBLOCK) ? frames : TDS_SUBBLOCK;
     float base_cut = tds_clamp01(p->cutoff);
     float env_cut, fc1, fc2, reso1, reso2, drv, morph;
-    uint32_t lut_i;
 
-    for (i = 0u; i < frames; ++i) {
-        sc->fenv -= sc->fenv * sc->fenv_alpha;
+    if (sc->fenv > 1e-6f) {
+        sc->fenv *= powf(1.0f - sc->fenv_alpha, (float)n);
     }
     env_cut = tds_clamp01(base_cut * 0.82f + 0.18f + sc->fenv * 0.24f);
     lut_i = (uint32_t)(env_cut * 127.0f + 0.5f);
@@ -298,80 +318,84 @@ void fl_tidal_ds_process_filters(tds_scene_state_t *sc,
     tds_cfg_flt(&sc->flt[0], p->flt1_type, fc1, reso1, drv, morph, sh->sample_rate);
     tds_cfg_flt(&sc->flt[1], p->flt2_type, fc2, reso2, 1.0f + p->drive * 1.2f, 1.0f - morph, sh->sample_rate);
 
-    for (i = 0u; i < frames; ++i) {
-        float xl = buf_l[i], xr = buf_r[i];
-        float a_l = 0.0f, a_r = 0.0f, b_l = 0.0f, b_r = 0.0f;
-        float yl = xl, yr = xr;
+    switch (p->flt_route) {
+    case TDS_RT_SER1:
+        tds_step_flt_block(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, buf_l, buf_r, a_l, a_r, n);
+        tds_ws_block(a_l, a_r, n, p->ws_type, p->drive, sc);
+        tds_step_flt_block(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, a_l, a_r, buf_l, buf_r, n);
+        break;
+    case TDS_RT_SER2:
+        tds_step_flt_block(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, buf_l, buf_r, a_l, a_r, n);
+        tds_step_flt_block(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, a_l, a_r, buf_l, buf_r, n);
+        tds_ws_block(buf_l, buf_r, n, p->ws_type, p->drive, sc);
+        break;
+    case TDS_RT_SER3:
+        tds_ws_block(buf_l, buf_r, n, p->ws_type, p->drive, sc);
+        tds_step_flt_block(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, buf_l, buf_r, a_l, a_r, n);
+        tds_step_flt_block(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, a_l, a_r, buf_l, buf_r, n);
+        break;
+    case TDS_RT_DUAL1:
+        tds_step_flt_block(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, buf_l, buf_r, a_l, a_r, n);
+        tds_step_flt_block(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, buf_l, buf_r, b_l, b_r, n);
+        for (i = 0u; i < n; ++i) {
+            buf_l[i] = 0.55f * a_l[i] + 0.45f * b_l[i];
+            buf_r[i] = 0.55f * a_r[i] + 0.45f * b_r[i];
+        }
+        tds_ws_block(buf_l, buf_r, n, p->ws_type, p->drive, sc);
+        break;
+    case TDS_RT_DUAL2:
+        tds_ws_block(buf_l, buf_r, n, p->ws_type, p->drive, sc);
+        tds_step_flt_block(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, buf_l, buf_r, a_l, a_r, n);
+        tds_step_flt_block(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, buf_l, buf_r, b_l, b_r, n);
+        for (i = 0u; i < n; ++i) {
+            buf_l[i] = 0.5f * (a_l[i] + b_l[i]);
+            buf_r[i] = 0.5f * (a_r[i] + b_r[i]);
+        }
+        break;
+    case TDS_RT_STEREO:
+        tds_step_flt_block(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, buf_l, buf_l, a_l, a_r, n);
+        tds_step_flt_block(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, buf_r, buf_r, b_l, b_r, n);
+        for (i = 0u; i < n; ++i) { buf_l[i] = a_l[i]; buf_r[i] = b_r[i]; }
+        tds_ws_block(buf_l, buf_r, n, p->ws_type, p->drive, sc);
+        break;
+    case TDS_RT_RING:
+        tds_step_flt_block(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, buf_l, buf_r, a_l, a_r, n);
+        tds_step_flt_block(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, buf_l, buf_r, b_l, b_r, n);
+        for (i = 0u; i < n; ++i) {
+            buf_l[i] = 0.55f * a_l[i] + 0.45f * flm_tanhf(a_l[i] * b_l[i] * 2.2f);
+            buf_r[i] = 0.55f * a_r[i] + 0.45f * flm_tanhf(a_r[i] * b_r[i] * 2.2f);
+        }
+        tds_ws_block(buf_l, buf_r, n, p->ws_type, p->drive * 0.7f, sc);
+        break;
+    case TDS_RT_WIDE:
+    default:
+        for (i = 0u; i < n; ++i) {
+            float mid = 0.5f * (buf_l[i] + buf_r[i]);
+            float sid = 0.5f * (buf_l[i] - buf_r[i]);
+            a_l[i] = mid;
+            a_r[i] = sid;
+        }
+        tds_step_flt_block(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, a_l, a_r, b_l, b_r, n);
+        for (i = 0u; i < n; ++i) { b_r[i] *= 1.15f; }
+        tds_step_flt_block(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, b_l, b_r, a_l, a_r, n);
+        for (i = 0u; i < n; ++i) {
+            buf_l[i] = a_l[i] + a_r[i];
+            buf_r[i] = a_l[i] - a_r[i];
+        }
+        tds_ws_block(buf_l, buf_r, n, p->ws_type, p->drive, sc);
+        break;
+    }
 
-        switch (p->flt_route) {
-        case TDS_RT_SER1:
-            tds_step_flt(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, xl, xr, &a_l, &a_r);
-            a_l = tds_eval_ws_sample(a_l, p->ws_type, p->drive, &sc->ws_l, &sc->ws_d_x1_l, &sc->ws_d_x2_l);
-            a_r = tds_eval_ws_sample(a_r, p->ws_type, p->drive, &sc->ws_r, &sc->ws_d_x1_r, &sc->ws_d_x2_r);
-            tds_step_flt(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, a_l, a_r, &yl, &yr);
-            break;
-        case TDS_RT_SER2:
-            tds_step_flt(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, xl, xr, &a_l, &a_r);
-            tds_step_flt(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, a_l, a_r, &b_l, &b_r);
-            yl = tds_eval_ws_sample(b_l, p->ws_type, p->drive, &sc->ws_l, &sc->ws_d_x1_l, &sc->ws_d_x2_l);
-            yr = tds_eval_ws_sample(b_r, p->ws_type, p->drive, &sc->ws_r, &sc->ws_d_x1_r, &sc->ws_d_x2_r);
-            break;
-        case TDS_RT_SER3:
-            xl = tds_eval_ws_sample(xl, p->ws_type, p->drive, &sc->ws_l, &sc->ws_d_x1_l, &sc->ws_d_x2_l);
-            xr = tds_eval_ws_sample(xr, p->ws_type, p->drive, &sc->ws_r, &sc->ws_d_x1_r, &sc->ws_d_x2_r);
-            tds_step_flt(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, xl, xr, &a_l, &a_r);
-            tds_step_flt(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, a_l, a_r, &yl, &yr);
-            break;
-        case TDS_RT_DUAL1:
-            tds_step_flt(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, xl, xr, &a_l, &a_r);
-            tds_step_flt(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, xl, xr, &b_l, &b_r);
-            yl = tds_eval_ws_sample(0.55f * a_l + 0.45f * b_l, p->ws_type, p->drive, &sc->ws_l, &sc->ws_d_x1_l, &sc->ws_d_x2_l);
-            yr = tds_eval_ws_sample(0.55f * a_r + 0.45f * b_r, p->ws_type, p->drive, &sc->ws_r, &sc->ws_d_x1_r, &sc->ws_d_x2_r);
-            break;
-        case TDS_RT_DUAL2:
-            xl = tds_eval_ws_sample(xl, p->ws_type, p->drive, &sc->ws_l, &sc->ws_d_x1_l, &sc->ws_d_x2_l);
-            xr = tds_eval_ws_sample(xr, p->ws_type, p->drive, &sc->ws_r, &sc->ws_d_x1_r, &sc->ws_d_x2_r);
-            tds_step_flt(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, xl, xr, &a_l, &a_r);
-            tds_step_flt(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, xl, xr, &b_l, &b_r);
-            yl = 0.5f * (a_l + b_l);
-            yr = 0.5f * (a_r + b_r);
-            break;
-        case TDS_RT_STEREO:
-            tds_step_flt(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, xl, xl, &a_l, &a_r);
-            tds_step_flt(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, xr, xr, &b_l, &b_r);
-            yl = tds_eval_ws_sample(a_l, p->ws_type, p->drive, &sc->ws_l, &sc->ws_d_x1_l, &sc->ws_d_x2_l);
-            yr = tds_eval_ws_sample(b_r, p->ws_type, p->drive, &sc->ws_r, &sc->ws_d_x1_r, &sc->ws_d_x2_r);
-            break;
-        case TDS_RT_RING:
-            tds_step_flt(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, xl, xr, &a_l, &a_r);
-            tds_step_flt(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, xl, xr, &b_l, &b_r);
-            yl = 0.55f * a_l + 0.45f * tanhf(a_l * b_l * 2.2f);
-            yr = 0.55f * a_r + 0.45f * tanhf(a_r * b_r * 2.2f);
-            yl = tds_eval_ws_sample(yl, p->ws_type, p->drive * 0.7f, &sc->ws_l, &sc->ws_d_x1_l, &sc->ws_d_x2_l);
-            yr = tds_eval_ws_sample(yr, p->ws_type, p->drive * 0.7f, &sc->ws_r, &sc->ws_d_x1_r, &sc->ws_d_x2_r);
-            break;
-        case TDS_RT_WIDE:
-        default: {
-            float mid = 0.5f * (xl + xr);
-            float sid = 0.5f * (xl - xr);
-            tds_step_flt(&sc->flt[0], p->flt1_type, fc1, reso1, sh->sample_rate, mid, sid, &a_l, &a_r);
-            tds_step_flt(&sc->flt[1], p->flt2_type, fc2, reso2, sh->sample_rate, a_l, a_r * 1.15f, &b_l, &b_r);
-            yl = tds_eval_ws_sample(b_l + b_r, p->ws_type, p->drive, &sc->ws_l, &sc->ws_d_x1_l, &sc->ws_d_x2_l);
-            yr = tds_eval_ws_sample(b_l - b_r, p->ws_type, p->drive, &sc->ws_r, &sc->ws_d_x1_r, &sc->ws_d_x2_r);
-            break;
-        }
-        }
-
-        /* Per-scene FS-invariant DC blocker (fc = 20 Hz). */
-        {
-            float dyl = yl - sc->dc_x_l + sh->dc_r * sc->dc_y_l;
-            float dyr = yr - sc->dc_x_r + sh->dc_r * sc->dc_y_r;
-            sc->dc_x_l = yl;
-            sc->dc_y_l = fabsf(dyl) < 1e-20f ? 0.0f : dyl;
-            sc->dc_x_r = yr;
-            sc->dc_y_r = fabsf(dyr) < 1e-20f ? 0.0f : dyr;
-            buf_l[i] = isfinite(sc->dc_y_l) ? tds_clampf(sc->dc_y_l, -1.5f, 1.5f) : 0.0f;
-            buf_r[i] = isfinite(sc->dc_y_r) ? tds_clampf(sc->dc_y_r, -1.5f, 1.5f) : 0.0f;
-        }
+    /* Per-scene FS-invariant DC blocker (fc = 20 Hz). */
+    for (i = 0u; i < n; ++i) {
+        float yl = buf_l[i], yr = buf_r[i];
+        float dyl = yl - sc->dc_x_l + sh->dc_r * sc->dc_y_l;
+        float dyr = yr - sc->dc_x_r + sh->dc_r * sc->dc_y_r;
+        sc->dc_x_l = yl;
+        sc->dc_y_l = fabsf(dyl) < 1e-20f ? 0.0f : dyl;
+        sc->dc_x_r = yr;
+        sc->dc_y_r = fabsf(dyr) < 1e-20f ? 0.0f : dyr;
+        buf_l[i] = isfinite(sc->dc_y_l) ? tds_clampf(sc->dc_y_l, -1.5f, 1.5f) : 0.0f;
+        buf_r[i] = isfinite(sc->dc_y_r) ? tds_clampf(sc->dc_y_r, -1.5f, 1.5f) : 0.0f;
     }
 }

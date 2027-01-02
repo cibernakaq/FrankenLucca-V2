@@ -1,6 +1,6 @@
 {
   "engineCount": 78,
-  "paramCount": 71,
+  "paramCount": 72,
   "presetCount": 2501,
   "categories": [
     "Bass",
@@ -3906,6 +3906,16 @@
       "tag": "0x00B3",
       "name": "FM Alg Morph",
       "unit": "norm",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0
+    },
+    {
+      "id": 71,
+      "enum": "FL_PARAM_FX_ROUTING",
+      "tag": "0x00B4",
+      "name": "FX Routing",
+      "unit": "enum",
       "min": 0.0,
       "max": 1.0,
       "default": 0.0

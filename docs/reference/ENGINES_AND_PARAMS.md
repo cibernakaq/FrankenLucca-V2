@@ -3,7 +3,7 @@
 > Auto-generated from C sources by `tools/gen_docs_catalog.py`. Do not edit manually.
 
 - **Registered Engines:** `78`
-- **Typed Core Parameters (`fl_param_id_t`):** `71`
+- **Typed Core Parameters (`fl_param_id_t`):** `72`
 - **Factory Presets (`.rodata`):** `2501`
 
 ## Synthesis Engines
@@ -164,6 +164,7 @@
 | 68 | `FL_PARAM_VOICE_BINAURAL` | `0x00B1` | Voice Binaural | `0..1` | `0` | norm |
 | 69 | `FL_PARAM_ARP_ENTROPY` | `0x00B2` | Arp Entropy | `0..1` | `0` | norm |
 | 70 | `FL_PARAM_FM_ALG_MORPH` | `0x00B3` | FM Alg Morph | `0..1` | `0` | norm |
+| 71 | `FL_PARAM_FX_ROUTING` | `0x00B4` | FX Routing | `0..1` | `0` | enum |
 
 ## Preset Distribution by Category
 

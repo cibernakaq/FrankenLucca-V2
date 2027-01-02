@@ -14,11 +14,13 @@ static void render_fx_rack(fl_ui_t *ui, const fl_core_t *core,
     static const fl_param_id_t k_fxb[3] = { FL_PARAM_FX_TYPE, FL_PARAM_FX2_TYPE, FL_PARAM_FX3_TYPE };
     static const char *const k_fxm[3] = { "AUTH", "FULL", "DRY" };
     int pfx = (int)fl_core_get_param(core, FL_PARAM_PRESET_FX_MODE);
+    int fx_par = (fl_core_get_param(core, FL_PARAM_FX_ROUTING) >= 0.5f) ? 1 : 0;
     fl_param_id_t active_base = k_fxb[ui->fx_slot_sel % 3u];
     int cur_fx = (int)fl_core_get_param(core, active_base);
     uint32_t i, start = (uint32_t)ui->fx_browser_page * 16u;
     char buf[48];
-    fl_ui_draw_card(c, l, "INSERT FX RACK (INS 1 -> 2 -> 3)", "SELECT SLOT & TAP FX");
+    fl_ui_draw_card(c, l, fx_par ? "INSERT FX RACK (PARALLEL INS 1 || 2 || 3)" : "INSERT FX RACK (SERIES INS 1 -> 2 -> 3)",
+                    "SELECT SLOT & TAP FX");
 
     for (i = 0u; i < 3u; ++i) {
         int ft = (int)fl_core_get_param(core, k_fxb[i]);
@@ -57,6 +59,10 @@ static void render_fx_rack(fl_ui_t *ui, const fl_core_t *core,
         (void)snprintf(buf, sizeof(buf), "FX PG %u/4", i + 1u);
         fl_ui_emit_text(l, px + 54.0f, 483.0f, 9.5f, FL_UI_ALIGN_CENTER, act ? c->bg : c->text, buf);
         fl_ui_add_hit(ui, px, 474.0f, 108.0f, 30.0f, FL_HIT_FX_PG, (uint16_t)i, 0u);
+    }
+    if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+        fl_ui_emit_text(l, 924.0f, 483.0f, 9.5f, FL_UI_ALIGN_RIGHT, fx_par ? c->warn : c->accent2,
+                        fx_par ? "TOPOLOGY: PARALLEL (1/sqrt N)" : "TOPOLOGY: SERIES (1->2->3)");
     }
 }
 

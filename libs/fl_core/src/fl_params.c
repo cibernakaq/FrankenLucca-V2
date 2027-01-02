@@ -75,7 +75,8 @@ static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
     { FL_PARAM_DUAL_ROUTE,       0x00B0u, "Dual Route",      "enum",  0.0f,    3.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_VOICE_BINAURAL,   0x00B1u, "Voice Binaural",  "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_ARP_ENTROPY,      0x00B2u, "Arp Entropy",     "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
-    { FL_PARAM_FM_ALG_MORPH,     0x00B3u, "FM Alg Morph",    "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED }
+    { FL_PARAM_FM_ALG_MORPH,     0x00B3u, "FM Alg Morph",    "norm",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_FX_ROUTING,       0x00B4u, "FX Routing",      "enum",  0.0f,    1.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  }
 };
 
 uint32_t fl_param_count(void)

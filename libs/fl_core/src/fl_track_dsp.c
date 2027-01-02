@@ -197,24 +197,66 @@ void fl_track_dsp_process(fl_track_dsp_t *dsp,
     dsp->zdf1_was_enabled = f1_en;
     dsp->zdf2_was_enabled = f2_en;
 
-    /* Per-track 3-slot insert FX (bypassed entirely when preset_fx_mode == 2 DRY). */
+    /* Per-track 3-slot insert FX (bypassed entirely when preset_fx_mode == 2 DRY).
+     * FL_PARAM_FX_ROUTING: 0 = SERIES (INS1 -> INS2 -> INS3), 1 = PARALLEL (sum / sqrt(N)). */
     if (preset_fx_mode != 2u) {
         static const fl_param_id_t k_fx_base[FL_TRACK_INSERT_SLOTS] = {
             FL_PARAM_FX_TYPE, FL_PARAM_FX2_TYPE, FL_PARAM_FX3_TYPE
         };
-        for (i = 0u; i < FL_TRACK_INSERT_SLOTS; ++i) {
-            fl_param_id_t base = k_fx_base[i];
-            fl_fx_type_t ftype = (fl_fx_type_t)(int)floorf(params[base] + 0.5f);
-            float mix, p0, p1, p2;
-            if (ftype == FL_FX_BYPASS || (int)ftype < 0 || ftype >= FL_FX_TYPE_COUNT) {
-                continue;
+        int fx_parallel = (params[FL_PARAM_FX_ROUTING] >= 0.5f) ? 1 : 0;
+        if (fx_parallel) {
+            float dry_l[64], dry_r[64], acc_l[64], acc_r[64], tmp_l[64], tmp_r[64];
+            uint32_t pos = 0u;
+            while (pos < frames) {
+                uint32_t nf = frames - pos;
+                uint32_t n_act = 0u;
+                if (nf > 64u) { nf = 64u; }
+                memcpy(dry_l, io_l + pos, nf * sizeof(float));
+                memcpy(dry_r, io_r + pos, nf * sizeof(float));
+                memset(acc_l, 0, nf * sizeof(float));
+                memset(acc_r, 0, nf * sizeof(float));
+                for (i = 0u; i < FL_TRACK_INSERT_SLOTS; ++i) {
+                    fl_param_id_t base = k_fx_base[i];
+                    fl_fx_type_t ftype = (fl_fx_type_t)(int)floorf(params[base] + 0.5f);
+                    float mix, p0, p1, p2;
+                    if (ftype == FL_FX_BYPASS || (int)ftype < 0 || ftype >= FL_FX_TYPE_COUNT) {
+                        continue;
+                    }
+                    mix = fl_td_clamp(params[(uint32_t)base + 1u] + mod_fx_mix * 0.5f, 0.0f, 1.0f);
+                    p0 = params[(uint32_t)base + 2u];
+                    p1 = params[(uint32_t)base + 3u];
+                    p2 = params[(uint32_t)base + 4u];
+                    memcpy(tmp_l, dry_l, nf * sizeof(float));
+                    memcpy(tmp_r, dry_r, nf * sizeof(float));
+                    fl_fx_insert_process_stereo(&dsp->ins[i], ftype, mix, p0, p1, p2,
+                                                tmp_l, tmp_r, nf);
+                    for (s = 0u; s < nf; ++s) { acc_l[s] += tmp_l[s]; acc_r[s] += tmp_r[s]; }
+                    n_act++;
+                }
+                if (n_act > 0u) {
+                    float norm = 1.0f / sqrtf((float)n_act);
+                    for (s = 0u; s < nf; ++s) {
+                        io_l[pos + s] = acc_l[s] * norm;
+                        io_r[pos + s] = acc_r[s] * norm;
+                    }
+                }
+                pos += nf;
             }
-            mix = fl_td_clamp(params[(uint32_t)base + 1u] + mod_fx_mix * 0.5f, 0.0f, 1.0f);
-            p0 = params[(uint32_t)base + 2u];
-            p1 = params[(uint32_t)base + 3u];
-            p2 = params[(uint32_t)base + 4u];
-            fl_fx_insert_process_stereo(&dsp->ins[i], ftype, mix, p0, p1, p2,
-                                        io_l, io_r, frames);
+        } else {
+            for (i = 0u; i < FL_TRACK_INSERT_SLOTS; ++i) {
+                fl_param_id_t base = k_fx_base[i];
+                fl_fx_type_t ftype = (fl_fx_type_t)(int)floorf(params[base] + 0.5f);
+                float mix, p0, p1, p2;
+                if (ftype == FL_FX_BYPASS || (int)ftype < 0 || ftype >= FL_FX_TYPE_COUNT) {
+                    continue;
+                }
+                mix = fl_td_clamp(params[(uint32_t)base + 1u] + mod_fx_mix * 0.5f, 0.0f, 1.0f);
+                p0 = params[(uint32_t)base + 2u];
+                p1 = params[(uint32_t)base + 3u];
+                p2 = params[(uint32_t)base + 4u];
+                fl_fx_insert_process_stereo(&dsp->ins[i], ftype, mix, p0, p1, p2,
+                                            io_l, io_r, frames);
+            }
         }
     }
 }

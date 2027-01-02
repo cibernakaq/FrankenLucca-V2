@@ -16,6 +16,10 @@ typedef struct fl_bead_grain {
     float ph;
     float env_ph;
     float ratio;
+    float pitch_slope; /* per-grain pitch trajectory (semitones over grain life) */
+    float env_skew;    /* 0.15 = percussive, 0.5 = Hann, 0.85 = reverse swell */
+    float lp_g;        /* per-grain 1-pole TPT brightness coeff */
+    float lp_z;        /* per-grain 1-pole filter state */
     float pan;
 } fl_bead_grain_t;
 
@@ -60,6 +64,10 @@ static void bd_note_on(void *state, const void *shared, const fl_engine_render_c
     for (k = 0u; k < FL_BEADS_GRAINS; ++k) {
         v->g[k].env_ph = (float)k / (float)FL_BEADS_GRAINS;
         v->g[k].ratio = 1.0f;
+        v->g[k].pitch_slope = 0.0f;
+        v->g[k].env_skew = 0.5f;
+        v->g[k].lp_g = 0.45f;
+        v->g[k].lp_z = 0.0f;
         v->g[k].pan = ((k & 1u) ? 0.7f : 0.3f);
     }
 }
@@ -86,13 +94,21 @@ static void bd_render(void *state, const void *shared, const fl_engine_render_ct
         float sum_l = 0.0f, sum_r = 0.0f;
         for (k = 0u; k < FL_BEADS_GRAINS; ++k) {
             fl_bead_grain_t *gr = &v->g[k];
-            float win = 0.5f * (1.0f - cosf(gr->env_ph * FL_BEADS_TAU));
+            float sk = (gr->env_skew < 0.12f) ? 0.12f : ((gr->env_skew > 0.88f) ? 0.88f : gr->env_skew);
+            float wp = (gr->env_ph < sk) ? (gr->env_ph / sk) : ((1.0f - gr->env_ph) / (1.0f - sk));
+            float win = 0.5f * (1.0f - cosf(wp * 3.14159265358979f));
             float raw = sinf(gr->ph * FL_BEADS_TAU + (0.4f + texture * 2.4f) * sinf(gr->ph * FL_BEADS_TAU * (1.0f + color * 2.0f)));
-            float sig = (raw + feedback * ((k & 1u) ? v->fb_r : v->fb_l)) * win;
+            float sig_in = raw + feedback * ((k & 1u) ? v->fb_r : v->fb_l);
+            float sig;
             float pan_l = 1.0f - width * gr->pan;
             float pan_r = 1.0f - width * (1.0f - gr->pan);
-            float dt = (f0 * gr->ratio) / fs;
+            float g_ratio = gr->ratio * powf(2.0f, (gr->pitch_slope * gr->env_ph) / 12.0f);
+            float dt = (f0 * g_ratio) / fs;
             if (dt > 0.42f) { dt = 0.42f; }
+
+            /* Independent per-grain 1-pole lowpass */
+            gr->lp_z += gr->lp_g * (sig_in - gr->lp_z);
+            sig = gr->lp_z * win;
 
             sum_l += sig * pan_l;
             sum_r += sig * pan_r;
@@ -104,6 +120,9 @@ static void bd_render(void *state, const void *shared, const fl_engine_render_ct
                 if (seed_lock < 0.8f) {
                     float off = (bd_rand_uni(&v->rng) - 0.5f) * 24.0f * pitch_rnd;
                     gr->ratio = powf(2.0f, off / 12.0f);
+                    gr->pitch_slope = (bd_rand_uni(&v->rng) - 0.5f) * 6.0f * pitch_rnd;
+                    gr->env_skew = 0.18f + 0.64f * bd_rand_uni(&v->rng);
+                    gr->lp_g = bd_c01(0.18f + 0.72f * (color + (bd_rand_uni(&v->rng) - 0.5f) * 0.4f), 0.5f);
                     gr->pan = bd_rand_uni(&v->rng);
                 }
             }

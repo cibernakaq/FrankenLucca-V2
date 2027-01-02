@@ -308,16 +308,32 @@ void fl_ui_render_flt(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     }
     fl_ui_emit_line(l, 12.0f, 364.0f, 620.0f, 364.0f, 1.0f, c->grid);
     {
-        float sl[256], sr[256], bands[24];
-        uint32_t ns = fl_core_read_scope(core, sl, sr, 256u);
+        float sl[1024], sr[1024], bands[24];
         float bw = 592.0f / 24.0f;
         uint32_t b;
-        fl_ui_fft256_log_bands(sl, sr, ns, bands, 24u);
-        for (b = 0u; b < 24u; ++b) {
-            float bh = bands[b] * 260.0f;
-            if (bh > 1.0f) {
-                fl_ui_emit_rect(l, 20.0f + (float)b * bw + 1.0f, 542.0f - bh,
-                                bw - 2.0f, bh, 2.0f, c->grid);
+        if (ui->vis_style == FL_UI_VIS_STYLE_MODERN) {
+            uint32_t ns = fl_core_read_scope(core, sl, sr, 1024u);
+            fl_ui_fft1024_log_bands(sl, sr, ns, bands, 24u);
+            for (b = 0u; b < 24u; ++b) {
+                float bh = bands[b] * 280.0f;
+                if (bh > 1.0f) {
+                    uint32_t sc_col = (b < 8u) ? (c->accent2 & 0xFFFFFF55u) : (c->accent & 0xFFFFFF44u);
+                    fl_ui_emit_rect(l, 20.0f + (float)b * bw + 1.0f, 542.0f - bh,
+                                    bw - 2.0f, bh, 2.0f, sc_col);
+                    fl_ui_emit_line(l, 20.0f + (float)b * bw + 1.0f, 542.0f - bh,
+                                    20.0f + (float)(b + 1u) * bw - 1.0f, 542.0f - bh, 1.5f, c->accent2);
+                }
+            }
+            fl_ui_emit_text(l, 22.0f, 188.0f, 8.2f, FL_UI_ALIGN_LEFT, c->text_dim, "FFT 1024 LIVE · 32 Hz - 16 kHz");
+        } else {
+            uint32_t ns = fl_core_read_scope(core, sl, sr, 256u);
+            fl_ui_fft256_log_bands(sl, sr, ns, bands, 24u);
+            for (b = 0u; b < 24u; ++b) {
+                float bh = bands[b] * 260.0f;
+                if (bh > 1.0f) {
+                    fl_ui_emit_rect(l, 20.0f + (float)b * bw + 1.0f, 542.0f - bh,
+                                    bw - 2.0f, bh, 2.0f, c->grid);
+                }
             }
         }
     }
