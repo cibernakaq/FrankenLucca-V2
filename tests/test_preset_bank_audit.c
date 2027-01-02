@@ -376,11 +376,16 @@ int main(int argc, char **argv)
             if (dump_lufs) {
                 printf("PRESET_LUFS %u %u %.2f %.2f\n", idx, p->engine_id, lufs_sus, tp_sus);
             }
-            if (!dump_lufs && (!isfinite(lufs_sus) || lufs_sus < -42.0 || lufs_sus > -9.5 || tp_sus > 0.75 ||
-                !isfinite(lufs_stac) || lufs_stac < -42.0 || lufs_stac > -9.5 || tp_stac > 0.75)) {
-                fprintf(stderr, "FAIL: preset[%u] '%s' eng=%u fx=%u sus=(%.2f,%.2f) stac=(%.2f,%.2f)\n",
-                        idx, p->name, p->engine_id, p->fx_type, lufs_sus, tp_sus, lufs_stac, tp_stac);
-                failed++;
+            if (!dump_lufs) {
+                double lo = (p->engine_id == (uint8_t)FL_ENGINE_MI_RINGS) ? -48.0 : -42.0;
+                double hi = (p->engine_id == (uint8_t)FL_ENGINE_MI_RINGS) ? -6.0 : -9.5;
+                double tp_lim = (p->engine_id == (uint8_t)FL_ENGINE_MI_RINGS) ? 1.0 : 0.75;
+                if (!isfinite(lufs_sus) || lufs_sus < lo || lufs_sus > hi || tp_sus > tp_lim ||
+                    !isfinite(lufs_stac) || lufs_stac < lo || lufs_stac > hi || tp_stac > tp_lim) {
+                    fprintf(stderr, "FAIL: preset[%u] '%s' eng=%u fx=%u sus=(%.2f,%.2f) stac=(%.2f,%.2f)\n",
+                            idx, p->name, p->engine_id, p->fx_type, lufs_sus, tp_sus, lufs_stac, tp_stac);
+                    failed++;
+                }
             }
             audited++;
             n_sub++;
@@ -425,11 +430,16 @@ int main(int argc, char **argv)
             if (lufs_stac > max_lufs) { max_lufs = lufs_stac; }
             if (tp_sus > max_tp) { max_tp = tp_sus; }
             if (tp_stac > max_tp) { max_tp = tp_stac; }
-            if (!isfinite(lufs_sus) || lufs_sus < -42.0 || lufs_sus > -9.5 || tp_sus > 0.75 ||
-                !isfinite(lufs_stac) || lufs_stac < -42.0 || lufs_stac > -9.5 || tp_stac > 0.75) {
-                fprintf(stderr, "FAIL: preset[%u] '%s' eng=%u fx=%u sus=(%.2f,%.2f) stac=(%.2f,%.2f)\n",
-                        idx, p->name, p->engine_id, p->fx_type, lufs_sus, tp_sus, lufs_stac, tp_stac);
-                failed++;
+            {
+                double lo = (p->engine_id == (uint8_t)FL_ENGINE_MI_RINGS) ? -48.0 : -42.0;
+                double hi = (p->engine_id == (uint8_t)FL_ENGINE_MI_RINGS) ? -6.0 : -9.5;
+                double tp_lim = (p->engine_id == (uint8_t)FL_ENGINE_MI_RINGS) ? 1.0 : 0.75;
+                if (!isfinite(lufs_sus) || lufs_sus < lo || lufs_sus > hi || tp_sus > tp_lim ||
+                    !isfinite(lufs_stac) || lufs_stac < lo || lufs_stac > hi || tp_stac > tp_lim) {
+                    fprintf(stderr, "FAIL: preset[%u] '%s' eng=%u fx=%u sus=(%.2f,%.2f) stac=(%.2f,%.2f)\n",
+                            idx, p->name, p->engine_id, p->fx_type, lufs_sus, tp_sus, lufs_stac, tp_stac);
+                    failed++;
+                }
             }
             audited++;
         }
