@@ -123,9 +123,7 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
     uintptr_t addr, aligned;
     uint32_t i, t, n;
 
-    if (mgr == NULL) {
-        return 0;
-    }
+    if (mgr == NULL) { return 0; }
 
     memset(mgr, 0, sizeof(*mgr));
     mgr->sample_rate = (isfinite(sample_rate) && sample_rate > 0.0) ? sample_rate : 48000.0;
@@ -135,28 +133,20 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
         src_list = default_list;
         src_count = 1u;
     }
-    if (src_count > FL_MAX_ENGINES) {
-        src_count = FL_MAX_ENGINES;
-    }
+    if (src_count > FL_MAX_ENGINES) { src_count = FL_MAX_ENGINES; }
 
     for (i = 0u; i < src_count; ++i) {
         const fl_engine_vtable_t *vt = src_list[i];
-        if (vt == NULL || vt->abi_version != FL_ENGINE_ABI_VERSION) {
-            continue;
-        }
+        if (vt == NULL || vt->abi_version != FL_ENGINE_ABI_VERSION) { continue; }
         mgr->engines[mgr->engine_count] = vt;
-        if (vt->voice_state_size > max_voice_sz) {
-            max_voice_sz = vt->voice_state_size;
-        }
+        if (vt->voice_state_size > max_voice_sz) { max_voice_sz = vt->voice_state_size; }
         if (vt->shared_state_size > 0u) {
             void *sh = calloc(1u, vt->shared_state_size);
             if (sh == NULL) {
                 fl_voice_mgr_destroy(mgr);
                 return 0;
             }
-            if (vt->shared_init != NULL) {
-                vt->shared_init(sh, mgr->sample_rate);
-            }
+            if (vt->shared_init != NULL) { vt->shared_init(sh, mgr->sample_rate); }
             mgr->engine_shared[mgr->engine_count] = sh;
         }
         mgr->engine_count++;
@@ -202,18 +192,15 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
         trk->lfo3_rate_hz = 1.2f;
         trk->lfo3_shape = (uint8_t)FL_LFO_TRI;
         FL_ATOMIC_STORE(&trk->preset_trim_bits, 0x3F800000u, FL_MO_RELAXED); /* 1.0f */
-        trk->motion[0].length = 16u;
-        trk->motion[0].div_beats = 0.25f;
-        trk->motion[0].smooth = 0.25f;
-        trk->motion[1].length = 16u;
-        trk->motion[1].div_beats = 0.5f;
-        trk->motion[1].smooth = 0.35f;
-        trk->motion[2].length = 16u;
-        trk->motion[2].div_beats = 0.25f;
-        trk->motion[2].smooth = 0.20f;
-        trk->motion[3].length = 16u;
-        trk->motion[3].div_beats = 1.0f;
-        trk->motion[3].smooth = 0.45f;
+        {
+            static const float k_mot_div[4] = { 0.25f, 0.5f, 0.25f, 1.0f };
+            static const float k_mot_sm[4] = { 0.25f, 0.35f, 0.20f, 0.45f };
+            for (i = 0u; i < 4u; ++i) {
+                trk->motion[i].length = 16u;
+                trk->motion[i].div_beats = k_mot_div[i];
+                trk->motion[i].smooth = k_mot_sm[i];
+            }
+        }
         fl_auto_lane_init(&trk->auto_lane);
         fl_smat_init(&trk->smat);
         fl_deep_parity_init(&trk->deep_parity);
