@@ -116,7 +116,9 @@ typedef enum fl_ui_hit_kind {
     FL_HIT_SCENE_CELL  = 89,
     FL_HIT_PARITY_ACT  = 90,
     FL_HIT_V28_ACT     = 91,
-    FL_HIT_SCENE_ROW   = 92
+    FL_HIT_SCENE_ROW   = 92,
+    FL_HIT_MIDI_ACT    = 93,
+    FL_HIT_DRAWEQ_BANK = 94
 } fl_ui_hit_kind_t;
 
 typedef struct fl_ui_hit {
@@ -166,6 +168,35 @@ struct fl_ui {
     float            v28_gen_chaos;
     float            v28_tide_rates[3];
     char             v28_dsl_err[64];
+    /* v3.0.0 per-instance MIDI / GM Bus / CC Learn / CTRL ALL / Parity UI state */
+    uint8_t          eq_enc_bank;        /* 0 = bands 1..8, 1 = bands 9..16 */
+    uint8_t          midi_view_mode;     /* 0 = SYS>MIDI cfg, 1 = MIDI LIB, 2 = MIDI MIX */
+    uint8_t          midi_clk_mode;      /* 0 = INT, 1 = EXT 0xF8, 2 = INT+OUT */
+    uint8_t          midi_ch_mode;       /* 0 = OMNI, 1..16 = CH1..CH16 */
+    uint8_t          midi_gm_route;      /* 0/1 route SMF player to GM Bus */
+    uint8_t          midi_profile;       /* 0..7 fl_midi_profile_id_t */
+    uint8_t          midi_lib_slot;      /* 0..7 SMF library slot */
+    uint8_t          midi_lib_playing;   /* 0/1 local preview transport */
+    uint8_t          midi_lib_loop;      /* 0/1 loop enable */
+    uint8_t          midi_ctrl_all_en;   /* 0/1 macro broadcast enable */
+    uint8_t          midi_cc_sel;        /* 0..7 selected CC Learn slot */
+    uint8_t          midi_cc_dirty;      /* 0/1 unsaved CC changes */
+    uint8_t          midi_gm_mute[16];   /* per-channel GM mute */
+    uint8_t          midi_gm_solo[16];   /* per-channel GM solo */
+    uint8_t          midi_gm_vol[16];    /* per-channel GM fader 0..127 */
+    int8_t           midi_gm_pan[16];    /* per-channel GM pan -64..+63 */
+    uint8_t          midi_cc_active[8];  /* CC Learn default slot active flags */
+    float            midi_lib_tempo_scale; /* 0.5..2.0 */
+    float            midi_lib_loop_a;    /* 0..1 */
+    float            midi_lib_loop_b;    /* 0..1 */
+    float            midi_ctrl_all_delta;/* -1..+1 broadcast offset */
+    uint8_t          flav_lock_mask[2];  /* 12-bit mask for C3..B3 FLAV_LOCK UI state */
+    uint8_t          scl_harmony_mode;   /* 0..5 harmony brain mode */
+    uint8_t          scl_vel_curve;      /* 0..3 key/velocity curve */
+    uint8_t          snap_q14_mask;      /* bits 0..3 Q14 quick snapshots */
+    uint8_t          snap_q14_sel;       /* 0..3 selected quick snapshot */
+    uint32_t         export_count;       /* SAVE>EXPORT counter */
+    char             export_status[48];  /* last snapshot/export status */
     uint8_t          gen_algo;
     uint8_t          gen_cat;
     uint8_t          prst_family;
@@ -347,10 +378,6 @@ int  fl_ui_render_ext_subpage(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t
 void fl_ui_draw_card(const fl_ui_colors_t *c, fl_ui_cmd_list_t *l,
                      const char *title, const char *badge);
 
-/* v2.3.0 [NAV] Signal-Flow Overview Map (fl_ui_nav_map.c) */
-void fl_ui_render_nav_map(fl_ui_t *ui, const fl_core_t *core,
-                          const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
-
 /* v2.3.0 Dynamic 8-encoder context mapping (fl_ui_encoders.c) */
 void fl_ui_get_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
                          char *out_lbl, size_t lbl_cap,
@@ -426,5 +453,17 @@ int  fl_ui_v28_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
                          float *out_norm01, float *out_mod_off);
 int  fl_ui_v28_knob_set(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
                         uint32_t idx, float norm01);
+
+/* v3.0.0 MIDI LIB, 16-ch MIDI MIX, SYS>MIDI, SYS>CC LRN, SYS>CTRL ALL (fl_ui_midi_pages.c) */
+int  fl_ui_midi_try_render(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
+                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_midi_render_lib(fl_ui_t *ui, const fl_core_t *core,
+                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_midi_render_mix(fl_ui_t *ui, const fl_core_t *core,
+                           const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+void fl_ui_midi_render_ctrl_all(fl_ui_t *ui, const fl_core_t *core,
+                                const fl_ui_colors_t *c, fl_ui_cmd_list_t *l);
+int  fl_ui_midi_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
+                    const fl_ui_hit_t *h, float x, float y);
 
 #endif /* FL_V2_UI_INTERNAL_H */

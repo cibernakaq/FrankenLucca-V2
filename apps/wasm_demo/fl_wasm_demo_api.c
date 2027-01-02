@@ -157,6 +157,63 @@ FL_DEMO_EXPORT void fl_demo_all_notes_off(fl_demo_ctx_t *ctx)
     if (ctx != NULL && ctx->core != NULL) { fl_core_all_notes_off(ctx->core); }
 }
 
+FL_DEMO_EXPORT void fl_demo_midi_cc(fl_demo_ctx_t *ctx, uint8_t ch, uint8_t cc, uint8_t val)
+{
+    float n;
+    if (ctx == NULL || ctx->core == NULL) { return; }
+    n = (float)(val & 0x7Fu) * (1.0f / 127.0f);
+    cc &= 0x7Fu;
+    if (cc == 120u || cc == 123u) {
+        fl_core_all_notes_off(ctx->core);
+    } else if (cc == 1u) {
+        fl_core_mod_wheel(ctx->core, ch & 0x0Fu, n);
+    } else if (cc == 7u) {
+        fl_core_set_param(ctx->core, FL_PARAM_MASTER_GAIN, n);
+    } else if (cc == 71u) {
+        fl_core_set_param(ctx->core, FL_PARAM_FILTER_RESO, n);
+    } else if (cc == 74u) {
+        fl_core_mpe_slide(ctx->core, ch & 0x0Fu, n);
+        fl_core_set_param(ctx->core, FL_PARAM_FILTER_CUTOFF, 20.0f * powf(1000.0f, n));
+    } else if (cc >= 56u && cc <= 63u) {
+        fl_core_set_param(ctx->core, (fl_param_id_t)(FL_PARAM_MACRO_1 + (cc - 56u)), n);
+    }
+    if (fl_core_gm_bus_is_enabled(ctx->core)) {
+        fl_core_gm_bus_cc(ctx->core, ch & 0x0Fu, cc, val & 0x7Fu);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_midi_pb(fl_demo_ctx_t *ctx, uint8_t ch, float semitones)
+{
+    if (ctx != NULL && ctx->core != NULL && isfinite(semitones)) {
+        fl_core_mpe_pitch_bend(ctx->core, ch & 0x0Fu, semitones);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_midi_pressure(fl_demo_ctx_t *ctx, uint8_t ch, float val01)
+{
+    if (ctx != NULL && ctx->core != NULL && isfinite(val01)) {
+        fl_core_mpe_pressure(ctx->core, ch & 0x0Fu, val01);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_midi_poly_at(fl_demo_ctx_t *ctx, uint8_t ch, uint8_t note, float val01)
+{
+    if (ctx != NULL && ctx->core != NULL && isfinite(val01)) {
+        fl_core_poly_pressure(ctx->core, ch & 0x0Fu, note & 0x7Fu, val01);
+    }
+}
+
+FL_DEMO_EXPORT void fl_demo_midi_clock_byte(fl_demo_ctx_t *ctx, uint8_t byte)
+{
+    if (ctx == NULL || ctx->seq == NULL || ctx->core == NULL) { return; }
+    if (byte == 0xFAu || byte == 0xFBu) {
+        fl_seq_set_playing(ctx->seq, 1, ctx->core);
+    } else if (byte == 0xFCu) {
+        fl_seq_set_playing(ctx->seq, 0, ctx->core);
+        fl_core_all_notes_off(ctx->core);
+    }
+}
+
 FL_DEMO_EXPORT void fl_demo_mutate(fl_demo_ctx_t *ctx, uint32_t seed)
 {
     fl_mutate_config_t mc;

@@ -28,28 +28,43 @@ void fl_live_cords_init(fl_live_cords_bank_t *bank, uint32_t seed)
 /* RK4 harmonic/Duffing gentle oscillator step (strictly bounded, FS-invariant). */
 void fl_live_cords_step(fl_live_cords_bank_t *bank, float dt_sec)
 {
-    uint32_t i;
-    float dt = (isfinite(dt_sec) && dt_sec > 0.0f && dt_sec < 0.05f) ? dt_sec : 0.001f;
+    uint32_t i, s, substeps;
+    float dt_total, dt;
     if (bank == NULL) { return; }
+    if (!isfinite(dt_sec) || dt_sec <= 0.0f) { return; }
+    dt_total = (dt_sec > 0.05f) ? 0.05f : dt_sec;
     for (i = 0u; i < FL_LIVE_CORDS_COUNT; ++i) {
         fl_live_cord_t *c = &bank->cords[i];
-        float w = FL_LC_TAU * c->rate;
-        float x = c->x, y = c->y;
-        float k1x = w * y, k1y = -w * x;
-        float k2x = w * (y + 0.5f * dt * k1y), k2y = -w * (x + 0.5f * dt * k1x);
-        float k3x = w * (y + 0.5f * dt * k2y), k3y = -w * (x + 0.5f * dt * k2x);
-        float k4x = w * (y + dt * k3y), k4y = -w * (x + dt * k3x);
-        x += (dt / 6.0f) * (k1x + 2.0f * k2x + 2.0f * k3x + k4x);
-        y += (dt / 6.0f) * (k1y + 2.0f * k2y + 2.0f * k3y + k4y);
-        {
-            float r2 = x * x + y * y;
-            if (!isfinite(r2) || r2 < 0.01f) { x = 1.0f; y = 0.0f; }
-            else {
+        float rate = (isfinite(c->rate) && c->rate >= 0.0f) ? ((c->rate > 20.0f) ? 20.0f : c->rate) : 0.0f;
+        float depth = isfinite(c->depth) ? c->depth : 0.0f;
+        float w = FL_LC_TAU * rate;
+        float x = isfinite(c->x) ? c->x : 1.0f;
+        float y = isfinite(c->y) ? c->y : 0.0f;
+        substeps = (w * dt_total > 0.5f) ? 4u : 1u;
+        dt = dt_total / (float)substeps;
+        for (s = 0u; s < substeps; ++s) {
+            float k1x = w * y, k1y = -w * x;
+            float k2x = w * (y + 0.5f * dt * k1y), k2y = -w * (x + 0.5f * dt * k1x);
+            float k3x = w * (y + 0.5f * dt * k2y), k3y = -w * (x + 0.5f * dt * k2x);
+            float k4x = w * (y + dt * k3y), k4y = -w * (x + dt * k3x);
+            float r2;
+            x += (dt / 6.0f) * (k1x + 2.0f * k2x + 2.0f * k3x + k4x);
+            y += (dt / 6.0f) * (k1y + 2.0f * k2y + 2.0f * k3y + k4y);
+            r2 = x * x + y * y;
+            if (!isfinite(r2) || r2 < 0.01f || r2 > 2.5f) {
+                x = 1.0f;
+                y = 0.0f;
+            } else {
                 float norm = 1.5f - 0.5f * r2; /* Newton-Raphson unit circle stabilizer */
-                x *= norm; y *= norm;
+                x *= norm;
+                y *= norm;
             }
         }
-        c->x = x; c->y = y;
-        bank->out[i] = x * c->depth;
+        c->x = x;
+        c->y = y;
+        {
+            float out = x * depth;
+            bank->out[i] = isfinite(out) ? out : 0.0f;
+        }
     }
 }

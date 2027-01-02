@@ -30,6 +30,10 @@ int  fl_vitalis_ext_build_waveline(fl_vitalis_ext_bank_t *bank, uint32_t slot,
                                    const float pts32[FL_VTL_WAVELINE_PTS]);
 int  fl_vitalis_ext_build_harmonics(fl_vitalis_ext_bank_t *bank, uint32_t slot,
                                     const float amps64[FL_VTL_HARMONICS]);
+/** Box-downsample a 2048-pt user wavetable into a DC-free 256-pt render table. [RT-safe] */
+void fl_vitalis_ext_downsample_256(const float src[FL_VTL_WT_SIZE], float dst[256]);
+/** Morph `dst[0..n)` toward `usr[0..n)` by `mix_01` (finite/clamped). [RT-safe] */
+void fl_vitalis_ext_morph_wt(float *dst, const float *usr, uint32_t n, float mix_01);
 
 #ifdef __cplusplus
 }

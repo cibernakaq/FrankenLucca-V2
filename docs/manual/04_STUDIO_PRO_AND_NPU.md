@@ -15,7 +15,7 @@ The top bar exposes **only** `≡ CONTROLS`, **`WS`**, and **`DECK`** alongside 
   - **Right Wing:** `< | ENG | >` selector (tap = 8-family picker, long-press = `EDIT › ENG DEEP`), `T1..T8` bank toggle, compact unlit-at-idle `LATCH/TAP`, `MUTATE/UNDO`, `HOME/NPU`, color-coded `▶/❚❚` + `■` + `FILL` + `●REC`, `PRST/● PANIC`, **`Q1..Q4`** quick-recall snapshots (tap = recall, long-press = capture) + `MAN`, `DECK`, `HIDE KB`, and 6 PlayBay switches.
   - **`SAVE > 72 PHR` Preview:** Selecting a phrase highlights its card without overwriting the sequencer. `PLAY/PAUSE` and `STOP` audition/restore non-destructively; **`LOAD -> SEQ`** commits.
   - **`HOME > PARTS` & `PARTS 2`:** 7 play modes (`MONO`, `LAYER`, `SPLIT`, `R-RBN`, `RND-R`, `XFADE`, `DUEL`), draggable `C1..C7` split slider, and per-track power (`MIN 1 ON`), MIDI Ch, Octave (`-2..+2`), and Key Range (`Lo..Hi`).
-- **`DECK` Mode (Deep Sound Design):** Rich interactive signal-flow cockpit (7 tabs) over thin JNI.
+- **`DECK` Mode (Deep Sound Design — `v3.0.0` `21% | 58% | 21%`):** Redesigned 3-column cockpit giving the `16:10` Core Display LCD a massive **`566.1 × 353.8 dp`** footprint (matching/exceeding `WS` size on `OPD2514`), with 8 compact rotary encoders directly beneath the LCD (`0 dp` dead void), dense signal-flow side tabs (`1·SEQ → 7·MIX`), compact bottom dual analyzer (`weight(0.15f)`), and full **16-ch GM Mixer**, **Basic Pitch LiteRT** polyphonic transcription, and **6 bundled CC0 `.mid` demos**.
 
 ## 2. Flagship Visual Suite (`MODERN PRO` / `CLASSIC`, `v2.10.0`)
 

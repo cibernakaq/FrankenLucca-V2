@@ -44,6 +44,41 @@ class FrankenLuccaV2Processor extends AudioWorkletProcessor {
             case "noteOn": m._fl_demo_note_on(this.ctx, msg.note | 0, msg.vel | 0); break;
             case "noteOff": m._fl_demo_note_off(this.ctx, msg.note | 0); break;
             case "allNotesOff": m._fl_demo_all_notes_off(this.ctx); break;
+            case "midiCC": {
+                const cc = msg.cc & 0x7F;
+                const val = msg.val & 0x7F;
+                if (typeof m._fl_demo_midi_cc === "function") {
+                    m._fl_demo_midi_cc(this.ctx, msg.ch & 0x0F, cc, val);
+                } else {
+                    const n = val / 127.0;
+                    if (cc === 120 || cc === 123) { m._fl_demo_all_notes_off(this.ctx); }
+                    else if (cc === 7) { m._fl_demo_set_param(this.ctx, 0, n); }
+                    else if (cc === 71) { m._fl_demo_set_param(this.ctx, 33, n); }
+                    else if (cc === 74) { m._fl_demo_set_param(this.ctx, 32, 20.0 * Math.pow(1000.0, n)); }
+                    else if (cc >= 56 && cc <= 63) { m._fl_demo_set_param(this.ctx, 17 + (cc - 56), n); }
+                }
+                break;
+            }
+            case "pitchBend":
+                if (typeof m._fl_demo_midi_pb === "function") {
+                    m._fl_demo_midi_pb(this.ctx, msg.ch & 0x0F, msg.semitones || 0);
+                }
+                break;
+            case "chPressure":
+                if (typeof m._fl_demo_midi_pressure === "function") {
+                    m._fl_demo_midi_pressure(this.ctx, msg.ch & 0x0F, msg.value || 0);
+                }
+                break;
+            case "polyAT":
+                if (typeof m._fl_demo_midi_poly_at === "function") {
+                    m._fl_demo_midi_poly_at(this.ctx, msg.ch & 0x0F, msg.note & 0x7F, msg.value || 0);
+                }
+                break;
+            case "midiClockByte":
+                if (typeof m._fl_demo_midi_clock_byte === "function") {
+                    m._fl_demo_midi_clock_byte(this.ctx, msg.byte & 0xFF);
+                }
+                break;
             case "mutate": m._fl_demo_mutate(this.ctx, msg.seed | 0); break;
             case "undo": m._fl_demo_undo(this.ctx); break;
             case "seqPlay": m._fl_demo_seq_set_playing(this.ctx, msg.playing ? 1 : 0); break;

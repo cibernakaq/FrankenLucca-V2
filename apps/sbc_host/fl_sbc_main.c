@@ -6,6 +6,8 @@
 #include "fl_v2/fl_core.h"
 #include "fl_v2/fl_engines.h"
 #include "fl_v2/fl_gen_lab.h"
+#include "fl_v2/fl_midi_clock.h"
+#include "fl_v2/fl_midi_profiles.h"
 #include "fl_v2/fl_presets.h"
 #include "fl_v2/fl_seq.h"
 #include "fl_v2/fl_ui_core.h"
@@ -21,6 +23,111 @@
 #endif
 
 #define SBC_BLOCK 256u
+
+#ifdef FL_V2_SBC_ALSA
+typedef struct fl_sbc_rawmidi {
+    snd_rawmidi_t          *in;
+    snd_rawmidi_t          *out;
+    fl_midi_profile_state_t prof;
+    fl_midi_clock_t         clk;
+    uint8_t                 running_status;
+    uint8_t                 data_buf[2];
+    uint8_t                 data_pos;
+    uint8_t                 rsv;
+} fl_sbc_rawmidi_t;
+
+static int fl_sbc_rawmidi_open(fl_sbc_rawmidi_t *rm, const char *dev, double sr)
+{
+    const char *port = (dev != NULL && dev[0] != '\0') ? dev : "default";
+    memset(rm, 0, sizeof(*rm));
+    fl_midi_profile_init(&rm->prof, fl_midi_profile_detect(port), 1);
+    fl_midi_clock_init(&rm->clk, sr, 120.0f);
+    if (snd_rawmidi_open(&rm->in, &rm->out, port, SND_RAWMIDI_NONBLOCK) < 0) {
+        rm->in = NULL;
+        rm->out = NULL;
+        return 0;
+    }
+    return 1;
+}
+
+static void fl_sbc_rawmidi_close(fl_sbc_rawmidi_t *rm)
+{
+    if (rm->in != NULL) { (void)snd_rawmidi_close(rm->in); rm->in = NULL; }
+    if (rm->out != NULL) { (void)snd_rawmidi_close(rm->out); rm->out = NULL; }
+}
+
+static void fl_sbc_rawmidi_dispatch(fl_sbc_rawmidi_t *rm, fl_core_t *core,
+                                    fl_seq_t *seq, uint8_t st, uint8_t d0, uint8_t d1)
+{
+    uint8_t kind = (uint8_t)(st & 0xF0u);
+    uint8_t ch = (uint8_t)(st & 0x0Fu);
+    if (kind == 0x90u && d1 > 0u) {
+        fl_core_note_on_ch(core, ch, d0, d1);
+    } else if (kind == 0x80u || (kind == 0x90u && d1 == 0u)) {
+        fl_core_note_off_ch(core, ch, d0, d1);
+    } else if (kind == 0xB0u) {
+        if (d0 == 120u || d0 == 123u) { fl_core_all_notes_off(core); }
+        else { (void)fl_midi_profile_apply_cc(&rm->prof, core, d0, d1); }
+    } else if (kind == 0xE0u) {
+        int32_t bend = (int32_t)(((uint32_t)d1 << 7u) | (uint32_t)d0) - 8192;
+        fl_core_mpe_pitch_bend(core, ch, ((float)bend / 8192.0f) * 2.0f);
+    } else if (kind == 0xD0u) {
+        fl_core_mpe_pressure(core, ch, (float)d0 / 127.0f);
+    } else if (kind == 0xA0u) {
+        fl_core_mpe_pressure(core, ch, (float)d1 / 127.0f);
+    }
+    (void)seq;
+}
+
+static void fl_sbc_rawmidi_poll(fl_sbc_rawmidi_t *rm, fl_core_t *core, fl_seq_t *seq)
+{
+    uint8_t buf[64];
+    ssize_t n, i;
+    if (rm->in == NULL) { return; }
+    while ((n = snd_rawmidi_read(rm->in, buf, sizeof(buf))) > 0) {
+        for (i = 0; i < n; ++i) {
+            uint8_t b = buf[i];
+            if (b >= 0xF8u) {
+                if (fl_midi_clock_rx_byte(&rm->clk, b) && seq != NULL) {
+                    if (b == FL_MIDI_RT_START || b == FL_MIDI_RT_CONTINUE) {
+                        fl_seq_set_playing(seq, 1, core);
+                    } else if (b == FL_MIDI_RT_STOP) {
+                        fl_seq_set_playing(seq, 0, core);
+                    } else if (b == FL_MIDI_RT_CLOCK && rm->clk.locked) {
+                        fl_seq_set_bpm(seq, fl_midi_clock_get_bpm(&rm->clk));
+                    }
+                }
+                continue;
+            }
+            if (b & 0x80u) {
+                rm->running_status = b;
+                rm->data_pos = 0u;
+                continue;
+            }
+            if (rm->running_status == 0u) { continue; }
+            {
+                uint8_t kind = (uint8_t)(rm->running_status & 0xF0u);
+                uint8_t need = (kind == 0xC0u || kind == 0xD0u) ? 1u : 2u;
+                rm->data_buf[rm->data_pos++] = b;
+                if (rm->data_pos >= need) {
+                    fl_sbc_rawmidi_dispatch(rm, core, seq, rm->running_status,
+                                            rm->data_buf[0], (need > 1u) ? rm->data_buf[1] : 0u);
+                    rm->data_pos = 0u;
+                }
+            }
+        }
+    }
+}
+
+static void fl_sbc_rawmidi_tx_clock(fl_sbc_rawmidi_t *rm, uint32_t frames)
+{
+    uint8_t out_rt[16];
+    uint32_t n;
+    if (rm->out == NULL) { return; }
+    n = fl_midi_clock_process(&rm->clk, frames, out_rt, (uint32_t)sizeof(out_rt));
+    if (n > 0u) { (void)snd_rawmidi_write(rm->out, out_rt, (size_t)n); }
+}
+#endif /* FL_V2_SBC_ALSA */
 
 static void w16_le(uint8_t *p, uint16_t v)
 {
@@ -175,7 +282,7 @@ static int run_ui_self_test(double sr)
     fl_ui_t *ui;
     fl_ui_cmd_list_t *list;
     uint8_t *rgba;
-    uint32_t p, pal;
+    uint32_t g, p, pal, total_pages = 0u;
     int ok = 1;
 
     fl_engines_attach_config(&cfg);
@@ -187,22 +294,40 @@ static int run_ui_self_test(double sr)
     if (core == NULL || seq == NULL || ui == NULL || list == NULL || rgba == NULL) {
         ok = 0;
     } else {
-        for (pal = 0u; pal < (uint32_t)FL_UI_PAL_COUNT; ++pal) {
-            fl_ui_set_palette(ui, (fl_ui_palette_t)pal);
-            for (p = 0u; p < (uint32_t)FL_UI_PAGE_COUNT; ++p) {
-                fl_ui_set_page(ui, (fl_ui_page_t)p);
+        /* Full 11x112 group/page API sweep across representative palettes */
+        for (g = 0u; g < (uint32_t)FL_UI_GRP_COUNT; ++g) {
+            uint32_t cnt = fl_ui_group_page_count((fl_ui_group_t)g);
+            total_pages += cnt;
+            fl_ui_press_group_key(ui, (fl_ui_group_t)g);
+            if (fl_ui_get_group(ui) != (fl_ui_group_t)g) { ok = 0; }
+            for (p = 0u; p < cnt; ++p) {
+                fl_ui_set_group_page(ui, (fl_ui_group_t)g, p);
                 fl_ui_build_frame(ui, core, seq, list);
                 if (list->cmd_count < 10u || list->cmd_count > FL_UI_MAX_CMDS) { ok = 0; }
             }
         }
+        /* Verify all 33 palettes render cleanly on HOME */
+        fl_ui_set_group_page(ui, FL_UI_GRP_HOME, 0u);
+        for (pal = 0u; pal < (uint32_t)FL_UI_PAL_COUNT; ++pal) {
+            fl_ui_set_palette(ui, (fl_ui_palette_t)pal);
+            fl_ui_build_frame(ui, core, seq, list);
+            if (list->cmd_count < 10u || list->cmd_count > FL_UI_MAX_CMDS) { ok = 0; }
+        }
+        /* Exercise repeated-press cycling & SYS>MIDI sub-views (CFG/LIB/MIX) */
+        fl_ui_set_group_page(ui, FL_UI_GRP_SYS, 1u);
+        fl_ui_build_frame(ui, core, seq, list);
+        if (list->cmd_count < 10u) { ok = 0; }
+        fl_ui_press_group_key(ui, FL_UI_GRP_SYS);
+        if (fl_ui_get_group_page(ui) != 2u) { ok = 0; }
+
         fl_ui_set_palette(ui, FL_UI_PAL_FREAK);
-        fl_ui_set_page(ui, FL_UI_PAGE_HOME);
+        fl_ui_set_group_page(ui, FL_UI_GRP_HOME, 0u);
         fl_ui_build_frame(ui, core, seq, list);
         fl_ui_rasterize_rgba8888(list, rgba, 480u, 300u);
         if (rgba[3] != 255u) { ok = 0; }
     }
-    printf("fl_sbc_host ui-self-test: pages=%u palettes=%u cmds=%u ok=%d\n",
-           (unsigned)FL_UI_PAGE_COUNT, (unsigned)FL_UI_PAL_COUNT,
+    printf("fl_sbc_host ui-self-test: groups=%u pages=%u palettes=%u cmds=%u ok=%d\n",
+           (unsigned)FL_UI_GRP_COUNT, total_pages, (unsigned)FL_UI_PAL_COUNT,
            list ? list->cmd_count : 0u, ok);
     free(rgba);
     free(list);
@@ -278,7 +403,10 @@ int main(int argc, char **argv)
     float bpm = 120.0f;
     const char *wav_path = NULL;
     const char *ppm_path = NULL;
+    const char *midi_dev = NULL;
     uint32_t ui_page = 0u;
+    uint32_t ui_group = 0u;
+    uint32_t ui_sub = 0u;
     uint32_t ui_pal = 0u;
     int run_drm = 0;
     int i;
@@ -295,6 +423,14 @@ int main(int argc, char **argv)
             run_drm = 1;
         } else if (strcmp(argv[i], "--ui-page") == 0 && i + 1 < argc) {
             ui_page = (uint32_t)strtoul(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--ui-group") == 0 && i + 1 < argc) {
+            ui_group = (uint32_t)strtoul(argv[++i], NULL, 10);
+            if (ui_group < (uint32_t)FL_UI_GRP_COUNT) { ui_page = ui_group; }
+        } else if (strcmp(argv[i], "--ui-sub") == 0 && i + 1 < argc) {
+            ui_sub = (uint32_t)strtoul(argv[++i], NULL, 10);
+            (void)ui_sub;
+        } else if (strcmp(argv[i], "--midi-dev") == 0 && i + 1 < argc) {
+            midi_dev = argv[++i];
         } else if (strcmp(argv[i], "--ui-palette") == 0 && i + 1 < argc) {
             ui_pal = (uint32_t)strtoul(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--list-engines") == 0) {
@@ -371,19 +507,34 @@ int main(int argc, char **argv)
         (void)fl_gen_generate_track(seq, 0u, &gcfg);
         fl_seq_set_bpm(seq, bpm);
         fl_seq_set_playing(seq, 1, core);
+#ifdef FL_V2_SBC_ALSA
+        fl_sbc_rawmidi_t rawmidi;
+        int midi_ok = (midi_dev != NULL) ? fl_sbc_rawmidi_open(&rawmidi, midi_dev, sr) : 0;
+#else
+        (void)midi_dev;
+#endif
 
         while (pos < frames_total) {
             uint32_t n = frames_total - pos;
             uint32_t k;
             if (n > SBC_BLOCK) { n = SBC_BLOCK; }
+#ifdef FL_V2_SBC_ALSA
+            if (midi_ok) { fl_sbc_rawmidi_poll(&rawmidi, core, seq); }
+#endif
             fl_seq_process_block(seq, core, n);
             fl_core_process(core, l, r, n);
+#ifdef FL_V2_SBC_ALSA
+            if (midi_ok) { fl_sbc_rawmidi_tx_clock(&rawmidi, n); }
+#endif
             for (k = 0u; k < n; ++k) {
                 inter[(pos + k) * 2u] = l[k];
                 inter[(pos + k) * 2u + 1u] = r[k];
             }
             pos += n;
         }
+#ifdef FL_V2_SBC_ALSA
+        if (midi_ok) { fl_sbc_rawmidi_close(&rawmidi); }
+#endif
         fl_seq_set_playing(seq, 0, core);
 
         if (wav_path != NULL) {

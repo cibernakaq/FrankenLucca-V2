@@ -100,3 +100,37 @@ int fl_vitalis_ext_build_harmonics(fl_vitalis_ext_bank_t *bank, uint32_t slot,
     bank->usr_valid[slot] = 1u;
     return 1;
 }
+
+void fl_vitalis_ext_downsample_256(const float src[FL_VTL_WT_SIZE], float dst[256])
+{
+    uint32_t i, k;
+    float mean = 0.0f;
+    if (src == NULL || dst == NULL) { return; }
+    for (i = 0u; i < 256u; ++i) {
+        float acc = 0.0f;
+        uint32_t base = i * (FL_VTL_WT_SIZE / 256u);
+        for (k = 0u; k < (FL_VTL_WT_SIZE / 256u); ++k) {
+            float s = src[base + k];
+            acc += isfinite(s) ? s : 0.0f;
+        }
+        dst[i] = acc * (1.0f / (float)(FL_VTL_WT_SIZE / 256u));
+        mean += dst[i];
+    }
+    mean *= (1.0f / 256.0f);
+    for (i = 0u; i < 256u; ++i) {
+        dst[i] -= mean;
+    }
+}
+
+void fl_vitalis_ext_morph_wt(float *dst, const float *usr, uint32_t n, float mix_01)
+{
+    uint32_t i;
+    float m;
+    if (dst == NULL || usr == NULL || n == 0u) { return; }
+    m = isfinite(mix_01) ? ((mix_01 < 0.0f) ? 0.0f : (mix_01 > 1.0f ? 1.0f : mix_01)) : 0.0f;
+    for (i = 0u; i < n; ++i) {
+        float a = isfinite(dst[i]) ? dst[i] : 0.0f;
+        float b = isfinite(usr[i]) ? usr[i] : 0.0f;
+        dst[i] = a + m * (b - a);
+    }
+}

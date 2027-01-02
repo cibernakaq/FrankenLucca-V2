@@ -75,7 +75,7 @@ endif()
 
 # Optional macOS AUv2 wrapper via MIT clap-wrapper (OFF by default for offline builds).
 option(FL_V2_BUILD_AUV2 "Build macOS AUv2 wrapper via MIT clap-wrapper" OFF)
-option(FL_V2_DAW_AMBISONICS "Expose optional FOA 4ch / HOA2 9ch DAW bus metadata" OFF)
+option(FL_V2_DAW_AMBISONICS "Expose optional HOA2 9ch ACN/SN3D DAW aux bus & binaural fold-down" OFF)
 if(FL_V2_DAW_AMBISONICS)
     target_compile_definitions(fl_clap_obj PRIVATE FL_V2_DAW_AMBISONICS=1)
 endif()

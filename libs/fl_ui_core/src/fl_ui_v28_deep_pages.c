@@ -42,13 +42,17 @@ static const char *const k_dsl_src[6]  = {
     "TRI 0 0 1.0 0\nSIN 0 0 1.005 0\nADD 0 1 0 0\nLPF 2 0 0.20 0\nOUT 3 0 1 0"
 };
 
-static fl_wseq_lane_cfg_t *ws_lane(fl_wseq_user_cfg_t *u, uint32_t lane)
-{
+static fl_wseq_lane_cfg_t *ws_lane(fl_wseq_user_cfg_t *u, uint32_t lane) {
     switch (lane % 5u) {
-    case 0u: return &u->wave;   case 1u: return &u->timing;
-    case 2u: return &u->pitch;  case 3u: return &u->shape;
-    default: return &u->prob;
+    case 0u: return &u->wave; case 1u: return &u->timing; case 2u: return &u->pitch;
+    case 3u: return &u->shape; default: return &u->prob;
     }
+}
+static float ws_max_val(uint32_t lane) { static const float k[5] = { 31.0f, 6.0f, 48.0f, 3.0f, 100.0f }; return k[lane % 5u]; }
+static uint8_t ws_map_val(uint32_t lane, float n) {
+    uint32_t l = lane % 5u; float c = fl_ui_clampf(n, 0.0f, 1.0f);
+    if (l == 1u) { return (uint8_t)(1.0f + c * 5.0f + 0.5f); }
+    return (uint8_t)(c * ws_max_val(l) + 0.5f);
 }
 static const fl_wseq_lane_cfg_t *ws_lanec(const fl_wseq_user_cfg_t *u, uint32_t lane)
 {
@@ -206,7 +210,7 @@ static void r_wseq(fl_ui_t *ui, const fl_core_t *core, const fl_ui_colors_t *c, 
     fl_ui_emit_outline(l, 32.0f, 240.0f, 896.0f, 250.0f, 6.0f, 1.0f, c->border);
     for (i = 0u; i < FL_DEEP_WSEQ_STEPS; ++i) {
         float bx = 42.0f + (float)i * 55.0f;
-        float bh = fl_ui_clampf((float)ln->val[i] / 127.0f, 0.04f, 1.0f) * 212.0f;
+        float bh = fl_ui_clampf((float)ln->val[i] / ws_max_val(ui->v28_wseq_lane), 0.04f, 1.0f) * 212.0f;
         fl_ui_emit_rect(l, bx, 468.0f - bh, 42.0f, bh, 3.0f,
                         (i < ln->length) ? ((i & 1u) ? c->accent2 : c->accent) : c->grid);
         (void)snprintf(buf, sizeof(buf), "%02u", i + 1u);
@@ -626,9 +630,7 @@ int fl_ui_v28_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
         (void)fl_core_set_wseq_meta(core, at, ui->v28_wseq_slot & 3u, ln->dir, ws->sync_div);
         (void)fl_core_set_deep_parity(core, at, &dp); return 1;
     }
-    if (a0 >= 40u && a0 < 56u) {
-        (void)fl_core_set_wseq_lane_step(core, at, ui->v28_wseq_slot & 3u, ui->v28_wseq_lane % 5u, a0 - 40u, (uint8_t)(ty * 127.0f + 0.5f)); return 1;
-    }
+    if (a0 >= 40u && a0 < 56u) { (void)fl_core_set_wseq_lane_step(core, at, ui->v28_wseq_slot & 3u, ui->v28_wseq_lane % 5u, a0 - 40u, ws_map_val(ui->v28_wseq_lane, ty)); return 1; }
     if (a0 >= 60u && a0 < 76u) { ui->v28_slice_sel = (uint8_t)(a0 - 60u); return 1; }
     if (a0 >= 80u && a0 <= 87u) {
         fl_slice_item_t *it;
@@ -716,8 +718,9 @@ int fl_ui_v28_hit(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
         return 1;
     }
     if (a0 == 240u) {
-        fl_bench_result_t br; fl_core_run_stress_bench(0u, 48000.0, &br);
-        ui->bench_valid = 1u; ui->bench_p50_us = br.p50_us; ui->bench_p99_us = br.p99_us; ui->bench_margin_pct = br.rt_margin_pct; return 1;
+        fl_bench_result_t br; uint32_t eid = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f, 127.0f);
+        double sr = fl_core_get_sample_rate(core);
+        fl_core_run_stress_bench(eid, sr, &br); ui->bench_valid = 1u; ui->bench_p50_us = br.p50_us; ui->bench_p99_us = br.p99_us; ui->bench_margin_pct = br.rt_margin_pct; return 1;
     }
     return 0;
 }
@@ -734,7 +737,7 @@ int fl_ui_v28_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
         load_dp(core, at, &dp);
         ln = ws_lanec(&dp.wseq[ui->v28_wseq_slot & 3u], ui->v28_wseq_lane);
         (void)snprintf(out_lbl, lbl_cap, "WS S%u", i + 1u); (void)snprintf(out_val, val_cap, "%u", (unsigned)ln->val[i]);
-        *out_norm01 = fl_ui_clampf((float)ln->val[i] / 127.0f, 0.0f, 1.0f); return 1;
+        *out_norm01 = fl_ui_clampf((float)ln->val[i] / ws_max_val(ui->v28_wseq_lane), 0.0f, 1.0f); return 1;
     }
     if (ui->active_group == FL_UI_GRP_EDIT && sub == 13u) {
         load_dp(core, at, &dp);
@@ -761,10 +764,7 @@ int fl_ui_v28_knob_set(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq, uint32_t idx
 {
     uint32_t sub = ui->subpage[ui->active_group], at = fl_core_get_active_track(core), i = idx & 7u;
     float n = fl_ui_clampf(norm01, 0.0f, 1.0f);
-    if (ui->active_group == FL_UI_GRP_EDIT && sub == 10u) {
-        (void)fl_core_set_wseq_lane_step(core, at, ui->v28_wseq_slot & 3u, ui->v28_wseq_lane % 5u, i, (uint8_t)(n * 127.0f + 0.5f));
-        return 1;
-    }
+    if (ui->active_group == FL_UI_GRP_EDIT && sub == 10u) { (void)fl_core_set_wseq_lane_step(core, at, ui->v28_wseq_slot & 3u, ui->v28_wseq_lane % 5u, i, ws_map_val(ui->v28_wseq_lane, n)); return 1; }
     if (ui->active_group == FL_UI_GRP_EDIT && sub == 13u) {
         fl_deep_parity_state_t dp;
         load_dp(core, at, &dp);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # FL-Provenance: CLEAN_ROOM_V2
-"""Generate bilingual ES/EN 1080x1350 promo flyers for v2.10.0 Flagship Visual Suite."""
+"""Generate bilingual ES/EN 1080x1350 promo flyers for v3.0.0 Deep Coherence & MIDI 2.0."""
 
 from __future__ import annotations
 
@@ -77,9 +77,9 @@ def draw_flyer(lang: str, main_png: Path, inset_png: Path, out_png: Path) -> Non
     dr.text((54, 102), "FrankenLucca V2 + Studio Pro", fill=(237, 242, 247), font=f_title)
     dr.text(
         (54, 168),
-        "v2.10.0 — Flagship Visual Suite (MODERN PRO / CLASSIC)"
+        "v3.0.0 — Deep Coherence, MIDI 2.0 UMP & DECK LCD Parity"
         if not is_es
-        else "v2.10.0 — Suite Visual Flagship (MODERN PRO / CLASSIC)",
+        else "v3.0.0 — Coherencia Profunda, MIDI 2.0 UMP y LCD DECK",
         fill=(255, 122, 47),
         font=f_sub,
     )
@@ -103,17 +103,17 @@ def draw_flyer(lang: str, main_png: Path, inset_png: Path, out_png: Path) -> Non
 
     bullets = (
         [
-            "• HYBRID PRO default: Scope + RTA-24B + M/S Corr",
-            "• 8 HOME vis (Sonogram 20×16, Harmonics, 3D Ring)",
-            "• MASTER LUFS/GR history & real DSP ENV/LFO cursors",
-            "• Switchable CLASSIC mode in CONTROLS · 64/64 CTest",
+            "• DECK 21|58|21: WS-sized 566×354 dp 16:10 LCD",
+            "• 16-ch / 32-voice GM Bus + 16-CH MIX modal",
+            "• MIDI 2.0 UMP 1.1, Poly AT, Web MIDI & 6 CC0 .mid",
+            "• 2× ZDF OS (-125 dB) · 65/65 CTest · 91/91 JVM",
         ]
         if not is_es
         else [
-            "• HYBRID PRO por defecto: Scope + RTA-24B + M/S",
-            "• 8 vis en HOME (Sonograma 20×16, Armónicos, 3D)",
-            "• MASTER LUFS/GR real y cursores DSP en ENV/LFO",
-            "• Modo CLASSIC en CONTROLS · 64/64 CTest PASS",
+            "• DECK 21|58|21: LCD 16:10 de 566×354 dp (tamaño WS)",
+            "• Bus GM 16 ch / 32 voces + mezclador 16-CH MIX",
+            "• MIDI 2.0 UMP 1.1, Poly AT, Web MIDI y 6 .mid CC0",
+            "• OS ZDF 2× (-125 dB) · 65/65 CTest · 91/91 JVM",
         ]
     )
     by = 1002
@@ -141,10 +141,10 @@ def draw_flyer(lang: str, main_png: Path, inset_png: Path, out_png: Path) -> Non
 
 
 def main() -> int:
-    ws_png = SITE_ASSETS / "studio_pro_ws.png"
-    nav_png = SITE_ASSETS / "studio_pro_nav_map.png"
-    draw_flyer("en", ws_png, nav_png, OUT_DIR / "flyer_v210_en_1080x1350.png")
-    draw_flyer("es", ws_png, nav_png, OUT_DIR / "flyer_v210_es_1080x1350.png")
+    deck_png = SITE_ASSETS / "studio_pro_deck.png"
+    mix_png = SITE_ASSETS / "studio_pro_midi_mix.png"
+    draw_flyer("en", deck_png, mix_png, OUT_DIR / "flyer_v30_en_1080x1350.png")
+    draw_flyer("es", deck_png, mix_png, OUT_DIR / "flyer_v30_es_1080x1350.png")
     return 0
 
 

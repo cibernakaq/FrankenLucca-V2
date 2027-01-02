@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* RT-safe 1024-step x 4-track polymetric sequencer engine (zero globals, zero malloc in RT). */
 
+#include "fl_v2/fl_harmony_brain.h"
 #include "fl_v2/fl_seq.h"
 
 #include <math.h>
@@ -209,6 +210,52 @@ static int fl_eval_trig_cond(const fl_seq_t *seq, uint32_t track_idx,
     }
 }
 
+/* Map fl_chord_cond_t quality index (0..17) to Harmony Brain quality (0..11). */
+static int fl_ccond_qual_to_hb(uint8_t q, fl_hb_quality_t *out_q)
+{
+    switch (q) {
+    case 0u:  *out_q = FL_HB_MAJ;    return 1;
+    case 1u:  *out_q = FL_HB_MIN;    return 1;
+    case 2u:  *out_q = FL_HB_DIM;    return 1;
+    case 3u:  *out_q = FL_HB_AUG;    return 1;
+    case 4u:  *out_q = FL_HB_SUS2;   return 1;
+    case 5u:  *out_q = FL_HB_SUS4;   return 1;
+    case 6u:  *out_q = FL_HB_POWER5; return 1;
+    case 7u:  *out_q = FL_HB_MAJ7;   return 1;
+    case 8u:  *out_q = FL_HB_MIN7;   return 1;
+    case 9u:  *out_q = FL_HB_DOM7;   return 1;
+    case 16u: *out_q = FL_HB_MIN9;   return 1;
+    default:  return 0;
+    }
+}
+
+/* Route harmonic voice-leading quantization through fl_harmony_brain when enabled
+ * and chord quality matches (zero cost / exact bypass when disabled). */
+static int fl_apply_harmony_quant(const fl_seq_t *seq, uint32_t track_idx, int note_i)
+{
+    const fl_chord_cond_t *cc = &seq->chord_cond;
+    fl_hb_quality_t hb_q;
+    if (!cc->enabled) {
+        return note_i;
+    }
+    if (cc->voice_lead == FL_CCOND_VL_NEAREST && cc->count > 0u) {
+        uint8_t si = (uint8_t)(cc->cur_slot % cc->count);
+        const fl_ccond_slot_t *slot = &cc->slots[si];
+        if (fl_ccond_qual_to_hb(slot->quality, &hb_q)) {
+            fl_harmony_brain_t hb;
+            int clamped = note_i;
+            if (clamped < 0) { clamped = 0; }
+            if (clamped > 127) { clamped = 127; }
+            fl_harmony_brain_init(&hb);
+            hb.enabled = 1u;
+            fl_harmony_brain_set_chord(&hb, slot->root, hb_q);
+            fl_harmony_brain_set_track_mask(&hb, cc->follow_mask);
+            return (int)fl_harmony_brain_quantize_note(&hb, track_idx, (uint8_t)clamped);
+        }
+    }
+    return (int)fl_ccond_apply(cc, track_idx, note_i);
+}
+
 static void fl_fire_step(fl_seq_t *seq, fl_core_t *core, uint32_t track_idx,
                          fl_seq_track_t *tr, const fl_seq_step_t *st,
                          uint64_t now_sample, double step_samples)
@@ -256,7 +303,7 @@ static void fl_fire_step(fl_seq_t *seq, fl_core_t *core, uint32_t track_idx,
 
     note_i = (int)st->note + (int)tr->transpose;
     if (seq->chord_cond.enabled) {
-        note_i = fl_ccond_apply(&seq->chord_cond, track_idx, note_i);
+        note_i = fl_apply_harmony_quant(seq, track_idx, note_i);
     }
     if (note_i < 0) { note_i = 0; }
     if (note_i > 127) { note_i = 127; }
@@ -603,6 +650,12 @@ void fl_seq_process_block(fl_seq_t *seq, fl_core_t *core, uint32_t frames)
                     uint8_t live_note = 0u, live_vel = 0u;
                     if (!tr->muted && fl_seq_v28_step_live(seq, t, &live_note, &live_vel)) {
                         uint64_t gate_len = (uint64_t)(next_dur * 0.55);
+                        if (seq->chord_cond.enabled) {
+                            int qn = fl_apply_harmony_quant(seq, t, (int)live_note + (int)tr->transpose);
+                            if (qn < 0) { qn = 0; }
+                            if (qn > 127) { qn = 127; }
+                            live_note = (uint8_t)qn;
+                        }
                         if (gate_len < 4u) { gate_len = 4u; }
                         fl_core_note_on_ch(core, tr->midi_channel, live_note, live_vel);
                         seq->notes_triggered++;

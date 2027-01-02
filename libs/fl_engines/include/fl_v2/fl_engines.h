@@ -107,6 +107,37 @@ typedef struct fl_fm6_patch {
 /** Schema-validated serializer/parser `fl_fm6_parse_syx`. [Control thread] */
 int fl_fm6_parse_syx(const uint8_t *data, size_t len, fl_fm6_patch_t *out_patch);
 
+/** Read-only zone descriptor passed to `fl_rompler_sf_set_bank()`. */
+typedef struct fl_rompler_zone_view {
+    const float *pcm;
+    uint32_t     frames;
+    uint32_t     sample_rate;
+    uint8_t      lo_key;
+    uint8_t      hi_key;
+    uint8_t      root_key;
+    uint8_t      lo_vel;
+    uint8_t      hi_vel;
+    uint8_t      loop_enable;
+    uint32_t     loop_start;
+    uint32_t     loop_end;
+    float        tune_cents;
+} fl_rompler_zone_view_t;
+
+/** Attach external multi-zone sample bank view to ROMPLER-SF per-instance shared state.
+ * Pass zones=NULL or zone_count=0 to detach and revert to built-in instruments. [Control thread] */
+int  fl_rompler_sf_set_bank(void *shared, const fl_rompler_zone_view_t *zones,
+                            uint32_t zone_count);
+
+/** Configure LABYRINTH per-instance dual shift-register extension state atomically. [Control thread] */
+void fl_labyrinth_set_ext(void *shared, uint16_t reg_a, uint16_t reg_b,
+                          uint8_t bits_a, uint8_t bits_b,
+                          uint8_t chained, uint8_t freeze, float corrupt);
+
+/** Load a custom float wavetable buffer into VITALIS user slot (0..3) and activate it.
+ * Pass wt_samples=NULL or len<16 to deactivate user wavetable and return to built-in bank. [Control thread] */
+int  fl_vitalis_set_user_wt(void *shared, uint32_t slot,
+                            const float *wt_samples, uint32_t len);
+
 extern const fl_engine_vtable_t fl_vtable_vapro;
 extern const fl_engine_vtable_t fl_vtable_collide_nl;
 extern const fl_engine_vtable_t fl_vtable_seeds;
@@ -262,6 +293,16 @@ const char *fl_engine_family_name(uint32_t engine_id);
 /** Return static display name string from `fl_engine_macro_name`. [Thread-safe] */
 const char *fl_engine_macro_name(uint32_t engine_id, uint32_t macro_idx);
 const char *fl_fx_param_name(uint32_t fx_type, uint32_t param_idx);
+
+/* v3.0.0 Acyclic engine-shared control bridges (call from hosts/control thread). */
+void fl_engines_sync_labyrinth(fl_core_t *core, uint16_t reg_a, uint16_t reg_b,
+                               uint8_t bits_a, uint8_t bits_b,
+                               uint8_t chained, uint8_t freeze, float corrupt);
+int  fl_engines_vitalis_set_user_wt(fl_core_t *core, uint32_t slot,
+                                    const float *pcm, uint32_t len);
+int  fl_engines_load_sf2_and_bind(fl_core_t *core, const uint8_t *data, size_t len);
+int  fl_engines_load_wav_and_bind(fl_core_t *core, const uint8_t *data, size_t len);
+void fl_engines_detach_rompler_bank(fl_core_t *core);
 
 #ifdef __cplusplus
 }

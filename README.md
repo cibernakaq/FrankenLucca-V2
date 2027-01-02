@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.10.0`)
+# FrankenLucca V2 Core (`v3.0.0`)
 
 **Permissive Open-Core (`Apache-2.0`), multi-instance C11/C++17 synthesizer workstation core — Hardware, DAW & NPU Ready.**
 
@@ -47,7 +47,7 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 54 GEN LAB PRO,
 
 ---
 
-## Key Specifications (`v2.9.0`)
+## Key Specifications (`v3.0.0` — Deep Coherence, MIDI 2.0 UMP & RT Hardening)
 
 | Subsystem | Spec |
 |---|---|

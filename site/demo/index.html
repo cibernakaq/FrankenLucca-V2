@@ -54,6 +54,7 @@
           <option value="4">HiContrast</option>
         </select>
         <button id="btnStart" class="primary">Start Audio</button>
+        <button id="btnMidi" title="Connect Web MIDI Input">MIDI: Off</button>
         <button id="btnSeq">Play Seq</button>
         <button id="btnFill">FILL</button>
         <button id="btnPanic" class="danger">Panic</button>
@@ -429,6 +430,117 @@
     initMacroUi();
     initKeyboard();
     bootUiWasm();
+
+    // Web MIDI Input (Note On/Off, CC, Pitch Bend, Channel/Poly AT, 24-PPQN Clock)
+    (() => {
+      const btnMidi = document.getElementById("btnMidi");
+      if (!btnMidi) return;
+      if (typeof navigator === "undefined" || typeof navigator.requestMIDIAccess !== "function") {
+        btnMidi.textContent = "MIDI: N/A";
+        btnMidi.disabled = true;
+        btnMidi.title = "Web MIDI API is not supported in this browser.";
+        return;
+      }
+      let midiAccess = null;
+      let midiEnabled = false;
+      let lastClockTs = 0;
+      let emaTickMs = 0;
+
+      function handleMidiMessage(ev) {
+        const d = ev.data;
+        if (!d || d.length < 1) return;
+        const st = d[0];
+        if (st >= 0xF8) {
+          send({ type: "midiClockByte", byte: st });
+          if (st === 0xFA || st === 0xFB) {
+            seqOn = true;
+            const bs = document.getElementById("btnSeq");
+            bs.textContent = "Stop Seq";
+            bs.classList.add("active");
+            send({ type: "seqPlay", playing: true });
+          } else if (st === 0xFC) {
+            seqOn = false;
+            const bs = document.getElementById("btnSeq");
+            bs.textContent = "Play Seq";
+            bs.classList.remove("active");
+            send({ type: "seqPlay", playing: false });
+            send({ type: "allNotesOff" });
+          } else if (st === 0xF8) {
+            const now = (typeof ev.timeStamp === "number" && ev.timeStamp > 0) ? ev.timeStamp : performance.now();
+            if (lastClockTs > 0) {
+              const dt = now - lastClockTs;
+              if (dt > 4 && dt < 200) {
+                emaTickMs = emaTickMs > 0 ? (emaTickMs * 0.85 + dt * 0.15) : dt;
+                const bpm = Math.max(40, Math.min(220, Math.round(60000 / (emaTickMs * 24))));
+                document.getElementById("lblBpm").textContent = String(bpm);
+                document.getElementById("rngBpm").value = String(bpm);
+                send({ type: "seqBpm", bpm });
+              }
+            }
+            lastClockTs = now;
+          }
+          return;
+        }
+        const kind = st & 0xF0;
+        const ch = st & 0x0F;
+        const d0 = d[1] || 0;
+        const d1 = d[2] || 0;
+        if (kind === 0x90 && d1 > 0) {
+          send({ type: "noteOn", note: d0, vel: d1 });
+        } else if (kind === 0x80 || (kind === 0x90 && d1 === 0)) {
+          send({ type: "noteOff", note: d0 });
+        } else if (kind === 0xB0) {
+          send({ type: "midiCC", ch, cc: d0, val: d1 });
+          if (uiMod && uiCtx) {
+            const n = d1 / 127.0;
+            if (d0 === 7) { uiMod._fl_demo_set_param(uiCtx, 0, n); renderLcd(); }
+            else if (d0 === 71) { uiMod._fl_demo_set_param(uiCtx, 33, n); renderLcd(); }
+            else if (d0 === 74) { uiMod._fl_demo_set_param(uiCtx, 32, 20.0 * Math.pow(1000.0, n)); renderLcd(); }
+            else if (d0 >= 56 && d0 <= 63) { uiMod._fl_demo_set_param(uiCtx, 17 + (d0 - 56), n); renderLcd(); }
+          }
+        } else if (kind === 0xE0) {
+          const bend = ((d1 << 7) | d0) - 8192;
+          send({ type: "pitchBend", ch, norm: bend / 8192.0, semitones: (bend / 8192.0) * 2.0 });
+        } else if (kind === 0xD0) {
+          send({ type: "chPressure", ch, value: d0 / 127.0 });
+        } else if (kind === 0xA0) {
+          send({ type: "polyAT", ch, note: d0, value: d1 / 127.0 });
+        }
+      }
+
+      function bindInputs() {
+        if (!midiAccess) return;
+        let count = 0;
+        for (const input of midiAccess.inputs.values()) {
+          input.onmidimessage = midiEnabled ? handleMidiMessage : null;
+          if (input.state === "connected") count++;
+        }
+        btnMidi.textContent = midiEnabled ? `MIDI: ${count}` : "MIDI: Off";
+        btnMidi.classList.toggle("active", midiEnabled && count > 0);
+        if (midiEnabled) {
+          status.textContent = count > 0
+            ? `Web MIDI active (${count} input port${count === 1 ? "" : "s"} connected).`
+            : "Web MIDI enabled — connect a USB/BLE MIDI controller.";
+        }
+      }
+
+      btnMidi.onclick = async () => {
+        if (!midiAccess) {
+          try {
+            midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+            midiAccess.onstatechange = () => bindInputs();
+          } catch (err) {
+            btnMidi.textContent = "MIDI: Denied";
+            status.textContent = "Web MIDI permission denied or unavailable: " + err;
+            return;
+          }
+        }
+        midiEnabled = !midiEnabled;
+        lastClockTs = 0;
+        emaTickMs = 0;
+        bindInputs();
+      };
+    })();
   </script>
 </body>
 </html>

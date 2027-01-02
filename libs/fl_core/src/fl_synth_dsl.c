@@ -77,12 +77,17 @@ int fl_dsl_compile_text(fl_dsl_vm_t *vm, const char *src)
 
 float fl_dsl_tick(fl_dsl_vm_t *vm, float freq_hz)
 {
-    uint32_t i;
+    uint32_t i, count;
     float out = 0.0f;
-    float fs;
+    float fs, f_safe;
     if (vm == NULL || vm->node_count == 0u) { return 0.0f; }
-    fs = vm->sample_rate;
-    for (i = 0u; i < vm->node_count; ++i) {
+    fs = (isfinite(vm->sample_rate) && vm->sample_rate >= 8000.0f) ? vm->sample_rate : 48000.0f;
+    f_safe = isfinite(freq_hz) ? freq_hz : 0.0f;
+    if (f_safe > 24000.0f) { f_safe = 24000.0f; }
+    else if (f_safe < -24000.0f) { f_safe = -24000.0f; }
+    count = (vm->node_count > FL_DSL_MAX_NODES) ? FL_DSL_MAX_NODES : vm->node_count;
+
+    for (i = 0u; i < count; ++i) {
         const fl_dsl_node_t *nd = &vm->nodes[i];
         float va = (nd->in_a < i) ? vm->val[nd->in_a] : 0.0f;
         float vb = (nd->in_b < i) ? vm->val[nd->in_b] : 0.0f;
@@ -93,7 +98,8 @@ float fl_dsl_tick(fl_dsl_vm_t *vm, float freq_hz)
         case FL_DSL_SAW:
         case FL_DSL_TRI: {
             float mult = (nd->p0 > 0.01f && nd->p0 < 32.0f) ? nd->p0 : 1.0f;
-            float ph = vm->phase[i] + (freq_hz * mult + va * nd->p1) / fs;
+            float ph = vm->phase[i] + (f_safe * mult + va * nd->p1) / fs;
+            if (!isfinite(ph)) { ph = 0.0f; }
             ph -= floorf(ph);
             vm->phase[i] = ph;
             if (nd->op == FL_DSL_SIN) { y = sinf(FL_DSL_TAU * ph); }
@@ -102,17 +108,20 @@ float fl_dsl_tick(fl_dsl_vm_t *vm, float freq_hz)
             break;
         }
         case FL_DSL_NOISE:
-            vm->rng ^= vm->rng << 13;
-            vm->rng ^= vm->rng >> 17;
-            vm->rng ^= vm->rng << 5;
+            if (vm->rng == 0u) { vm->rng = 0x51A7C0DEu; }
+            vm->rng ^= vm->rng << 13u;
+            vm->rng ^= vm->rng >> 17u;
+            vm->rng ^= vm->rng << 5u;
             y = ((float)(vm->rng & 0xFFFFu) / 32767.5f) - 1.0f;
             break;
         case FL_DSL_ADD: y = va + vb; break;
         case FL_DSL_MUL: y = va * (nd->in_b < i ? vb : nd->p0); break;
         case FL_DSL_LPF: {
             float c = (nd->p0 > 0.001f && nd->p0 < 0.99f) ? nd->p0 : 0.15f;
-            vm->state[i] += c * (va - vm->state[i]);
-            y = vm->state[i];
+            float st = vm->state[i] + c * (va - vm->state[i]);
+            if (!isfinite(st) || fabsf(st) < 1e-24f) { st = 0.0f; }
+            vm->state[i] = st;
+            y = st;
             break;
         }
         case FL_DSL_FOLD: {
@@ -120,7 +129,11 @@ float fl_dsl_tick(fl_dsl_vm_t *vm, float freq_hz)
             y = sinf(va * g);
             break;
         }
-        case FL_DSL_TANH: y = tanhf(va * ((nd->p0 > 0.1f) ? nd->p0 : 1.0f)); break;
+        case FL_DSL_TANH: {
+            float g = (nd->p0 > 0.1f && nd->p0 < 16.0f) ? nd->p0 : 1.0f;
+            y = tanhf(va * g);
+            break;
+        }
         case FL_DSL_OUT: y = va; out = va; break;
         default: break;
         }

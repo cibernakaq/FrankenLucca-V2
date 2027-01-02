@@ -41,6 +41,11 @@ FL_DEMO_EXPORT float          fl_demo_get_param(const fl_demo_ctx_t *ctx, uint32
 FL_DEMO_EXPORT void           fl_demo_note_on(fl_demo_ctx_t *ctx, uint8_t note, uint8_t vel);
 FL_DEMO_EXPORT void           fl_demo_note_off(fl_demo_ctx_t *ctx, uint8_t note);
 FL_DEMO_EXPORT void           fl_demo_all_notes_off(fl_demo_ctx_t *ctx);
+FL_DEMO_EXPORT void           fl_demo_midi_cc(fl_demo_ctx_t *ctx, uint8_t ch, uint8_t cc, uint8_t val);
+FL_DEMO_EXPORT void           fl_demo_midi_pb(fl_demo_ctx_t *ctx, uint8_t ch, float semitones);
+FL_DEMO_EXPORT void           fl_demo_midi_pressure(fl_demo_ctx_t *ctx, uint8_t ch, float val01);
+FL_DEMO_EXPORT void           fl_demo_midi_poly_at(fl_demo_ctx_t *ctx, uint8_t ch, uint8_t note, float val01);
+FL_DEMO_EXPORT void           fl_demo_midi_clock_byte(fl_demo_ctx_t *ctx, uint8_t byte);
 
 FL_DEMO_EXPORT void           fl_demo_mutate(fl_demo_ctx_t *ctx, uint32_t seed);
 FL_DEMO_EXPORT int            fl_demo_undo(fl_demo_ctx_t *ctx);

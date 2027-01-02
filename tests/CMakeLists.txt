@@ -545,3 +545,13 @@ if(NOT MSVC)
     target_link_libraries(test_vis_modern_pro PRIVATE m)
 endif()
 add_test(NAME test_vis_modern_pro COMMAND test_vis_modern_pro)
+
+# v3.0.0 Deep Coherence: GM Bus, UMP 1.1, Poly AT, LZFSE, 2x halfband OS, acyclic bridges, MIDI UI.
+add_executable(test_v30_deep_coherence
+    test_v30_deep_coherence.c
+)
+target_link_libraries(test_v30_deep_coherence PRIVATE fl::ui_core fl::core fl::dsp fl::engines fl::fx fl::seq fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_v30_deep_coherence PRIVATE m)
+endif()
+add_test(NAME test_v30_deep_coherence COMMAND test_v30_deep_coherence)

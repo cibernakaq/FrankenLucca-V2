@@ -124,10 +124,11 @@ void fl_ui_get_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
         return;
     }
 
-    /* Special live readouts for Draw-EQ 16B & Save Mutate */
+    /* Special live readouts for Draw-EQ 16B (bands 1..8 / 9..16 bank) & Save Mutate */
     if (ui->active_group == FL_UI_GRP_FLT && ui->subpage[FL_UI_GRP_FLT] == 3u) {
-        float gdb = fl_core_get_draweq_band(core, at, i);
-        (void)snprintf(out_lbl, lbl_cap, "EQ B%u", i + 1u);
+        uint32_t band = (ui->eq_enc_bank ? 8u : 0u) + i;
+        float gdb = fl_core_get_draweq_band(core, at, band);
+        (void)snprintf(out_lbl, lbl_cap, "EQ B%u", band + 1u);
         (void)snprintf(out_val, val_cap, "%+.1fdB", (double)gdb);
         *out_norm01 = fl_ui_clampf((gdb + 12.0f) / 24.0f, 0.0f, 1.0f);
         return;
@@ -160,7 +161,8 @@ void fl_ui_knob_drag(fl_ui_t *ui, fl_core_t *core, uint32_t idx, float norm01)
     float n = fl_ui_clampf(norm01, 0.0f, 1.0f);
     if (fl_ui_v28_knob_set(ui, core, NULL, idx & 7u, n)) { return; }
     if (ui->active_group == FL_UI_GRP_FLT && ui->subpage[FL_UI_GRP_FLT] == 3u) {
-        fl_core_set_draweq_band(core, at, idx & 7u, n * 24.0f - 12.0f);
+        uint32_t band = (ui->eq_enc_bank ? 8u : 0u) + (idx & 7u);
+        fl_core_set_draweq_band(core, at, band, n * 24.0f - 12.0f);
         return;
     }
     if (ui->active_group == FL_UI_GRP_SAVE && ui->subpage[FL_UI_GRP_SAVE] == 4u && (idx & 7u) == 0u) {
@@ -184,7 +186,7 @@ void fl_ui_encoder_apply(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
     if (enc_idx < 8u && ui->active_group == FL_UI_GRP_ARP && ui->subpage[FL_UI_GRP_ARP] == 0u) {
         if (fl_ui_arp_handle_encoder(core, enc_idx, detents, fine_mode)) { return; }
     }
-    if (enc_idx < 8u && ui->active_group == FL_UI_GRP_SEQ && ui->subpage[FL_UI_GRP_SEQ] == 3u) {
+    if (enc_idx < 8u && ui->active_group == FL_UI_GRP_SEQ && ui->subpage[FL_UI_GRP_SEQ] == 11u) {
         if (fl_ui_livegen_handle_encoder(ui, core, seq, enc_idx, detents, fine_mode)) { return; }
     }
     if (enc_idx < 8u) {
@@ -197,8 +199,9 @@ void fl_ui_encoder_apply(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             if (fl_ui_v28_knob_set(ui, core, seq, enc_idx, nn)) { return; }
         }
         if (ui->active_group == FL_UI_GRP_FLT && ui->subpage[FL_UI_GRP_FLT] == 3u) {
-            float g = fl_core_get_draweq_band(core, at, enc_idx) + (float)detents * 1.0f * fine;
-            fl_core_set_draweq_band(core, at, enc_idx, g);
+            uint32_t band = (ui->eq_enc_bank ? 8u : 0u) + enc_idx;
+            float g = fl_core_get_draweq_band(core, at, band) + (float)detents * 1.0f * fine;
+            fl_core_set_draweq_band(core, at, band, g);
             return;
         }
         if (ui->active_group == FL_UI_GRP_SAVE && ui->subpage[FL_UI_GRP_SAVE] == 4u && enc_idx == 0u) {

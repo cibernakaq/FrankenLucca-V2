@@ -42,6 +42,8 @@ add_library(fl_core STATIC
     src/fl_bench.c
     src/fl_compress.c
     src/fl_core_ext.c
+    src/fl_core_mod_sync.c
+    src/fl_ump.c
     src/fl_deep_parity.c
     src/fl_organic_mod.c
     src/fl_play_artic.c
@@ -51,6 +53,7 @@ add_library(fl_core STATIC
     src/fl_core.c
     src/fl_core_process.c
     src/fl_core_v28.c
+    src/fl_core_v30.c
 )
 add_library(fl::core ALIAS fl_core)
 add_library(fl_v2_core ALIAS fl_core)

@@ -186,6 +186,14 @@ fl_ui_t *fl_ui_create(void)
         ui->v28_tide_rates[0] = 0.25f;
         ui->v28_tide_rates[1] = 0.41f;
         ui->v28_tide_rates[2] = 0.67f;
+        ui->midi_lib_tempo_scale = 1.0f;
+        ui->midi_lib_loop_a = 0.0f;
+        ui->midi_lib_loop_b = 1.0f;
+        {
+            uint32_t k;
+            for (k = 0u; k < 16u; ++k) { ui->midi_gm_vol[k] = 100u; }
+            for (k = 0u; k < 8u; ++k) { ui->midi_cc_active[k] = 1u; }
+        }
     }
     return ui;
 }
@@ -503,7 +511,8 @@ void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
 
     if (ui->nav_map_open != 0u) {
         fl_ui_v28_render_nav_map(ui, core, c, out_list);
-    } else if (!fl_ui_v28_try_render(ui, core, seq, c, out_list)) {
+    } else if (!fl_ui_midi_try_render(ui, core, seq, c, out_list) &&
+               !fl_ui_v28_try_render(ui, core, seq, c, out_list)) {
         switch (ui->active_group) {
         case FL_UI_GRP_HOME: fl_ui_grp_home_render(ui, core, seq, c, out_list); break;
         case FL_UI_GRP_EDIT: fl_ui_grp_edit_render(ui, core, seq, c, out_list); break;
@@ -518,6 +527,13 @@ void fl_ui_build_frame(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
         case FL_UI_GRP_SYS:  fl_ui_grp_sys_render(ui, core, seq, c, out_list); break;
         default:             fl_ui_grp_home_render(ui, core, seq, c, out_list); break;
         }
+    }
+    if (ui->nav_map_open == 0u && ui->active_group == FL_UI_GRP_FLT && ui->subpage[FL_UI_GRP_FLT] == 3u) {
+        fl_ui_emit_rect(out_list, 504.0f, 218.0f, 128.0f, 28.0f, 5.0f,
+                        ui->eq_enc_bank ? c->accent2 : c->accent);
+        fl_ui_emit_text(out_list, 568.0f, 227.0f, 9.2f, FL_UI_ALIGN_CENTER, c->bg,
+                        ui->eq_enc_bank ? "ENC: B9-16" : "ENC: B1-8");
+        fl_ui_add_hit(ui, 504.0f, 218.0f, 128.0f, 28.0f, FL_HIT_DRAWEQ_BANK, 0u, 0u);
     }
     draw_footer_bar(ui, core, c, out_list);
 }
@@ -548,7 +564,7 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             return 1;
         }
         if (ui->active_drag_kind == FL_HIT_PARTS_SPLIT) {
-            float t = fl_ui_clampf((x - 32.0f) / 896.0f, 0.0f, 1.0f);
+            float t = fl_ui_clampf((x - 96.0f) / 768.0f, 0.0f, 1.0f);
             uint8_t sp = (uint8_t)(24.0f + t * 72.0f + 0.5f); /* C1 (24) .. C7 (96) */
             fl_core_parts_set_mode(core, FL_PARTS_SPLIT, sp);
             return 1;
@@ -692,7 +708,11 @@ int fl_ui_touch(fl_ui_t *ui, fl_core_t *core, fl_seq_t *seq,
             ui->drag_start_val = n0;
             return 1;
         }
+        case FL_HIT_DRAWEQ_BANK:
+            ui->eq_enc_bank = ui->eq_enc_bank ? 0u : 1u;
+            return 1;
         default:
+            if (fl_ui_midi_hit(ui, core, seq, h, x, y)) { return 1; }
             if (fl_ui_grp_home_edit_hit(ui, core, seq, h, x, y)) { return 1; }
             if (fl_ui_grp_flt_hit(ui, core, h, x, y)) { return 1; }
             if (fl_ui_grp_env_lfo_hit(ui, core, h, x, y)) { return 1; }

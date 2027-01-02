@@ -60,7 +60,7 @@ int main(void)
     CHECK(core && seq && ui && list, "allocate core/seq/ui/list");
 
     /* 1. Version sync & Option A defaults */
-    CHECK(strcmp(fl_core_version_string(), "2.10.0") == 0, "fl_core_version_string == 2.10.0");
+    CHECK(strcmp(fl_core_version_string(), "3.0.0") == 0, "fl_core_version_string == 3.0.0");
     CHECK(fl_ui_get_vis_style(ui) == FL_UI_VIS_STYLE_MODERN, "default vis_style == MODERN");
     CHECK(fl_ui_get_vis_mode(ui) == FL_UI_VIS_HYBRID, "default vis_mode == HYBRID (Option A)");
 

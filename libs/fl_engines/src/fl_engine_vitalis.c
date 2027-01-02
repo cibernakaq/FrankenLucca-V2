@@ -3,13 +3,57 @@
 /* #61 VITALIS vtable adapter: spectral morphing, PADsynth, warps, 2x HIIR OS, ZDF SVF. */
 
 #include "fl_vitalis_internal.h"
+#include "fl_v2/fl_eng_vitalis_ext.h"
 #include "fl_v2/fl_engines.h"
+#include "fl_v2/fl_spsc.h"
 
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
 
-#define FL_VTL_CHUNK 64u
+#define FL_VTL_CHUNK    64u
+#define FL_VTL_USR_NONE 0xFFu
+
+/* Per-instance extended shared/voice structs keeping fl_vitalis_internal.h unchanged. */
+typedef struct fl_vitalis_shared_ext {
+    fl_vitalis_shared_t   base;
+    fl_vitalis_ext_bank_t ext_bank;
+    FL_ATOMIC(uint32_t)   user_wt_seq;
+    FL_ATOMIC(uint32_t)   active_usr_slot;
+} fl_vitalis_shared_ext_t;
+
+typedef struct fl_vitalis_voice_ext {
+    fl_vitalis_voice_t base;
+    uint32_t           last_usr_seq;
+    uint32_t           last_usr_slot;
+} fl_vitalis_voice_ext_t;
+
+int fl_vitalis_set_user_wt(void *shared, uint32_t slot,
+                           const float *wt_samples, uint32_t len)
+{
+    fl_vitalis_shared_ext_t *sh = (fl_vitalis_shared_ext_t *)shared;
+    uint32_t s;
+    if (sh == NULL) { return 0; }
+    if (wt_samples == NULL || len < 16u) {
+        s = FL_ATOMIC_LOAD(&sh->user_wt_seq, FL_MO_RELAXED);
+        if ((s & 1u) != 0u) { s += 1u; }
+        FL_ATOMIC_STORE(&sh->user_wt_seq, s + 1u, FL_MO_RELEASE);
+        FL_ATOMIC_STORE(&sh->active_usr_slot, FL_VTL_USR_NONE, FL_MO_RELEASE);
+        FL_ATOMIC_STORE(&sh->user_wt_seq, s + 2u, FL_MO_RELEASE);
+        return 1;
+    }
+    if (slot >= FL_VTL_USR_SLOTS) { return 0; }
+    s = FL_ATOMIC_LOAD(&sh->user_wt_seq, FL_MO_RELAXED);
+    if ((s & 1u) != 0u) { s += 1u; }
+    FL_ATOMIC_STORE(&sh->user_wt_seq, s + 1u, FL_MO_RELEASE);
+    if (!fl_vitalis_ext_audio_to_wt(&sh->ext_bank, slot, wt_samples, len)) {
+        FL_ATOMIC_STORE(&sh->user_wt_seq, s + 2u, FL_MO_RELEASE);
+        return 0;
+    }
+    FL_ATOMIC_STORE(&sh->active_usr_slot, slot, FL_MO_RELEASE);
+    FL_ATOMIC_STORE(&sh->user_wt_seq, s + 2u, FL_MO_RELEASE);
+    return 1;
+}
 
 static float fl_vtl_wt_lookup(const float *wt, float ph)
 {
@@ -287,52 +331,60 @@ static void fl_vtl_render_block_f32(const fl_vtl_render_cfg_t *cfg,
 
 static void vitalis_shared_init(void *shared, double sample_rate)
 {
-    fl_vitalis_shared_t *sh = (fl_vitalis_shared_t *)shared;
+    fl_vitalis_shared_ext_t *sh = (fl_vitalis_shared_ext_t *)shared;
     (void)sample_rate;
     if (sh == NULL) { return; }
     memset(sh, 0, sizeof(*sh));
-    fl_vitalis_build_default_bank(sh->bank_q14);
+    fl_vitalis_build_default_bank(sh->base.bank_q14);
+    fl_vitalis_ext_init(&sh->ext_bank);
+    FL_ATOMIC_INIT(&sh->user_wt_seq, 0u);
+    FL_ATOMIC_INIT(&sh->active_usr_slot, FL_VTL_USR_NONE);
 }
 
 static void vitalis_v_init(void *state, const void *shared, double sample_rate)
 {
-    fl_vitalis_voice_t *v = (fl_vitalis_voice_t *)state;
+    fl_vitalis_voice_ext_t *vx = (fl_vitalis_voice_ext_t *)state;
     (void)shared;
     (void)sample_rate;
-    if (v == NULL) { return; }
-    memset(v, 0, sizeof(*v));
-    v->rms_sq = 0.05f;
-    v->agc_g16 = fl_vtl_agc_u16(1.6f);
-    flm_hiir_2x_init(&v->hiir);
+    if (vx == NULL) { return; }
+    memset(vx, 0, sizeof(*vx));
+    vx->base.rms_sq = 0.05f;
+    vx->base.agc_g16 = fl_vtl_agc_u16(1.6f);
+    vx->last_usr_slot = FL_VTL_USR_NONE;
+    flm_hiir_2x_init(&vx->base.hiir);
 }
 
 static void vitalis_v_note_on(void *state, const void *shared,
                               const fl_engine_render_ctx_t *ctx, uint32_t seed)
 {
-    fl_vitalis_voice_t *v = (fl_vitalis_voice_t *)state;
+    fl_vitalis_voice_ext_t *vx = (fl_vitalis_voice_ext_t *)state;
     uint32_t u;
     (void)shared;
     (void)ctx;
-    if (v == NULL) { return; }
-    memset(v, 0, sizeof(*v));
+    if (vx == NULL) { return; }
+    memset(vx, 0, sizeof(*vx));
     for (u = 0u; u < FL_VTL_UNISON_MAX; ++u) {
         uint32_t h = (seed + u * 2654435761u) ^ 0x56544C01u;
-        v->uni_ph[u] = (float)(h & 0xFFFFu) * (1.0f / 65536.0f);
+        vx->base.uni_ph[u] = (float)(h & 0xFFFFu) * (1.0f / 65536.0f);
     }
-    v->rms_sq = 0.05f;
-    v->agc_g16 = fl_vtl_agc_u16(1.6f);
-    flm_hiir_2x_init(&v->hiir);
+    vx->base.rms_sq = 0.05f;
+    vx->base.agc_g16 = fl_vtl_agc_u16(1.6f);
+    vx->last_usr_slot = FL_VTL_USR_NONE;
+    flm_hiir_2x_init(&vx->base.hiir);
 }
 
 static void vitalis_v_render(void *state, const void *shared,
                              const fl_engine_render_ctx_t *ctx,
                              float *out_l, float *out_r, uint32_t frames)
 {
-    fl_vitalis_voice_t *v = (fl_vitalis_voice_t *)state;
-    const fl_vitalis_shared_t *sh = (const fl_vitalis_shared_t *)shared;
+    fl_vitalis_voice_ext_t *vx = (fl_vitalis_voice_ext_t *)state;
+    fl_vitalis_voice_t *v = (vx != NULL) ? &vx->base : NULL;
+    fl_vitalis_shared_ext_t *shx = (fl_vitalis_shared_ext_t *)shared;
+    const fl_vitalis_shared_t *sh = (shx != NULL) ? &shx->base : NULL;
     float fs, f0, dt0;
     float frame01, spct_amt, warp_amt, uni01, cut01, res01;
     uint32_t spct_m, warp_m, max_h, uni_n, u, done = 0u;
+    uint32_t usr_seq = 0u, usr_slot = FL_VTL_USR_NONE;
     uint8_t crossfade = 0u;
     float dt_u[FL_VTL_UNISON_MAX];
     float u_norm[FL_VTL_UNISON_MAX];
@@ -341,6 +393,14 @@ static void vitalis_v_render(void *state, const void *shared,
 
     if (v == NULL || sh == NULL || ctx == NULL || out_l == NULL || out_r == NULL || frames == 0u) {
         return;
+    }
+
+    usr_seq = FL_ATOMIC_LOAD(&shx->user_wt_seq, FL_MO_ACQUIRE);
+    if ((usr_seq & 1u) == 0u) {
+        usr_slot = FL_ATOMIC_LOAD(&shx->active_usr_slot, FL_MO_ACQUIRE);
+    } else {
+        usr_slot = vx->last_usr_slot;
+        usr_seq = vx->last_usr_seq;
     }
 
     fs = (float)(ctx->sample_rate > 1000.0 ? ctx->sample_rate : 48000.0);
@@ -363,13 +423,27 @@ static void vitalis_v_render(void *state, const void *shared,
         flm_fabsf(frame01 - v->last_frame) > 0.008f ||
         spct_m != v->last_spct_m ||
         flm_fabsf(spct_amt - v->last_spct_amt) > 0.01f ||
-        max_h != v->last_max_h) {
+        max_h != v->last_max_h ||
+        usr_seq != vx->last_usr_seq ||
+        usr_slot != vx->last_usr_slot) {
         float in_re[FL_VTL_HARM + 1u], in_im[FL_VTL_HARM + 1u];
         float sp_re[FL_VTL_FFT_M], sp_im[FL_VTL_FFT_M];
         uint8_t next_idx = v->spec_valid ? (uint8_t)(v->wt_cur_idx ^ 1u) : 0u;
         fl_vtl_eval_bank_q14(sh->bank_q14, FL_VTL_BANK_FRAMES, frame01, 1, in_re, in_im);
         fl_vitalis_spectral_morph(spct_m, spct_amt, max_h, in_re, in_im, sp_re, sp_im);
         fl_vitalis_ifft256(sp_re, sp_im, v->wt[next_idx]);
+        if (usr_slot < FL_VTL_USR_SLOTS && shx->ext_bank.usr_valid[usr_slot]) {
+            uint32_t s0 = FL_ATOMIC_LOAD(&shx->user_wt_seq, FL_MO_ACQUIRE);
+            if ((s0 & 1u) == 0u) {
+                float usr256[FL_VTL_WT_N];
+                fl_vitalis_ext_downsample_256(shx->ext_bank.usr_wt[usr_slot], usr256);
+                if (s0 == FL_ATOMIC_LOAD(&shx->user_wt_seq, FL_MO_ACQUIRE)) {
+                    /* Blend user wavetable via frame01 (at least 0.65 mix so user WT is unmistakable). */
+                    float mix = 0.65f + 0.35f * frame01;
+                    fl_vitalis_ext_morph_wt(v->wt[next_idx], usr256, FL_VTL_WT_N, mix);
+                }
+            }
+        }
         if (v->spec_valid) {
             crossfade = 1u;
         } else {
@@ -381,6 +455,8 @@ static void vitalis_v_render(void *state, const void *shared,
         v->last_spct_m = spct_m;
         v->last_spct_amt = spct_amt;
         v->last_max_h = max_h;
+        vx->last_usr_seq = usr_seq;
+        vx->last_usr_slot = usr_slot;
     }
 
     uni_n = 1u + (uint32_t)(uni01 * 4.0f);
@@ -453,8 +529,8 @@ const fl_engine_vtable_t fl_vtable_vitalis = {
     FL_ENGINE_ABI_VERSION,
     "fl.vitalis",
     "VITALIS",
-    sizeof(fl_vitalis_shared_t),
-    sizeof(fl_vitalis_voice_t),
+    sizeof(fl_vitalis_shared_ext_t),
+    sizeof(fl_vitalis_voice_ext_t),
     vitalis_shared_init,
     vitalis_v_init,
     vitalis_v_note_on,

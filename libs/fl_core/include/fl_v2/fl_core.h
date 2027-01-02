@@ -515,6 +515,32 @@ int fl_core_eval_synth_dsl(fl_core_t *core, uint32_t track, const char *script,
 int fl_core_get_synth_dsl_status(const fl_core_t *core, uint32_t track,
                                  uint32_t *out_nodes, char *out_last_script, size_t cap);
 
+/* v3.0.0: Sample rate query, true per-note Poly AT, MIDI 2.0 UMP 1.1 RX,
+ * LZFSE compressed state ("FLLZ"), and 16-ch General MIDI Bus API. */
+double   fl_core_get_sample_rate(const fl_core_t *core);
+void     fl_core_poly_pressure(fl_core_t *core, uint8_t ch, uint8_t note, float pressure_01);
+float    fl_core_get_poly_pressure(const fl_core_t *core, uint8_t ch, uint8_t note);
+int      fl_core_rx_ump(fl_core_t *core, const uint32_t *words, size_t word_count);
+size_t   fl_core_save_state_compressed(const fl_core_t *core, uint8_t *out, size_t capacity);
+int      fl_core_load_state_compressed(fl_core_t *core, const uint8_t *data, size_t len);
+void     fl_core_gm_bus_set_enabled(fl_core_t *core, int enabled);
+int      fl_core_gm_bus_is_enabled(const fl_core_t *core);
+void     fl_core_gm_bus_set_master_gain(fl_core_t *core, float gain);
+void     fl_core_gm_bus_set_ch_vol(fl_core_t *core, uint8_t ch, uint8_t vol_127);
+void     fl_core_gm_bus_set_ch_pan(fl_core_t *core, uint8_t ch, uint8_t pan_127);
+void     fl_core_gm_bus_set_ch_mute(fl_core_t *core, uint8_t ch, int mute);
+void     fl_core_gm_bus_set_ch_solo(fl_core_t *core, uint8_t ch, int solo);
+void     fl_core_gm_bus_set_ch_transpose(fl_core_t *core, uint8_t ch, int8_t semis);
+void     fl_core_gm_bus_program_change(fl_core_t *core, uint8_t ch, uint8_t prog);
+void     fl_core_gm_bus_cc(fl_core_t *core, uint8_t ch, uint8_t cc_num, uint8_t val);
+void     fl_core_gm_bus_note_on(fl_core_t *core, uint8_t ch, uint8_t note, uint8_t vel);
+void     fl_core_gm_bus_note_off(fl_core_t *core, uint8_t ch, uint8_t note);
+void     fl_core_gm_bus_all_notes_off(fl_core_t *core);
+void     fl_core_gm_bus_all_sound_off(fl_core_t *core);
+void    *fl_core_get_gm_bus_ptr(fl_core_t *core);
+void    *fl_core_get_engine_shared(fl_core_t *core, uint32_t engine_id);
+const void *fl_core_get_rompler_bank_raw(const fl_core_t *core);
+
 #ifdef __cplusplus
 }
 #endif

@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FL_V2_VERSION_STR     "2.10.0"
+#define FL_V2_VERSION_STR     "3.0.0"
 #define FL_V2_MIN_SAMPLE_RATE 8000.0
 #define FL_V2_MAX_SAMPLE_RATE 384000.0
 
@@ -52,7 +52,6 @@ void fl_core_drain_events(fl_core_t *core)
                     prt->flam_note = note;
                     prt->flam_vel = ev.value;
                     prt->flam_countdown = (uint32_t)(core->sample_rate * 0.002 + 0.5);
-                    break;
                 }
                 if (pa->note_repeat_div != 0u) {
                     prt->nr_held = 1u;
@@ -65,23 +64,33 @@ void fl_core_drain_events(fl_core_t *core)
             }
             if (trk < FL_MAX_TRACKS && core->arp[trk].cfg.enabled != 0u) {
                 fl_arp_note_on(&core->arp[trk], note, (uint8_t)(ev.value * 127.0f + 0.5f));
-            } else if (((ev.id >> 16u) & 1u) != 0u) {
-                fl_voice_mgr_note_on_track(&core->voice_mgr, trk, ch, note, ev.value);
-            } else {
-                fl_voice_mgr_note_on(&core->voice_mgr, ch, note, ev.value);
+            } else if (!(trk < FL_MAX_TRACKS && core->play_artic_rt[trk].flam_pending &&
+                         core->play_artic_rt[trk].flam_note == note)) {
+                if (((ev.id >> 16u) & 1u) != 0u) {
+                    fl_voice_mgr_note_on_track(&core->voice_mgr, trk, ch, note, ev.value);
+                } else {
+                    fl_voice_mgr_note_on(&core->voice_mgr, ch, note, ev.value);
+                }
             }
             break;
         }
         case FL_RT_EVENT_NOTE_OFF: {
             uint8_t ch = (uint8_t)((ev.id >> 8u) & 0x0Fu);
             uint8_t note = (uint8_t)(ev.id & 0x7Fu);
-            uint32_t at = core->voice_mgr.active_track;
-            if (at < FL_MAX_TRACKS && core->play_artic_rt[at].nr_note == note) {
-                core->play_artic_rt[at].nr_held = 0u;
+            uint32_t ti;
+            for (ti = 0u; ti < FL_MAX_TRACKS; ++ti) {
+                if (core->play_artic_rt[ti].nr_note == note &&
+                    core->play_artic_rt[ti].nr_channel == ch) {
+                    core->play_artic_rt[ti].nr_held = 0u;
+                }
+                if (core->arp[ti].cfg.enabled != 0u &&
+                    (ti == core->voice_mgr.active_track ||
+                     core->voice_mgr.tracks[ti].midi_channel == ch ||
+                     core->voice_mgr.tracks[ti].part_mode == 0u)) {
+                    fl_arp_note_off(&core->arp[ti], note);
+                }
             }
-            if (at < FL_MAX_TRACKS && core->arp[at].cfg.enabled != 0u) {
-                fl_arp_note_off(&core->arp[at], note);
-            }
+            FL_ATOMIC_STORE(&core->poly_at[ch & 0x0Fu][note & 0x7Fu], fl_f2u(0.0f), FL_MO_RELEASE);
             fl_voice_mgr_note_off(&core->voice_mgr, ch, note);
             break;
         }
@@ -213,6 +222,8 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
     fl_tp_limiter_init(&core->master_limiter, sr, -1.0f);
     fl_fx_rack_init(&core->fx_rack, sr);
     fl_send_bus_init(core, sr);
+    fl_mod_sync_init(&core->mod_sync, sr);
+    fl_gm_bus_init(&core->gm_bus, sr);
     fl_core_ext_init(core, sr);
     for (t = 0u; t < FL_MAX_TRACKS; ++t) { fl_track_dsp_init(&core->track_dsp[t], sr); }
 
@@ -228,7 +239,9 @@ fl_core_t *fl_core_create(const fl_core_config_t *config)
 
     for (t = 0u; t < FL_MAX_TRACKS; ++t) {
         fl_track_shadow_t *sh = &core->trk_shadow[t];
-        sh->enabled = (t == 0u) ? 1u : 0u;
+        FL_ATOMIC_INIT(&sh->enabled, (t == 0u) ? 1u : 0u);
+        FL_ATOMIC_INIT(&sh->muted, 0u);
+        FL_ATOMIC_INIT(&sh->solo, 0u);
         sh->mutate_rng = 0x51A7F00Du + t * 0x9E3779B9u;
         fl_smat_init(&sh->smat);
         FL_ATOMIC_INIT(&sh->active_voices, 0u);
@@ -292,7 +305,7 @@ void fl_core_set_track_enabled(fl_core_t *core, uint32_t track_idx, int enabled)
 {
     fl_rt_event_t ev;
     if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
-    core->trk_shadow[track_idx].enabled = enabled ? 1u : 0u;
+    FL_ATOMIC_STORE(&core->trk_shadow[track_idx].enabled, enabled ? 1u : 0u, FL_MO_RELEASE);
     ev.type = (uint32_t)FL_RT_EVENT_TRACK_ENABLE;
     ev.sample_offset = 0u;
     ev.id = track_idx;
@@ -304,7 +317,7 @@ void fl_core_set_track_enabled(fl_core_t *core, uint32_t track_idx, int enabled)
 int fl_core_get_track_enabled(const fl_core_t *core, uint32_t track_idx)
 {
     if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 0; }
-    return (int)core->trk_shadow[track_idx].enabled;
+    return (int)FL_ATOMIC_LOAD(&((fl_core_t *)core)->trk_shadow[track_idx].enabled, FL_MO_ACQUIRE);
 }
 
 void fl_core_set_track_mix(fl_core_t *core, uint32_t track_idx,
@@ -312,8 +325,8 @@ void fl_core_set_track_mix(fl_core_t *core, uint32_t track_idx,
 {
     fl_rt_event_t ev;
     if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
-    core->trk_shadow[track_idx].muted = muted ? 1u : 0u;
-    core->trk_shadow[track_idx].solo = solo ? 1u : 0u;
+    FL_ATOMIC_STORE(&core->trk_shadow[track_idx].muted, muted ? 1u : 0u, FL_MO_RELEASE);
+    FL_ATOMIC_STORE(&core->trk_shadow[track_idx].solo, solo ? 1u : 0u, FL_MO_RELEASE);
     ev.sample_offset = 0u;
     ev.aux = 0u;
     ev.type = (uint32_t)FL_RT_EVENT_TRACK_MIX;
@@ -592,9 +605,9 @@ void fl_core_get_track_telemetry(const fl_core_t *core, uint32_t track_idx, fl_t
     if (out == NULL) { return; }
     memset(out, 0, sizeof(*out));
     if (m == NULL || track_idx >= FL_MAX_TRACKS) { return; }
-    out->enabled = m->trk_shadow[track_idx].enabled;
-    out->muted = m->trk_shadow[track_idx].muted;
-    out->solo = m->trk_shadow[track_idx].solo;
+    out->enabled = (uint8_t)FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].enabled, FL_MO_ACQUIRE);
+    out->muted = (uint8_t)FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].muted, FL_MO_ACQUIRE);
+    out->solo = (uint8_t)FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].solo, FL_MO_ACQUIRE);
     out->active_voices = FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].active_voices, FL_MO_ACQUIRE);
     out->engine_id = (uint32_t)fl_core_get_track_param(core, track_idx, FL_PARAM_ENGINE_ID);
     out->peak_l = fl_u2f(FL_ATOMIC_LOAD(&m->trk_shadow[track_idx].peak_l, FL_MO_ACQUIRE));

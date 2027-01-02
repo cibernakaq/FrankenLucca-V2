@@ -5,10 +5,14 @@
 #define FL_V2_CORE_INTERNAL_H
 
 #include "fl_v2/fl_core.h"
+#include "fl_v2/fl_core_mod_sync.h"
 #include "fl_v2/fl_flav_lock.h"
+#include "fl_v2/fl_gm_bus.h"
 #include "fl_v2/fl_play_artic.h"
 #include "fl_v2/fl_synth_dsl.h"
 #include "fl_v2/fl_tuning_micro77.h"
+#include "fl_v2/fl_ump.h"
+#define FL_CORE_HAS_MOD_SYNC 1
 #include "fl_track_dsp.h"
 #include "fl_v2/fl_fx.h"
 #include "fl_v2/fl_simd.h"
@@ -112,9 +116,9 @@ typedef struct fl_track_shadow {
     FL_ATOMIC(uint32_t)  mod_dsts[FL_MOD_DST_COUNT];
     FL_ATOMIC(uint32_t)  mod_vis_bits[12];
     FL_ATOMIC(uint32_t)  mod_vis_flags;
-    uint8_t              enabled;
-    uint8_t              muted;
-    uint8_t              solo;
+    FL_ATOMIC(uint32_t)  enabled;
+    FL_ATOMIC(uint32_t)  muted;
+    FL_ATOMIC(uint32_t)  solo;
     uint8_t              compare_is_b;
     uint8_t              has_compare_a;
     uint8_t              undo_count;
@@ -215,6 +219,11 @@ struct fl_core {
     uint8_t                lab_chained[FL_MAX_TRACKS];
     uint8_t                lab_freeze[FL_MAX_TRACKS];
     float                  lab_corrupt[FL_MAX_TRACKS];
+
+    /* v3.0.0: Lock-free UI->RT mod staging, 16ch GM Bus, per-note Poly AT & active mask. */
+    fl_mod_sync_t          mod_sync;
+    fl_gm_bus_t            gm_bus;
+    FL_ATOMIC(uint32_t)    poly_at[16][128];
 };
 
 static inline uint32_t fl_f2u(float v) { uint32_t b = 0u; memcpy(&b, &v, sizeof(b)); return b; }

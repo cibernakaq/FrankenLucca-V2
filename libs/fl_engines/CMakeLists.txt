@@ -143,6 +143,7 @@ add_library(fl_engines STATIC
     src/fl_engine_labyrinth.c
     src/fl_engine_meta.c
     src/fl_engine_registry.c
+    src/fl_engines_v30_bridge.c
 )
 add_library(fl::engines ALIAS fl_engines)
 add_library(fl_v2_engines ALIAS fl_engines)
@@ -153,7 +154,7 @@ target_include_directories(fl_engines PUBLIC
 
 target_link_libraries(fl_engines
     PUBLIC fl::core fl::dsp fl::simd
-    PRIVATE fl_mi_vendor fl_engines_vendor_bridges fl_v2_warnings
+    PRIVATE fl::audio_io fl_mi_vendor fl_engines_vendor_bridges fl_v2_warnings
 )
 
 if(NOT MSVC)

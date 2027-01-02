@@ -26,7 +26,7 @@ Our primary benchmark for **FrankenLucca V2** and **FrankenLucca Studio Pro** is
 | **Browser `/demo/`** | Legacy WASM page | N/A | **Real compiled `809 KB` Emscripten WASM + live `fl_ui_core`** | N/A |
 | **On-Device AI / NPU** | Host-dependent | Android bridge | Decoupled (`0` Android deps) | **Active QNN Hexagon HTP (223 ms compile, 3.18 ms p50) / NeuroPilot** |
 | **Side-by-Side Coexistence** | Base firmware | `org.frankenlucca.studio` | Standalone CMake / SBC | **`org.frankenlucca.studiopro` (safe co-install)** |
-| **Automated Quality Gates** | POSIX TSan + detekt | detekt + device tests | **`/W4 /WX`, `-Werror`, `51/51` CTest, ASan/TSan, `MFCC-20`, `SFDR`, `FL-SCRIPT`, `SYNTH-DSL`, `v2.4.0`** | **R8, `detekt 2.0`, Lint (`0`), 80/80 unit, Law #8 (`v2.4.0`)** |
+| **Automated Quality Gates** | POSIX TSan + detekt | detekt + device tests | **`/W4 /WX`, `-Werror`, `65/65` CTest, `226` TUs `<= 800 LOC`, `UMP 1.1`, `2× ZDF OS (-125 dB)`, `FLLZ`, `v3.0.0`** | **R8, `detekt 2.0` (`0`), Lint (`0`), `91/91` JVM, Law #8 `vc=37` (`v3.0.0`)** |
 
 ## What V2 Deliberately Improves Over V1
 1. **Permissive Open-Core Freedom:** Every line is `Apache-2.0` (Core & Studio Pro + Trademark Notice), removing copyleft friction for DAWs, embedded hardware, and proprietary NPU SDKs while audited automatically on every commit (`tools/audit_zero_gpl.py`).

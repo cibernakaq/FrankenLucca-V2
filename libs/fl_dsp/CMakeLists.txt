@@ -5,6 +5,7 @@ add_library(fl_dsp STATIC
     src/fl_lfo.c
     src/fl_slope_gen.c
     src/fl_zdf_filter.c
+    src/fl_zdf_oversample.c
 )
 add_library(fl::dsp ALIAS fl_dsp)
 

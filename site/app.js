@@ -7,18 +7,18 @@
   const STAGE_VIEWS = {
     ws: {
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS (v2.10.0 · OPD2514)",
-      caption: "Studio Pro WS (v2.10.0, OPD2514) — MODERN PRO Visual Suite (HYBRID PRO default: Scope + RTA-24B + M/S), 8 HOME visualizers, Dusk Slate LCD (11×112 pages) & CLASSIC fallback."
+      title: "Studio Pro WS (v3.0.0 · OPD2514)",
+      caption: "Studio Pro WS (v3.0.0, OPD2514) — MODERN PRO Visual Suite (HYBRID PRO default), 16-ch GM Bus, MIDI 2.0 UMP 1.1, 2× ZDF halfband oversampling & Dusk Slate LCD (11×112 pages)."
     },
     pads: {
       src: "assets/studio_pro_ws_pads.png",
-      title: "Redesigned 56%/44% Split PADS Bay (v2.10.0)",
+      title: "Redesigned 56%/44% Split PADS Bay (v3.0.0)",
       caption: "Compact near-square 4×4 RGB pads (X→slide, Y→vel/AT) paired with Micro-Pad X/Y, Note Repeat/Flam/Swing, FULL LVL, 16LVL, CHK, HOLD, BK A..D, FILL & MUTATE."
     },
     deck: {
       src: "assets/studio_pro_deck.png",
-      title: "Studio Pro DECK (v2.10.0 · OPD2514)",
-      caption: "Flagship STUDIO DECK — Signal-flow tabs synced to 11×112 Core Display & Modern Pro/Classic visual suite, 8 distinct track colors, SMAT 39×64 & 62 FX."
+      title: "Studio Pro DECK (v3.0.0 · OPD2514)",
+      caption: "Redesigned 21%|58%|21% STUDIO DECK — WS-sized 566×354 dp 16:10 LCD, 8 encoders directly beneath, 0 dp dead void, dense signal-flow side tabs & active HTP NPU."
     },
     eng: {
       src: "assets/studio_pro_eng_picker.png",
@@ -27,28 +27,40 @@
     },
     nav: {
       src: "assets/studio_pro_nav_map.png",
-      title: "11 Groups × 112 Pages [NAV] Map (v2.10.0 · OPD2514)",
-      caption: "Full-canvas Core Signal-Flow Map with crisp 2-row SEQ layout — zero overlap across all 112 Core pages."
+      title: "11 Groups × 112 Pages [NAV] Map (v3.0.0 · OPD2514)",
+      caption: "Full-canvas Core Signal-Flow Map with crisp 2-row SEQ layout — zero overlap across all 112 Core pages incl. SYS>MIDI, MIDI LIB & MIDI MIX."
     },
     deck_tools: {
-      src: "assets/studio_pro_v27_pro.png",
-      title: "DECK V2.8/V2.10 PRO — LABYRINTH, WSEQ 2.0 & ARCHITECT",
-      caption: "Dedicated thin DECK editors for WSEQ 2.0 (5-lane), LABYRINTH (#78 with clean SR-A/SR-B rows), SLICE PRO (TIME-LOCK STFT), FL-ARCHITECT (15 styles) & DSL."
+      src: "assets/studio_pro_midi_mix.png",
+      title: "16-CH GM MIXER & SMF .MID Suite (v3.0.0 · OPD2514)",
+      caption: "Dedicated 16-channel GM Bus mixer (vol/pan/mute/solo, Ch 10 drum highlight), SMF→8T import, .MID export, 24-PPQN clock PLL, BLE MIDI & Basic Pitch LiteRT."
     }
   };
 
   const GALLERY_ITEMS = [
     {
       cat: "pro",
+      src: "assets/studio_pro_deck.png",
+      title: "Studio Pro DECK — 21%|58%|21% WS-Sized LCD (v3.0.0 · OPD2514)",
+      desc: "Massive 566×354 dp 16:10 LCD matching WS scale, 8 encoders directly beneath, 0 dp void, dense signal-flow side tabs & active Hexagon HTP NPU."
+    },
+    {
+      cat: "pro",
+      src: "assets/studio_pro_midi_mix.png",
+      title: "16-CH GM MIXER & SMF .MID Suite (v3.0.0 · OPD2514)",
+      desc: "Dedicated 16-ch GM Bus (32-voice cap), SMF→8T import, .MID export, MIDI 2.0 UMP 1.1, true Poly AT, BLE scan/battery & 6 bundled CC0 .mid demos."
+    },
+    {
+      cat: "pro",
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS Faceplate — HYBRID PRO (v2.10.0 · OPD2514)",
+      title: "Studio Pro WS Faceplate — HYBRID PRO (v3.0.0 · OPD2514)",
       desc: "Fullscreen Immersive Dusk Slate 960×600 Core LCD opening on HYBRID PRO (Scope + RTA-24B + M/S), 8 HOME visualizers, 10 engine families & CLASSIC fallback."
     },
     {
       cat: "pro",
       src: "assets/studio_pro_controls.png",
-      title: "≡ CONTROLS — Visualizer Suite & BENCH/MIDI (v2.10.0)",
-      desc: "Persistent Modern Pro / Classic visualizer suite & 8-mode HOME selector synced with Core V2 2.10.0, plus BENCH / NPU QA & RT MIDI Loop A/B + GM16."
+      title: "≡ CONTROLS — Core V2 3.0.0 · HTP NPU & Visual Suite",
+      desc: "Persistent Modern Pro / Classic visualizer suite & 8-mode HOME selector synced with Core V2 3.0.0, plus MIDI FILE (.MID), Audio to MIDI (Basic Pitch LiteRT) & HTP NPU."
     },
     {
       cat: "pro",

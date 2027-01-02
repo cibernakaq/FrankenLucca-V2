@@ -156,6 +156,25 @@ void fl_core_process_with_input(fl_core_t *core,
     core->voice_mgr.ext_in_r = NULL;
     core->voice_mgr.ext_in_offset = 0u;
 
+    fl_gm_bus_process_add(&core->gm_bus, out_l, out_r, frames);
+    {
+        uint32_t dt;
+        float midi = core->voice_mgr.has_last_note ? core->voice_mgr.last_note_midi : 60.0f;
+        float hz;
+        if (!isfinite(midi) || midi < 24.0f) { midi = 24.0f; }
+        else if (midi > 108.0f) { midi = 108.0f; }
+        hz = 440.0f * powf(2.0f, (midi - 69.0f) / 12.0f);
+        for (dt = 0u; dt < FL_MAX_TRACKS; ++dt) {
+            if (trk_voices_tot[dt] > 0u &&
+                FL_ATOMIC_LOAD(&core->dsl_node_count[dt], FL_MO_ACQUIRE) > 0u) {
+                for (i = 0u; i < frames; ++i) {
+                    float s = fl_dsl_tick(&core->dsl_vm[dt], hz) * 0.15f;
+                    out_l[i] += s;
+                    out_r[i] += s;
+                }
+            }
+        }
+    }
     fl_core_ext_rt_tick(core, out_l, out_r, frames);
     fl_perf_rt_process(core, out_l, out_r, frames);
 
