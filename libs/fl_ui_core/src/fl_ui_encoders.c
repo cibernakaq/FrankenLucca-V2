@@ -152,7 +152,8 @@ void fl_ui_get_knob_info(const fl_ui_t *ui, const fl_core_t *core, uint32_t idx,
         else if (pid == FL_PARAM_FILTER_RESO) { *out_mod_off = mods[FL_MOD_DST_FILTER_RESO]; }
     }
     fmt_param(pid, val, norm, out_val, val_cap);
-    *out_norm01 = norm;
+    *out_norm01 = fl_ui_clampf(norm, 0.0f, 1.0f);
+    *out_mod_off = fl_ui_clampf(*out_mod_off, -1.0f, 1.0f);
 }
 
 void fl_ui_knob_drag(fl_ui_t *ui, fl_core_t *core, uint32_t idx, float norm01)

@@ -68,6 +68,8 @@ void fl_ui_add_hit(fl_ui_t *ui, float x, float y, float w, float h,
     ui->hit_count++;
 }
 
+static float ui_fin(float v) { return isfinite(v) ? v : 0.0f; }
+
 static fl_ui_cmd_t *fl_ui_push_cmd(fl_ui_cmd_list_t *l, fl_ui_cmd_type_t type, uint32_t color)
 {
     fl_ui_cmd_t *c;
@@ -82,28 +84,28 @@ static fl_ui_cmd_t *fl_ui_push_cmd(fl_ui_cmd_list_t *l, fl_ui_cmd_type_t type, u
 void fl_ui_emit_rect(fl_ui_cmd_list_t *l, float x, float y, float w, float h, float r, uint32_t col)
 {
     fl_ui_cmd_t *c = fl_ui_push_cmd(l, FL_UI_CMD_RECT, col);
-    if (c != NULL) { c->a = x; c->b = y; c->c = w; c->d = h; c->e = r; }
+    if (c != NULL) { c->a = ui_fin(x); c->b = ui_fin(y); c->c = ui_fin(w); c->d = ui_fin(h); c->e = ui_fin(r); }
 }
 void fl_ui_emit_outline(fl_ui_cmd_list_t *l, float x, float y, float w, float h, float r, float sw, uint32_t col)
 {
     fl_ui_cmd_t *c = fl_ui_push_cmd(l, FL_UI_CMD_RECT_OUTLINE, col);
-    if (c != NULL) { c->a = x; c->b = y; c->c = w; c->d = h; c->e = r; c->f = sw; }
+    if (c != NULL) { c->a = ui_fin(x); c->b = ui_fin(y); c->c = ui_fin(w); c->d = ui_fin(h); c->e = ui_fin(r); c->f = ui_fin(sw); }
 }
 void fl_ui_emit_line(fl_ui_cmd_list_t *l, float x0, float y0, float x1, float y1, float sw, uint32_t col)
 {
     fl_ui_cmd_t *c = fl_ui_push_cmd(l, FL_UI_CMD_LINE, col);
-    if (c != NULL) { c->a = x0; c->b = y0; c->c = x1; c->d = y1; c->f = sw; }
+    if (c != NULL) { c->a = ui_fin(x0); c->b = ui_fin(y0); c->c = ui_fin(x1); c->d = ui_fin(y1); c->f = ui_fin(sw); }
 }
 void fl_ui_emit_arc(fl_ui_cmd_list_t *l, float cx, float cy, float r,
                     float start_deg, float sweep_deg, float sw, uint32_t col)
 {
     fl_ui_cmd_t *c = fl_ui_push_cmd(l, FL_UI_CMD_ARC, col);
-    if (c != NULL) { c->a = cx; c->b = cy; c->c = r; c->d = start_deg; c->e = sweep_deg; c->f = sw; }
+    if (c != NULL) { c->a = ui_fin(cx); c->b = ui_fin(cy); c->c = ui_fin(r); c->d = ui_fin(start_deg); c->e = ui_fin(sweep_deg); c->f = ui_fin(sw); }
 }
 void fl_ui_emit_circle(fl_ui_cmd_list_t *l, float cx, float cy, float r, uint32_t col)
 {
     fl_ui_cmd_t *c = fl_ui_push_cmd(l, FL_UI_CMD_CIRCLE, col);
-    if (c != NULL) { c->a = cx; c->b = cy; c->c = r; }
+    if (c != NULL) { c->a = ui_fin(cx); c->b = ui_fin(cy); c->c = ui_fin(r); }
 }
 void fl_ui_emit_poly(fl_ui_cmd_list_t *l, const float *px, const float *py,
                      uint32_t count, float sw, uint32_t col)
@@ -113,7 +115,7 @@ void fl_ui_emit_poly(fl_ui_cmd_list_t *l, const float *px, const float *py,
     if (l == NULL || px == NULL || py == NULL || count < 2u || l->pt_count + count > FL_UI_MAX_PTS) { return; }
     c = fl_ui_push_cmd(l, FL_UI_CMD_POLYLINE, col);
     if (c == NULL) { return; }
-    c->aux_offset = l->pt_count; c->aux_len = (uint16_t)count; c->f = sw;
+    c->aux_offset = l->pt_count; c->aux_len = (uint16_t)count; c->f = ui_fin(sw);
     for (i = 0u; i < count; ++i) {
         l->pts_x[l->pt_count + i] = isfinite(px[i]) ? px[i] : 0.0f;
         l->pts_y[l->pt_count + i] = isfinite(py[i]) ? py[i] : 0.0f;
@@ -130,7 +132,7 @@ void fl_ui_emit_text(fl_ui_cmd_list_t *l, float x, float y, float font_px,
     if (len == 0u || l->str_used + len + 1u > FL_UI_STR_POOL_CAP) { return; }
     c = fl_ui_push_cmd(l, FL_UI_CMD_TEXT, col);
     if (c == NULL) { return; }
-    c->align = (uint8_t)align; c->a = x; c->b = y; c->c = font_px;
+    c->align = (uint8_t)align; c->a = ui_fin(x); c->b = ui_fin(y); c->c = ui_fin(font_px);
     c->aux_offset = l->str_used; c->aux_len = (uint16_t)len;
     memcpy(l->str_pool + l->str_used, str, len);
     l->str_pool[l->str_used + len] = '\0';

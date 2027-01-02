@@ -192,8 +192,8 @@ void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     float emax = (float)(fl_core_engine_count(core) > 0u ? fl_core_engine_count(core) - 1u : 55u);
     uint32_t ea = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_ID), 0.0f, emax);
     uint32_t eb = (uint32_t)fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_B_ID), 0.0f, emax);
-    float morph = fl_core_get_param(core, FL_PARAM_ENGINE_MORPH);
-    float flav = fl_core_get_param(core, FL_PARAM_VOICE_FLAVOUR);
+    float morph = fl_ui_clampf(fl_core_get_param(core, FL_PARAM_ENGINE_MORPH), 0.0f, 1.0f);
+    float flav = fl_ui_clampf(fl_core_get_param(core, FL_PARAM_VOICE_FLAVOUR), 0.0f, 1.0f);
     char buf[48];
     uint32_t b;
     (void)seq;
@@ -233,9 +233,8 @@ void fl_ui_render_edit(fl_ui_t *ui, const fl_core_t *core, const fl_seq_t *seq,
     /* Right top: REAL 16-Band Log-FFT Harmonic Spectrum (0 in silence) */
     {
         float sl[128], sr[128], spec16[16];
-        uint32_t i;
-        (void)fl_core_read_scope(core, sl, sr, 128u);
-        fl_ui_fft256_log_bands(sl, sr, 128u, spec16, 16u);
+        uint32_t i, sn = fl_core_read_scope(core, sl, sr, 128u);
+        fl_ui_fft256_log_bands(sl, sr, sn, spec16, 16u);
         fl_ui_emit_rect(l, 486.0f, 138.0f, 462.0f, 214.0f, 8.0f, c->card);
         fl_ui_emit_outline(l, 486.0f, 138.0f, 462.0f, 214.0f, 8.0f, 1.0f, c->border);
         fl_ui_emit_text(l, 500.0f, 150.0f, 11.0f, FL_UI_ALIGN_LEFT, c->accent2, "HARMONIC SPECTRUM (FFT 256)");

@@ -23,10 +23,14 @@ static void draw_analog_va(const fl_core_t *core, const fl_ui_colors_t *c,
     fl_ui_emit_text(l, x + 14.0f, y + 10.0f, 8.8f, FL_UI_ALIGN_LEFT, c->accent, "ANALOG / VA · SCOPE + UNISON");
     fl_ui_emit_line(l, x + 14.0f, mid_y, x + w - 14.0f, mid_y, 0.9f, c->grid);
     for (i = 0u; i < 64u; ++i) {
-        uint32_t si = trig + (i * ((n > trig + 1u ? (n - trig) : 1u) - 1u)) / 63u;
-        if (si >= n) { si = (n > 0u) ? (n - 1u) : 0u; }
+        float sv = 0.0f;
+        if (n > 0u) {
+            uint32_t si = trig + (i * ((n > trig + 1u ? (n - trig) : 1u) - 1u)) / 63u;
+            if (si >= n) { si = n - 1u; }
+            sv = fl_ui_clampf(sl[si], -1.0f, 1.0f);
+        }
         px[i] = x + 14.0f + ((float)i / 63.0f) * (w - 28.0f);
-        py[i] = mid_y - fl_ui_clampf(sl[si], -1.0f, 1.0f) * amp;
+        py[i] = mid_y - sv * amp;
     }
     fl_ui_emit_poly(l, px, py, 64u, 2.3f, c->accent);
     /* Unison detune spread fan */
@@ -97,8 +101,9 @@ static void draw_granular_slice(const fl_core_t *core, const fl_ui_colors_t *c,
         fl_ui_emit_text(l, x + 14.0f, y + 10.0f, 8.8f, FL_UI_ALIGN_LEFT, c->accent2, "GRANULAR CLOUD / PLAYHEAD");
         for (i = 0u; i < 48u; ++i) {
             uint32_t si = (n > 0u) ? ((i * (n - 1u)) / 47u) : 0u;
+            float sv = (n > 0u) ? fl_ui_clampf(sl[si], -1.0f, 1.0f) : 0.0f;
             px[i] = x + 16.0f + ((float)i / 47.0f) * (w - 32.0f);
-            py[i] = y + h * 0.52f - fl_ui_clampf(sl[si], -1.0f, 1.0f) * 38.0f;
+            py[i] = y + h * 0.52f - sv * 38.0f;
         }
         fl_ui_emit_poly(l, px, py, 48u, 1.2f, c->border);
         for (i = 0u; i < 18u; ++i) {
@@ -187,6 +192,9 @@ static void draw_chaos_neural(const fl_core_t *core, const fl_ui_colors_t *c,
     float px[64], py[64], lx = 0.5f, ly = 0.5f, conf = 0.0f;
     uint32_t i;
     (void)fl_core_get_npu_latent(core, &lx, &ly, &conf);
+    lx = fl_ui_clampf(lx, 0.0f, 1.0f);
+    ly = fl_ui_clampf(ly, 0.0f, 1.0f);
+    conf = fl_ui_clampf(conf, 0.0f, 1.0f);
     fl_ui_emit_text(l, x + 14.0f, y + 10.0f, 8.8f, FL_UI_ALIGN_LEFT, c->accent2, "ATTRACTOR / MODULAR / NPU");
     for (i = 0u; i < 64u; ++i) {
         float t = ((float)i / 63.0f) * FL_VEE_TAU * 2.0f;

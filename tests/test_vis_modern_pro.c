@@ -27,14 +27,22 @@ static int g_checks = 0;
     if (!(cond)) { fprintf(stderr, "FAIL: %s (line %d)\n", (msg), __LINE__); return 1; } \
 } while (0)
 
-static int list_ok(const fl_ui_cmd_list_t *l)
+static int list_ok(const fl_ui_cmd_list_t *l, uint32_t ctx_id)
 {
     uint32_t i;
-    if (l == NULL || l->cmd_count == 0u || l->cmd_count > FL_UI_MAX_CMDS) { return 0; }
+    if (l == NULL || l->cmd_count == 0u || l->cmd_count > FL_UI_MAX_CMDS) {
+        fprintf(stderr, "list_ok fail (ctx=%u): count=%u (max=%u)\n",
+                ctx_id, l ? l->cmd_count : 0u, (unsigned)FL_UI_MAX_CMDS);
+        return 0;
+    }
     for (i = 0u; i < l->cmd_count; ++i) {
         const fl_ui_cmd_t *c = &l->cmds[i];
         if (!isfinite(c->a) || !isfinite(c->b) || !isfinite(c->c) ||
             !isfinite(c->d) || !isfinite(c->e) || !isfinite(c->f)) {
+            fprintf(stderr, "list_ok fail (ctx=%u): idx=%u type=%u a..f=%g %g %g %g %g %g\n",
+                    ctx_id, i, (unsigned)c->type,
+                    (double)c->a, (double)c->b, (double)c->c,
+                    (double)c->d, (double)c->e, (double)c->f);
             return 0;
         }
     }
@@ -60,7 +68,7 @@ int main(void)
     CHECK(core && seq && ui && list, "allocate core/seq/ui/list");
 
     /* 1. Version sync & Option A defaults */
-    CHECK(strcmp(fl_core_version_string(), "3.0.0") == 0, "fl_core_version_string == 3.0.0");
+    CHECK(strcmp(fl_core_version_string(), "3.0.1") == 0, "fl_core_version_string == 3.0.1");
     CHECK(fl_ui_get_vis_style(ui) == FL_UI_VIS_STYLE_MODERN, "default vis_style == MODERN");
     CHECK(fl_ui_get_vis_mode(ui) == FL_UI_VIS_HYBRID, "default vis_mode == HYBRID (Option A)");
 
@@ -81,13 +89,13 @@ int main(void)
     for (i = 0u; i < (uint32_t)FL_UI_VIS_COUNT; ++i) {
         fl_ui_set_vis_mode(ui, (fl_ui_vis_mode_t)i);
         fl_ui_build_frame(ui, core, seq, list);
-        CHECK(list_ok(list), "HOME MODERN mode valid cmd list");
+        CHECK(list_ok(list, i), "HOME MODERN mode valid cmd list");
     }
     /* Sonogram stress: 25 consecutive frames stay safely under FL_UI_MAX_CMDS */
     fl_ui_set_vis_mode(ui, FL_UI_VIS_SONOGRAM);
     for (i = 0u; i < 25u; ++i) {
         fl_ui_build_frame(ui, core, seq, list);
-        CHECK(list_ok(list) && list->cmd_count < FL_UI_MAX_CMDS, "SONOGRAM under cmd cap");
+        CHECK(list_ok(list, i) && list->cmd_count < FL_UI_MAX_CMDS, "SONOGRAM under cmd cap");
     }
 
     /* 4. CLASSIC clamping */
@@ -103,7 +111,7 @@ int main(void)
         fl_core_set_param(core, FL_PARAM_ENGINE_ID, (float)e);
         fl_core_process(core, out_l, out_r, 64u);
         fl_ui_build_frame(ui, core, seq, list);
-        CHECK(list_ok(list), "EDIT engine canvas valid for all 79 engines");
+        CHECK(list_ok(list, e), "EDIT engine canvas valid for all 79 engines");
     }
 
     /* 6. All 62 FX on FX INS 1 detail canvas */
@@ -112,20 +120,20 @@ int main(void)
         fl_core_set_param(core, FL_PARAM_FX_TYPE, (float)fx);
         fl_core_process(core, out_l, out_r, 64u);
         fl_ui_build_frame(ui, core, seq, list);
-        CHECK(list_ok(list), "FX INS 1 visualizer valid for all 62 FX");
+        CHECK(list_ok(list, fx), "FX INS 1 visualizer valid for all 62 FX");
     }
 
     /* 7. MASTER BUS scrolling LUFS/GR, HOME MIXER peak hold, ENV/LFO DSP live, [NAV] 2-row SEQ */
     fl_ui_set_group_page(ui, FL_UI_GRP_FX, 5u);
-    for (i = 0u; i < 6u; ++i) { fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list), "MASTER valid"); }
+    for (i = 0u; i < 6u; ++i) { fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list, i), "MASTER valid"); }
     fl_ui_set_group_page(ui, FL_UI_GRP_HOME, 1u);
-    fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list), "MIXER valid");
+    fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list, 0u), "MIXER valid");
     fl_ui_set_group_page(ui, FL_UI_GRP_ENV, 2u);
-    fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list), "MSEG DSP live valid");
+    fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list, 0u), "MSEG DSP live valid");
     fl_ui_set_group_page(ui, FL_UI_GRP_LFO, 0u);
-    fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list), "LFO 1-2 DSP live valid");
+    fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list, 0u), "LFO 1-2 DSP live valid");
     fl_ui_toggle_nav_map(ui);
-    fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list), "[NAV] 2-row SEQ valid");
+    fl_ui_build_frame(ui, core, seq, list); CHECK(list_ok(list, 0u), "[NAV] 2-row SEQ valid");
 
     printf("OK [test_vis_modern_pro]: %d checks passed\n", g_checks);
     free(list); fl_ui_destroy(ui); fl_seq_destroy(seq); fl_core_destroy(core);

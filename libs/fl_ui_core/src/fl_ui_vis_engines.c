@@ -62,14 +62,16 @@ static void draw_tidal_ds(const fl_core_t *core, const fl_ui_colors_t *c,
 
     for (i = 0u; i < 48u; ++i) {
         uint32_t si = (n > 0u) ? ((i * (n - 1u)) / 47u) : 0u;
+        float sv = (n > 0u) ? fl_ui_clampf(sl[si], -1.0f, 1.0f) : 0.0f;
         px[i] = x + 24.0f + ((float)i / 47.0f) * (cw - 20.0f);
-        py[i] = y + h * 0.56f - fl_ui_clampf(sl[si], -1.0f, 1.0f) * 32.0f;
+        py[i] = y + h * 0.56f - sv * 32.0f;
     }
     fl_ui_emit_poly(l, px, py, 48u, 1.8f, c->accent);
     for (i = 0u; i < 48u; ++i) {
         uint32_t si = (n > 0u) ? ((i * (n - 1u)) / 47u) : 0u;
+        float sv = (n > 0u) ? fl_ui_clampf(sr[si], -1.0f, 1.0f) : 0.0f;
         px[i] = x + 32.0f + cw + ((float)i / 47.0f) * (cw - 20.0f);
-        py[i] = y + h * 0.56f - fl_ui_clampf(sr[si], -1.0f, 1.0f) * 32.0f;
+        py[i] = y + h * 0.56f - sv * 32.0f;
     }
     fl_ui_emit_poly(l, px, py, 48u, 1.8f, c->accent2);
 

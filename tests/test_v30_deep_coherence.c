@@ -56,7 +56,7 @@ int main(void)
     if (!ok) { return 1; }
 
     /* 1. Version & sample rate */
-    ok &= check_cond(strcmp(fl_core_version_string(), "3.0.0") == 0, "version == 3.0.0");
+    ok &= check_cond(strcmp(fl_core_version_string(), "3.0.1") == 0, "version == 3.0.1");
     ok &= check_cond(fabs(fl_core_get_sample_rate(core) - 48000.0) < 0.1, "sample_rate == 48000");
 
     /* 2. Embedded 16-ch GM Bus audio path */
