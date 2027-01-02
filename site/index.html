@@ -114,7 +114,7 @@
               <span class="tag emerald">Android Tablet + Active NPU</span>
             </div>
             <h3>FrankenLucca Studio Pro (Tablet Workstation)</h3>
-            <p>Dedicated flagship Android Jetpack Compose hardware faceplate (<code>WS</code> + <code>STUDIO DECK</code>) with 27 independent chassis &amp; LCD themes synced with <code>libs/fl_ui_core</code>—zero legacy <code>800×600</code> framebuffer or <code>ED_CRV</code> SysEx.</p>
+            <p>Dedicated flagship Android Jetpack Compose hardware faceplate (<code>WS</code> + <code>STUDIO DECK</code>) with 33 independent chassis &amp; LCD themes (default: <code>Dusk Slate</code>) synced with <code>libs/fl_ui_core</code>—zero legacy <code>800×600</code> framebuffer or <code>ED_CRV</code> SysEx.</p>
             <ul>
               <li><strong>GPU-Native 16:10 Core Display:</strong> Live <code>960×600</code> vector display, Live Quad <code>2×2</code>, OLED side rails, <code>JOIN</code> pickup encoders, <code>4×4</code> velocity pads, 3-column browser, and <code>LIVE LOCK</code>.</li>
               <li><strong>Active Hardware NPU:</strong> Single <code>LiteRtRuntimeManager</code> targeting <strong>Qualcomm QNN Hexagon HTP</strong> (~185 ms load) &amp; <strong>MediaTek NeuroPilot</strong> with 8 auto-detected MIDI profiles.</li>
@@ -130,7 +130,7 @@
           </article>
           <article class="card">
             <h3>8-Track Workstation + Dual ZDF</h3>
-            <p><code>T1..T8</code> multitimbral (0% idle DSP), Seamless Sound Switching, <code>ENG A+B</code> cross-morph, <code>SMAT 40</code>, Dual ZDF + <code>INS 1..3</code>, Smart <code>MUTATE</code> + 4 Undo, Compare A/B &amp; BS.1770-4 <code>4×</code> FIR True-Peak Limiter.</p>
+            <p><code>T1..T8</code> multitimbral (0% idle DSP), Seamless Sound Switching, <code>ENG A+B</code> (Morph/Ring/FM/Series), <code>SMAT 33×64</code>, Dual ZDF, <code>INS 1..3</code>, Smart <code>MUTATE</code> + 4 Undo, Compare A/B &amp; BS.1770-4 <code>4×</code> FIR True-Peak Limiter.</p>
           </article>
           <article class="card">
             <h3>SEQ 1024, Live Gen &amp; 25 GEN LAB</h3>
@@ -197,19 +197,19 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>Visual Tour &amp; Live v2.5.0 Captures</h2>
-            <p>Real screenshots captured directly from <strong>FrankenLucca Studio Pro v2.5.0</strong> on physical tablet <code>OPD2514</code> and rendered from <code>libs/fl_ui_core</code> (<code>960×600</code> 16:10, <strong>11 Groups × 53 Pages</strong>). Click any screenshot to zoom full-size.</p>
+            <h2>Visual Tour &amp; Live v2.6.0 Captures</h2>
+            <p>Real screenshots captured directly from <strong>FrankenLucca Studio Pro v2.6.0</strong> on physical tablet <code>OPD2514</code> and rendered from <code>libs/fl_ui_core</code> (<code>960×600</code> 16:10, <strong>11 Groups × 96 Pages</strong>, <code>Dusk Slate</code> default). Click any screenshot to zoom full-size.</p>
           </div>
         </div>
         <div class="card" style="margin-bottom:16px;padding:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
             <div>
               <span class="tag emerald">Live Hardware Capture · OPD2514</span>
-              <strong style="margin-left:8px">FrankenLucca Studio Pro v2.5.0 (<code>WS</code> Faceplate)</strong>
+              <strong style="margin-left:8px">FrankenLucca Studio Pro v2.6.0 (<code>WS</code> Faceplate)</strong>
             </div>
-            <span class="mut">≡ CONTROLS | WS | DECK · 11×53 Core Display · 78 Engines · 2,501 Presets · 61+16 FX · SMAT 32×64</span>
+            <span class="mut">≡ CONTROLS | WS | DECK · 11×96 Core Display · 78 Engines · 2,501 Presets · 61+16 FX · 33 Themes · SMAT 33×64</span>
           </div>
-          <img src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.5.0 running live on OPD2514 tablet with Hexagon HTP NPU active" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);display:block">
+          <img src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.6.0 running live on OPD2514 tablet with Dusk Slate LCD and Hexagon HTP NPU active" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);display:block">
         </div>
         <div id="galleryFilters" class="filter-bar">
           <button class="fpill active" data-gcat="all" type="button">All (9)</button>
@@ -259,15 +259,15 @@
                 <td><strong>Workstation DSP &amp; FX</strong></td>
                 <td>Multi-track + legacy FX/ZDF</td>
                 <td>Remote parameter panels</td>
-                <td><strong>8T (0% idle), PARTS+PARTS 2, SMAT 32×64, Dual ZDF, 61 FX + 16 Punch-In, BS.1770-4 TP</strong></td>
+                <td><strong>8T (0% idle), PARTS+PARTS 2, SMAT 33×64, Dual ZDF, 61 FX + 16 Punch-In, BS.1770-4 TP</strong></td>
                 <td>Live Macro/Mod rings, MUTATE/UNDO, CMP A/B</td>
               </tr>
               <tr>
                 <td><strong>Display &amp; Surface</strong></td>
                 <td><code>800×600</code> GPL framebuffer</td>
                 <td><code>ED_CRV</code> SysEx bridge</td>
-                <td><strong><code>libs/fl_ui_core</code> 16:10 (960×600) vector + 12 encoders · 27 palettes</strong></td>
-                <td><strong>GPU-native <code>WS</code> + <code>DECK</code>, 27 themes, <code>4×4</code> pads, <code>JOIN</code> knobs</strong></td>
+                <td><strong><code>libs/fl_ui_core</code> 16:10 (960×600) vector + 12 encoders · 33 palettes · 96 pages</strong></td>
+                <td><strong>GPU-native <code>WS</code> + <code>DECK</code>, 33 themes, <code>4×4</code> pads, <code>JOIN</code> knobs</strong></td>
               </tr>
               <tr>
                 <td><strong>Sequencer &amp; MIDI</strong></td>
@@ -280,14 +280,14 @@
                 <td><strong>DAW, Web &amp; Hardware</strong></td>
                 <td>Embedded MCU + PC hosts</td>
                 <td>Android tablet (USB/BLE)</td>
-                <td><strong><code>CLAP_EXT_GUI</code>, VST3, RPi5 <code>DRM/KMS+GLES3</code>, 1.27 MB WASM</strong></td>
+                <td><strong><code>CLAP_EXT_GUI</code>, VST3, RPi5 <code>DRM/KMS+GLES3</code>, 1.45 MB WASM</strong></td>
                 <td><strong>Hexagon HTP / NeuroPilot NPU · side-by-side V1</strong></td>
               </tr>
               <tr>
                 <td><strong>Verification Gates</strong></td>
                 <td>POSIX TSan + detekt</td>
                 <td>detekt + Android tests</td>
-                <td><strong><code>/W4 /WX</code>, <code>-Werror</code>, 52/52 CTest PASS, MFCC-20, SFDR</strong></td>
+                <td><strong><code>/W4 /WX</code>, <code>-Werror</code>, 56/56 CTest PASS, MFCC-20, SFDR</strong></td>
                 <td>R8 minify, <code>detekt 2.0</code>, Lint (0), Law #8 Release-only</td>
               </tr>
             </tbody>
@@ -414,7 +414,7 @@ cmake --build build-rpi5 --target fl_sbc_host -j
         <div class="section-head">
           <div>
             <h2>Manuals, Academic Audits &amp; Knowledge Base</h2>
-            <p>Structured, clean-room documentation covering user operation, musical recipes, V1-vs-V2 parity, embedded hardware porting, NPU integration, and 83 peer-reviewed DSP verification entries.</p>
+            <p>Structured, clean-room documentation covering user operation, musical recipes, V1-vs-V2 parity, embedded hardware porting, NPU integration, and 85 peer-reviewed DSP verification entries.</p>
           </div>
         </div>
         <div id="docFilters" class="filter-bar">
