@@ -28,7 +28,7 @@ static const clap_plugin_descriptor_t k_fl_clap_desc = {
     "https://github.com/frankenlucca",
     "https://github.com/frankenlucca",
     "https://github.com/frankenlucca",
-    "2.4.0",
+    "2.5.0",
     "Clean-room Apache-2.0 multi-instance synthesizer engine",
     k_fl_clap_features
 };

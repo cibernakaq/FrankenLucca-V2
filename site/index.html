@@ -50,6 +50,7 @@
         </p>
         <div class="cta-row">
           <a href="demo/index.html" class="btn primary">Launch Live WASM /demo/</a>
+          <a href="https://github.com/cibernakaq/FrankenLucca-Studio-Pro/blob/main/docs/INSTALL.md" class="btn">Install Studio Pro</a>
           <a href="#explorer" class="btn teal">Explore 78 Engines</a>
           <a href="#compare" class="btn">V1 vs V2 Parity</a>
           <a href="https://github.com/cibernakaq/FrankenLucca-V2/blob/main/docs/manual/INDEX.md" class="btn">User Manuals</a>
@@ -64,14 +65,14 @@
 
       <div class="stage-card">
         <div class="stage-screen">
-          <img id="heroImg" src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.4.0 WS faceplate running live on OPD2514 tablet">
+          <img id="heroImg" src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.5.0 WS faceplate running live on OPD2514 tablet">
         </div>
         <div class="stage-cap">
-          <span id="stageCaption">Studio Pro WS (v2.4.0, OPD2514) — 3-tab CONTEXT|DEEP|MACROS encoders, 56dp OLED rails, PARTS+PARTS 2, 11×53 Core LCD &amp; QNN Hexagon HTP NPU.</span>
+          <span id="stageCaption">Studio Pro WS (v2.5.0, OPD2514) — V1-faithful 3D keycaps, 28-tooth knurled knobs, 3-tab encoders, recessed OCT-/OCT+, 11×53 LCD &amp; QNN Hexagon HTP NPU.</span>
           <button id="stageZoom" class="btn sm" type="button">Expand</button>
         </div>
         <div class="stage-tabs" id="stageTabs">
-          <button class="stage-tab active" data-mode="ws" type="button">WS v2.4.0</button>
+          <button class="stage-tab active" data-mode="ws" type="button">WS v2.5.0</button>
           <button class="stage-tab" data-mode="deck" type="button">DECK Cockpit</button>
           <button class="stage-tab" data-mode="eng" type="button">78 Engines</button>
           <button class="stage-tab" data-mode="nav" type="button">11×53 [NAV]</button>
@@ -195,19 +196,19 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>Visual Tour &amp; Live v2.4.0 Captures</h2>
-            <p>Real screenshots captured directly from <strong>FrankenLucca Studio Pro v2.4.0</strong> on physical tablet <code>OPD2514</code> and rendered from <code>libs/fl_ui_core</code> (<code>960×600</code> 16:10, <strong>11 Groups × 53 Pages</strong>). Click any screenshot to zoom full-size.</p>
+            <h2>Visual Tour &amp; Live v2.5.0 Captures</h2>
+            <p>Real screenshots captured directly from <strong>FrankenLucca Studio Pro v2.5.0</strong> on physical tablet <code>OPD2514</code> and rendered from <code>libs/fl_ui_core</code> (<code>960×600</code> 16:10, <strong>11 Groups × 53 Pages</strong>). Click any screenshot to zoom full-size.</p>
           </div>
         </div>
         <div class="card" style="margin-bottom:16px;padding:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
             <div>
               <span class="tag emerald">Live Hardware Capture · OPD2514</span>
-              <strong style="margin-left:8px">FrankenLucca Studio Pro v2.4.0 (<code>WS</code> Faceplate)</strong>
+              <strong style="margin-left:8px">FrankenLucca Studio Pro v2.5.0 (<code>WS</code> Faceplate)</strong>
             </div>
             <span class="mut">≡ CONTROLS | WS | DECK · 11×53 Core Display · 78 Engines · 2,501 Presets · 61+16 FX · SMAT 32×64</span>
           </div>
-          <img src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.4.0 running live on OPD2514 tablet with Hexagon HTP NPU active" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);display:block">
+          <img src="assets/studio_pro_ws.png" alt="FrankenLucca Studio Pro v2.5.0 running live on OPD2514 tablet with Hexagon HTP NPU active" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);display:block">
         </div>
         <div id="galleryFilters" class="filter-bar">
           <button class="fpill active" data-gcat="all" type="button">All (9)</button>
@@ -285,7 +286,7 @@
                 <td><strong>Verification Gates</strong></td>
                 <td>POSIX TSan + detekt</td>
                 <td>detekt + Android tests</td>
-                <td><strong><code>/W4 /WX</code>, <code>-Werror</code>, 46/46 CTest PASS, MFCC-20, SFDR</strong></td>
+                <td><strong><code>/W4 /WX</code>, <code>-Werror</code>, 52/52 CTest PASS, MFCC-20, SFDR</strong></td>
                 <td>R8 minify, <code>detekt 2.0</code>, Lint (0), Law #8 Release-only</td>
               </tr>
             </tbody>
@@ -340,7 +341,7 @@ cmake --build build-rpi5 --target fl_sbc_host -j
           </div>
         </div>
         <div id="docFilters" class="filter-bar">
-          <button class="fpill active" data-dcat="all" type="button">All (13)</button>
+          <button class="fpill active" data-dcat="all" type="button">All (14)</button>
           <button class="fpill" data-dcat="manual" type="button">User Manuals</button>
           <button class="fpill" data-dcat="hw" type="button">Hardware &amp; SBC</button>
           <button class="fpill" data-dcat="pro" type="button">Studio Pro &amp; NPU</button>
@@ -357,7 +358,7 @@ cmake --build build-rpi5 --target fl_sbc_host -j
           <div>
             <span class="tag amber">Zero-Install Audition</span>
             <h3 style="margin-top:6px;font-size:1.25rem">Test FrankenLucca V2 Live in Your Browser</h3>
-            <p class="mut" style="margin:2px 0 0">Real compiled Emscripten WebAssembly + AudioWorklet demo architecture covering all <strong>78 engines</strong>, <strong>1,641 presets</strong>, <strong>59 studio FX + 16 Punch-In FX</strong>, 72 Pattern Phrases, 16 FLM2 kits, live generative engine (<code>flmix://</code>), and the <code>16:10</code> <code>fl_ui_core</code> screen.</p>
+            <p class="mut" style="margin:2px 0 0">Real compiled Emscripten WebAssembly + AudioWorklet demo architecture covering all <strong>78 engines</strong>, <strong>2,501 presets</strong>, <strong>61 studio FX + 16 Punch-In FX</strong>, 72 Pattern Phrases, 16 FLM2 kits, live generative engine (<code>flmix://</code>), and the <code>16:10</code> <code>fl_ui_core</code> screen.</p>
           </div>
           <a href="demo/index.html" class="btn primary">Open /demo/ Workstation →</a>
         </div>
@@ -377,8 +378,11 @@ ctest --test-dir build -C Release</pre>
           </article>
           <article class="card">
             <h3>3. FrankenLucca Studio Pro</h3>
-            <p>Proprietary commercial Android tablet host (<code>org.frankenlucca.studiopro</code>) with active Hexagon HTP / NeuroPilot NPU &amp; R8 hardened Release APKs.</p>
-            <p style="margin-top:10px"><a class="btn sm primary" href="https://github.com/cibernakaq/FrankenLucca-V2/releases">V2 GitHub Releases</a></p>
+            <p>Proprietary commercial Android tablet host (<code>org.frankenlucca.studiopro</code>) with active Hexagon HTP / NeuroPilot NPU, side-by-side V1 install, and R8 hardened Release APKs.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <a class="btn sm primary" href="https://github.com/cibernakaq/FrankenLucca-Studio-Pro/releases">Studio Pro Releases</a>
+              <a class="btn sm teal" href="https://github.com/cibernakaq/FrankenLucca-Studio-Pro/blob/main/docs/INSTALL.md">Install Tutorial</a>
+            </div>
           </article>
         </div>
       </div>

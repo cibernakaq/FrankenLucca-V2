@@ -438,13 +438,15 @@ int main(void)
         }
         printf("INFO: eng[%u] sus=(%.2f LUFS, %.2f dBTP) stac=(%.2f LUFS, %.2f dBTP)\n",
                e, lufs_sus, tp_sus, lufs_stac, tp_stac);
-        if (!isfinite(lufs_sus) || lufs_sus < -42.0 || lufs_sus > -2.0 || tp_sus > 1.0) {
-            fprintf(stderr, "FAIL: eng %u sustained BS.1770-4 out of bounds\n", e);
+        if (!isfinite(lufs_sus) || lufs_sus < -27.5 || lufs_sus > -14.0 || tp_sus > 0.5) {
+            fprintf(stderr, "FAIL: eng %u sustained BS.1770-4 out of bounds (%.2f LUFS, %.2f dBTP)\n",
+                    e, lufs_sus, tp_sus);
             free(mono);
             return 1;
         }
-        if (!isfinite(lufs_stac) || lufs_stac < -42.0 || lufs_stac > -2.0 || tp_stac > 1.0) {
-            fprintf(stderr, "FAIL: eng %u staccato BS.1770-4 out of bounds\n", e);
+        if (!isfinite(lufs_stac) || lufs_stac < -33.0 || lufs_stac > -14.0 || tp_stac > 0.5) {
+            fprintf(stderr, "FAIL: eng %u staccato BS.1770-4 out of bounds (%.2f LUFS, %.2f dBTP)\n",
+                    e, lufs_stac, tp_stac);
             free(mono);
             return 1;
         }
@@ -505,6 +507,6 @@ int main(void)
     }
 
     free(mono);
-    printf("PASS: test_audio_quality_gate (57 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
+    printf("PASS: test_audio_quality_gate (78 engines, live switch, BS.1770-4 dual-regime, MFCC-20, SFDR)\n");
     return 0;
 }

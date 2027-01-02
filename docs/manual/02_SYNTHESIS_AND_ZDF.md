@@ -1,6 +1,6 @@
 # 02 — Synthesis, 8-Track Workstation & Master ZDF
 
-**FrankenLucca V2** delivers **78 orthogonal clean-room synthesis engines**, **61 studio FX** (including `914 F-BANK` and `MB-SPLT LR`), **SMAT 32×64** modulation matrix, and **8-track multitimbral (`T1..T8`)** execution with `0%` idle DSP overhead. Every engine publishes its exact family and 8 macro labels from `.rodata` (`fl_engine_meta.c`).
+**FrankenLucca V2** delivers **78 orthogonal clean-room synthesis engines**, **2,501 BS.1770-4 leveled presets**, **61 studio FX** (including `914 F-BANK` and `MB-SPLT LR`), **SMAT 32×64** modulation matrix, and **8-track multitimbral (`T1..T8`)** execution with `0%` idle DSP overhead. Every engine publishes its exact family and 8 macro labels from `.rodata` (`fl_engine_meta.c`).
 
 ## 1. The 78 Engines by Family
 
@@ -29,7 +29,7 @@
 
 Every track feeds a configurable **Dual Zavalishin ZDF Filter** (`SERIES`, `PARALLEL`, `FLT1`, or `SPLIT`) supporting **9 topologies** (Ladder 4P NR2, TB-303 Diode, Korg-35 Sallen-Key LP/HP, and Oberheim SEM SVF Morph).
 
-Behind the filter sit **3 insert slots (`INS 1..3`)** drawn from **59 stereo FX processors** (plus **3 global Send/Return buses** and **16 momentary Live Punch-In FX**):
+Behind the filter sit **3 insert slots (`INS 1..3`)** drawn from **61 stereo FX processors** (plus **3 global Send/Return buses** and **16 momentary Live Punch-In FX**):
 
 | FX | Named Controls (`P0 / P1 / P2`) | Role |
 |---|---|---|

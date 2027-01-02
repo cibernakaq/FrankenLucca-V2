@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FL_V2_VERSION_STR     "2.4.0"
+#define FL_V2_VERSION_STR     "2.5.0"
 #define FL_V2_MIN_SAMPLE_RATE 8000.0
 #define FL_V2_MAX_SAMPLE_RATE 384000.0
 
@@ -640,8 +640,11 @@ void fl_core_process_with_input(fl_core_t *core,
             fl_track_dsp_process(&core->track_dsp[t], tc->params, tc->last_mod_dsts,
                                  preset_fx_mode, buf_l[t], buf_r[t], chunk);
             if (tc->muted || (any_solo && !tc->solo)) { continue; }
-            gl = tc->volume * ((tc->pan <= 0.0f) ? 1.0f : cosf(tc->pan * 1.57079632679f));
-            gr = tc->volume * ((tc->pan >= 0.0f) ? 1.0f : cosf(-tc->pan * 1.57079632679f));
+            {
+                float tv = tc->volume * fl_core_get_track_preset_trim(core, t);
+                gl = tv * ((tc->pan <= 0.0f) ? 1.0f : cosf(tc->pan * 1.57079632679f));
+                gr = tv * ((tc->pan >= 0.0f) ? 1.0f : cosf(-tc->pan * 1.57079632679f));
+            }
             for (sb = 0u; sb < FL_SEND_BUS_COUNT; ++sb) {
                 float sv = fl_u2f(FL_ATOMIC_LOAD(&core->track_send[t][sb], FL_MO_ACQUIRE));
                 if (sb == 0u) { sv += tc->last_mod_dsts[FL_MOD_DST_SEND1] * 0.5f; }

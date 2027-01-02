@@ -181,6 +181,18 @@ void fl_track_dsp_process(fl_track_dsp_t *dsp,
             fl_zdf_process_block(&dsp->zdf2_l, io_l, io_l, frames);
             fl_zdf_process_block(&dsp->zdf2_r, io_r, io_r, frames);
         }
+        /* Flagship Auto-Gain Makeup (Serum 2 / Pigments 6 style): prevent ZDF drive spikes */
+        {
+            float eff_drive = f1_en ? d1 : d2;
+            if (f1_en && f2_en && d2 > eff_drive) { eff_drive = d2; }
+            if (eff_drive > 1.02f) {
+                float makeup = 1.0f / sqrtf(eff_drive);
+                for (s = 0u; s < frames; ++s) {
+                    io_l[s] *= makeup;
+                    io_r[s] *= makeup;
+                }
+            }
+        }
     }
     dsp->zdf1_was_enabled = f1_en;
     dsp->zdf2_was_enabled = f2_en;

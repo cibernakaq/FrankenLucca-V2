@@ -3,6 +3,7 @@
  * SMAT 40 live evaluation, and click-free steal tail). */
 
 #include "fl_v2/fl_voice_mgr.h"
+#include "fl_v2/fl_engine_loudness_trim.h"
 
 #include <math.h>
 #include <stddef.h>
@@ -231,19 +232,24 @@ void fl_voice_mgr_render_tracks(fl_voice_mgr_t *mgr,
             rctx.macro[4u + d] = fl_vr_clampf(rctx.macro[4u + d] + dsts[FL_MOD_DST_MACRO_4 + d] * 0.5f, 0.0f, 1.0f);
         }
 
+        float g_eng_a = fl_engine_loudness_trim(v->engine_idx);
         memset(v_l, 0, chunk * sizeof(float));
         memset(v_r, 0, chunk * sizeof(float));
         vt_a = (v->engine_idx < mgr->engine_count) ? mgr->engines[v->engine_idx] : NULL;
         if (vt_a != NULL && vt_a->voice_render != NULL) {
             vt_a->voice_render(fl_vr_state_a(mgr, vi), mgr->engine_shared[v->engine_idx],
                                &rctx, v_l, v_r, chunk);
+            for (s = 0u; s < chunk; ++s) {
+                v_l[s] *= g_eng_a;
+                v_r[s] *= g_eng_a;
+            }
         }
         if (v->dual_active) {
             morph = fl_vr_clampf(trk->params[FL_PARAM_ENGINE_MORPH] + dsts[FL_MOD_DST_ENGINE_MORPH] * 0.5f, 0.0f, 1.0f);
             vt_b = (v->engine_b_idx < mgr->engine_count) ? mgr->engines[v->engine_b_idx] : NULL;
             if (vt_b != NULL && vt_b->voice_render != NULL && morph > 0.001f) {
                 float ga = cosf(morph * (float)FL_HALF_PI);
-                float gb = sinf(morph * (float)FL_HALF_PI);
+                float gb = sinf(morph * (float)FL_HALF_PI) * fl_engine_loudness_trim(v->engine_b_idx);
                 memset(b_l, 0, chunk * sizeof(float));
                 memset(b_r, 0, chunk * sizeof(float));
                 vt_b->voice_render(fl_vr_state_b(mgr, vi), mgr->engine_shared[v->engine_b_idx],

@@ -137,7 +137,11 @@ int fl_preset_apply(fl_core_t *core, uint32_t index)
         return 0;
     }
     fl_core_set_param(core, FL_PARAM_ENGINE_ID, (float)p->engine_id);
-    fl_core_set_param(core, FL_PARAM_MASTER_GAIN, p->master_gain);
+    {
+        /* Decoupled per-preset BS.1770-4 trim: NEVER overwrites user MASTER_GAIN (66%). */
+        uint32_t trk_idx = fl_core_get_active_track(core);
+        fl_core_set_track_preset_trim(core, trk_idx, p->master_gain / 0.5f);
+    }
     fl_core_set_param(core, FL_PARAM_OSC_WAVEFORM, (float)p->osc_wave);
     fl_core_set_param(core, FL_PARAM_OSC_PULSE_WIDTH, p->osc_pw);
     fl_core_set_param(core, FL_PARAM_OSC_DETUNE_CENTS, p->osc_detune);

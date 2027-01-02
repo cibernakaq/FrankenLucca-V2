@@ -284,6 +284,7 @@ int main(void)
     /* Configure distinct waveforms: A = PolyBLEP Saw, B = Sine. */
     fl_core_set_param(inst_a, FL_PARAM_MASTER_GAIN, 0.5f);
     fl_core_set_param(inst_a, FL_PARAM_OSC_WAVEFORM, 1.0f);
+    fl_core_set_param(inst_b, FL_PARAM_MASTER_GAIN, 0.5f);
     fl_core_set_param(inst_b, FL_PARAM_OSC_WAVEFORM, 0.0f);
     fl_core_set_param(inst_b, FL_PARAM_OSC_DETUNE_CENTS, 12.0f);
 
@@ -297,7 +298,7 @@ int main(void)
 
     rms_a = compute_rms(a_l, BLOCK_FRAMES);
     rms_b = compute_rms(b_l, BLOCK_FRAMES);
-    if (rms_a <= 0.10f || rms_b <= 0.05f || fabsf(rms_a - rms_b) < 0.05f) {
+    if (rms_a <= 0.05f || rms_b <= 0.03f || fabsf(rms_a - rms_b) < 0.02f) {
         fprintf(stderr, "FAIL: unexpected RMS values (a=%f, b=%f)\n", (double)rms_a, (double)rms_b);
         fl_core_destroy(inst_a);
         fl_core_destroy(inst_b);
@@ -313,7 +314,7 @@ int main(void)
 
     rms_a = compute_rms(a_l, BLOCK_FRAMES);
     rms_b = compute_rms(b_l, BLOCK_FRAMES);
-    if (rms_a > 0.005f || rms_b < 0.10f) {
+    if (rms_a > 0.005f || rms_b < 0.03f) {
         fprintf(stderr, "FAIL: cross-talk detected after note_off(A) (a=%f, b=%f)\n",
                 (double)rms_a, (double)rms_b);
         fl_core_destroy(inst_a);

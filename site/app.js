@@ -7,13 +7,13 @@
   const STAGE_VIEWS = {
     ws: {
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS (v2.4.0 · OPD2514)",
-      caption: "Studio Pro WS (v2.4.0, OPD2514) — 3-tab CONTEXT|DEEP|MACROS encoders, 56dp OLED rails, PARTS+PARTS 2, 11×53 Core LCD & QNN Hexagon HTP NPU."
+      title: "Studio Pro WS (v2.5.0 · OPD2514)",
+      caption: "Studio Pro WS (v2.5.0, OPD2514) — V1-faithful 3D keycaps, 28-tooth knurled knobs, 3-tab encoders, recessed OCT-/OCT+, 11×53 LCD & QNN Hexagon HTP NPU."
     },
     deck: {
       src: "assets/studio_pro_deck.png",
-      title: "Studio Pro DECK (v2.4.0 · OPD2514)",
-      caption: "Flagship STUDIO DECK — Signal-flow tabs synced to 11×53 Core Display, SMAT 32×64, DISPR/DYNEQ, 4×4 Scene Matrix, 31 GEN LAB & 61 FX."
+      title: "Studio Pro DECK (v2.5.0 · OPD2514)",
+      caption: "Flagship STUDIO DECK — Signal-flow tabs synced to 11×53 Core Display, SMAT 32×64, Pigments mod highlight, 4×4 Scene Matrix, 31 GEN LAB & 61 FX."
     },
     eng: {
       src: "assets/studio_pro_eng_picker.png",
@@ -41,8 +41,8 @@
     {
       cat: "pro",
       src: "assets/studio_pro_ws.png",
-      title: "Studio Pro WS Faceplate (v2.4.0 · OPD2514)",
-      desc: "3-tab CONTEXT|DEEP|MACROS 48dp encoders, 56dp OLED rails, ENV REL/FX MIX, Q1..Q4/MAN & light DAYLIGHT 960×600 Core LCD."
+      title: "Studio Pro WS Faceplate (v2.5.0 · OPD2514)",
+      desc: "V1-faithful 3D keycaps, 28-tooth knurled knobs, recessed OCT-/OCT+ well, uniform right-wing keys, 66% MASTER & DAYLIGHT 960×600 Core LCD."
     },
     {
       cat: "pro",
@@ -84,7 +84,7 @@
       cat: "pro",
       src: "assets/studio_pro_deck_fx.png",
       title: "DECK 6·FX — 3-Slot Rack & HOLD=FX Pads",
-      desc: "Visual insert chain paired with 8 momentary HOLD=FX punch-in pads synced to Core's 59-FX browser."
+      desc: "Visual insert chain paired with 8 momentary HOLD=FX punch-in pads synced to Core's 61-FX browser."
     },
     {
       cat: "core",
@@ -101,6 +101,7 @@
     { cat: "manual", badge: "Synthesis", title: "02 — Synthesis & Master ZDF", path: "docs/manual/02_SYNTHESIS_AND_ZDF.md", desc: "All 78 engines by family, 8T multitimbral, Dual ZDF, 61 FX, SMAT 32×64 & BS.1770-4 limiter." },
     { cat: "manual", badge: "Sequencer", title: "03 — Seq, GEN LAB & Live Gen", path: "docs/manual/03_SEQUENCER_GENLAB_TUNING.md", desc: "1024-step sequencer, Wotja-inspired live generative core (flmix://), 72 Phrases, 25 GEN LAB algos & Scala .scl." },
     { cat: "manual", badge: "Cookbook", title: "06 — Cookbook & Recipes", path: "docs/manual/06_COOKBOOK_AND_RECIPES.md", desc: "5 hands-on recipes: morph pads, 17-trig techno, sitar raga, RPi5 & FLM2." },
+    { cat: "pro", badge: "Install", title: "09 — Install Studio Pro (Android)", path: "docs/tutorials/09_INSTALL_STUDIO_PRO.md", desc: "Install signed APK side-by-side with V1, adb deploy, 66% master & NPU probe." },
     { cat: "pro", badge: "Studio Pro", title: "04 — Studio Pro & Active NPU", path: "docs/manual/04_STUDIO_PRO_AND_NPU.md", desc: "WS + DECK faceplate, GPU-native 16:10 Core Display, 27 independent themes & Hexagon HTP." },
     { cat: "pro", badge: "Benchmark", title: "V1 vs V2 Parity Matrix", path: "docs/V1_VS_V2_PARITY_MATRIX.md", desc: "Direct benchmark vs. Felucca Unleashed V1 & FrankenLucca Studio V1." },
     { cat: "hw", badge: "RPi5 / CM5", title: "Hardware SBC Architecture", path: "docs/HARDWARE_SBC_ARCHITECTURE.md", desc: "PREEMPT_RT, SCHED_FIFO, 12 encoders, DRM/KMS+GLES3 & fl_hw_panel_t." },

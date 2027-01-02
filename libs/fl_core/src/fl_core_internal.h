@@ -86,6 +86,9 @@ typedef struct fl_perf_state {
     uint8_t              draweq_rsv[3];
     uint32_t             fav_bits[FL_FAV_WORDS];
     fl_flav_lock_table_t flav_lock;
+    uint8_t              ctrl_all_valid;
+    uint8_t              ctrl_all_rsv[3];
+    float                ctrl_all_snap[FL_MAX_TRACKS][FL_PARAM_COUNT];
 } fl_perf_state_t;
 
 typedef struct fl_user_wasm_slot {

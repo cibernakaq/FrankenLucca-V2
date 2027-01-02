@@ -15,6 +15,7 @@ Step-by-step hands-on guides progressing from 🌱 **Simple** first notes to �
 | 06 | [`ROMPLER-SF`, SF2/SFZ & 31 FX Sends](06_ROMPLER_SF2_AND_31_FX_SENDS.md) | 🎛️ Moderate | CC0 SoundFonts, 24-band Vocoder, WDF/NN-Preamp & 3 global sends |
 | 07 | [Live Gen, Text Seed & `flmix://`](07_LIVE_GEN_WOTJA_AND_FLMIX.md) | 🎛️ Moderate | 8 live scenes, FOLLOW roles, Cut-Up text seeding & URI sharing |
 | 08 | [Motion Lanes, `FL-AUTO` & NPU](08_MOTION_LANES_FLAUTO_AND_NPU.md) | 🚀 Complex | 16-step Step-LFO, 64-pt TLV automation, `ARP 30` & Hexagon NPU |
+| 09 | [Installing FrankenLucca Studio Pro](09_INSTALL_STUDIO_PRO.md) | 🌱 Simple | Release APK, `adb` install, side-by-side V1 coexistence & NPU check |
 
 ## Recipe Cookbook
 

@@ -201,6 +201,7 @@ int fl_voice_mgr_init(fl_voice_mgr_t *mgr, double sample_rate,
         trk->engine_b_idx = 0u;
         trk->lfo3_rate_hz = 1.2f;
         trk->lfo3_shape = (uint8_t)FL_LFO_TRI;
+        FL_ATOMIC_STORE(&trk->preset_trim_bits, 0x3F800000u, FL_MO_RELAXED); /* 1.0f */
         trk->motion[0].length = 16u;
         trk->motion[0].div_beats = 0.25f;
         trk->motion[0].smooth = 0.25f;

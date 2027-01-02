@@ -144,7 +144,7 @@ static int test_structural_and_tlv(void)
             fprintf(stderr, "FAIL: enum out of range on preset %u (%s)\n", i, p->name);
             return 0;
         }
-        if (!isfinite(p->master_gain) || p->master_gain < 0.1f || p->master_gain > 0.9f ||
+        if (!isfinite(p->master_gain) || p->master_gain < 0.06f || p->master_gain > 2.00f ||
             !isfinite(p->env_attack_ms) || !isfinite(p->env_decay_ms) ||
             !isfinite(p->env_sustain) || !isfinite(p->env_release_ms) ||
             !isfinite(p->fx_mix) || p->fx_mix < 0.0f || p->fx_mix > 0.8f) {
@@ -206,7 +206,8 @@ static int test_structural_and_tlv(void)
         }
         if ((uint32_t)fl_core_get_param(core, FL_PARAM_ENGINE_ID) != (uint32_t)p->engine_id ||
             (uint32_t)fl_core_get_param(core, FL_PARAM_FX_TYPE) != (uint32_t)p->fx_type ||
-            fabsf(fl_core_get_param(core, FL_PARAM_MASTER_GAIN) - p->master_gain) > 1e-5f) {
+            fabsf(fl_core_get_param(core, FL_PARAM_MASTER_GAIN) - 0.66f) > 1e-4f ||
+            fabsf(fl_core_get_param(core, FL_PARAM_ENV_DECAY_MS) - p->env_decay_ms) > 1e-2f) {
             fprintf(stderr, "FAIL: TLV mismatch on preset %u (%s)\n", idx, p->name);
             fl_core_destroy(core);
             return 0;
@@ -290,11 +291,15 @@ static int render_preset_regime(uint32_t preset_idx, int staccato,
 int main(int argc, char **argv)
 {
     int full_320 = 0;
+    int dump_lufs = 0;
     float *mono;
     uint32_t e, audited = 0u, failed = 0u;
     double min_lufs = 999.0, max_lufs = -999.0, max_tp = -999.0;
 
-    if (argc > 1 && (strcmp(argv[1], "--full-1184") == 0 ||
+    if (argc > 1 && strcmp(argv[1], "--dump-lufs") == 0) {
+        dump_lufs = 1;
+        full_320 = 1;
+    } else if (argc > 1 && (strcmp(argv[1], "--full-1184") == 0 ||
                      strcmp(argv[1], "--full-1120") == 0 ||
                      strcmp(argv[1], "--full-960") == 0 ||
                      strcmp(argv[1], "--full-800") == 0 ||
@@ -312,6 +317,24 @@ int main(int argc, char **argv)
     mono = (float *)malloc(RENDER_LEN * sizeof(float));
     if (mono == NULL) {
         return 1;
+    }
+
+    if (dump_lufs) {
+        uint32_t idx;
+        for (idx = 0u; idx < FL_PRESET_COUNT; ++idx) {
+            const fl_preset_t *p = fl_preset_get(idx);
+            double lufs_sus = 0.0, tp_sus = 0.0;
+            if (p == NULL || !render_preset_regime(idx, 0, &lufs_sus, &tp_sus, NULL, 0u)) {
+                free(mono);
+                return 1;
+            }
+            printf("PRESET_LUFS %u %u %.2f %.2f\n", idx, p->engine_id, lufs_sus, tp_sus);
+            fflush(stdout);
+            audited++;
+        }
+        free(mono);
+        printf("INFO: dumped=%u\n", audited);
+        return 0;
     }
 
     for (e = 0u; e < NUM_ENG; ++e) {
@@ -350,8 +373,11 @@ int main(int argc, char **argv)
             if (tp_sus > max_tp) { max_tp = tp_sus; }
             if (tp_stac > max_tp) { max_tp = tp_stac; }
 
-            if (!isfinite(lufs_sus) || lufs_sus < -42.0 || lufs_sus > -2.0 || tp_sus > 1.0 ||
-                !isfinite(lufs_stac) || lufs_stac < -42.0 || lufs_stac > -2.0 || tp_stac > 1.0) {
+            if (dump_lufs) {
+                printf("PRESET_LUFS %u %u %.2f %.2f\n", idx, p->engine_id, lufs_sus, tp_sus);
+            }
+            if (!dump_lufs && (!isfinite(lufs_sus) || lufs_sus < -42.0 || lufs_sus > -9.5 || tp_sus > 0.75 ||
+                !isfinite(lufs_stac) || lufs_stac < -42.0 || lufs_stac > -9.5 || tp_stac > 0.75)) {
                 fprintf(stderr, "FAIL: preset[%u] '%s' eng=%u fx=%u sus=(%.2f,%.2f) stac=(%.2f,%.2f)\n",
                         idx, p->name, p->engine_id, p->fx_type, lufs_sus, tp_sus, lufs_stac, tp_stac);
                 failed++;
@@ -379,6 +405,33 @@ int main(int argc, char **argv)
             }
             printf("INFO: eng[%2u] presets=%2u mfcc_mean=%.2f mfcc_max=%.2f\n",
                    e, n_sub, mean_d, max_d);
+        }
+    }
+
+    {
+        uint32_t idx;
+        for (idx = 1604u; idx < FL_PRESET_COUNT; idx += (full_320 ? 1u : 10u)) {
+            const fl_preset_t *p = fl_preset_get(idx);
+            double lufs_sus = 0.0, tp_sus = 0.0, lufs_stac = 0.0, tp_stac = 0.0;
+            if (p == NULL ||
+                !render_preset_regime(idx, 0, &lufs_sus, &tp_sus, NULL, 0u) ||
+                !render_preset_regime(idx, 1, &lufs_stac, &tp_stac, NULL, 0u)) {
+                free(mono);
+                return 1;
+            }
+            if (lufs_sus < min_lufs) { min_lufs = lufs_sus; }
+            if (lufs_stac < min_lufs) { min_lufs = lufs_stac; }
+            if (lufs_sus > max_lufs) { max_lufs = lufs_sus; }
+            if (lufs_stac > max_lufs) { max_lufs = lufs_stac; }
+            if (tp_sus > max_tp) { max_tp = tp_sus; }
+            if (tp_stac > max_tp) { max_tp = tp_stac; }
+            if (!isfinite(lufs_sus) || lufs_sus < -42.0 || lufs_sus > -9.5 || tp_sus > 0.75 ||
+                !isfinite(lufs_stac) || lufs_stac < -42.0 || lufs_stac > -9.5 || tp_stac > 0.75) {
+                fprintf(stderr, "FAIL: preset[%u] '%s' eng=%u fx=%u sus=(%.2f,%.2f) stac=(%.2f,%.2f)\n",
+                        idx, p->name, p->engine_id, p->fx_type, lufs_sus, tp_sus, lufs_stac, tp_stac);
+                failed++;
+            }
+            audited++;
         }
     }
 

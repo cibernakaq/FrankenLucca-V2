@@ -458,6 +458,13 @@ void fl_core_flav_lock_set_note(fl_core_t *core, uint8_t midi_note, float cutoff
                                 float detune_ct, float pan_off, float gain_db);
 void fl_core_flav_lock_clear_note(fl_core_t *core, uint8_t midi_note);
 
+/* v2.5.0: Per-track preset loudness trim (decoupled from MASTER_GAIN 66%) & Control All. */
+void  fl_core_set_track_preset_trim(fl_core_t *core, uint32_t track_idx, float trim_gain);
+float fl_core_get_track_preset_trim(const fl_core_t *core, uint32_t track_idx);
+void  fl_core_control_all_capture(fl_core_t *core);
+void  fl_core_control_all_apply_offset(fl_core_t *core, fl_param_id_t id, float delta_norm);
+void  fl_core_control_all_restore(fl_core_t *core);
+
 #ifdef __cplusplus
 }
 #endif

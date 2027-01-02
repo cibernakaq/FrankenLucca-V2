@@ -26,6 +26,7 @@ add_library(fl_seq STATIC
     src/fl_live_gen_tlv.c
     src/fl_gen_lab_ext.c
     src/fl_scene_matrix.c
+    src/fl_harmony_brain.c
 )
 add_library(fl::seq ALIAS fl_seq)
 

@@ -143,7 +143,7 @@ static void render_home_parts2(fl_ui_t *ui, const fl_core_t *core,
                                const fl_ui_colors_t *c, fl_ui_cmd_list_t *l)
 {
     uint32_t t;
-    char buf[32], lo_s[16], hi_s[16];
+    char buf[48], lo_s[16], hi_s[16];
     fl_ui_draw_card(c, l, "PARTS 2 — MULTITIMBRAL MATRIX (T1-T8)", "MIN 1 PART ON · 0% IDLE DSP WHEN OFF");
 
     fl_ui_emit_text(l, 60.0f, 200.0f, 9.5f, FL_UI_ALIGN_CENTER, c->text_dim, "PART");

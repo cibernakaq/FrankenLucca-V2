@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 add_library(fl_core STATIC
     src/fl_params.c
+    src/fl_engine_loudness_trim.c
     src/fl_engine_polyblep.c
     src/fl_smat.c
     src/fl_tuning.c

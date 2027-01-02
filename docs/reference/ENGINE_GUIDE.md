@@ -5,7 +5,7 @@
 Complete reference sheet covering **Sumilla (Summary)**, **Características (Key Features)**, **Mejores Usos e Instrumentos (Best For)**, **8 Macros (`M1–M8`)**, and **Limitaciones (Limitations & Pairing Tips)** for every clean-room `Apache-2.0` synthesis engine.
 
 - **Engines:** `78` orthogonal clean-room synthesis engines (`#00..#77`)
-- **Audited Presets:** `1641` factory `.rodata` presets
+- **Audited Presets:** `2501` factory `.rodata` presets
 - **Verification:** ITU-R BS.1770-4 Dual-Regime loudness, 20-dim MFCC diversity, SFDR/no-click QA, `-Werror` / `/W4 /WX`, `0%` GPL.
 
 ## Quick-Selector Matrix
@@ -96,7 +96,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #00 — PolyBLEP Smoke (`fl.polyblep.smoke`)
 
 - **Sumilla / Summary:** Band-limited PolyBLEP virtual analog reference oscillator featuring Saw, Pulse, and Triangle cores with analog drift and sub.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Sub-bass**, **Classic VA mono leads**, **Dry reference layers**, **Chiptune/retro pulse lines**, **Fast modulation testing**
 - **Macros:** `M1 Shape` · `M2 PW` · `M3 Detune` · `M4 Drift` · `M5 Color` · `M6 Sub` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -110,7 +110,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #01 — VA PRO (`fl.vapro`)
 
 - **Sumilla / Summary:** Classic dual-oscillator virtual analog synthesizer with sub/noise mixer, integrated filter tracking, and stereo width.
-- **Presets:** `26` audited factory presets
+- **Presets:** `37` audited factory presets
 - **Best Instruments & Uses:** **Punchy analog basses**, **Warm brass stabs**, **Synthwave leads**, **Lush polyphonic pads**, **Plucked arpeggios**
 - **Macros:** `M1 Shape` · `M2 Osc2` · `M3 Sub/Ns` · `M4 Cutoff` · `M5 Reso` · `M6 KeyTrk` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -124,7 +124,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #29 — SUBHARM (`subharm`)
 
 - **Sumilla / Summary:** Mixtur-Trautonium inspired 4-voice integer subharmonic divider bank with resonant formant filtering.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Monumental sub-bass**, **Vintage cinema organs**, **Berlin-School sequences**, **Polyrhythmic harmonic drones**, **Thick octave leads**
 - **Macros:** `M1 Div1` · `M2 Div2` · `M3 SubMix` · `M4 Formant` · `M5 Cutoff` · `M6 Reso` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -138,7 +138,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #37 — ACID-303 (`acid_303`)
 
 - **Sumilla / Summary:** Band-limited PolyBLEP saw/square acid synthesizer with accent envelope driving a ZDF Diode 303 ladder.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Acid techno basslines**, **Psytrance squelches**, **Punchy house basses**, **Aggressive electro leads**, **Sequenced 16th hooks**
 - **Macros:** `M1 Wave` · `M2 Cutoff` · `M3 Reso` · `M4 EnvMod` · `M5 Decay` · `M6 Accent` · `M7 Drive` · `M8 Spread`
 - **Key Features:**
@@ -152,7 +152,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #49 — SUPERSAW-7 (`supersaw7`)
 
 - **Sumilla / Summary:** 7-voice JP-style PolyBLEP detuned supersaw with tracking HPF, sub, analog drift, and stereo spread.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Trance/EDM euphoric leads**, **Wide supersaw chord stacks**, **Synthwave anthems**, **Future-bass drops**, **Rich cinematic brass pads**
 - **Macros:** `M1 Detune` · `M2 Mix` · `M3 Cutoff` · `M4 Reso` · `M5 Sub` · `M6 HPF` · `M7 Drift` · `M8 Width`
 - **Key Features:**
@@ -166,7 +166,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #55 — CHORD-MEM (`chord_mem`)
 
 - **Sumilla / Summary:** 4-note chord memory workstation engine with 12 musical voicings, inversions, PolyBLEP oscs, and TPT filter.
-- **Presets:** `25` audited factory presets
+- **Presets:** `36` audited factory presets
 - **Best Instruments & Uses:** **House/techno chord stabs**, **One-finger lush pads**, **Neo-soul keys**, **Future-garage chops**, **Rapid sketching**
 - **Macros:** `M1 Voicing` · `M2 Invers` · `M3 Wave` · `M4 Cutoff` · `M5 Reso` · `M6 EnvMod` · `M7 Detune` · `M8 Width`
 - **Key Features:**
@@ -180,7 +180,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #58 — BS-MONO (`bs_mono`)
 
 - **Sumilla / Summary:** Dual PolyBLEP/BLAMP DCO bass/acid synth with sub, DCO2-to-filter FM, OTA/303 ZDF ladder, and wobble LFO.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Heavy analog bass**, **Dubstep/UKG wobble bass**, **Electro & acid lines**, **Driving synthwave bass**, **Punchy mono leads**
 - **Macros:** `M1 Shape` · `M2 Sub` · `M3 FiltFM` · `M4 Cutoff` · `M5 Reso` · `M6 Drive` · `M7 Wobble` · `M8 Diode`
 - **Key Features:**
@@ -194,7 +194,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #62 — PROPHET-R4 (`prophet_r4`)
 
 - **Sumilla / Summary:** Clean-room dual-VCO polyphonic VA inspired by classic 5-voice analog flagships with hard sync, Poly-Mod & Curtis ladder.
-- **Presets:** `26` audited factory presets
+- **Presets:** `37` audited factory presets
 - **Best Instruments & Uses:** **Classic analog brass pads**, **Warm polyphonic keys**, **Expressive sync leads**, **Vintage funk bass**, **Analog string washes**
 - **Macros:** `M1 Shape` · `M2 Detune` · `M3 Sync` · `M4 PolyMod` · `M5 Cutoff` · `M6 Reso` · `M7 Noise` · `M8 Vintage`
 - **Key Features:**
@@ -208,7 +208,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #75 — SID-8580 (`sid8580`)
 
 - **Sumilla / Summary:** 3-voice hybrid chiptune engine modeling 6581/8580 architecture with 23-bit LFSR noise, ring/sync, and chip arp.
-- **Presets:** `23` audited factory presets
+- **Presets:** `34` audited factory presets
 - **Best Instruments & Uses:** **C64/retro chiptune leads**, **Fast video-game chord arps**, **Acidic 8580 basses**, **Sci-fi laser FX**, **Synthwave nostalgia pads**
 - **Macros:** `M1 Wave` · `M2 PW` · `M3 SyncRing` · `M4 ArpTbl` · `M5 Filter` · `M6 Reso` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -225,7 +225,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #02 — COLLIDE-NL (`fl.collide_nl`)
 
 - **Sumilla / Summary:** Nonlinear coupled-oscillator percussion and metallic resonator simulating struck/colliding rigid bodies.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Industrial percussion**, **Gamelan & tubular bells**, **Prepared-piano hits**, **Metallic risers**, **Foley impacts**
 - **Macros:** `M1 Mass` · `M2 Stiff` · `M3 Coupl` · `M4 Damp` · `M5 Strike` · `M6 Inharm` · `M7 Body` · `M8 Width`
 - **Key Features:**
@@ -239,7 +239,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #13 — PIANO-PM (`fl.piano_pm`)
 
 - **Sumilla / Summary:** 3-string unison physical-modeling piano with stiffness dispersion, felt hammer voicing, and soundboard coupling.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Intimate felt upright piano**, **Bright pop/rock piano**, **Ambient prepared piano**, **Plucked harp-piano hybrids**, **Neo-classical chords**
 - **Macros:** `M1 Hammer` · `M2 Stiff` · `M3 Decay` · `M4 Unison` · `M5 Lid` · `M6 Soundbd` · `M7 Felts` · `M8 Width`
 - **Key Features:**
@@ -253,7 +253,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #14 — PLATE-2D (`fl.plate_2d`)
 
 - **Sumilla / Summary:** 2D Kirchhoff-Love finite-difference vibrating plate plus modal hybrid for shimmering metallic acoustics.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Gongs & cymbals**, **Thunder sheets**, **Vibraphone/marimba hits**, **Industrial metallic beds**, **Dramatic film hits**
 - **Macros:** `M1 Mode` · `M2 Tension` · `M3 Damp` · `M4 StrikeX` · `M5 StrikeY` · `M6 Pickup` · `M7 Bright` · `M8 Width`
 - **Key Features:**
@@ -267,7 +267,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #15 — WIND-BOW (`fl.wind_bow`)
 
 - **Sumilla / Summary:** Unified physical-model waveguide covering flute/jet, single-reed, brass, and Helmholtz bowed string behaviors.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Solo flute & shakuhachi**, **Clarinet/reed melodies**, **Expressive solo violin/cello**, **Chamber textures**, **Bowed metallic drones**
 - **Macros:** `M1 Model` · `M2 Breath` · `M3 Press` · `M4 Position` · `M5 Tone` · `M6 Vibrato` · `M7 Noise` · `M8 Width`
 - **Key Features:**
@@ -281,7 +281,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #18 — BRASS-LIP (`brass_lip`)
 
 - **Sumilla / Summary:** Coupled 2D lip-reed brass waveguide modeling embouchure tension, flared bore reflection, and horn mute.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Solo trumpet & French horn**, **Trombone swells**, **Muted jazz brass**, **Epic trailer brass stabs**, **Funk horn lines**
 - **Macros:** `M1 LipTns` · `M2 Breath` · `M3 Bore` · `M4 Bell` · `M5 Mute` · `M6 Growl` · `M7 Vibrato` · `M8 Width`
 - **Key Features:**
@@ -295,7 +295,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #20 — SCANNED (`scanned`)
 
 - **Sumilla / Summary:** 64-mass damped ring scanned synthesis engine interpolated via cubic Hermite stereo scanning.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Warm evolving cello pads**, **Metallic bowed textures**, **Living basslines**, **Ambient choral swells**, **Experimental plucks**
 - **Macros:** `M1 Mass` · `M2 Spring` · `M3 Damp` · `M4 ScanHz` · `M5 Hammer` · `M6 Coupl` · `M7 Bright` · `M8 Width`
 - **Key Features:**
@@ -309,7 +309,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #22 — PHISEM (`phisem`)
 
 - **Sumilla / Summary:** PHISEM stochastic Poisson particle collision synth driving 4-mode passive acoustic cavities.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Shakers & maracas**, **Tambourines & sleigh bells**, **Cabasa & wind chimes**, **Rain/gravel foley**, **Rhythmic hi-hat layers**
 - **Macros:** `M1 Shake` · `M2 Decay` · `M3 Reson` · `M4 Pitch` · `M5 Mat` · `M6 Noise` · `M7 Bright` · `M8 Width`
 - **Key Features:**
@@ -323,7 +323,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #27 — PORT-HAM (`port_ham`)
 
 - **Sumilla / Summary:** Symplectic Störmer-Verlet Port-Hamiltonian Duffing resonator guaranteeing energy-conserving nonlinear oscillation.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Elastic bass plucks**, **Analog brass/strings**, **Nonlinear bell hits**, **Modular percussion**, **Expressive experimental leads**
 - **Macros:** `M1 Damp` · `M2 Duffing` · `M3 Force` · `M4 Substep` · `M5 Tone` · `M6 Drive` · `M7 Bias` · `M8 Width`
 - **Key Features:**
@@ -337,7 +337,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #39 — WGUIDE-K (`wguide_k`)
 
 - **Sumilla / Summary:** Extended Karplus-Strong fractional-delay dual-string waveguide with sympathetic coupling and bowing mode.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Acoustic/nylon guitar plucks**, **Harp & koto**, **Electric bass plucks**, **Bowed dulcimer drones**, **Folk/world melodies**
 - **Macros:** `M1 PickPos` · `M2 Sustain` · `M3 Damp` · `M4 Dispr` · `M5 SympMix` · `M6 Detune` · `M7 Bow` · `M8 Width`
 - **Key Features:**
@@ -351,7 +351,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #44 — FRODHES (`frodhes`)
 
 - **Sumilla / Summary:** Electro-mechanical tine electric piano model featuring bell strike, asymmetric pickup bark, and stereo tremolo.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Rhodes/EP neo-soul chords**, **Lo-fi hip-hop keys**, **Jazz fusion comps**, **Dreamy ambient ballads**, **Funk electric piano**
 - **Macros:** `M1 Bell` · `M2 Bark` · `M3 Bias` · `M4 Decay` · `M5 TremHz` · `M6 TremDp` · `M7 Thump` · `M8 Width`
 - **Key Features:**
@@ -365,7 +365,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #50 — MODAL-BAR (`modal_bar`)
 
 - **Sumilla / Summary:** 12-mode Euler-Bernoulli beam and circular bell complex-conjugate resonator bank.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Marimba & vibraphone**, **Glockenspiel & celesta**, **Church & tubular bells**, **Kalimba plucks**, **Film-score shimmer hits**
 - **Macros:** `M1 Material` · `M2 Mallet` · `M3 Decay` · `M4 Inharm` · `M5 Position` · `M6 Shimmer` · `M7 Damp` · `M8 Width`
 - **Key Features:**
@@ -379,7 +379,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #52 — MEMBRANE-DR (`membrane_dr`)
 
 - **Sumilla / Summary:** 10-mode Bessel circular acoustic membrane drum with tension pitch bloom, snare wire, and cavity resonance.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Acoustic & orchestral toms**, **Timpani swells**, **Frame drums & tabla-like hits**, **Snare/rim layers**, **Cinematic taiko impacts**
 - **Macros:** `M1 StrikeR` · `M2 Tension` · `M3 PitchEnv` · `M4 Damp` · `M5 Snare` · `M6 Cavity` · `M7 Rim` · `M8 Width`
 - **Key Features:**
@@ -393,7 +393,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #53 — SYMP-SITAR (`symp_sitar`)
 
 - **Sumilla / Summary:** Fractional-delay waveguide string with curved jawari bridgebuzz and 4 sympathetic drone strings.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Sitar & tanpura drones**, **Sarod/world string leads**, **Psychedelic plucked riffs**, **Cinematic world-fusion beds**, **Modal raga solos**
 - **Macros:** `M1 Jawari` · `M2 PluckPos` · `M3 Sustain` · `M4 SympMix` · `M5 Damp` · `M6 Drone` · `M7 Bright` · `M8 Width`
 - **Key Features:**
@@ -407,7 +407,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #64 — MI-RINGS (`mi_rings`)
 
 - **Sumilla / Summary:** Vendored MIT Mutable Instruments Rings modal, sympathetic string, and FM resonator physical voice.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Ambient harp & guitar plucks**, **Glass bells & marimbas**, **Sympathetic drone pads**, **Modular techno stabs**, **Dreamy film motifs**
 - **Macros:** `M1 Model3` · `M2 Struct` · `M3 Bright` · `M4 Damp` · `M5 Pos` · `M6 Sustain` · `M7 Body` · `M8 Width`
 - **Key Features:**
@@ -421,7 +421,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #67 — MI-ELEMENTS (`mi_elements`)
 
 - **Sumilla / Summary:** Clean-room coupled blow/bow/strike exciter feeding a 12-mode stereo passive modal resonator bank.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Exotic acoustic hybrids**, **Bowed bells & vibraphones**, **Airy woodwind-string blends**, **Cinematic impacts**, **Tactile plucks**
 - **Macros:** `M1 Blow` · `M2 Bow` · `M3 Strike` · `M4 Geom` · `M5 Bright` · `M6 Damp` · `M7 Space` · `M8 Width`
 - **Key Features:**
@@ -438,7 +438,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #03 — SEEDS (`fl.seeds`)
 
 - **Sumilla / Summary:** Organic physical seed-grain and resonant excitation engine generating evolving acoustic-like clouds.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Organic ambient beds**, **Rain/foliage textures**, **Breathy mallet pads**, **Film-score transitions**, **Generative soundscapes**
 - **Macros:** `M1 Density` · `M2 GrainMs` · `M3 Pitch` · `M4 Scatter` · `M5 Formant` · `M6 Tone` · `M7 Flutter` · `M8 Width`
 - **Key Features:**
@@ -452,7 +452,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #06 — TAPE-TRON (`fl.tapetron`)
 
 - **Sumilla / Summary:** Vintage tape-loop replay and pitch-flutter character engine recreating aged Mellotron-style nostalgia.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Lo-fi strings & choir**, **Haunted cinema keys**, **Vaporwave pads**, **Warm flute loops**, **Boom-bap sample beds**
 - **Macros:** `M1 Flutter` · `M2 Wow` · `M3 Sat` · `M4 Hiss` · `M5 Tone` · `M6 Slip` · `M7 Age` · `M8 Width`
 - **Key Features:**
@@ -466,7 +466,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #10 — MOSAIC (`fl.mosaic`)
 
 - **Sumilla / Summary:** Concatenative kNN descriptor-space granular engine assembling evolving timbres from micro-grains.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Evolving microsound pads**, **Found-sound textures**, **Glitchy melodic stabs**, **Experimental scoring**, **Granular ambience**
 - **Macros:** `M1 Grain` · `M2 Cluster` · `M3 Pitch` · `M4 Smooth` · `M5 Select` · `M6 Jitter` · `M7 Tone` · `M8 Width`
 - **Key Features:**
@@ -480,7 +480,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #12 — GENDYN (`fl.gendyn`)
 
 - **Sumilla / Summary:** Xenakis-inspired GENDYN stochastic breakpoint random-walk synthesizer for restless dynamic timbres.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Avant-garde drones**, **Chaotic basslines**, **Gritty electro leads**, **Generative sound art**, **Unpredictable SFX**
 - **Macros:** `M1 AmpWalk` · `M2 DurWalk` · `M3 Barriers` · `M4 Smooth` · `M5 Steps` · `M6 Tone` · `M7 Symm` · `M8 Width`
 - **Key Features:**
@@ -494,7 +494,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #17 — PULSAR (`pulsar`)
 
 - **Sumilla / Summary:** Curtis Roads pulsar synthesis engine generating masked formant bursts with duty-cycle pitch/timbre decoupling.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Glitch/IDM rhythms**, **Laser/vocal formant leads**, **Granular bass pulses**, **Poly-rhythmic textures**, **Sci-fi telemetry SFX**
 - **Macros:** `M1 Rate` · `M2 Duty` · `M3 Formant` · `M4 Mask` · `M5 Wave` · `M6 Jitter` · `M7 Tilt` · `M8 Width`
 - **Key Features:**
@@ -508,7 +508,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #19 — SWARM-3D (`swarm3d`)
 
 - **Sumilla / Summary:** 8-agent 3D Boids flocking micro-swarm engine featuring Doppler pitch shifts and Oberheim SEM filter morphing.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Swarming string/insect pads**, **Cinematic horror risers**, **Spatial ambient clouds**, **Thick animated unison leads**, **Generative sound design**
 - **Macros:** `M1 Cohesion` · `M2 Sep` · `M3 Align` · `M4 Speed` · `M5 Doppler` · `M6 SEM` · `M7 Scatter` · `M8 Width`
 - **Key Features:**
@@ -522,7 +522,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #26 — ATTRACTOR (`attractor`)
 
 - **Sumilla / Summary:** RK4-integrated 3D chaotic attractor ODE synthesizer (Lorenz, Rössler, Chua, Halvorsen).
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Evolving sci-fi drones**, **Dark industrial bass**, **Aggressive glitch leads**, **Generative soundscapes**, **Tension risers**
 - **Macros:** `M1 System` · `M2 Rate` · `M3 Sigma` · `M4 Chaos` · `M5 Blend` · `M6 Cutoff` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -536,7 +536,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #28 — MORPHO-RD (`morpho_rd`)
 
 - **Sumilla / Summary:** 1D Gray-Scott reaction-diffusion PDE ring scanned continuously at audio rate for morphogenetic timbres.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Living ambient drones**, **Biomorphic pads**, **Alien basslines**, **Psytrance textures**, **Generative cinema beds**
 - **Macros:** `M1 Feed` · `M2 Kill` · `M3 Diff` · `M4 Scan` · `M5 Rate` · `M6 Tilt` · `M7 Anchor` · `M8 Width`
 - **Key Features:**
@@ -550,7 +550,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #38 — BYTEBEAT (`bytebeat`)
 
 - **Sumilla / Summary:** Anti-aliased pitch-tracked bitwise bytebeat synthesizer (4× boxcar oversampling + ZDF lowpass).
-- **Presets:** `22` audited factory presets
+- **Presets:** `33` audited factory presets
 - **Best Instruments & Uses:** **Chiptune/8-bit bass**, **Glitch/hyperpop leads**, **Industrial noise riffs**, **Retro arcade SFX**, **Experimental sequences**
 - **Macros:** `M1 Formula` · `M2 ShiftA` · `M3 ShiftB` · `M4 Octave` · `M5 Cutoff` · `M6 Reso` · `M7 Anchor` · `M8 Offset`
 - **Key Features:**
@@ -564,7 +564,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #40 — GLISSON (`glisson`)
 
 - **Sumilla / Summary:** Microsound granular cloud synthesizer with per-grain exponential pitch glissando.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Sweeping ambient risers**, **Bird/chime-like shimmer**, **Psychedelic textures**, **Experimental film cues**, **Dreamy harp clouds**
 - **Macros:** `M1 Rate` · `M2 Dur` · `M3 Gliss` · `M4 Scatter` · `M5 Bright` · `M6 Core` · `M7 Shimmer` · `M8 Width`
 - **Key Features:**
@@ -578,7 +578,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #41 — ITER-MOD (`iter_mod`)
 
 - **Sumilla / Summary:** Anti-aliased discrete nonlinear iterative map synth (Arnold circle, sine, logistic, Hénon).
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Biting industrial leads**, **Glitch percussive blips**, **Nonlinear acid bass**, **Chaotic arpeggio voices**, **Sci-fi sound design**
 - **Macros:** `M1 Map` · `M2 K` · `M3 Clock` · `M4 Cutoff` · `M5 Reso` · `M6 Omega` · `M7 Anchor` · `M8 Width`
 - **Key Features:**
@@ -592,7 +592,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #42 — TEXTURA (`textura`)
 
 - **Sumilla / Summary:** Sparse velvet-noise statistical texture engine exciting 6 passive modal resonant bands.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Wind & chime beds**, **Vinyl/rain ambient pads**, **Soft bowed-glass drones**, **Minimalist soundtracks**, **Organic percussion dust**
 - **Macros:** `M1 Density` · `M2 Stretch` · `M3 Q` · `M4 Motion` · `M5 Anchor` · `M6 Tilt` · `M7 Breath` · `M8 Width`
 - **Key Features:**
@@ -606,7 +606,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #43 — NOISE-PRO (`noise_pro`)
 
 - **Sumilla / Summary:** Continuous 1/f^α colored noise synthesizer with passive pitch-comb resonator and LFSR crush.
-- **Presets:** `24` audited factory presets
+- **Presets:** `35` audited factory presets
 - **Best Instruments & Uses:** **Snare/hi-hat layers**, **Ocean/wind/surf beds**, **Risers & white-noise sweeps**, **Lo-fi radio hiss**, **Breathy synth woodwinds**
 - **Macros:** `M1 Color` · `M2 CombFb` · `M3 BP1` · `M4 BP2` · `M5 LFSR` · `M6 Crush` · `M7 FormMix` · `M8 Width`
 - **Key Features:**
@@ -620,7 +620,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #54 — FBM-DRONE (`fbm_drone`)
 
 - **Sumilla / Summary:** Continuous 1/f^β fractional Brownian noise driving 6 resonant harmonic TPT bandpass bands.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Meditative ambient drones**, **Dark cinema tension beds**, **Infinite wind-chord washes**, **Sleep/focus soundscapes**, **Texture gluing**
 - **Macros:** `M1 Slope` · `M2 ResonQ` · `M3 Chord` · `M4 Drift` · `M5 SubTone` · `M6 Breath` · `M7 Tilt` · `M8 Width`
 - **Key Features:**
@@ -634,7 +634,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #59 — GRIMM (`grimm`)
 
 - **Sumilla / Summary:** Dark ambient and dungeon synth featuring ghost-choir formants, vinyl dust, tape wow, and a 4-line Hadamard FDN.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Dungeon synth & dark ambient**, **Horror cinema drones**, **Haunted organ/choir pads**, **Post-apocalyptic scores**, **Slow gothic leads**
 - **Macros:** `M1 Detune` · `M2 Sub` · `M3 Choir` · `M4 Vowel` · `M5 Dust` · `M6 Wow` · `M7 Reverb` · `M8 Drive`
 - **Key Features:**
@@ -648,7 +648,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #60 — GRNSM (`grnsm`)
 
 - **Sumilla / Summary:** Polyphonic granular/WSOLA engine over 8 procedural corpora with 6 overlapping Hann grains and ZDF SVF.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Lush granular pads**, **Ambient texture morphs**, **Crystalline vocal washes**, **Cinematic time-freeze beds**, **Organic pluck clouds**
 - **Macros:** `M1 Corpus` · `M2 Pos` · `M3 Spray` · `M4 Density` · `M5 Dur` · `M6 Cutoff` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -662,7 +662,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #71 — MI-BEADS Cloud (`mi_beads`)
 
 - **Sumilla / Summary:** Clean-room Roads 2001 polyphonic granular texture cloud featuring seed lock, pitch drift, freeze, and stereo scatter.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Infinite ambient pads**, **Frozen shimmer tails**, **Cinematic soundscapes**, **Experimental glitch clouds**, **Atmospheric intros**
 - **Macros:** `M1 Density` · `M2 SizeMs` · `M3 Texture` · `M4 PitchRnd` · `M5 Feedbk` · `M6 Color` · `M7 SeedLock` · `M8 Width`
 - **Key Features:**
@@ -679,7 +679,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #04 — HYPER8 (`fl.hyper8`)
 
 - **Sumilla / Summary:** 8-operator configurable DAG FM/PM synthesizer supporting classic electric tones through savage modern metallic growls.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **FM basses**, **Glassy DX/modern bells**, **Clavinet & tine keys**, **Dubstep/DnB growls**, **Crystalline plucks**
 - **Macros:** `M1 Algo` · `M2 FMIdx` · `M3 Ratio` · `M4 Feedbk` · `M5 Fold` · `M6 Decay` · `M7 Bright` · `M8 Width`
 - **Key Features:**
@@ -693,7 +693,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #08 — MODULAR-X (`fl.modularx`)
 
 - **Sumilla / Summary:** Semi-modular West-Coast inspired voice engine combining wavefolding, ring modulation, and resonant filtering.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **West-Coast plucks**, **IDM/experimental bass**, **Bleep-bloop modular seqs**, **Aggressive acid leads**, **Sci-fi FX**
 - **Macros:** `M1 Patch` · `M2 Index` · `M3 Fold` · `M4 Cutoff` · `M5 Reso` · `M6 Ring` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -707,7 +707,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #16 — TZFM-LPG (`tzfm_lpg`)
 
 - **Sumilla / Summary:** Through-zero linear FM oscillator feeding a dual-RC vactrol Sallen-Key lowpass gate (LPG).
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Buchla-style bongos/plucks**, **Rubberized techno bass**, **Clean glassy FM bells**, **Syncopated percussive arps**, **Expressive solo tones**
 - **Macros:** `M1 Ratio` · `M2 TZFM` · `M3 Shape` · `M4 Vactrol` · `M5 Decay` · `M6 Reso` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -721,7 +721,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #21 — CHEBYSHEV (`chebyshev`)
 
 - **Sumilla / Summary:** 8-order Chebyshev polynomial waveshaper engine adding exact harmonic partials with Nyquist-safe fade.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Fat sub-rich basses**, **Pure-to-gritty morph leads**, **Clarinet-like odd-harmonic woodwinds**, **Organ drawbar beds**, **Modern synth brass**
 - **Macros:** `M1 Order` · `M2 Drive` · `M3 Tilt` · `M4 Bias` · `M5 Wave` · `M6 Sub` · `M7 Tone` · `M8 Width`
 - **Key Features:**
@@ -735,7 +735,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #45 — PHASE-DIST (`phase_dist`)
 
 - **Sumilla / Summary:** Piecewise-linear and windowed-resonant phase distortion synthesizer evoking classic 80s digital icons.
-- **Presets:** `26` audited factory presets
+- **Presets:** `37` audited factory presets
 - **Best Instruments & Uses:** **80s synth-pop basses**, **Digital brass & keys**, **Crisp glassy plucks**, **Synthwave stabs**, **Retro video-game leads**
 - **Macros:** `M1 Shape` · `M2 DCW` · `M3 EnvAmt` · `M4 Decay` · `M5 Detune` · `M6 LineB` · `M7 Ring` · `M8 Width`
 - **Key Features:**
@@ -749,7 +749,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #47 — WAVEFOLD-W (`wavefold_w`)
 
 - **Sumilla / Summary:** ADAA1 anti-aliased West-Coast sine wavefolder with linear FM, cascade folding, and sub reinforcement.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Rubber modular basses**, **Aggressive hyperpop leads**, **Woody FM plucks**, **Harmonic riser sweeps**, **West-Coast sequences**
 - **Macros:** `M1 Fold` · `M2 Bias` · `M3 Ratio` · `M4 FM` · `M5 Casc` · `M6 Sub` · `M7 Tilt` · `M8 Width`
 - **Key Features:**
@@ -763,7 +763,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #61 — FM6-DX (`fm6_dx`)
 
 - **Sumilla / Summary:** Clean-room 6-operator, 32-algorithm FM synthesizer with native DX7 128/155/4104-byte `.syx` voice importer.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Classic 80s electric pianos**, **Lately/solid FM basses**, **Tubular & glass bells**, **Bright pop brass**, **Retro FM pads**
 - **Macros:** `M1 Algo32` · `M2 Ratio` · `M3 Index` · `M4 Feedbk` · `M5 Decay` · `M6 Detune` · `M7 LFO PM` · `M8 Width`
 - **Key Features:**
@@ -777,7 +777,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #65 — MI-WARPS (`mi_warps`)
 
 - **Sumilla / Summary:** Vendored MIT Mutable Instruments Warps cross-modulation meta-oscillator (fold, ring, XOR, comparator, vocode).
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Industrial & acid bass**, **Aggressive sci-fi leads**, **Glitch/IDM percussion**, **Metallic drones**, **Thick FM/fold stabs**
 - **Macros:** `M1 Algo` · `M2 Timbre` · `M3 Ratio` · `M4 Carrier` · `M5 Drive1` · `M6 Drive2` · `M7 Bias` · `M8 Width`
 - **Key Features:**
@@ -794,7 +794,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #05 — VITALIS (`fl.vitalis`)
 
 - **Sumilla / Summary:** FFT-driven spectral wavetable and harmonic morphing engine with unison detune and formant shifting.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Cinematic evolving pads**, **Choir-like shimmer chords**, **Modern supersynth leads**, **Ambient drones**, **Future-bass chords**
 - **Macros:** `M1 Pos` · `M2 Warp` · `M3 Tilt` · `M4 Spread` · `M5 Unison` · `M6 Formant` · `M7 Shift` · `M8 Width`
 - **Key Features:**
@@ -808,7 +808,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #07 — ADDITIVE-512 (`fl.add512`)
 
 - **Sumilla / Summary:** 512-partial additive harmonic synthesizer offering surgical spectral sculpting, comb filtering, and odd/even balance.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Cathedral organs**, **Glass harp & celesta**, **Spectral bell pads**, **Inharmonic sci-fi drones**, **Vocal-like resonant leads**
 - **Macros:** `M1 Tilt` · `M2 OddEven` · `M3 Stretch` · `M4 Comb` · `M5 Blur` · `M6 HarmEnv` · `M7 Noise` · `M8 Width`
 - **Key Features:**
@@ -822,7 +822,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #23 — QUANTUM (`quantum`)
 
 - **Sumilla / Summary:** 12-eigenstate 1D quantum wavepacket synthesizer traversing 4 distinct potential wells with tunneling.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Ethereal crystal pads**, **Glassy bell sequences**, **Quantum/sci-fi drones**, **Soft atmospheric keys**, **Ambient soundtracks**
 - **Macros:** `M1 Well` · `M2 Tunnel` · `M3 Spread` · `M4 Energy` · `M5 Phase` · `M6 Tilt` · `M7 Drift` · `M8 Width`
 - **Key Features:**
@@ -836,7 +836,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #25 — WAVELET (`wavelet`)
 
 - **Sumilla / Summary:** 4-scale Morlet/Gabor multi-resolution wavelet packet synthesizer sculpting localized time-frequency grains.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Airy harmonic pads**, **Chime/marimba plucks**, **Ambient motion beds**, **IDM melodic sparkles**, **Post-rock swells**
 - **Macros:** `M1 Scale` · `M2 Cycles` · `M3 Shift` · `M4 Density` · `M5 Tilt` · `M6 Detune` · `M7 Smooth` · `M8 Width`
 - **Key Features:**
@@ -850,7 +850,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #34 — PHASE-VOC (`phase_voc`)
 
 - **Sumilla / Summary:** Phase-coherent 12-bin spectral vocoder oscillator supporting time stretch, smear, and formant preservation.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Frozen ambient washes**, **Glassy vocal pads**, **Experimental film beds**, **Shimmering drones**, **Spectral keys**
 - **Macros:** `M1 Stretch` · `M2 Smear` · `M3 Formant` · `M4 Bins` · `M5 Tilt` · `M6 Drift` · `M7 Phase` · `M8 Width`
 - **Key Features:**
@@ -864,7 +864,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #35 — SPECTRA-SMS (`spectra_sms`)
 
 - **Sumilla / Summary:** Deterministic sinusoidal tracks plus filtered stochastic residual (Spectral Modeling Synthesis).
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Breathy flutes & pipes**, **Hybrid acoustic pads**, **Expressive soft leads**, **Ambient wind textures**, **Cinematic strings**
 - **Macros:** `M1 Tilt` · `M2 Noise` · `M3 Bw` · `M4 Cut` · `M5 Vibrato` · `M6 Harm` · `M7 Breath` · `M8 Width`
 - **Key Features:**
@@ -878,7 +878,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #36 — WASSERSTEIN (`wasserstein`)
 
 - **Sumilla / Summary:** 1D Optimal Transport (W2 Wasserstein barycenter) geodesic spectral morphing synthesizer.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Morphing pad landscapes**, **Smooth brass-to-string blends**, **Evolving ambient drones**, **Modern scoring**, **Unique hybrid keys**
 - **Macros:** `M1 Morph` · `M2 SpecA` · `M3 SpecB` · `M4 Spread` · `M5 Bright` · `M6 Tilt` · `M7 Drift` · `M8 Width`
 - **Key Features:**
@@ -892,7 +892,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #48 — TERRAIN-2D (`terrain2d`)
 
 - **Sumilla / Summary:** 2D analytical wave-terrain synthesizer with 2× oversampling and DC blocking.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Evolving vector pads**, **Complex morphing leads**, **Glassy FM-like bells**, **Micro-modulated basses**, **Sci-fi motion cues**
 - **Macros:** `M1 Terrain` · `M2 OrbitR` · `M3 RatioK` · `M4 CenterX` · `M5 CenterY` · `M6 Eccent` · `M7 Tilt` · `M8 Width`
 - **Key Features:**
@@ -906,7 +906,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #51 — VECTOR-4P (`vector4p`)
 
 - **Sumilla / Summary:** 4-corner bilinear X/Y vector wave synthesizer featuring automated 2D orbital modulation.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Evolving vector pads**, **Retro-futuristic keys**, **Animated ambient beds**, **Dreamy string-bell hybrids**, **Polyphonic arps**
 - **Macros:** `M1 VecX` · `M2 VecY` · `M3 OrbitHz` · `M4 OrbitDep` · `M5 Detune` · `M6 Cutoff` · `M7 Bright` · `M8 Width`
 - **Key Features:**
@@ -920,7 +920,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #57 — ADDITIVE-64 (`add64`)
 
 - **Sumilla / Summary:** 64-partial SIMD harmonic/inharmonic additive synth with shape, tilt, stretch, comb, and spectral warp.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Glassy keys & bells**, **Smooth organ/pad hybrids**, **Metallic plucks**, **Crisp arpeggios**, **Modern additive basses**
 - **Macros:** `M1 Shape` · `M2 Tilt` · `M3 OddEven` · `M4 Stretch` · `M5 Comb` · `M6 Warp` · `M7 Decay` · `M8 Width`
 - **Key Features:**
@@ -934,7 +934,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #77 — STRETCH-RESYN (`stretch_resyn`)
 
 - **Sumilla / Summary:** Spectral time-stretch and residual resynthesizer separating harmonic partials from breathy noise with instant freeze.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Frozen cinematic pads**, **Stretched vocal/string textures**, **Time-warped ambient beds**, **Evolving film transitions**, **Glitch-free harmonic drones**
 - **Macros:** `M1 Corpus` · `M2 Position` · `M3 Speed` · `M4 Pitch` · `M5 Grain` · `M6 Freeze` · `M7 Tone` · `M8 Width`
 - **Key Features:**
@@ -951,7 +951,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #09 — VOX PRO (`fl.voxpro`)
 
 - **Sumilla / Summary:** Formant and glottal vocal tract synthesizer supporting choral ensembles, gender shifting, and breath control.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Choir pads**, **Talkbox-style leads**, **Robotic/cyber vocals**, **Film-score chanting**, **Atmospheric hum beds**
 - **Macros:** `M1 Vowel` · `M2 Gender` · `M3 Breath` · `M4 Jitter` · `M5 Reso` · `M6 Choir` · `M7 Tilt` · `M8 Width`
 - **Key Features:**
@@ -965,7 +965,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #11 — RAVE-AI (`fl.rave_ai`)
 
 - **Sumilla / Summary:** Latent-space neural-style harmonic/noise spectral morph engine driven directly by X/Y coordinates or NPU output.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **AI-guided evolving pads**, **Hybrid acoustic/synth leads**, **Real-time NPU morphing**, **Sound-design transitions**, **Textural basses**
 - **Macros:** `M1 LatentX` · `M2 LatentY` · `M3 Tilt` · `M4 Breath` · `M5 Harm` · `M6 Warp` · `M7 Smooth` · `M8 Width`
 - **Key Features:**
@@ -979,7 +979,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #24 — FAUNA (`fauna`)
 
 - **Sumilla / Summary:** Bioacoustic coupled syrinx oscillator feeding dual trachea/beak formant filters for organic calls.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Birdsong & jungle foley**, **Sci-fi creature voices**, **Whistling lead melodies**, **Organic ambient accents**, **Expressive solo calls**
 - **Macros:** `M1 Syring` · `M2 Press` · `M3 Beak` · `M4 Trachea` · `M5 Trill` · `M6 Chirp` · `M7 Breath` · `M8 Width`
 - **Key Features:**
@@ -993,7 +993,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #32 — LYRIC-VOX (`lyric_vox`)
 
 - **Sumilla / Summary:** 3-formant diphthong vocal tract synthesizer with LF glottal pulse and consonant onset articulation.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Speaking/singing pads**, **Expressive vocal leads**, **Robotic chants**, **Atmospheric choirs**, **Pop vocal chops**
 - **Macros:** `M1 VowelA` · `M2 VowelB` · `M3 Morph` · `M4 Conson` · `M5 Breath` · `M6 Gender` · `M7 Vibrato` · `M8 Width`
 - **Key Features:**
@@ -1007,7 +1007,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #33 — LPC-BEND (`lpc_bend`)
 
 - **Sumilla / Summary:** Schur-Cohn guaranteed-stable 4-stage all-pole lattice LPC circuit-bender for retro speaking-synth grit.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Lo-fi robot voices**, **Circuit-bent IDM leads**, **Gritty electro FX**, **Retro game dialogue textures**, **Industrial accents**
 - **Macros:** `M1 Warp` · `M2 Tilt` · `M3 Crush` · `M4 Excite` · `M5 Noise` · `M6 Formant` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -1021,7 +1021,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #46 — VOSIM-FOF (`vosim_fof`)
 
 - **Sumilla / Summary:** Time-domain Kaegi VOSIM & Rodet FOF dual-formant wavelet synthesizer for crisp vocal-like pulses.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Classic computer speech**, **Hollow vocal plucks**, **Quirky techno leads**, **Percussive formant bass**, **Experimental choirs**
 - **Macros:** `M1 VOS/FOF` · `M2 F1` · `M3 F2` · `M4 Damp` · `M5 Pulses` · `M6 F2Mix` · `M7 Track` · `M8 Width`
 - **Key Features:**
@@ -1035,7 +1035,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #73 — VOXSING-G2P (`voxsing`)
 
 - **Sumilla / Summary:** Clean-room singing vocal synthesizer with Liljencrants-Fant glottal pulse, 5-band parallel Klatt formants & G2P syllables.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Soprano/tenor choir pads**, **Articulated vocal syllables**, **Operatic solo leads**, **Sacred hymn beds**, **Cyber formant vocals**
 - **Macros:** `M1 Vowel` · `M2 Syllable` · `M3 Formant` · `M4 Breath` · `M5 Vibrato` · `M6 SingerF` · `M7 Choir` · `M8 Width`
 - **Key Features:**
@@ -1052,7 +1052,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #30 — DRUM-SYN (`drum_syn`)
 
 - **Sumilla / Summary:** 6-model electronic drum synthesizer covering Kick, FM Tom, Hi-Hat, Clap, Rimshot, and Impact.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Single-voice 808/909 kicks**, **FM percussion loops**, **Industrial impacts**, **Tuned tom fills**, **Layered snare snaps**
 - **Macros:** `M1 Model` · `M2 Tune` · `M3 Sweep` · `M4 Decay` · `M5 Snap` · `M6 Metal` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -1066,7 +1066,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #31 — DRAWBAR-R (`drawbar_r`)
 
 - **Sumilla / Summary:** 9-drawbar tonewheel organ featuring key-click, harmonic percussion, tube drive, and Doppler rotary speaker.
-- **Presets:** `25` audited factory presets
+- **Presets:** `36` audited factory presets
 - **Best Instruments & Uses:** **Gospel & soul organs**, **Classic rock B3 riffs**, **Jazz combo comps**, **Warm ballad beds**, **Deep house organ bass**
 - **Macros:** `M1 16'` · `M2 5 1/3'` · `M3 8'` · `M4 4'` · `M5 Click` · `M6 Perc` · `M7 Drive` · `M8 Leslie`
 - **Key Features:**
@@ -1080,7 +1080,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #74 — X0X-KIT (`x0x_kit`)
 
 - **Sumilla / Summary:** 12-piece note-mapped analog/FM drum kit engine covering classic 808/909 percussion with choked hi-hats.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **House/techno 808 & 909 beats**, **Electro & hip-hop kits**, **Industrial distorted drums**, **Live pad finger-drumming**, **Minimal micro-perc**
 - **Macros:** `M1 Pitch` · `M2 Decay` · `M3 Punch` · `M4 Snap` · `M5 HatTone` · `M6 Drive` · `M7 Spread` · `M8 KitMorph`
 - **Key Features:**
@@ -1097,7 +1097,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #56 — TIDAL-DS (`tidal_ds`)
 
 - **Sumilla / Summary:** Dual-Scene 12-oscillator hybrid flagship synthesizer with 16 procedural wavetables, HIIR 2×, 11 ZDF filters & 8 ADAA2 shapers.
-- **Presets:** `64` audited factory presets
+- **Presets:** `77` audited factory presets
 - **Best Instruments & Uses:** **Flagship cinematic pads**, **Complex dubstep/EDM basses**, **Layered lead+pad stacks**, **Modern sound design**, **Hybrid analog/digital keys**
 - **Macros:** `M1 SceneMix` · `M2 OscShape` · `M3 WT/Mod` · `M4 Unison` · `M5 Cutoff` · `M6 Reso` · `M7 Drive/WS` · `M8 Width`
 - **Key Features:**
@@ -1111,7 +1111,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #69 — WSEQ WaveSeq (`wseq`)
 
 - **Sumilla / Summary:** Clean-room 8-step wave sequencer with equal-power crossfade morphing, rhythmic swing, and per-step pitch/timbre.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Wavestation-style evolving pads**, **Rhythmic pulsating textures**, **Melodic arpeggiated beds**, **Cinematic motion cues**, **Trance gates**
 - **Macros:** `M1 Rate` · `M2 XFade` · `M3 Wave` · `M4 Timbre` · `M5 PitchAmt` · `M6 Scale` · `M7 Steps` · `M8 Width`
 - **Key Features:**
@@ -1128,7 +1128,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #63 — MI-BRAIDS (`mi_braids`)
 
 - **Sumilla / Summary:** Vendored MIT Mutable Instruments Braids macro oscillator offering 24 iconic digital, analog, and physical shapes.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Modular-style leads & bass**, **Fast sound sketching**, **Chime/bell plucks**, **Gritty wavetable/vowel riffs**, **Percussive hits**
 - **Macros:** `M1 Model24` · `M2 Timbre` · `M3 Color` · `M4 Harm` · `M5 Morph` · `M6 Drive` · `M7 Drift` · `M8 Width`
 - **Key Features:**
@@ -1142,7 +1142,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #66 — MI-PLAITS (`mi_plaits`)
 
 - **Sumilla / Summary:** Clean-room 16-paradigm FS-invariant macro oscillator spanning VA, folder, FM, formant, chords, and percussion.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **All-purpose sketchpad voice**, **Hybrid chord/FM/pluck tracks**, **Drum & noise hits**, **Rapid live performance morphing**, **Layering**
 - **Macros:** `M1 Model16` · `M2 Harm` · `M3 Timbre` · `M4 Morph` · `M5 Damp` · `M6 Color` · `M7 Drive` · `M8 Width`
 - **Key Features:**
@@ -1156,7 +1156,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #72 — USER-DSP WASM (`user_dsp`)
 
 - **Sumilla / Summary:** Sandboxed fuel-metered WebAssembly (`wasm3`) UserDSP oscillator host with clean FM fallback carrier.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Custom DIY DSP oscillators**, **PlugData/Heavy & Faust patches**, **Experimental user algorithms**, **Education & prototyping**, **Community chips**
 - **Macros:** `M1 Param1` · `M2 Param2` · `M3 Param3` · `M4 Param4` · `M5 Ratio` · `M6 Fold` · `M7 Tone` · `M8 Width`
 - **Key Features:**
@@ -1173,7 +1173,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #68 — ROMPLER-SF (`rompler_sf`)
 
 - **Sumilla / Summary:** Clean-room 8-instrument multi-zone Hermite rompler with CC0 SoundFont (`.sf2`) and SFZ control-thread loading.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Acoustic piano & keys**, **Orchestral strings/pizzicato**, **Flute, sax & brass**, **Realistic backing tracks**, **Classic sampler layers**
 - **Macros:** `M1 Inst` · `M2 Tone` · `M3 Attack` · `M4 Ens` · `M5 Shift` · `M6 Body` · `M7 Width` · `M8 Warmth`
 - **Key Features:**
@@ -1187,7 +1187,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #70 — SLICE BeatChop (`slice`)
 
 - **Sumilla / Summary:** Clean-room transient/beat loop slicer with zero-crossing Hermite playback, reverse, stutter roll, and lo-fi chop.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Breakbeat/jungle chopping**, **Stutter vocal glitches**, **Boom-bap drum flips**, **IDM micro-edits**, **Lo-fi rhythmic loops**
 - **Macros:** `M1 Offset` · `M2 Speed` · `M3 Decay` · `M4 Punch` · `M5 Grit` · `M6 Reverse` · `M7 Repeat` · `M8 Width`
 - **Key Features:**
@@ -1201,7 +1201,7 @@ Complete reference sheet covering **Sumilla (Summary)**, **Características (Key
 ### #76 — STRING-BBD (`string_bbd`)
 
 - **Sumilla / Summary:** Divide-down string & choir machine feeding a 3-phase 120° BBD ensemble chorus inspired by classic Solina/VP-330 icons.
-- **Presets:** `20` audited factory presets
+- **Presets:** `31` audited factory presets
 - **Best Instruments & Uses:** **Classic disco/70s string pads**, **Velvet cinematic violins**, **VP-330 human choir swells**, **Warm synthwave beds**, **Dark cello sections**
 - **Macros:** `M1 Reg16_8` · `M2 Reg4_2` · `M3 Choir` · `M4 Ensemble` · `M5 EnsRate` · `M6 Bright` · `M7 Warmth` · `M8 Width`
 - **Key Features:**

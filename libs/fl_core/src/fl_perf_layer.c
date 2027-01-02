@@ -700,3 +700,61 @@ void fl_perf_rt_process(fl_core_t *core, float *out_l, float *out_r, uint32_t fr
         out_r[i] = r + pf->punch_mix * (wr - r);
     }
 }
+
+void fl_core_set_track_preset_trim(fl_core_t *core, uint32_t track_idx, float trim_gain)
+{
+    float g;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return; }
+    g = isfinite(trim_gain) ? trim_gain : 1.0f;
+    if (g < 0.10f) { g = 0.10f; }
+    if (g > 4.00f) { g = 4.00f; }
+    FL_ATOMIC_STORE(&core->voice_mgr.tracks[track_idx].preset_trim_bits, fl_f2u(g), FL_MO_RELEASE);
+}
+
+float fl_core_get_track_preset_trim(const fl_core_t *core, uint32_t track_idx)
+{
+    uint32_t bits;
+    if (core == NULL || track_idx >= FL_MAX_TRACKS) { return 1.0f; }
+    bits = FL_ATOMIC_LOAD(&core->voice_mgr.tracks[track_idx].preset_trim_bits, FL_MO_ACQUIRE);
+    return (bits != 0u) ? fl_u2f(bits) : 1.0f;
+}
+
+void fl_core_control_all_capture(fl_core_t *core)
+{
+    uint32_t t, p;
+    if (core == NULL) { return; }
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        for (p = 0u; p < (uint32_t)FL_PARAM_COUNT; ++p) {
+            core->perf.ctrl_all_snap[t][p] = fl_core_get_track_param(core, t, (fl_param_id_t)p);
+        }
+    }
+    core->perf.ctrl_all_valid = 1u;
+}
+
+void fl_core_control_all_apply_offset(fl_core_t *core, fl_param_id_t id, float delta_norm)
+{
+    const fl_param_desc_t *desc = fl_param_get_desc(id);
+    uint32_t t;
+    float span;
+    if (core == NULL || desc == NULL || !isfinite(delta_norm)) { return; }
+    span = desc->max_val - desc->min_val;
+    if (span <= 0.0f) { return; }
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        float base = core->perf.ctrl_all_valid ? core->perf.ctrl_all_snap[t][id]
+                                               : fl_core_get_track_param(core, t, id);
+        float next = fl_param_sanitize(id, base + delta_norm * span);
+        fl_core_set_track_param(core, t, id, next);
+    }
+}
+
+void fl_core_control_all_restore(fl_core_t *core)
+{
+    uint32_t t, p;
+    if (core == NULL || !core->perf.ctrl_all_valid) { return; }
+    for (t = 0u; t < FL_MAX_TRACKS; ++t) {
+        for (p = 0u; p < (uint32_t)FL_PARAM_COUNT; ++p) {
+            if ((fl_param_id_t)p == FL_PARAM_MASTER_GAIN) { continue; }
+            fl_core_set_track_param(core, t, (fl_param_id_t)p, core->perf.ctrl_all_snap[t][p]);
+        }
+    }
+}

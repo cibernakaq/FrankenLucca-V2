@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# FrankenLucca V2 Core (`v2.4.0`)
+# FrankenLucca V2 Core (`v2.5.0`)
 
 **Clean-room, multi-instance C11/C++17 synthesizer workstation core — `Apache-2.0`, `0%` GPL/AGPL/LGPL.**
 
@@ -10,7 +10,7 @@
 [![Zero GPL](https://img.shields.io/badge/Zero--GPL%20Audit-0%20Violations-2ecc71.svg)](tools/audit_zero_gpl.py)
 
 🌐 **Website & Live Interactive Browser Demo:** [cibernakaq.github.io/FrankenLucca-V2](https://cibernakaq.github.io/FrankenLucca-V2/) · [Try WASM `/demo/`](https://cibernakaq.github.io/FrankenLucca-V2/demo/)  
-📱 **Commercial Android + Hexagon NPU Host:** `FrankenLucca Studio Pro` (`org.frankenlucca.studiopro`, sibling repo)
+📱 **Commercial Android + Hexagon NPU Host:** `FrankenLucca Studio Pro` (`org.frankenlucca.studiopro`, sibling repo) · [Install Tutorial](docs/tutorials/09_INSTALL_STUDIO_PRO.md) · [Studio Pro `INSTALL.md`](https://github.com/cibernakaq/FrankenLucca-Studio-Pro/blob/main/docs/INSTALL.md)
 
 ---
 
@@ -43,18 +43,18 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 31 GEN LAB, Sce
 
 ---
 
-## Key Specifications (`v2.3.0`)
+## Key Specifications (`v2.4.0` → `v2.5.0`)
 
-| Subsystem | V2 Gold Spec |
+| Subsystem | Spec |
 |---|---|
 | **Synthesis Engines** | **78** orthogonal engines (see [ENGINE_GUIDE.md](docs/reference/ENGINE_GUIDE.md) for summaries, best instruments & limitations — incl. `TIDAL-DS`, `VOXSING-G2P`, `X0X-KIT`, `SID-8580`, `STRING-BBD`, `STRETCH-RESYN`, `WSEQ`, `SLICE`, `MI-BEADS`, `USER-DSP`, `FM6-DX`, `PROPHET-R4`, `MI-*`, `ROMPLER-SF`) |
-| **Factory Presets** | **1,641** audited presets (+37 MIT-adapted from Hügelton `Felucca-Engines`) + **16** `FLM2` multi-track meta-presets |
+| **Factory Presets** | **2,501** BS.1770-4 leveled presets (+860 v2.4.0, +37 MIT Hügelton) + **16** `FLM2` multi-track meta-presets |
 | **CC0 Acoustic Assets** | **19** CC0 `.sf2` SoundFonts (`assets/soundpacks/sf2_cc0/`) + CC0 WAV samples (`PIANO`, `FLUTE`, `SAX`) |
-| **Studio FX & Live Perf** | **59** stereo FX processors + **3** Send/Return buses + **16** momentary `HOLD=FX` Punch-In FX |
-| **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **25** `GEN LAB` algos, **72** engine/preset-agnostic Pattern Phrases (8 genres), `fl_macro_arranger` (`WORK/FORM`), SMF `.mid` In/Out |
-| **Arpeggiator & Mod** | **30** RT ARP modes (`FLA3 v2` TLV, Strum, Humanize, Oct Spread, 12 Chord Mem), `LFO1–3`, `ENV3`, 2× 16-step `Motion Lanes`, `SMAT 40`, audio-rate ZDF FM |
+| **Studio FX & Live Perf** | **61** stereo FX processors (incl. `914FB`, `MB-SPLT`) + **3** Send/Return buses + **16** momentary `HOLD=FX` Punch-In FX |
+| **Sequencer & Arranger** | **8 tracks × 1,024 steps**, **17** Trig Conditions, `micro_ticks`, **31** `GEN LAB` algos, **72** Pattern Phrases w/ preview, `Scene Matrix 4×4`, `fl_macro_arranger` (`WORK/FORM`), `Harmony Brain`, SMF `.mid` In/Out |
+| **Arpeggiator & Mod** | **30** RT ARP modes (`FLA3 v2` TLV), `LFO1–3`, `ENV3`, 2× 16-step `Motion Lanes`, `32` Live Cords, `SMAT 32×64`, audio-rate ZDF FM |
 | **MIDI & Persistence** | 24-PPQN MIDI Clock Sync (`0xF8/FA/FB/FC` PLL In/Out), `MPE` + Poly/Channel AT, `FLC1` MIDI CC Learn TLV, `FLZ1` lossless LZSS+RLE compression (IEEE 802.3 CRC-32) |
-| **Core Display** | Portable `16:10` `960×600` vector Display List (`libs/fl_ui_core`), **11 Groups × 52 Pages** with `[NAV]` overview map, repeated-press cycling, real 16B Draw-EQ, **27** palettes (**16 Dark / 11 Light**, default `DAYLIGHT`) |
+| **Core Display** | Portable `16:10` `960×600` vector Display List (`libs/fl_ui_core`), **11 Groups × 53 Pages** (`PARTS + PARTS 2` draggable split), `[NAV]` overview map, real 16B Draw-EQ, **27** palettes (**16 Dark / 11 Light**, default `DAYLIGHT`) |
 | **Audio QA & Bench** | Worst CPU = **`20.83% RT`** (`TIDAL-DS` < `35%` budget); BS.1770-4 parity within `0.04 LU` of `libebur128`; MFCC-20 diversity & no-click verified |
 
 ---
@@ -62,6 +62,7 @@ MIDI / CLOCK (0xF8) / ARP (30 modes) / SEQ 1024 (8T, 72 Phrases, 31 GEN LAB, Sce
 ## Documentation Hub
 
 - 📘 **User Manual:** [INDEX](docs/manual/INDEX.md) · [01 Quick Start](docs/manual/01_QUICK_START.md) · [02 Synthesis & ZDF](docs/manual/02_SYNTHESIS_AND_ZDF.md) · [03 Sequencer & Tuning](docs/manual/03_SEQUENCER_GENLAB_TUNING.md) · [04 Studio Pro & NPU](docs/manual/04_STUDIO_PRO_AND_NPU.md) · [05 UserDspWasm & Dev](docs/manual/05_USER_DSP_WASM_AND_DEV.md) · [06 Cookbook](docs/manual/06_COOKBOOK_AND_RECIPES.md)
+- 📱 **Install Studio Pro (Android):** [Tutorial 09](docs/tutorials/09_INSTALL_STUDIO_PRO.md) · [Full Install Guide](https://github.com/cibernakaq/FrankenLucca-Studio-Pro/blob/main/docs/INSTALL.md) · [Studio Pro Releases](https://github.com/cibernakaq/FrankenLucca-Studio-Pro/releases)
 - 📊 **Catalog & Parity:** [Engines & Params Reference](docs/reference/ENGINES_AND_PARAMS.md) · [V1 vs V2 Parity Matrix](docs/V1_VS_V2_PARITY_MATRIX.md)
 - 🔬 **Academic & Legal Audits:** [Academic References (Sections 1–78)](docs/ACADEMIC_REFERENCES.md) · [Env/LFO/FX Audit](docs/ENV_LFO_FX_ACADEMIC_AUDIT.md) · [V1 Solo-Authored Asset Catalog](docs/V1_SOLO_AUTHORED_ASSET_CATALOG.md) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)
 - 🛠 **Hardware & Port Logs:** [Hardware SBC Architecture](docs/HARDWARE_SBC_ARCHITECTURE.md) · [Core Provenance Port Log](docs/CORE_PROVENANCE_PORT_LOG.md)
@@ -104,7 +105,9 @@ cmake --build build-wasm --parallel
 - [x] **Wave G5–G6:** READMEs, mobile-responsive `site/`, WASM `/demo/` rebuild, automated GitHub Releases (`v2.0.0 Gold`)
 - [x] **Wave H1–H6 (`v2.1.0`):** `WS | DECK` topbar rule, `<= 800 LOC` modularization + Doxygen `99.6%` + format fuzzers, Wotja-inspired live generative core (`flmix://` URI + cut-up text seed), 5 new engines (`78` / `1,604`), `46/46` CTest PASS, full [`ENGINE_GUIDE.md`](docs/reference/ENGINE_GUIDE.md) & interactive sticky website inspector
 - [x] **v2.2.0 — Core-First Coherence, Live Ergonomics & Green CI:** Core-First `ARP 30` & `LIVE GEN` LCD subpages, native 16-step Motion Lanes & 64-pt `FL-AUTO` TLV (`0x0010`/`0x0011`), 37 MIT factory presets (`1,641` total), acoustic horseshoe 3D donut + anti-loop touch, `RST` baseline fix, live preset readout, 10× long-press quick menus, WASM Live Gen `/demo/`, UserDSP Chip Hub ([USERDSP_CHIP_HUB.md](docs/USERDSP_CHIP_HUB.md)), multi-OS `release.yml`, tutorials `07–08`, and bilingual ES/EN flyers
-- [x] **v2.3.0 — `11 Groups × 52 Pages` Core Display & Core-First Parity:** Full V1-inspired decoupled `11×52` Core LCD (`HOME/EDIT/FLT/ENV/LFO/FX/SCL/ARP/SEQ/SAVE/SYS`) with repeated-press cycling, per-group memory, `[NAV]` overview map, dynamic `E1..E8` encoders, real 16-band Draw-EQ biquad DSP, stored `fl_mutate_config_t`, `scale_lock`, preset favorites bitset, `fl_fxp.c`, `fl_smf.c`, `fl_midi_profiles.c` (8 profiles + `JOIN`), `fl_bench.c` 32-voice stress bench, and `49/49` CTest PASS
+- [x] **v2.3.0 — `11 Groups × 52 Pages` Core Display & Core-First Parity:** Full V1-inspired decoupled `11×52` Core LCD (`HOME/EDIT/FLT/ENV/LFO/FX/SCL/ARP/SEQ/SAVE/SYS`), real 16-band Draw-EQ biquad DSP, `fl_fxp.c`, `fl_smf.c`, `fl_midi_profiles.c`, `fl_bench.c`
+- [x] **v2.4.0 — `11×53`, `PARTS+PARTS 2`, `72 PHR` preview, `61 FX`, `SMAT 32×64`, `GEN LAB 31`, `Scene Matrix 4×4`, `2,501` presets & WASM `/demo/`**
+- [x] **v2.5.0 — BS.1770-4 leveling (`-16 LUFS`), `MASTER = 66%` decoupled from presets, `Harmony Brain`, `Control All`, ZDF auto-gain, Studio Pro install guide & green CI**
 - [ ] **Post-2.0:** Hardware enclosure & `PREEMPT_RT` field kit on Raspberry Pi 5 / CM5, community WASM chip hub
 
 ---

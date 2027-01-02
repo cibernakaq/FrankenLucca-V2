@@ -5,7 +5,7 @@
 #include <stddef.h>
 
 static const fl_param_desc_t k_fl_param_descs[FL_PARAM_COUNT] = {
-    { FL_PARAM_MASTER_GAIN,      0x0001u, "Master Gain",     "gain",  0.0f,    1.0f,     0.5f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
+    { FL_PARAM_MASTER_GAIN,      0x0001u, "Master Gain",     "gain",  0.0f,    1.0f,     0.66f,  0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_OSC_DETUNE_CENTS, 0x0002u, "Osc Detune",      "cents", -1200.0f,1200.0f,  0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },
     { FL_PARAM_OSC_WAVEFORM,     0x0003u, "Osc Waveform",    "enum",  0.0f,    2.0f,     0.0f,   0.0f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_STEPPED  },
     { FL_PARAM_OSC_PULSE_WIDTH,  0x0004u, "Osc Pulse Width", "ratio", 0.05f,   0.95f,    0.5f,   0.5f,   FL_PARAM_FLAG_AUTOMATABLE | FL_PARAM_FLAG_SMOOTHED },

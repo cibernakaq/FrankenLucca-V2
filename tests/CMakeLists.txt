@@ -442,3 +442,13 @@ if(NOT MSVC)
     target_link_libraries(test_v25_wave5_parity PRIVATE m)
 endif()
 add_test(NAME test_v25_wave5_parity COMMAND test_v25_wave5_parity)
+
+# v2.5.0: MASTER 66% decoupled, 78 engine loudness trims, Harmony Brain & Control All.
+add_executable(test_v25_flagship_loudness
+    test_v25_flagship_loudness.c
+)
+target_link_libraries(test_v25_flagship_loudness PRIVATE fl::core fl::seq fl::engines fl::presets fl_v2_warnings)
+if(NOT MSVC)
+    target_link_libraries(test_v25_flagship_loudness PRIVATE m)
+endif()
+add_test(NAME test_v25_flagship_loudness COMMAND test_v25_flagship_loudness)
